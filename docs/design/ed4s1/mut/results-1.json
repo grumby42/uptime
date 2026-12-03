@@ -84,7 +84,7 @@
   "plan: over budget accepted",
   1,
   [
-   "CRASH ED: Error: follow: condition never met\n    at Object.follow (/tmp/claude-0/-home-claude/421336"
+   "CRASH FAILED: Error: follow: condition never met\n    at Object.follow (/tmp/claude-0/-home-claude/42"
   ]
  ],
  [
