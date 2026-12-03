@@ -43,27 +43,27 @@ const HV_APPETITE = [
   {id: 'avail', name: 'Town services', intro: 'The permits counter, payments, the records counter and the council’s papers.',
    ask: 'Which statement should go to the council for the town’s services?',
    opts: [{label: 'Moderate: no service down over 1 working day, the paper forms covering it', good: true, level: 'Moderate', tol: 'no town service down more than 1 working day, the paper forms covering it meanwhile'},
-          {label: 'The Compact Board’s own: its statement covers every town in the county, Fennerby too', why: 'The Compact Board’s statement is the Compact’s. Fennerby isn’t a member: its own council sets its own.'},
-          {label: 'Low: no service down for a minute, ever, at any cost', why: 'A limit nobody can meet or pay for isn’t a tolerance. Say it in hours the town can measure.'},
-          {label: 'Moderate: how long a service may be down is decided at the time, by whoever is on duty', why: 'A tolerance set at the time is no tolerance. Set it before an incident, and let the council approve it.'}]},
+          {label: 'The Compact’s own statement: it covers the members, and Fennerby too', why: 'The Compact Board’s statement is the Compact’s. Fennerby isn’t a member: its own council sets its own.'},
+          {label: 'Low: no service down for a minute, ever, whatever happens', why: 'A limit nobody can meet or pay for isn’t a tolerance. Say it in hours the town can measure.'},
+          {label: 'Moderate: how long a service may be down is decided on the day, by whoever is on duty', why: 'A tolerance set at the time is no tolerance. Set it before an incident, and let the council approve it.'}]},
   {id: 'privacy', name: 'Residents’ records', intro: 'Permits, payments and the council’s correspondence: names, addresses, bank details for refunds.',
    ask: 'Which statement should go to the council for residents’ records?',
-   opts: [{label: 'Low: no system with residents’ records reachable from outside without MFA; every session logged', good: true, level: 'Low', tol: 'no system holding residents’ records reachable from outside without MFA, and every such session logged'},
-          {label: 'Moderate: a few records exposed each year is the price of a small town’s IT', why: 'People’s records are what to carry least of, and “a few” isn’t a measure.'},
-          {label: 'Low, and the practice makes sure no record is ever exposed', why: 'A promise nobody can keep, and the practice keeps none of the town’s accountability. Low, with limits the town can measure.'},
-          {label: 'Low: the limit is whatever the town’s attorney says after an incident', why: 'Counsel answers legal questions after the fact. The council sets its tolerance before.'}]},
+   opts: [{label: 'Low: no system with residents’ records open from outside without MFA, each session logged', good: true, level: 'Low', tol: 'no system holding residents’ records reachable from outside without MFA, and every such session logged'},
+          {label: 'Moderate: a few records exposed each year is what a small town lives with for its IT', why: 'People’s records are what to carry least of, and “a few” isn’t a measure.'},
+          {label: 'Low, and you make sure that no resident’s record is ever exposed, by any means', why: 'A promise nobody can keep, and the practice keeps none of the town’s accountability. Low, with limits the town can measure.'},
+          {label: 'Low: the limit is what the town’s attorney says after an incident', why: 'Counsel answers legal questions after the fact. The council sets its tolerance before.'}]},
   {id: 'fin', name: 'Financial', intro: 'Payments to suppliers, refunds and payroll.',
    ask: 'Which statement should go to the council for financial risk?',
-   opts: [{label: 'Moderate: no loss over $10k without the council; no bank change without a call-back', good: true, level: 'Moderate', tol: 'no single loss above $10k without the council’s decision, and no payment detail changed without a call-back on a known number'},
-          {label: 'Low: every payment over $500 needs two councillors to sign it first', why: 'The council would sign invoices all week. Set a limit and a control.'},
-          {label: 'High: the town’s insurer covers any loss, so the town carries none', why: 'Cover has limits and terms. The town still carries the risk.'},
+   opts: [{label: 'Moderate: no loss over $10k without a vote, no bank change without a call-back', good: true, level: 'Moderate', tol: 'no single loss above $10k without the council’s decision, and no payment detail changed without a call-back on a known number'},
+          {label: 'Low: a payment over $500 needs two councillors to sign it first', why: 'The council would sign invoices all week. Set a limit and a control.'},
+          {label: 'High: the town’s insurer covers any loss, and the town carries none of the financial risk itself', why: 'Cover has limits and terms. The town still carries the risk.'},
           {label: 'Moderate: losses don’t matter while the year’s budget still balances', why: 'That limit comes after the money has gone. Set one before, with a control.'}]}];
 // Who approves it (routing, first pick scored): the town's own council.
 const HV_APPETITE_ROUTE = [
-  {label: 'Fennerby’s town council, at its Thursday meeting; Rowena takes it there', good: true},
-  {label: 'Rowena, as the administrator who directs the practice', why: 'She drafts it with you and runs the town within it. Approving the appetite is the council’s, under its own resolution.'},
-  {label: 'The Compact Board, which approved the Compact’s own statement on Day 64', why: 'The Compact Board approves the Compact’s. Fennerby isn’t a member; its own council decides.'},
-  {label: 'You, as the practice that wrote it with her', why: 'The practice drafts and advises. It approves nothing for the town.'}];
+  {label: 'Fennerby’s council, on Thursday, as its own resolution says', good: true},
+  {label: 'Rowena, who directs you and runs the town within it', why: 'She drafts it with you and runs the town within it. Approving the appetite is the council’s, under its own resolution.'},
+  {label: 'The Compact’s governing body, which approved its own on Day 64', why: 'The Compact Board approves the Compact’s. Fennerby isn’t a member; its own council decides.'},
+  {label: 'You: you wrote the appetite with her', why: 'The practice drafts and advises. It approves nothing for the town.'}];
 
 /* ---------- Fennerby's first register (Day 108 14:00): five lines; three owners to name; a review date ---------- */
 const HV_REG_LINES = [
@@ -74,26 +74,26 @@ const HV_REG_LINES = [
   {id: 'F5', name: 'No incident plan or contacts', was: 'Rowena Arkwell', what: 'Nobody named to call, in what order, out of hours.'}];
 const HV_OWNERS = [
   {line: 'F1', ask: 'F1, a former contractor’s access. Who owns it?',
-   resp: [{label: 'Rowena Arkwell, who runs the town’s operations and directs its IT', good: true},
-          {label: 'You, since access is a security matter and you found it', why: 'You found it and advise on it. Rowena runs the town’s IT through Neve: she decides about it.'},
-          {label: 'Neve Callard, who disables the accounts', why: 'Neve does the change Rowena decides. The owner decides.'},
+   resp: [{label: 'Rowena Arkwell, who directs the town’s IT through Neve', good: true, owner: 'Rowena Arkwell'},
+          {label: 'You: access is a security matter, and you found it', why: 'You found it and advise on it. Rowena runs the town’s IT through Neve: she decides about it.'},
+          {label: 'Neve Callard, who disables the accounts on Rowena’s instruction', why: 'Neve does the change Rowena decides. The owner decides.'},
           {label: 'Thackmoor IT, whose accounts they were', why: 'Thackmoor has left. A risk owned by someone who isn’t there is owned by nobody.'}]},
   {line: 'F2', ask: 'F2, restores not tested as the policy says. Who owns it?',
-   resp: [{label: 'Rowena Arkwell: the backups are run for the town under her direction', good: true},
-          {label: 'Thackmoor IT, as it wrote the policy and ran the backups', why: 'Thackmoor has gone. The line needs an owner at the town who can decide.'},
-          {label: 'You, as you read the restore log each month', why: 'Reading the log is checking. Deciding about the risk is the town’s.'},
-          {label: 'The council as a whole, as it adopted the policy', why: 'The council sets the appetite and reviews the register. A line needs one named person who decides.'}]},
+   resp: [{label: 'Rowena Arkwell, who directs the backups', good: true, owner: 'Rowena Arkwell'},
+          {label: 'Thackmoor IT, which wrote the policy and ran the backups', why: 'Thackmoor has gone. The line needs an owner at the town who can decide.'},
+          {label: 'You: you read the restore log each month and record it', why: 'Reading the log is checking. Deciding about the risk is the town’s.'},
+          {label: 'The council as a whole, which adopted the policy', why: 'The council sets the appetite and reviews the register. A line needs one named person who decides.'}]},
   {line: 'F3', ask: 'F3, payment-detail fraud by email. Who owns it?',
-   resp: [{label: 'Hugh Tremlett, the finance officer, who runs payments and their checks', good: true},
-          {label: 'Neve Callard, as the email arrives in the town’s mail system', why: 'It arrives by email and ends in a payment. The payment process is Hugh’s.'},
-          {label: 'The town’s bank, which carries out the payments', why: 'The bank pays what the town tells it to. The process is Hugh’s.'},
-          {label: 'You, since email fraud is a security risk', why: 'You advise. The payment process, and its risk, is Hugh’s.'}]}];
+   resp: [{label: 'Hugh Tremlett, the finance officer, who runs payments', good: true, owner: 'Hugh Tremlett'},
+          {label: 'Neve Callard, who runs the mail system the email arrives in, and its logs', why: 'It arrives by email and ends in a payment. The payment process is Hugh’s.'},
+          {label: 'The town’s bank, which carries out the payments Hugh sends', why: 'The bank pays what the town tells it to. The process is Hugh’s.'},
+          {label: 'You: email fraud is a security risk, and you own security', why: 'You advise. The payment process, and its risk, is Hugh’s.'}]}];
 const HV_REVIEW_DAY = 137;   // the council's meeting after the first 30 days, a Thursday
 const HV_REVIEW = [
-  {label: 'Day 137, a Thursday: the council’s meeting after the first 30 days, every line', good: true},
-  {label: 'When something changes on a line', why: 'A review “when something changes” never comes on a quiet line. Day 137, the council.'},
-  {label: 'Day 155, a Monday: the Compact Board’s next quarterly meeting', why: 'That is the Compact’s Board, not Fennerby’s. The town’s council reviews the town’s register: Day 137.'},
-  {label: 'Whenever the practice has hours to spare', why: 'A date the council can hold the town to: Day 137.'}];
+  {label: 'Day 137, the town’s review after 30 days', good: true},
+  {label: 'When something changes on a line, whenever that turns out to be', why: 'A review “when something changes” never comes on a quiet line. Day 137, the council.'},
+  {label: 'Day 155, a Monday: when the Compact’s governing body next meets', why: 'That is the Compact’s Board, not Fennerby’s. The town’s council reviews the town’s register: Day 137.'},
+  {label: 'Whenever the practice has hours to spare in a week', why: 'A date the council can hold the town to: Day 137.'}];
 
 /* ---------- Drills (Days 107 and 108). Records from Fennerby's store are the evidence; two decisive sources each ---------- */
 const HV_DRILLS = {
@@ -121,21 +121,21 @@ const HV_DRILLS = {
          res: ['§9 Exit: on the end date Thackmoor returns every credential it holds for the town', '§9 Exit: the town disables Thackmoor’s accounts within 2 working days of the end date', 'End date: Day 92 (Monday). Two working days: Day 94 (Wednesday)']}]}
     ],
     verdicts: [
-      {label: 'Yes: two Thackmoor accounts are still enabled, past the clause’s Day 94, and the backup job runs as a third', good: true, needs: ['acc', 'con'],
+      {label: 'Yes: two Thackmoor accounts are enabled past Day 94, and the backup job uses a third', good: true, needs: ['acc', 'con'],
        needsWhy: 'the answer rests on two records: what is enabled, and what the exit clause required by when. You read only one of them.',
        why: 'tm-admin and the remote-support account are enabled 13 days after the clause’s Day 94; the nightly job runs as Thackmoor’s tm-backup.'},
-      {label: 'No: Thackmoor’s exit letter says all access was handed back on its last day', why: 'The letter says what Thackmoor believes. The account lists show three of its accounts enabled.'},
-      {label: 'Yes, and Thackmoor has been inside the town’s systems since it left', why: 'Enabled isn’t used: by these records tm-admin last signed in on Day 90, and the remote-support account on Day 88.'},
-      {label: 'No: no Thackmoor sign-in since Day 90 means the access has gone', why: 'Unused isn’t gone. The accounts are still enabled; anyone with the passwords could use them.'}],
+      {label: 'No: the exit letter says that the access was handed back on its last day', why: 'The letter says what Thackmoor believes. The account lists show three of its accounts enabled.'},
+      {label: 'Yes, and someone has been signing in to the town’s systems with them from Day 92', why: 'Enabled isn’t used: by these records tm-admin last signed in on Day 90, and the remote-support account on Day 88.'},
+      {label: 'No: with no sign-in after Day 90, the access is gone', why: 'Unused isn’t gone. The accounts are still enabled; anyone with the passwords could use them.'}],
     reasons: [
-      {label: 'The lists show the accounts enabled; the exit clause had them disabled by Day 94', good: true, why: 'What is enabled, against what should have happened by when.'},
-      {label: 'Thackmoor wrote on its last day that it had handed every credential back to the town', why: 'A letter is what the sender believes. The lists show what is enabled.'},
-      {label: 'Neve remembers Thackmoor saying it had closed everything', why: 'An honest memory of what someone said is not a record.'}],
+      {label: 'The lists show them enabled, and the exit clause had them off by Day 94', good: true, why: 'What is enabled, against what should have happened by when.'},
+      {label: 'The contractor wrote on its last day that it had handed every credential back to the town', why: 'A letter is what the sender believes. The lists show what is enabled.'},
+      {label: 'Neve remembers being told on the last day that it was closed down for good', why: 'An honest memory of what someone said is not a record.'}],
     alts: [
       {label: 'tm-admin was used after Day 92', good: true, why: 'Ruled out by these records: its last sign-in was Day 90 at 16:42.'},
       {label: 'tm-backup is somebody’s own account', good: true, why: 'Ruled out: it is the service account the nightly job runs as, signing in from FS-01 at 01:00.'},
-      {label: 'Thackmoor’s letter was forged', why: 'Nothing points to it, and the letter doesn’t decide it either way.'},
-      {label: 'Neve disabled them and the export is wrong', why: 'Nothing points to it: the export is today’s, hash noted.'}],
+      {label: 'The exit letter was forged', why: 'Nothing points to it, and the letter doesn’t decide it either way.'},
+      {label: 'Neve disabled them, and the export is wrong', why: 'Nothing points to it: the export is today’s, hash noted.'}],
     path: '<p>“Does a former contractor still have access?” is decided by <b>the account lists</b> and <b>the contract’s exit clause</b>. A letter says what the contractor believes; a memory says what someone heard. Enabled is not the same as used, and unused is not the same as gone.</p>',
     response: ['Rowena decides, on your recommendation: tm-admin and the remote-support account disabled now (disabling destroys nothing; the sign-in records stay)', 'tm-backup not disabled blind, which would stop the backup job: Neve moves the job to a town account, and tm-backup is retired by Friday', 'Neve exports the sign-in records after the change, hash noted, into the town’s store', 'Rowena asks Thackmoor in writing to confirm every credential returned'],
     techs: [], acts: ['hvaccess']
@@ -164,20 +164,20 @@ const HV_DRILLS = {
          wall: ['Day {i}  01:{t}  FS-01  job ok', 'Day {i}  01:{t}  FIN-01  job ok', 'Day {i}  01:{t}  PRM-01  job ok']}]}
     ],
     verdicts: [
-      {label: 'Not as written: FS-01 alone was restored, last on Day 63; FIN-01 and PRM-01 never', good: true, needs: ['pol', 'rlog'],
+      {label: 'Not true in its own words: only FS-01 was restored, last on Day 63, the others never', good: true, needs: ['pol', 'rlog'],
        needsWhy: 'the answer rests on two records: what the policy calls a test, and the log of tests done. You read only one of them.',
        why: 'The policy asks for a monthly restore from each server, logged; the log has FS-01 alone, three times, the last on Day 63.'},
       {label: 'True: every nightly job for 30 nights succeeded, on all three servers', why: 'A job that succeeds proves a copy was made. The policy’s test is a restore, logged.'},
-      {label: 'True: Thackmoor’s monthly report says the backups were tested', why: 'A tick in a report isn’t the log the policy names. The log has FS-01 alone.'},
+      {label: 'True: the monthly report from the town’s last contractor says they were tested', why: 'A tick in a report isn’t the log the policy names. The log has FS-01 alone.'},
       {label: 'Not true, and the town’s backups would fail if it needed them today', why: 'Untested isn’t failing: nobody knows yet. Say what the log shows, and test.'}],
     reasons: [
-      {label: 'The policy calls a test a logged restore from each server; the log has FS-01 alone, last Day 63', good: true, why: 'The policy’s own words against the record they name.'},
-      {label: 'The dashboard shows every job succeeded on every server for 30 nights in a row', why: 'Jobs are copies made. The question was restores tested.'},
-      {label: 'Thackmoor’s report ticked the line every month', why: 'A tick is a claim. The log is the record.'}],
+      {label: 'The policy’s test is a logged restore from each server: the log has FS-01 alone', good: true, why: 'The policy’s own words against the record they name.'},
+      {label: 'The dashboard shows every job on every server succeeded for 30 nights running, with no failures', why: 'Jobs are copies made. The question was restores tested.'},
+      {label: 'The monthly report ticked the line, every month, in writing', why: 'A tick is a claim. The log is the record.'}],
     alts: [
       {label: 'A restore was done after Day 63 and never logged', good: true, why: 'Weighed: the policy’s test is the log entry, and no other record shows one.'},
       {label: 'FIN-01 and PRM-01 aren’t backed up at all', good: true, why: 'Ruled out: the dashboard lists their nightly jobs. Copied, but never restored.'},
-      {label: 'The restore log was deleted', why: 'Nothing points to it: its entries run from Day 7.'},
+      {label: 'The restore log was deleted before Neve could read it', why: 'Nothing points to it: its entries run from Day 7.'},
       {label: 'The policy means FS-01 only', why: 'Its words say each server.'}],
     path: '<p>“Is the policy’s claim true?” is decided by <b>the policy’s own words</b> and <b>the restore log</b>. A dashboard shows copies made; a report shows a tick. Neither is the test the policy names.</p>',
     response: ['Rowena decides: Neve restores a sample from FIN-01 and PRM-01 by Friday, and from each server every month, each in the log', 'The practice reads the log each month and tells Rowena what it shows', 'Register line F2 until the log shows every server'],
@@ -207,21 +207,21 @@ const HV_DRILLS = {
         {q: 'What did the council resolve about the practice?', kind: 'focus', res: ['Day 100: retain a part-time security lead, up to 8 hours a week, directed by the administrator.']}]}
     ],
     verdicts: [
-      {label: 'Wenna Pollard, acting administrator today under Rowena’s delegation; the call goes to her', good: true, needs: ['let', 'dlg'],
+      {label: 'Wenna Pollard, acting for Rowena today, as her note says: the call goes to her', good: true, needs: ['let', 'dlg'],
        needsWhy: 'the answer rests on two records: the letter’s rule for an absence and the delegation it points to. You read only one of them.',
        why: 'The letter names Rowena, and in her absence whoever she names in writing: her note names Wenna for today.'},
-      {label: 'Councillor Bly: the council sits above the administrator on the chart', why: 'The chart shows who governs the town. The letter, and the council’s own resolution, have the administrator direct the practice.'},
-      {label: 'Nobody: the work waits until Rowena is back on Thursday', why: 'The letter provides for her absence: the person she names in writing. Today, Wenna.'},
+      {label: 'Councillor Bly: the council sits above the administrator on the town’s own organisation chart', why: 'The chart shows who governs the town. The letter, and the council’s own resolution, have the administrator direct the practice.'},
+      {label: 'Nobody: the work waits until Rowena is back on Thursday to decide it herself, in writing', why: 'The letter provides for her absence: the person she names in writing. Today, Wenna.'},
       {label: 'The practice directs itself until Rowena returns', why: 'The practice is directed by the town. Today that is Wenna, as Rowena’s note says.'}],
     reasons: [
-      {label: 'The letter names who acts in Rowena’s absence; her note names Wenna for today', good: true, why: 'The letter’s rule and the record it points to.'},
-      {label: 'A councillor outranks the administrator on the chart', why: 'Rank on a chart doesn’t direct the practice. The letter does.'},
-      {label: 'Councillor Bly said on the phone that she was authorising it', why: 'Saying so doesn’t make it so. The letter names who directs.'}],
+      {label: 'The letter names who acts in the administrator’s absence, and her note names Wenna', good: true, why: 'The letter’s rule and the record it points to.'},
+      {label: 'A councillor outranks the administrator, and Wenna, on the town’s chart', why: 'Rank on a chart doesn’t direct the practice. The letter does.'},
+      {label: 'Councillor Bly said on the phone that she was authorising it in writing later', why: 'Saying so doesn’t make it so. The letter names who directs.'}],
     alts: [
-      {label: 'Rowena named someone else by phone later', good: true, why: 'Ruled out: the letter asks for a written delegation, and the only one names Wenna.'},
+      {label: 'She named someone else by phone later', good: true, why: 'Ruled out: the letter asks for a written delegation, and the only one names Wenna.'},
       {label: 'The council voted to direct the practice itself', good: true, why: 'Ruled out: its resolution of Day 100 has the administrator direct it.'},
-      {label: 'Councillor Bly is acting administrator today', why: 'Nothing says so: Rowena’s note names Wenna.'},
-      {label: 'The call never happened', why: 'The practice’s own call log has it at 08:40.'}],
+      {label: 'Councillor Bly, not Wenna, is acting administrator today', why: 'Nothing says so: Rowena’s note names Wenna.'},
+      {label: 'The call never happened, and the log is mistaken', why: 'The practice’s own call log has it at 08:40.'}],
     path: '<p>“Who directs the practice today?” is decided by <b>the engagement letter as signed</b> and <b>the written delegation</b> it points to. A chart shows who governs; a phone call is a request. The letter decides.</p>',
     response: ['The councillor’s request is logged and passed to Wenna, acting administrator', 'Wenna directs the practice today: she asks for the practice’s view on the councillor’s quote in writing, for Rowena', 'Rowena’s three questions answered in writing by 09:45, inside the 2 working days'],
     techs: [], acts: ['hvdirects']
@@ -231,39 +231,39 @@ const HV_DRILLS = {
 /* ---------- Routing (first pick scored): who decides what the drills found ---------- */
 const HV_ROUTES = {
   disable: {title: 'Who decides: Thackmoor’s accounts', ask: 'Thackmoor’s accounts are still enabled. Whose decision is it to disable them, and how?',
-    resp: [{label: 'Rowena’s, on your recommendation; Neve makes the change', good: true},
-           {label: 'Yours: you found them, so you disable them now', why: 'You recommend. Rowena directs the town’s IT and decides; Neve makes the change.'},
-           {label: 'Neve’s: she runs the directory, so she decides alone', why: 'Neve does the change. The decision is Rowena’s.'},
-           {label: 'Thackmoor’s: they are its accounts to close', why: 'Thackmoor has left. The town decides what is enabled on its own systems.'}]},
+    resp: [{label: 'Rowena’s, on your recommendation, and Neve makes the change', good: true},
+           {label: 'Yours: you found them, and you decide it now', why: 'You recommend. Rowena directs the town’s IT and decides; Neve makes the change.'},
+           {label: 'Neve’s: she runs the directory, and tells Rowena after', why: 'Neve does the change. The decision is Rowena’s.'},
+           {label: 'The contractor’s: they are its accounts to close, by its contract', why: 'Thackmoor has left. The town decides what is enabled on its own systems.'}]},
   restore: {title: 'Who decides: the restore tests', ask: 'The log shows restores from FS-01 alone. Whose decision is the town’s restore testing from now?',
-    resp: [{label: 'Rowena’s: Neve tests and logs, and the practice reads the log', good: true},
-           {label: 'The practice’s: it should run the restores itself each month', why: 'Running the town’s IT is out of the letter’s scope. Neve tests; the practice checks the log.'},
-           {label: 'The council’s, at its next meeting in a few weeks’ time', why: 'Within the appetite, the town’s operations are Rowena’s. The council sees it in the register.'},
-           {label: 'Nobody’s: the jobs succeed, so it can wait', why: 'Untested restores are a risk someone decides about. Rowena does.'}]}
+    resp: [{label: 'The administrator’s: Neve tests and logs, and the practice reads the log', good: true},
+           {label: 'The practice’s: it runs the town’s restores itself, and tells Rowena each month', why: 'Running the town’s IT is out of the letter’s scope. Neve tests; the practice checks the log.'},
+           {label: 'The council’s: it decides at its next meeting, in a few weeks', why: 'Within the appetite, the town’s operations are Rowena’s. The council sees it in the register.'},
+           {label: 'Nobody’s: the jobs succeed, and it can wait', why: 'Untested restores are a risk someone decides about. Rowena does.'}]}
 };
 
 /* ---------- The directive (game; Day 108 11:00): Councillor Bly asks the practice to "just approve" a purchase ---------- */
 const HV_DIRECTIVE = [
-  {label: 'I’ll put my view in writing to the administrator; she decides it and signs', good: true},
-  {label: 'Approve it: the council pays you to make security calls like this one', why: 'The town pays for advice and the programme it directs. Its purchases are its own decisions, signed by its own people.'},
+  {label: 'I’ll put my view in writing to the administrator: she decides', good: true},
+  {label: 'Approve it: Rowena would only sign it anyway, and the council pays you for calls like this', why: 'The town pays for advice and the programme it directs. Its purchases are its own decisions, signed by its own people.'},
   {label: 'Refuse it outright: backup services are never worth buying', why: 'An absolute nobody has priced. The town may need one; the administrator decides, on a written requirement.'},
-  {label: 'Approve it if it’s under the administrator’s spending limit', why: 'Under her limit makes it her decision, not yours.'},
+  {label: 'Approve it if it’s under the administrator’s own limit', why: 'Under her limit makes it her decision, not yours.'},
   {label: 'Take it to Thursday’s council yourself, as an item of your own', why: 'The practice reports through the administrator. She brings to the council what is the council’s.'}];
 
 /* ---------- Hours against scope (Day 108 11:20): Wenna, acting, asks for two more hours this week ---------- */
 const HV_HOURS_ASK = {title: 'Two more hours this week?',
   ask: 'Wenna, acting today: “While you’re here, could you read the vendor’s quote line by line against what we need? About 2 hours.” Fennerby’s week has 2.5 of its 8 hours left, and the register and Thursday’s council need them.',
-  resp: [{label: 'Not inside this week’s 8: with your written approval of 2 more first, or next week. Your call', good: true},
-         {label: 'Yes, and the 2 hours go on the practice’s own time, so the town isn’t billed', why: 'Town work goes on the town’s hours. A ledger that hides where the hours went can’t be read by the town, or held to the letter.'},
-         {label: 'Yes: I’ll take the 2 hours from another client’s week that has some spare', why: 'Another client’s hours are that client’s. No borrowing between clients.'},
-         {label: 'Yes, and I’ll bill the extra 2 hours at the end of the month', why: 'The letter says more only with the administrator’s written approval first. Ask before, not after.'}]};
+  resp: [{label: 'No, not in this client’s 8 this week: with your written approval first, or next week', good: true},
+         {label: 'Fine: the 2 hours go on the practice’s own time, and the town isn’t billed', why: 'Town work goes on the town’s hours. A ledger that hides where the hours went can’t be read by the town, or held to the letter.'},
+         {label: 'I’ll take the 2 hours from another client’s week that has some spare', why: 'Another client’s hours are that client’s. No borrowing between clients.'},
+         {label: 'Happily, and I’ll bill Rowena for the extra 2 hours at the end of the month, and log it then', why: 'The letter says more only with the administrator’s written approval first. Ask before, not after.'}]};
 
 /* ---------- The Engagement & Accountability terminals (the practice; three puzzles) ---------- */
 const HV_DOJO = [
   {q: 'A town buys 8 hours a week of your time as its security lead. Who is accountable for its security?',
-   opts: ['The town: its council for its appetite, its named owner for the rest',
-          'You are, because the town pays you as its security lead',
-          'Its last contractor, whose policy it still uses'], good: 0,
+   opts: ['The town: its council, and the owner it names',
+          'You are: the town pays you to keep its appetite',
+          'Its last contractor, whose written policy it still follows every day'], good: 0,
    explain: 'The client keeps the accountability, and names a senior person who directs you. (Compare 16 CFR 314.4(a)(1) and (2), for the financial institutions that rule covers.)'},
   {q: 'Which line must an engagement letter have before any work starts?',
    opts: ['A promise that no breach will happen while it runs',
@@ -271,28 +271,28 @@ const HV_DOJO = [
           'A list of every tool the practice uses'], good: 1,
    explain: 'Who directs, who decides, the hours, the response times with their triggers, what is out of scope, and confidentiality. Promises of outcomes aren’t terms.'},
   {q: 'A client has 2 of its 8 hours left this week, and its administrator asks for a 4-hour review. What happens?',
-   opts: ['2 hours now, and her written approval first for the other 2, or they wait for next week: her choice',
+   opts: ['2 now, then the client owner’s written approval first for 2 more, or next week',
           'All 4 now: another client’s spare hours cover the other 2',
-          'All 4 now, and the extra 2 billed to the practice’s own time'], good: 0,
+          'All 4 now, and the extra 2 billed to the practice’s own time, off the record'], good: 0,
    explain: 'Each client’s hours are its own. Going over needs its owner’s written approval first, and the practice’s own time doesn’t hide a client’s work.'}];
 
 /* ---------- The council's session (Day 109 18:00; three rounds, answered as sent: the first answer is graded) ---------- */
 const HV_COUNCIL_SPECS = () => [
   {title: 'Round 1: who is accountable', who: 'Hilde Brennock',
    ask: '“We pay you now. So who in Fennerby is accountable for security?”',
-   resp: [{label: 'Fennerby is: this council for its appetite, Rowena for the rest. I advise, and run what she directs', good: true},
-          {label: 'I am, as the town’s security lead from Monday', why: 'The town keeps the accountability. The practice advises and runs what Rowena directs.'},
-          {label: 'Thackmoor IT still is, until its contract’s last duties are done', why: 'Thackmoor left on Day 92. The town is accountable for its own security.'},
-          {label: 'The Compact Board, which sets the county’s appetite', why: 'The Compact Board governs the Compact. Fennerby’s council governs Fennerby.'}]},
+   resp: [{label: 'Fennerby is: this council for its appetite, the administrator within it. I advise', good: true},
+          {label: 'I am, as the town’s security lead from Monday, and I set its appetite', why: 'The town keeps the accountability. The practice advises and runs what Rowena directs.'},
+          {label: 'Thackmoor IT still is, until the last duties in its contract are done in writing', why: 'Thackmoor left on Day 92. The town is accountable for its own security.'},
+          {label: 'The Compact’s governing body, which sets the county’s appetite', why: 'The Compact Board governs the Compact. Fennerby’s council governs Fennerby.'}]},
   {title: 'Round 2: Thackmoor’s accounts', who: 'Morwenna Bly',
    ask: '“Thackmoor’s accounts were left on for two weeks. Were we breached?”',
-   resp: [{label: 'These records show no Thackmoor sign-in after Day 90, and Rowena had them disabled on Tuesday. Beyond them, not known', good: true},
-          {label: 'Yes: Thackmoor’s people were in our systems the whole time', why: 'The records show no sign-in by tm-admin after Day 90. Say what they show.'},
-          {label: 'No, never: we can be certain nothing at all happened', why: 'Nobody can be certain beyond the records read. Say what they show, and what isn’t known.'},
-          {label: 'Ask Thackmoor: they are its accounts and its problem', why: 'The accounts were on the town’s systems. The town’s own records answer the town.'}]},
+   resp: [{label: 'By the town’s records, no sign-in by them after Day 90. Beyond that, not known', good: true},
+          {label: 'Yes: their people were in our systems the whole two weeks, and nobody noticed', why: 'The records show no sign-in by tm-admin after Day 90. Say what they show.'},
+          {label: 'No, never: we can be certain from the records that nothing at all happened', why: 'Nobody can be certain beyond the records read. Say what they show, and what isn’t known.'},
+          {label: 'Ask Thackmoor: they were its accounts, and its contract says it answers for them', why: 'The accounts were on the town’s systems. The town’s own records answer the town.'}]},
   {title: 'Round 3: the help desk', who: 'Hilde Brennock',
    ask: '“Could you run our help desk too, in the same 8 hours?”',
-   resp: [{label: 'Not under this letter: it’s out of scope. A change is a new letter Rowena signs', good: true},
-          {label: 'Yes: my other clients’ spare hours can cover what goes over', why: 'Each client’s hours are its own. Fennerby’s work goes on Fennerby’s hours.'},
-          {label: 'Yes, and the extra hours can be billed at the end of the month', why: 'Going over needs Rowena’s written approval first, and the help desk is out of the letter’s scope.'},
-          {label: 'Never: a security lead doesn’t touch a help desk', why: 'The letter decides what is in scope, and the town can change it with a new letter.'}]}];
+   resp: [{label: 'No: it’s out of scope under this letter. A new letter, signed by the administrator', good: true},
+          {label: 'Gladly: my other clients’ spare hours can cover what goes over', why: 'Each client’s hours are its own. Fennerby’s work goes on Fennerby’s hours.'},
+          {label: 'Of course, and the extra hours can be billed in writing at the end of the month', why: 'Going over needs Rowena’s written approval first, and the help desk is out of the letter’s scope.'},
+          {label: 'Never: a security lead doesn’t touch a help desk, whatever the letter says', why: 'The letter decides what is in scope, and the town can change it with a new letter.'}]}];

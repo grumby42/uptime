@@ -2,8 +2,8 @@
  "edition": "heaving-line",
  "mode": "desktop",
  "finished": true,
- "seconds": 20,
- "iterations": 369,
+ "seconds": 22,
+ "iterations": 373,
  "errors": [],
  "requests": [],
  "saveReloadTuesday": {
@@ -387,7 +387,7 @@
  },
  "stats": {
   "battles": 0,
-  "says": 75,
+  "says": 79,
   "steps": 166,
   "shots": {
    "hvpractice": 1,

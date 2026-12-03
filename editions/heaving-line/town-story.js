@@ -42,7 +42,7 @@ async function hvSpend(act, who) {
   while (!r.ok && r.reason === 'over') {
     const items = [
       {label: 'Ask ' + who + ' in writing for ' + hvH(r.over) + ' more hours first', meta: {good: true, k: 'ask'}},
-      {label: 'Put the extra on the practice’s own time instead', meta: {k: 'practice'}},
+      {label: 'Put the extra on the practice’s own time, written off', meta: {k: 'practice'}},
       {label: 'Leave it: the work waits for next week', meta: {k: 'wait'}}];
     const i = await UI.openModal('Over the hours bought', '<p>' + esc(act.what) + ' would take ' + HV_CLIENTS[act.client].name + '’s week to ' + hvH(hvUsed(act.client, hvWeek(act.at[0])) + act.h) + ' of ' + (HV_CLIENTS[act.client].bought + hvApproved(act.client, hvWeek(act.at[0]))) + ' hours. The letter: more only with the administrator’s written approval first. (game)</p>', items, {shuffle: true, closable: false, cls: 'drill'});
     const k = items[i].meta.k;
@@ -186,7 +186,7 @@ async function hvRegisterTask() {
     let first = true;
     while (true) {
       const i = await UI.openModal('Owner · ' + q.line, '<p>Was: <b>' + esc(HV_REG_LINES.find(l => l.id === q.line).was) + '</b>. ' + esc(q.ask) + '</p>', items, {shuffle: true, closable: false, cls: 'drill'});
-      if (items[i].meta.good) { r.owners[q.line] = q.resp[i].label.split(',')[0].split(':')[0]; break; }
+      if (items[i].meta.good) { r.owners[q.line] = q.resp[i].owner; break; }
       first = false;
       await say(q.resp[i].why);
     }
