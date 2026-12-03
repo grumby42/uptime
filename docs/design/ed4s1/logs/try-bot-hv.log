@@ -1,0 +1,403 @@
+{
+ "edition": "heaving-line",
+ "mode": "desktop",
+ "finished": true,
+ "seconds": 20,
+ "iterations": 369,
+ "errors": [],
+ "requests": [],
+ "saveReloadTuesday": {
+  "restored": true,
+  "exportRoundTrip": true,
+  "day": 107,
+  "map": "hvtown",
+  "x": 15,
+  "y": 2
+ },
+ "saveReloadWednesday": {
+  "restored": true,
+  "exportRoundTrip": true,
+  "day": 108,
+  "map": "hvtown",
+  "x": 13,
+  "y": 5
+ },
+ "letter": {
+  "grade": {
+   "score": 100,
+   "complete": 100,
+   "weak": [],
+   "omitted": []
+  },
+  "corrected": []
+ },
+ "plan": {
+  "sel": {
+   "p1": true,
+   "p2": true,
+   "p3": true,
+   "p4": true,
+   "p5": true,
+   "p6": true,
+   "p7": true,
+   "p8": true,
+   "p9": true,
+   "q1": false,
+   "q2": false,
+   "q3": false
+  },
+  "hours": 27,
+  "out": [],
+  "missing": [],
+  "logged": true
+ },
+ "ledger": {
+  "entries": [
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 2,
+    "what": "Fennerby’s engagement letter, drafted (before signature)",
+    "at": [
+     106,
+     "10:00"
+    ],
+    "week": 15
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1,
+    "what": "The first-30-days plan",
+    "at": [
+     106,
+     "15:30"
+    ],
+    "week": 15
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1.5,
+    "what": "The town’s appetite statement, drafted with Rowena",
+    "at": [
+     107,
+     "09:00"
+    ],
+    "week": 15
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1,
+    "what": "Drill: does Thackmoor still have access?",
+    "at": [
+     107,
+     "10:30"
+    ],
+    "week": 15
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1,
+    "what": "Drill: is “backups tested monthly” true?",
+    "at": [
+     107,
+     "14:00"
+    ],
+    "week": 15
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "Drill: who directs the practice today?",
+    "at": [
+     108,
+     "09:00"
+    ],
+    "week": 15
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "The councillor’s quote: the practice’s view, in writing",
+    "at": [
+     108,
+     "11:00"
+    ],
+    "week": 15
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "The town’s first risk register",
+    "at": [
+     108,
+     "14:00"
+    ],
+    "week": 15
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.5,
+    "what": "The practice’s own notes: Engagement & Accountability",
+    "at": [
+     108,
+     "15:30"
+    ],
+    "week": 15
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 2,
+    "what": "The council’s session: the papers and the session",
+    "at": [
+     109,
+     "17:30"
+    ],
+    "week": 15
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.5,
+    "what": "The week’s notes, the ledger and Fennerby’s invoice",
+    "at": [
+     110,
+     "09:00"
+    ],
+    "week": 15
+   }
+  ],
+  "approvals": [],
+  "requests": [
+   {
+    "id": "REQ1",
+    "client": "fennerby",
+    "from": "Rowena Arkwell",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     106,
+     "15:10"
+    ],
+    "what": "Three questions",
+    "clock": true,
+    "due": [
+     108,
+     "15:10"
+    ],
+    "answered": [
+     108,
+     "09:45"
+    ],
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "CALL2",
+    "client": "fennerby",
+    "from": "Morwenna Bly",
+    "at": [
+     108,
+     "08:40"
+    ],
+    "what": "Start on the purchase she wants approved",
+    "clock": false,
+    "due": null,
+    "answered": [
+     108,
+     "09:45"
+    ],
+    "passedTo": "Wenna Pollard",
+    "met": null
+   }
+  ]
+ },
+ "routes": [
+  {
+   "key": "appetite",
+   "first": true
+  },
+  {
+   "key": "disable",
+   "first": true
+  },
+  {
+   "key": "restore",
+   "first": true
+  },
+  {
+   "key": "purchase",
+   "first": true
+  },
+  {
+   "key": "hours",
+   "first": true
+  },
+  {
+   "key": "owner-F1",
+   "first": true
+  },
+  {
+   "key": "owner-F2",
+   "first": true
+  },
+  {
+   "key": "owner-F3",
+   "first": true
+  }
+ ],
+ "decisions": [
+  "letter:Rowena Arkwell@106 15:00",
+  "plan:Rowena Arkwell@106 16:00",
+  "disable:Rowena Arkwell@107 11:40",
+  "restore:Rowena Arkwell@107 15:10",
+  "purchase:Rowena Arkwell@109 09:00",
+  "appetite:Hilde Brennock@109 18:40"
+ ],
+ "needs": {
+  "met": 3,
+  "total": 3
+ },
+ "council": {
+  "first": [
+   true,
+   true,
+   true
+  ]
+ },
+ "appetite": {
+  "levels": {
+   "avail": "Moderate",
+   "privacy": "Low",
+   "fin": "Moderate"
+  },
+  "tol": {
+   "avail": "no town service down more than 1 working day, the paper forms covering it meanwhile",
+   "privacy": "no system holding residents’ records reachable from outside without MFA, and every such session logged",
+   "fin": "no single loss above $10k without the council’s decision, and no payment detail changed without a call-back on a known number"
+  },
+  "first": [
+   true,
+   true,
+   true
+  ],
+  "draftAt": [
+   107,
+   "10:30"
+  ],
+  "approvedBy": "Fennerby’s town council",
+  "approvedAt": [
+   109,
+   "18:40"
+  ]
+ },
+ "register": {
+  "owners": {
+   "F1": "Rowena Arkwell",
+   "F2": "Rowena Arkwell",
+   "F3": "Hugh Tremlett",
+   "F4": "Wenna Pollard",
+   "F5": "Rowena Arkwell"
+  },
+  "review": {
+   "F1": 137,
+   "F2": 137,
+   "F3": 137,
+   "F4": 137,
+   "F5": 137
+  },
+  "first": [
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "audit": [
+  {
+   "label": "Monday’s end (Day 106)",
+   "day": 107,
+   "bad": []
+  },
+  {
+   "label": "Tuesday’s end (Day 107)",
+   "day": 108,
+   "bad": []
+  },
+  {
+   "label": "Wednesday’s end (Day 108)",
+   "day": 109,
+   "bad": []
+  },
+  {
+   "label": "Fennerby: the council’s resolution (Day 109)",
+   "day": 109,
+   "bad": []
+  },
+  {
+   "label": "Fennerby: the week’s end (Day 110)",
+   "day": 110,
+   "bad": []
+  }
+ ],
+ "dojo": [
+  true,
+  true,
+  true
+ ],
+ "noHorizontalScroll": true,
+ "hscroll": {
+  "sw": 1280,
+  "iw": 1280
+ },
+ "seriesHeavingLine": {
+  "started": true,
+  "client1": true
+ },
+ "final": {
+  "day": 110,
+  "rank": "Fractional CISO",
+  "fm": 86,
+  "metrics": {
+   "closed": 0,
+   "acc": null,
+   "tta": null,
+   "esc": null,
+   "evid": null,
+   "uptime": 99.95,
+   "mfa": 0,
+   "patch": 0,
+   "hvLetter": 100,
+   "hvSigned": 100,
+   "hvHours": 8,
+   "hvOwned": 100
+  },
+  "objective": {
+   "text": "Fennerby’s first week done. Next: client 2, the water co-op.",
+   "done": true
+  }
+ },
+ "stats": {
+  "battles": 0,
+  "says": 75,
+  "steps": 166,
+  "shots": {
+   "hvpractice": 1,
+   "card": 1,
+   "letter": 1,
+   "plan": 1,
+   "hvtown": 1,
+   "hvcouncil": 1,
+   "resolution": 1
+  },
+  "alertTechs": {}
+ }
+}

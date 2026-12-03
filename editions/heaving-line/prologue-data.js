@@ -1,0 +1,121 @@
+/* ============================================================
+   UPTIME · editions/heaving-line/prologue-data.js
+   Heaving Line's prologue (Day 106, Monday): the practice's terms (four
+   questions, dojo-style, mirroring Charter's remit: you recommend and the
+   client decides), the engagement letter's rows (each with one sound wording
+   and weak ones), the 16 CFR 314.4(a) comparison card (a comparison only: it
+   binds the financial institutions the FTC's rule covers, not a town), and the
+   first-30-days plan's items. Everything here is invented (game) except the
+   quoted rule on the card, credited in CREDITS.md.
+   Timeline: docs/design/edition4-timeline.md (Day 106).
+   ============================================================ */
+'use strict';
+
+/* ---------- The practice's terms (Day 106 08:45, your desk): four questions, first tries recorded ---------- */
+const HV_TERMS = [
+  {title: 'The practice’s terms · 1 of 4', ask: 'A client’s administrator asks you to sign the town’s risk acceptance, since you understand the risk best. Who signs it?',
+   resp: [{label: 'The client’s own named owner signs, as the risk is the town’s: you write it up and advise', good: true},
+          {label: 'You sign it, as the security lead the town is paying for its judgement', why: 'You advise. The town keeps the accountability, so its named owner signs.'},
+          {label: 'The town’s IT coordinator signs, being the one who runs the systems', why: 'Running the systems isn’t owning the risk. The owner the town names signs.'},
+          {label: 'Nobody signs: a written note in your own file is enough', why: 'An acceptance nobody signed is nobody’s. The town’s owner signs it.'}]},
+  {title: 'The practice’s terms · 2 of 4', ask: 'One client has hours to spare this week; another has run out. Can the second client’s work go on the first client’s hours?',
+   resp: [{label: 'No: each client’s hours are its own; over them needs that client’s owner’s written approval', good: true},
+          {label: 'Yes: the hours are the practice’s, so they can be moved between clients as needed', why: 'Each client bought its own hours. Moving one client’s hours to another is borrowing what isn’t yours.'},
+          {label: 'Yes, if the first client never finds out: its spare hours would only go to waste', why: 'A ledger that hides where the hours went can’t be read by either client. Each client’s hours stay its own.'},
+          {label: 'No: the second client’s work simply stops until next week, whatever it is', why: 'It can go on with its owner’s written approval of the extra hours. Ask first.'}]},
+  {title: 'The practice’s terms · 3 of 4', ask: 'Who directs your work for a client?',
+   resp: [{label: 'The owner the engagement letter names, or the person it names in their absence', good: true},
+          {label: 'Whoever at the client phones first with the most urgent request', why: 'A phone call is a request. The letter names who directs the practice.'},
+          {label: 'You do: a fractional CISO sets the priorities for every client', why: 'You advise on priorities. The client’s named owner directs you.'},
+          {label: 'The most senior person at the client, whatever the letter says', why: 'Seniority isn’t the letter. The letter names who directs, and who does in their absence.'}]},
+  {title: 'The practice’s terms · 4 of 4', ask: 'A question comes up about one client. Where can its answer come from?',
+   resp: [{label: 'Only that client’s own records, in its own store at the practice', good: true},
+          {label: 'Any client’s records, as long as the answer is right for both', why: 'One client’s records never answer for another. Each answer comes from that client’s own store.'},
+          {label: 'Your memory of similar clients, which is quicker than the records', why: 'Memory isn’t a record, and another client’s case isn’t this client’s evidence.'},
+          {label: 'A shared notes file, kept for every client to save time', why: 'A shared file is a wall with a hole in it. Each client’s records stay in its own store.'}]}];
+
+/* ---------- The engagement letter (Day 106 10:00): rows, each with one sound wording and weak ones ---------- */
+// grade: sound, misplaced (the wrong person or body directs or decides), vague (nothing measurable, or a clock its own
+// timed party starts), overreaching (the practice takes on the client's accountability, promises an outcome, or lets hours
+// or records cross clients). Required rows earn; optional rows earn nothing; any weak row costs (ledger.js, hvLetterGrade).
+const HV_LETTER_ROWS = [
+  {id: 'D', name: 'Who directs the practice', req: true, topic: 'who directs the practice',
+   variants: [
+     {label: 'Directs the practice: Rowena Arkwell, town administrator; in her absence, the person she names in writing to act', good: true, grade: 'sound', why: 'One named director, and a written rule for her absence.'},
+     {label: 'Directs the practice: any member of the town council, or the administrator, whoever asks first', grade: 'misplaced', why: 'Seven directors who never agreed is none. The council’s resolution has the administrator direct.'},
+     {label: 'Directs the practice: the practice itself, setting its own priorities and telling the town each week', grade: 'misplaced', why: 'The practice advises on priorities. The town directs it.'},
+     {label: 'Directs the practice: the town, through whoever is at hand when work comes up', grade: 'vague', why: 'Nobody named, so nobody directs. Name the person, and who acts for her.'}]},
+  {id: 'B', name: 'The deciding body', req: true, topic: 'which body decides the town’s appetite and the risk above it',
+   variants: [
+     {label: 'Decides the appetite and any risk above it: the town council. The administrator decides within it', good: true, grade: 'sound', why: 'The council decides its appetite; the administrator decides inside it.'},
+     {label: 'Decides the town’s risk appetite: the Compact Board, as the county’s shared governing body', grade: 'misplaced', why: 'Fennerby isn’t a member of the Compact. Its own council decides.'},
+     {label: 'Decides the town’s risks: the practice, for the council, which is told in the yearly report', grade: 'overreaching', why: 'The practice decides none of the town’s risks. The council and the administrator do.'},
+     {label: 'Decides: the administrator alone, on every risk, the council told when it asks', grade: 'misplaced', why: 'Risk above the appetite is the council’s to decide, not the administrator’s alone.'}]},
+  {id: 'H', name: 'Hours a week', req: true, topic: 'the hours the town buys each week',
+   variants: [
+     {label: 'Hours: 8 a week, Monday to Sunday; more only with the administrator’s written approval first', good: true, grade: 'sound', why: 'A number, a week, and the rule for going over.'},
+     {label: 'Hours: as many as the work needs in a week, invoiced at the end of the month', grade: 'vague', why: 'No number, no limit: the council’s resolution caps it at 8.'},
+     {label: 'Hours: 8 a week; unused hours are pooled with the practice’s other clients', grade: 'overreaching', why: 'The town’s hours are the town’s. They don’t pool with another client’s.'},
+     {label: 'Hours: 8 a week; going over approved by any councillor on the phone', grade: 'misplaced', why: 'A councillor’s call doesn’t approve hours. The administrator does, in writing.'}]},
+  {id: 'T1', name: 'Incident response time', req: true, topic: 'how fast the practice responds to a security incident, and from what',
+   variants: [
+     {label: 'Security incident: a call back within 2 hours of the town’s call to the practice’s incident line, any hour', good: true, grade: 'sound', why: 'A time, and a trigger the town controls: its own call.'},
+     {label: 'Security incident: a call back within 2 hours of the practice confirming it is one', grade: 'vague', why: 'The practice would start its own clock. A trigger the timed party controls can always start late.'},
+     {label: 'Security incident: the practice resolves any incident within 2 hours of it starting', grade: 'overreaching', why: 'Nobody can promise to resolve an incident in 2 hours. Promise the response, not the outcome.'},
+     {label: 'Security incident: the practice responds as soon as it reasonably can', grade: 'vague', why: 'No time, no trigger: nothing anyone can measure.'}]},
+  {id: 'T2', name: 'Other requests', req: true, topic: 'how fast the practice answers other requests, and from what',
+   variants: [
+     {label: 'Other requests: a written answer within 2 working days of the request reaching the practice in writing', good: true, grade: 'sound', why: 'A time, and a trigger on the record: the written request’s arrival.'},
+     {label: 'Other requests: answered when the practice next has hours free that week', grade: 'vague', why: 'No time and no trigger. Two working days from the written request.'},
+     {label: 'Other requests: from any town employee or councillor, answered within 2 working days', grade: 'misplaced', why: 'The letter routes requests through the person who directs the practice, not everyone.'}]},
+  {id: 'X', name: 'Out of scope', req: true, topic: 'what the practice does not do',
+   variants: [
+     {label: 'Not in scope: running the town’s IT (accounts, patching, the help desk), legal advice, signing for the town', good: true, grade: 'sound', why: 'What the 8 hours don’t buy, named, so nobody assumes it.'},
+     {label: 'Not in scope: nothing at all; the practice covers whatever the town needs, its IT included', grade: 'overreaching', why: 'Eight hours can’t cover the town’s IT, and the town keeps its own decisions.'},
+     {label: 'Not in scope: decided case by case by the practice as requests arrive', grade: 'misplaced', why: 'Scope is agreed in the letter the administrator signs, not decided later by the practice.'},
+     {label: 'Not in scope: anything unreasonable', grade: 'vague', why: 'Unreasonable to whom? Name what is out.'}]},
+  {id: 'C', name: 'Confidentiality', req: true, topic: 'what the practice keeps confidential, and how',
+   variants: [
+     {label: 'Confidentiality: the town’s records stay in its own store; none reach another client without its written consent', good: true, grade: 'sound', why: 'A wall, and the only way through it: the town’s written consent.'},
+     {label: 'Confidentiality: the practice may use what it learns at the town to help its other clients', grade: 'overreaching', why: 'The town’s facts are the town’s. Another client’s question is answered from that client’s own records.'},
+     {label: 'Confidentiality: the practice will be discreet with what it hears', grade: 'vague', why: 'Discreet isn’t a rule anyone can check. Name the store and the consent.'},
+     {label: 'Confidentiality: the practice decides what is safe to share with its other clients', grade: 'misplaced', why: 'What leaves the town is the town’s decision, in writing.'}]},
+  {id: 'R', name: 'Reporting', req: false, topic: 'how the practice reports',
+   variants: [
+     {label: 'Reporting: a short written note to the administrator each week, and to the council when it asks', good: true, grade: 'sound', why: 'Regular, written, and through the person who directs the practice.'},
+     {label: 'Reporting: straight to the council, without going through the administrator', grade: 'misplaced', why: 'The administrator directs the practice. Reports to the council go with her.'},
+     {label: 'Reporting: informal updates whenever there is news', grade: 'vague', why: 'Whenever is never on a quiet week. Name the rhythm.'}]},
+  {id: 'E', name: 'Exit', req: false, topic: 'how the engagement ends',
+   variants: [
+     {label: 'Exit: either side ends it on 30 days’ written notice; the town disables the practice’s accounts on the last day', good: true, grade: 'sound', why: 'Notice, and the accounts closed the day it ends: the lesson Thackmoor left.'},
+     {label: 'Exit: the practice keeps its accounts after it leaves, in case the town needs it again', grade: 'overreaching', why: 'An account kept for “in case” is the access Thackmoor left behind.'},
+     {label: 'Exit: agreed between the two at the time', grade: 'vague', why: 'At the time is too late to agree. Write it now.'}]}];
+
+/* ---------- The 16 CFR 314.4(a) comparison card [fact], quoted exactly (fetched 2026-12-03; Cornell LII and govinfo agree) ---------- */
+const HV_3144A_HTML = '<div class="fm"><p><b>How a US rule for certain financial institutions frames a contracted security lead (comparison only)</b></p>' +
+  '<p class="small">Not Fennerby’s rule: the FTC’s Safeguards Rule binds the financial institutions it covers, not a town.</p>' +
+  '<p>16 CFR 314.4(a): “Designate a qualified individual responsible for overseeing and implementing your information security program and enforcing your information security program (for purposes of this part, "Qualified Individual").”</p>' +
+  '<p>“The Qualified Individual may be employed by you, an affiliate, or a service provider.”</p>' +
+  '<p>“To the extent the requirement in this paragraph (a) is met using a service provider or an affiliate, you shall:</p>' +
+  '<p>(1) Retain responsibility for compliance with this part;</p>' +
+  '<p>(2) Designate a senior member of your personnel responsible for direction and oversight of the Qualified Individual; and</p>' +
+  '<p>(3) Require the service provider or affiliate to maintain an information security program that protects you in accordance with the requirements of this part.”</p>' +
+  '<p class="small">The shape, for a town (game): the town keeps the accountability, names a senior person who directs you, and you run its programme.</p></div>';
+
+/* ---------- The first-30-days plan (Day 106 15:30): items with their hours (game) ---------- */
+// The four full weeks, Days 106 to 133: 32 hours bought. need: the onboarding the letter and the council's Thursday ask for;
+// rec: recommended; out: out of the letter's scope (the administrator strikes it at approval).
+const HV_PLAN_BUDGET = 32;
+const HV_PLAN_ITEMS = [
+  {id: 'p1', name: 'The town’s risk-appetite statement, drafted with Rowena for the council', h: 2, need: true},
+  {id: 'p2', name: 'The town’s first risk register, an owner and a review date on every line', h: 2, need: true},
+  {id: 'p3', name: 'Rowena’s three questions: Thackmoor’s access, the backup claim, who directs in her absence', h: 3, need: true},
+  {id: 'p4', name: 'The council’s Thursday session: the papers, then the session', h: 3, need: true},
+  {id: 'p5', name: 'A one-page incident plan for the town, with its contacts', h: 4, rec: true},
+  {id: 'p6', name: 'A written note to Rowena each week', h: 2, rec: true},
+  {id: 'p7', name: 'Who holds the town’s data: its suppliers, from its own contracts', h: 4, rec: true},
+  {id: 'p8', name: 'The town’s IT policy read against what is done', h: 4, rec: true},
+  {id: 'p9', name: 'A short session for the town’s staff on payment-detail calls', h: 3, rec: true},
+  {id: 'q1', name: 'Patch the town’s servers yourself on Saturdays', h: 6, out: 'running the town’s IT'},
+  {id: 'q2', name: 'Run the town’s help desk on Monday mornings', h: 8, out: 'the help desk'},
+  {id: 'q3', name: 'Choose and sign for a backup service for the town', h: 3, out: 'signing for the town'}];

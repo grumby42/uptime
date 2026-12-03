@@ -33,6 +33,7 @@ const fs = require('fs');
 const path = require('path');
 const FILE = process.env.UPTIME_FILE || 'file://' + path.resolve(__dirname, '../editions/' + (process.env.UPTIME_EDITION || 'town-hall') + '/index.html');
 const CH = /charter/.test(FILE);
+const HV = /heaving-line/.test(FILE);
 const CR = /crossroads/.test(FILE), TRACK = process.env.TRACK === 'dfir' ? 'dfir' : 'manager';
 const MODE = process.argv[2] || 'desktop';
 const GAMER = process.env.GAMER === '1';
@@ -160,7 +161,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (CR && o.some(x => x.meta && x.meta.track)) return find(m => m.track === TRACK);
     // Charter's allocation editor is not graded line by line: meta.bot marks the next step to the recommended allocation.
     if (CH && CHSEND && o.some(x => x.meta && x.meta.send)) { const pk = o.find(x => x.meta && x.meta.packet).meta.packet; return find(m => m.send === CHSEND[pk]); }
-    if (CH) { const bt = find(m => m.bot === true); if (bt >= 0) return bt; }
+    if (CH || HV) { const bt = find(m => m.bot === true); if (bt >= 0) return bt; }
     if (o.some(x => x.meta && x.meta.k === 'new')) {
       const want = p.__wantContinue ? 'cont' : 'new';
       return find(m => m.k === want);
@@ -243,7 +244,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
 
   const t0 = Date.now();
-  let savedCheckCh = null, savedCheckChSup = null, savedCheckChPol = null, savedCheckChRep = null, savedCheckChFin = null, savedCheckCr = null, savedCheckSd = null, savedCheckCn = null, savedCheckDp = null, savedCheckAp = null, savedCheckFn = null, savedCheck = null, savedCheckMail = null, savedCheckClerks = null, savedCheckMarket = null, savedCheckRecords = null, savedCheckBasement = null, savedCheckServer = null, savedCheckWater = null, savedCheckCouncil = null, iter = 0, lastProgress = Date.now(), lastSig = '';
+  let savedCheckHv = null, savedCheckHv2 = null, savedCheckCh = null, savedCheckChSup = null, savedCheckChPol = null, savedCheckChRep = null, savedCheckChFin = null, savedCheckCr = null, savedCheckSd = null, savedCheckCn = null, savedCheckDp = null, savedCheckAp = null, savedCheckFn = null, savedCheck = null, savedCheckMail = null, savedCheckClerks = null, savedCheckMarket = null, savedCheckRecords = null, savedCheckBasement = null, savedCheckServer = null, savedCheckWater = null, savedCheckCouncil = null, iter = 0, lastProgress = Date.now(), lastSig = '';
   // Save from the Start menu, reload the page, Continue, and compare the state (plus the export-code round trip).
   async function saveReload() {
     const before = await peek();
@@ -283,6 +284,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (p.extra && p.extra.ccSummary && p.ui && p.ui.type === 'modal' && p.ui.options[0].label.startsWith('Keep exploring')) break;
     if (CR && p.extra && p.extra.crSummary && p.ui && p.ui.type === 'modal' && p.ui.options[0].label.startsWith('Keep exploring')) break;
     if (CH && p.extra && p.extra.chFinSummary && p.ui && p.ui.type === 'modal' && p.ui.options[0].label.startsWith('Keep exploring')) break;
+    if (HV && p.extra && p.extra.hvSummary && p.ui && p.ui.type === 'modal' && p.ui.options[0].label.startsWith('Keep exploring')) break;
+    if (HV && p.map === 'hvpractice' && !p.ui && !stats.shots.hvpractice && p.started && p.f.hvTerms) { stats.shots.hvpractice = 1; await shot('hv-practice'); }
+    if (HV && p.map === 'hvtown' && !p.ui && !stats.shots.hvtown && p.started) { stats.shots.hvtown = 1; await shot('hv-town'); }
+    if (HV && p.map === 'hvcouncil' && !p.ui && !stats.shots.hvcouncil && p.started) { stats.shots.hvcouncil = 1; await shot('hv-council'); }
+    if (HV && p.ui && p.ui.type === 'modal' && !stats.shots.letter && /^The engagement letter · Fennerby/.test(await page.textContent('#modal .mhead'))) { stats.shots.letter = 1; await shot('hv-letter'); }
+    if (HV && p.ui && p.ui.type === 'modal' && !stats.shots.card && /^Before you draft/.test(await page.textContent('#modal .mhead'))) { stats.shots.card = 1; await shot('hv-card'); }
+    if (HV && p.ui && p.ui.type === 'modal' && !stats.shots.plan && /^The first 30 days · Fennerby/.test(await page.textContent('#modal .mhead'))) { stats.shots.plan = 1; await shot('hv-plan'); }
+    if (HV && p.ui && p.ui.type === 'modal' && !stats.shots.resolution && /^The council’s resolution/.test(await page.textContent('#modal .mhead'))) { stats.shots.resolution = 1; await shot('hv-resolution'); }
+    if (HV && p.ui && p.ui.type === 'modal' && !stats.shots.hvend && /^End of Fennerby’s first week/.test(await page.textContent('#modal .mhead'))) { stats.shots.hvend = 1; await shot('hv-end'); }
     if (CH && p.map === 'choffice' && !p.ui && !stats.shots.charter && p.started && p.f.chBudgetBrief) { stats.shots.charter = 1; await shot('charter-office'); }
     if (CH && p.ui && p.ui.type === 'modal' && !stats.shots.alloc && /Budget · next year/.test(await page.textContent('#modal .mhead'))) { stats.shots.alloc = 1; await shot('charter-allocation'); }
     if (CH && p.ui && p.ui.type === 'modal' && !stats.shots.appetite && /^Risk appetite ·/.test(await page.textContent('#modal .mhead'))) { stats.shots.appetite = 1; await shot('charter-appetite'); }
@@ -373,6 +383,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (CR && !savedCheckDp && p.map === 'dispatch' && p.f.dpDrillA && !p.f.dpDrillB) { savedCheckDp = await saveReload(); continue; }
     if (CR && !savedCheckAp && p.map === 'airport' && p.f.apDrillA && !p.f.apDrillB) { savedCheckAp = await saveReload(); continue; }
     if (CR && !savedCheckFn && p.map === 'fnops' && p.f.fnDrillB && !p.f.fnDrillC) { savedCheckFn = await saveReload(); continue; }
+    if (HV && !savedCheckHv && p.map === 'hvtown' && p.f.hvDrillA && !p.f.hvDrillB) { savedCheckHv = await saveReload(); continue; }
+    if (HV && !savedCheckHv2 && p.map === 'hvtown' && p.f.hvDrillC && !p.f.hvDirective) { savedCheckHv2 = await saveReload(); continue; }
     if (CH && !savedCheckCh && p.map === 'choffice' && p.f.chDrillA && !p.f.chDrillB) { savedCheckCh = await saveReload(); continue; }
     if (CH && !savedCheckChSup && p.map === 'choffice' && p.f.chSupDrillA && !p.f.chSupTier) { savedCheckChSup = await saveReload(); continue; }
     if (CH && !savedCheckChPol && p.map === 'choffice' && p.f.chPolRegister && !p.f.chPolConsult) { savedCheckChPol = await saveReload(); continue; }
@@ -388,6 +400,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const fin = await peek();
   const hscroll = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
   const quietInAlerts = Object.keys(stats.alertTechs).filter(t => QT_TECHS.includes(t));
+  if (HV) {
+    // Heaving Line (edition 4), slice 1: the prologue and client 1 (Fennerby) to the week's summary, as recommended.
+    const ser = await page.evaluate(() => JSON.parse(localStorage.getItem('uptime.series') || '{}'));
+    await shot('summary-heaving-line');
+    const hv = fin.extra && fin.extra.hv;
+    const hvRes = { edition: 'heaving-line', mode: MODE, finished: true, seconds: Math.round((Date.now() - t0) / 1000), iterations: iter, errors, requests, saveReloadTuesday: savedCheckHv, saveReloadWednesday: savedCheckHv2,
+      letter: hv && hv.letter && { grade: hv.letter.grade && { score: hv.letter.grade.score, complete: hv.letter.grade.complete, weak: hv.letter.grade.weak, omitted: hv.letter.grade.omitted }, corrected: hv.letter.signed && hv.letter.signed.corrected },
+      plan: hv && hv.plan && hv.plan.sent, ledger: hv && hv.ledger, routes: hv && hv.routes, decisions: hv && hv.decisions && hv.decisions.map(d => d.id + ':' + d.signedBy + '@' + d.at.join(' ')), needs: hv && hv.needs, council: hv && hv.council, appetite: hv && hv.appetite, register: hv && hv.register, audit: hv && hv.audit, dojo: hv && hv.dojo,
+      noHorizontalScroll: hscroll.sw <= hscroll.iw, hscroll, seriesHeavingLine: ser.editions && ser.editions['heaving-line'],
+      final: { day: fin.day, rank: fin.rank, fm: fin.fm, metrics: fin.metrics, objective: fin.objective }, stats };
+    console.log(JSON.stringify(hvRes, null, 1));
+    await browser.close();
+    const used = hv ? hv.ledger.entries.filter(e => e.bucket === 'fennerby').reduce((s, e) => s + e.h, 0) : -1;
+    const hvOk = hv && hv.letter.grade.score === 100 && hv.letter.grade.complete === 100 && !hv.letter.signed.corrected.length && hv.plan.sent && !hv.plan.sent.out.length && hv.plan.sent.hours <= 32 &&
+      Math.abs(used - 8) < 1e-9 && !hv.ledger.approvals.length && hv.ledger.entries.every(e => e.bucket === e.client) && hv.routes.length === 8 && hv.routes.every(r => r.first) && hv.needs.met === 3 && hv.needs.total === 3 &&
+      hv.council.first.every(Boolean) && hv.appetite.approvedBy === 'Fennerby’s town council' && hv.audit.length === 5 && hv.audit.every(a => !a.bad.length) && hv.dojo.every(Boolean) &&
+      hv.decisions.every(d => !/practice|CISO/.test(d.signedBy)) && hv.ledger.requests.filter(r => r.clock).every(r => r.met) &&
+      fin.metrics.hvLetter === 100 && fin.metrics.hvSigned === 100 && fin.metrics.hvHours === 8 && fin.metrics.hvOwned === 100 && fin.f.hvHitch && fin.objective.done && /Next: client 2, the water co-op\./.test(fin.objective.text);
+    process.exit(errors.length || requests.length || !hvOk || !savedCheckHv || !savedCheckHv.restored || !savedCheckHv.exportRoundTrip || !savedCheckHv2 || !savedCheckHv2.restored || !savedCheckHv2.exportRoundTrip || !ser.editions || !ser.editions['heaving-line'] || ser.editions['heaving-line'].client1 !== true || !hvRes.noHorizontalScroll ? 1 : 0);
+  }
   if (CH) {
     const ser = await page.evaluate(() => JSON.parse(localStorage.getItem('uptime.series') || '{}'));
     await shot('summary-charter');

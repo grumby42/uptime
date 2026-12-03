@@ -396,7 +396,7 @@ async function chFinEnd() {
     '<p>Lesson (game): in an incident the CISO establishes the facts on time, contains without destroying evidence, keeps the record of who knew what and when, and puts the facts in front of the deciders. What is not known goes in, stated as not known. Each clock starts where its rule says. Counsel decides any notice, the chair the statement, each owner its service, and the CISO decides none of them.</p>' +
     '<h3>Your scorecard</h3>' + scorecardHtml() +
     (Series.qt().evicted ? '' : '<p class="small">The Quiet Thread is still open: ' + qtCount() + ' notes in the suspicion file, with counsel and Rae Okafor’s team. Who, and why: not yet known.</p>') +
-    '<p class="big">Next edition: coming later (the vCISO edition).</p>';
+    '<p class="big">Next: Heaving Line, the fourth edition (the series menu).</p>';
   while (true) {
     const i = await UI.openModal('The end of Charter', body, [{label: 'Keep exploring the Compact offices', meta: {good: true}}, {label: 'Credits'}, {label: 'Title screen'}], {nav: 'district-end', closable: false, cls: 'summary'});
     if (i === 1) { await UI.openModal('Credits', creditsHtml(), [{label: 'Back'}]); continue; }

@@ -1,0 +1,155 @@
+/* ============================================================
+   UPTIME · editions/heaving-line/data.js
+   Heaving Line (edition 4, the fractional CISO / vCISO): base tables the
+   shared engine needs, the maps (the practice's office, Fennerby's town office
+   and its council chamber), the people met there, Field Manual text and the
+   game notes. Like Charter, it has no wild alerts: no alert mix (THREATS is
+   empty) and no ATT&CK technique. Its loops are the engagement letter, the
+   hours ledger, each client's own evidence store, drills whose evidence is
+   records, the client's own appetite statement, register and governing body.
+   People, Fennerby, its records, accounts, counts, times, hours and prices are
+   invented (game). Real facts are cited in CREDITS.md, section "Heaving Line".
+   Timeline: docs/design/edition4-timeline.md; every line here is checked
+   against it.
+   ============================================================ */
+'use strict';
+
+/* ---------- Palettes ---------- */
+Object.assign(PAL, {
+  hvLedger: ['#1b2233', '#4a3a24', '#a8823f', '#f2e2c0'],
+  hvLedgerOk: ['#1b2233', '#24402f', '#2f6e3e', '#9ff0c8'],
+  hvDesk: ['#1b2233', '#2a3550', '#5a6fa0', '#d7dbe4'],
+  hvDojo: ['#0b2b33', '#1f6f78', '#7cc6c4', '#ffd96a'],
+  hvFile: ['#1b2233', '#5b3a26', '#a8703f', '#ffd96a'],
+  hvCounter: ['#1b2233', '#3a2a4a', '#7a5fa0', '#e0d8f7'],
+  hvTable: ['#1b2233', '#1f4a6e', '#5f9fd6', '#dbeaf7'],
+  hvMinutes: ['#1b2233', '#4a3a6e', '#8a7ac0', '#e0d8f7'],
+  arkwell: ['#1a1a2e', '#3b2418', '#e0b090', '#2a5a3a'],
+  pollard: ['#1a1a2e', '#7a4a20', '#f0c8a0', '#5a3a6e'],
+  tremlett: ['#1a1a2e', '#2a2a2a', '#c98a54', '#3a4a6b'],
+  callard: ['#1a1a2e', '#141414', '#a8703f', '#2a6e6e'],
+  bly: ['#1a1a2e', '#8c8c8c', '#f0c8a0', '#8a2a2a'],
+  brennock: ['#1a1a2e', '#5b3a26', '#e0b090', '#2a2a4a']
+});
+
+/* ---------- Tiles (single UTF-16 units, so map rows keep their lengths) ---------- */
+Object.assign(TILES, {
+  'Ħ': {spr: 'K', pal: 'hvLedger', solid: true},                    // the hours ledger on the practice's wall
+  'ŧ': {spr: 'K', pal: 'hvFile', solid: true},                      // the practice's filing cabinet: one drawer per client
+  '¤': {spr: 'pc', pal: 'hvDojo', solid: true, under: ','},         // the Engagement & Accountability terminals
+  'Ɓ': {spr: 'counter', pal: 'hvDesk', solid: true, under: ','},    // desks in Fennerby's town office
+  'Č': {spr: 'counter', pal: 'hvCounter', solid: true, under: ','}, // the clerk's counter
+  'Ŧ': {spr: 'K', pal: 'hvMinutes', solid: true},                   // the town's records shelves
+  'Ɠ': {spr: 'counter', pal: 'hvTable', solid: true, under: ','},   // the council table
+  '±': {spr: 'K', pal: 'hvMinutes', solid: true}                    // the council chamber's shelves of minutes
+});
+
+/* ---------- Maps: the practice's office, Fennerby's town office, Fennerby's council chamber ---------- */
+// The practice: a rented room in Riverbend. North wall: the hours ledger (west), the filing cabinet (east). South: the
+// terminals (west) and your desk (east). East door: the drive to Fennerby.
+// Fennerby's town office: the administrator's office desk, the finance desk, the IT desk, the records shelves along the
+// north wall; the clerk's counter in the middle; west door to the practice, north door to the council chamber.
+const MAPS = {
+  hvpractice: {
+    name: 'The practice',
+    rows: [
+      "wwwwwwwwwwwwwwww",
+      "w,ĦĦ,,,,,,,,ŧŧ,w",
+      "w,,,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,D",
+      "w,,,,,,,,,,,,,,w",
+      "w,,¤,¤,¤,,,,,Y,w",
+      "w,,,,,,,,,,,,,,w",
+      "wwwwwwwwwwwwwwww"
+    ],
+    doors: {'15,4': {to: 'hvtown', x: 1, y: 4, dir: 'right'}}
+  },
+  hvtown: {
+    name: 'Fennerby town office',
+    rows: [
+      "wwwwwwwwwwDwwwwwwwwwww",
+      "w,ƁƁ,,,ƁƁ,,,,,,ƁƁ,,ŦŦw",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "D,,,,,,,,,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "w,,,,,,,,ČČČČ,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "wwwwwwwwwwwwwwwwwwwwww"
+    ],
+    doors: {'0,4': {to: 'hvpractice', x: 14, y: 4, dir: 'left'}, '10,0': {to: 'hvcouncil', x: 8, y: 7, dir: 'up'}}
+  },
+  hvcouncil: {
+    name: 'Fennerby council chamber',
+    rows: [
+      "wwwwwwwwwwwwwwwwww",
+      "w±±,,,,,,,,,,,,±±w",
+      "w,,,,,,,,,,,,,,,,w",
+      "w,,,ƓƓƓƓƓƓƓƓƓƓ,,,w",
+      "w,,,,,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,w",
+      "wwwwwwwwDwwwwwwwww"
+    ],
+    doors: {'8,8': {to: 'hvtown', x: 10, y: 1, dir: 'down'}}
+  }
+};
+const HV_MAPS = ['hvpractice', 'hvtown', 'hvcouncil'];
+const GROUPS = {};          // no building groups: no baseline-hardening metric
+const ACCOUNTS_TOTAL = 1;   // unused (no MFA metric here)
+
+/* ---------- People (Fennerby's are invented and searched; CREDITS.md, "Heaving Line") ---------- */
+const NPCS = [
+  {id: 'arkwell', name: 'Rowena Arkwell', role: 'town administrator, Fennerby (directs the practice)', map: 'hvtown', x: 3, y: 2, dir: 'down', pal: 'arkwell', cond: G => !(G.f.hvDay107 && !G.f.hvDay108) && !(G.f.hvPurchase && !G.f.hvCouncil)},
+  {id: 'tremlett', name: 'Hugh Tremlett', role: 'finance officer, Fennerby', map: 'hvtown', x: 8, y: 2, dir: 'down', pal: 'tremlett'},
+  {id: 'callard', name: 'Neve Callard', role: 'IT coordinator, Fennerby (the town’s own staff)', map: 'hvtown', x: 16, y: 2, dir: 'down', pal: 'callard'},
+  {id: 'pollard', name: 'Wenna Pollard', role: 'town clerk, Fennerby', map: 'hvtown', x: 13, y: 6, dir: 'down', pal: 'pollard'},
+  // Councillor Bly at the clerk's counter on Wednesday morning (the directive), and in the chamber on Thursday.
+  {id: 'bly', name: 'Morwenna Bly', role: 'councillor, Fennerby', map: 'hvtown', x: 5, y: 5, dir: 'left', pal: 'bly', cond: G => !!G.f.hvDrillC && !G.f.hvDirective},
+  {id: 'blyc', name: 'Morwenna Bly', role: 'councillor, Fennerby', map: 'hvcouncil', x: 5, y: 4, dir: 'down', pal: 'bly', cond: G => !!G.f.hvPurchase && !G.f.hvCouncil},
+  {id: 'brennock', name: 'Hilde Brennock', role: 'mayor, chair of Fennerby’s council', map: 'hvcouncil', x: 8, y: 4, dir: 'down', pal: 'brennock'},
+  {id: 'arkwellc', name: 'Rowena Arkwell', role: 'town administrator, Fennerby (directs the practice)', map: 'hvcouncil', x: 11, y: 4, dir: 'down', pal: 'arkwell', cond: G => !!G.f.hvPurchase && !G.f.hvCouncil}
+];
+
+/* ---------- No ATT&CK technique and no wild alerts (the engine's alert tables stay empty) ---------- */
+const TECH = {};
+const THREATS = {};
+const MAL_WEIGHTS = [];
+const HOSTS = ['FS-01'];
+const ALERTS = {};
+const ALERT_CHAINS = {};
+const BRIEFS = [];
+const QT_CLUES = {};        // no new Quiet Thread clue in this slice; notes found earlier are counted in the series record
+
+/* ---------- Field Manual ---------- */
+const EXTRA_ACTIONS = {
+  hvterms: {name: 'You recommend; the client decides', desc: 'A fractional CISO runs the programme a client directs and advises its deciders. The client keeps the accountability: its governing body decides its appetite and any risk above it, and the owner it names decides the rest and signs. The practice signs no decision for a client.'},
+  hvletter: {name: 'The engagement letter names who directs and who decides', desc: 'Before any work: who directs the practice (and who does in that person’s absence, in writing), the body that decides, the hours bought each week, each response time with the event that starts it, what is out of scope, and confidentiality. A clock should start at an event the timed party does not control.'},
+  hvledger: {name: 'Every hour on one client’s ledger', desc: 'Each client buys a fixed number of hours a week. Every action is logged against the client it was for. Going over needs that client’s owner’s written approval beforehand; another client’s spare hours are not yours to borrow, and the practice’s own time is not where a client’s work goes to hide.'},
+  hvstore: {name: 'One store per client', desc: 'Each client’s records stay in that client’s own store. A question about one client is answered only from that client’s records; nothing moves between clients without both owners’ written consent, and personal records never do.'},
+  hvplan: {name: 'A first-30-days plan within the hours bought', desc: 'Plan the first weeks inside the hours the letter buys: the governing body’s appetite, a register with owners, the questions the owner asked, and nothing the letter puts out of scope. Anything over goes to the owner for written approval first.'},
+  hvappetite: {name: 'The client’s own appetite, approved by its own body', desc: 'Each client’s appetite statement is drafted with its owner and approved by its own governing body. Another organisation’s statement, however close by, is not the client’s.'},
+  hvaccess: {name: 'A former contractor’s access, from the records', desc: 'Read the account lists for what is enabled and the contract’s exit clause for what should have happened by when. A letter saying access was handed back says what the contractor believes; enabled is not the same as used, and unused is not the same as gone.'},
+  hvrestore: {name: 'Is “backups tested monthly” true?', desc: 'Read the policy’s own words and the restore log. A job that succeeds every night proves a copy was made, not that it can be restored; a tick in a report is not a log entry.'},
+  hvdirects: {name: 'Who directs you today?', desc: 'The engagement letter decides who directs the practice, and who does in the director’s absence under a written delegation. A caller’s rank does not; a request from anyone else is logged and passed to the person the letter names.'},
+  hvdirective: {name: 'Recommend in writing; the owner signs', desc: 'Asked to “just approve” a purchase or a decision, the practice writes its recommendation to the owner the letter names, who decides and signs under the client’s own rules.'},
+  hvregister: {name: 'A client’s register: an owner and a date on every line', desc: 'Each line has a named person at the client who decides about it (never the practice, never a departed contractor) and a date when its governing body reviews it.'},
+  hvcouncil: {name: 'The governing body, in its own terms', desc: 'Answer a client’s governing body from the client’s own records, say what is not known, and leave each decision with its decider: the body for its appetite and the risk above it, the owner for the rest.'}
+};
+const FACTS = {
+  hv3144a: {name: 'How a US rule frames a contracted security lead (comparison only)', desc: 'Not Fennerby’s rule: the FTC’s Safeguards Rule binds the financial institutions it covers, not a town. 16 CFR 314.4(a): “Designate a qualified individual responsible for overseeing and implementing your information security program and enforcing your information security program (for purposes of this part, "Qualified Individual").” “The Qualified Individual may be employed by you, an affiliate, or a service provider.” “To the extent the requirement in this paragraph (a) is met using a service provider or an affiliate, you shall: (1) Retain responsibility for compliance with this part; (2) Designate a senior member of your personnel responsible for direction and oversight of the Qualified Individual; and (3) Require the service provider or affiliate to maintain an information security program that protects you in accordance with the requirements of this part.”', src: '16 CFR 314.4(a), Legal Information Institute (Cornell Law School), and the Code of Federal Regulations, 2022 edition, title 16, volume 1 (govinfo)'},
+  hvgvrr: {name: 'Roles and authorities in CSF 2.0 Govern', desc: 'GV.RR-02: “Roles, responsibilities, and authorities related to cybersecurity risk management are established, communicated, understood, and enforced”, with NIST’s example “Document who is responsible and accountable for cybersecurity risk management activities and how those teams and individuals are to be consulted and informed”. The subcategory as the CSF 2.0 Core words it (NIST CSWP 29), the example from the Implementation Examples.', src: 'NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0 (26 February 2024), and NIST, CSF 2.0 Implementation Examples (26 February 2024)'},
+  hvnice: {name: 'A fractional CISO in the NICE Framework', desc: '“vCISO” and “fractional CISO” are job titles, not NICE work roles. NIST: “A single job may be responsible for one or more Work Role or for only a portion of a role.” The closest work is Executive Cybersecurity Leadership (OG-WRL-007), done for several organisations; its tasks include T1060, “Advise senior management on organizational cybersecurity efforts”, and T1779, “Coordinate strategic planning efforts with internal and external partners”.', src: 'NIST NICE Framework Resource Center, “Occupations, Jobs, and Work Roles”; CISA NICCS, Executive Cybersecurity Leadership work role page (it shows NICE Framework version 2.0.0) and task page T1060'}
+};
+const GAME_NOTES = [
+  'Heaving Line keeps the series’ day count from Charter (Day 1 was Crossroads’ first Monday), so it starts on Day 106, a Monday, and every recalled Charter day keeps its number. (game)',
+  'The Compact Board’s minute of Day 102, the end of the CISO’s employment, the retainer from Day 155 and Edda’s acting role are invented. The retainer’s terms are not decided in this slice. (game)',
+  'Fennerby, its council, its people (Rowena Arkwell, Wenna Pollard, Hugh Tremlett, Neve Callard, Councillor Morwenna Bly, Mayor Hilde Brennock), Thackmoor IT, every account, server, record, time, count, price, hour and limit are invented. Fennerby is not a member of the Compact. (game)',
+  'The practice, its hours (8 a week bought by Fennerby, 40 a week in the practice), the ledger, the response times, the letter’s rows and wordings, the grading and the letter score are invented. No fee or pay figure is shown. (game)',
+  'Fennerby’s appetite statement, its tolerances, its register and its lines are invented, written in game words. (game)',
+  'The Lighterman’s Hitch Badge’s effects (every request that reaches the practice arrives logged against its client, with its clause’s trigger time beside it; Focus +4) are invented. (game)',
+  'The FTC rule on the comparison card binds the financial institutions it covers, not a town. Heaving Line never says what any law requires of Fennerby. (game)'
+];
