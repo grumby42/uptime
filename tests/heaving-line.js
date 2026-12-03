@@ -240,6 +240,8 @@ async function session(ctx, seed) {
       out.reqPhone = hvRequest({id: 'R2', client: 'fennerby', from: 'Rowena Arkwell', clause: 'T2', inWriting: false, at: [106, '15:10']});
       G.hv.delegation = {client: 'fennerby', day: 108, to: 'Wenna Pollard', by: 'Rowena Arkwell', at: [107, '17:10']};
       out.reqBly = hvRequest({id: 'R3', client: 'fennerby', from: 'Morwenna Bly', at: [108, '08:40']});
+      out.reqBlyT2 = hvRequest({id: 'R5', client: 'fennerby', from: 'Morwenna Bly', clause: 'T2', inWriting: true, at: [108, '08:40']});
+      out.weeks = [hvWeek(105) !== hvWeek(106), hvWeek(106) === hvWeek(112), hvWeek(112) !== hvWeek(113)];
       out.ans1 = hvAnswer('R1', [108, '15:10']).met; out.ans1late = (hvRequest({id: 'R4', client: 'fennerby', from: 'Rowena Arkwell', clause: 'T2', inWriting: true, at: [106, '15:10']}), hvAnswer('R4', [108, '15:11']).met);
       // ---- The letter, graded as sent ----
       const P = over => Object.assign(Object.fromEntries(HV_LETTER_ROWS.map(r => [r.id, r.req ? hvLetterGood(r) : 0])), over || {});
@@ -252,7 +254,8 @@ async function session(ctx, seed) {
       out.weakOpt = hvLetterGrade(P({E: weakOf('E')}));
       out.weakReq = hvLetterGrade(P({B: weakOf('B'), R: goodOf('R'), E: goodOf('E')}));
       out.empty = hvLetterGrade(Object.fromEntries(HV_LETTER_ROWS.map(r => [r.id, 0])));
-      out.signed = hvLetterSigned(P({B: weakOf('B'), T2: 0, R: goodOf('R'), E: weakOf('E')}));
+      out.signedB = goodOf('B'); out.signed = hvLetterSigned(P({B: weakOf('B'), T2: 0, R: goodOf('R'), E: weakOf('E')}));
+      out.letterRows = HV_LETTER_ROWS.map(x => ({id: x.id, req: !!x.req, good: hvLetterGood(x), labels: x.variants.map(v => v.label)}));
       out.rowsReq = HV_LETTER_ROWS.filter(r => r.req).map(r => r.id).join();
       out.oneSound = HV_LETTER_ROWS.every(r => r.variants.filter(v => v.good).length === 1 && r.variants.every(v => v.good ? v.grade === 'sound' : ['misplaced', 'vague', 'overreaching'].includes(v.grade)));
       // ---- The evidence store's wall ----
@@ -273,6 +276,8 @@ async function session(ctx, seed) {
       out.auditPractice = hvAuditNow().filter(x => /decided or signed by the practice/.test(x)).length;
       G.hv.decisions = []; hvDecide({id: 'y', client: 'fennerby', what: 'test', decider: 'Rowena Arkwell', signedBy: 'Morwenna Bly', at: [106, '15:00']});
       out.auditBlySigns = hvAuditNow().filter(x => /not one of Fennerby’s deciders/.test(x)).length;
+      G.hv.decisions = []; G.f.hvSummary = false; hvDecide({id: 'z', client: 'fennerby', what: 'test', decider: 'Fennerby’s town council', signedBy: 'Hilde Brennock', at: [109, '18:40']});
+      out.auditFuture = hvAuditNow().filter(x => /decision z: recorded at Day 109 18:40, after now/.test(x)).length; G.f.hvSummary = true;
       G.hv.decisions = []; G.hv.appetite = {approvedBy: 'the Compact Board'};
       out.auditCompact = hvAuditNow().filter(x => /appetite: approved by the Compact Board/.test(x)).length;
       G.hv.appetite = null; G.f.hvRegister = true; G.hv.register = {owners: {F1: 'Thackmoor IT', F2: 'Rowena Arkwell', F3: 'Hugh Tremlett', F4: 'Wenna Pollard', F5: 'Rowena Arkwell'}, review: {F1: 137, F2: 137, F3: 137, F4: 137, F5: 137}};
@@ -292,6 +297,8 @@ async function session(ctx, seed) {
       out.timing = bad; out.monotonic = nows.every((m, i) => !i || m >= nows[i - 1]);
       G.hv.said.push({who: 'Wenna Pollard', at: [109, '09:00'], knows: ['approved']});
       out.auditEarly = hvAuditNow().filter(x => /line before its time: Wenna Pollard knew approved/.test(x)).length;
+      G.hv.said = [{who: 'Wenna Pollard', at: [109, '18:30'], knows: ['approved']}, {who: 'Wenna Pollard', at: [107, '12:00'], knows: ['delegation']}, {who: 'Wenna Pollard', at: [109, '18:40'], knows: ['approved']}, {who: 'Wenna Pollard', at: [107, '17:10'], knows: ['delegation']}];
+      out.auditEdges = hvAuditNow().filter(x => /line before its time/.test(x));
       // Another edition's save code is refused here.
       out.refuse = (() => { try { sameEdition(decodeSave(arguments[0] || '')); return 'loaded'; } catch (e) { return e.message; } })();
       return out;
@@ -303,19 +310,19 @@ async function session(ctx, seed) {
     check('ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s hours, a week over without approval, and an approval by someone who does not direct the practice (re-created)',
       !r.audit0.length && r.auditBorrow === 1 && r.auditOver === 1 && r.auditBly === 1, r);
     check('ledger: the practice’s own week is limited too (40 h; each client’s bought hours, and any approved over them, committed: Fennerby 8 + 1, the test client 4; admin counted); 40 more hours of admin refused', r.pw.cap === 40 && r.pw.bought === 13 && r.pw.admin === 2 && r.pw.free === 25 && !r.pracOver.ok, r.pw);
-    check('response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); a request not in writing, or from a councillor, starts no clock and is passed to whoever directs the practice that day (Wenna on Wednesday); met on time, late a minute after',
-      r.dueT2.join() === '108,15:10' && r.dueT2Fri.join() === '114,16:00' && r.dueT1.join() === '108,01:30' && r.req1.clock && r.req1.due.join() === '108,15:10' && !r.reqPhone.clock && !r.reqBly.clock && r.reqBly.passedTo === 'Wenna Pollard' && r.ans1 === true && r.ans1late === false, r);
+    check('response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); a request not in writing, or from a councillor, starts no clock and is passed to whoever directs the practice that day (Wenna on Wednesday), even a councillor’s written request; weeks run Monday (Day 106) to Sunday (Day 112); met on time, late a minute after',
+      r.dueT2.join() === '108,15:10' && r.dueT2Fri.join() === '114,16:00' && r.dueT1.join() === '108,01:30' && r.req1.clock && r.req1.due.join() === '108,15:10' && !r.reqPhone.clock && !r.reqBly.clock && r.reqBly.passedTo === 'Wenna Pollard' && !r.reqBlyT2.clock && r.reqBlyT2.passedTo === 'Wenna Pollard' && r.weeks.every(Boolean) && r.ans1 === true && r.ans1late === false, r);
     check('letter grading as sent: the required rows are D, B, H, T1, T2, X and C, each row one sound wording and weak ones in the three classes; the dull letter scores 100 and so does it padded; one required row left out scores 71 with or without both optional rows sound (optional credit never cancels a penalty); a weak optional line 93; a weak required line 79 even with both optional rows sound; the empty letter 0',
       r.rowsReq === 'D,B,H,T1,T2,X,C' && r.oneSound && r.dull.score === 100 && r.dull.complete === 100 && r.padded.score === 100 && r.omit.score === 71 && r.omitPad.score === 71 && r.omitPad.complete === 86 && r.weakOpt.score === 93 && r.weakOpt.complete === 100 && r.weakReq.score === 79 && r.weakReq.complete === 86 && r.empty.score === 0 && r.empty.complete === 0, { d: r.dull.score, p: r.padded.score, o: r.omit.score, op: r.omitPad.score, wo: r.weakOpt.score, wr: r.weakReq.score });
     check('the letter as the town signs it: every required row in its sound wording (B and T2 put right at signing), the sound optional row kept, the weak optional row struck, signed by Rowena at Day 106 15:00',
-      r.signed.corrected.join() === 'B,T2' && r.signed.struck.join() === 'E' && r.signed.rows.length === 8 && r.signed.by === 'Rowena Arkwell' && r.signed.at.join() === '106,15:00', r.signed);
+      r.signed.corrected.join() === 'B,T2' && r.signed.struck.join() === 'E' && r.signed.rows.length === 8 && r.signed.rows.every(x => { const row = r.letterRows.find(y => y.id === x.id); return row.labels.indexOf(x.text) === row.good - 1 && (row.req || x.id === 'R'); }) && r.signed.by === 'Rowena Arkwell' && r.signed.at.join() === '106,15:00', r.signed);
     check('the evidence store’s wall: every drill builds from Fennerby’s store; a drill naming a record from another client’s store is refused; a drill built for the wrong client is refused; a record dated after the drill is refused',
       r.build === true && /wall: record ACC is not in coop’s store/.test(r.wall) && /wall: drill access is fennerby’s, not coop’s/.test(r.wrongClient) && /dated after the drill/.test(r.late), r);
     check('drills: three, each right verdict with `needs` on two sources, each a key query on a record in Fennerby’s store, and at least one trap each', r.needs.length === 3 && r.needs.every(x => x.n === 2 && x.keys && x.traps >= 1), r.needs);
-    check('decisions: the invariant catches a decision decided or signed by the practice, one signed by a councillor, the appetite approved by the Compact Board, a register line owned by the departed contractor or by Neve (who makes the changes), and is clean when each line has its owner (all re-created)',
-      r.auditPractice === 1 && r.auditBlySigns === 1 && r.auditCompact === 1 && r.auditOwner === 1 && r.auditNeve === 1 && !r.auditClean.length, r);
-    check('outcome timing: at every step of the objective chain the narrative clock only moves forward, and no person’s line knows an outcome before its time; a line re-created early (Wenna knowing the council’s approval on Thursday at 09:00) is caught',
-      r.monotonic && !r.timing.length && r.auditEarly === 1, r.timing);
+    check('decisions: the invariant catches a decision decided or signed by the practice, one recorded before its time, one signed by a councillor, the appetite approved by the Compact Board, a register line owned by the departed contractor or by Neve (who makes the changes), and is clean when each line has its owner (all re-created)',
+      r.auditPractice === 1 && r.auditFuture === 1 && r.auditBlySigns === 1 && r.auditCompact === 1 && r.auditOwner === 1 && r.auditNeve === 1 && !r.auditClean.length, r);
+    check('outcome timing: at every step of the objective chain the narrative clock only moves forward, and no person’s line knows an outcome before its time; a line re-created early (Wenna knowing the council’s approval on Thursday at 09:00) is caught, and so is one a minute-range early at the edges (the council’s approval at 18:30, Rowena’s delegation at noon on Tuesday), not one at the outcome’s own time',
+      r.monotonic && !r.timing.length && r.auditEarly === 1 && r.auditEdges.length === 2 && /knew approved at Day 109 18:30/.test(r.auditEdges.join()) && /knew delegation at Day 107 12:00/.test(r.auditEdges.join()), {timing: r.timing, edges: r.auditEdges});
   }
   {
     const crCode = CR_SAVE;

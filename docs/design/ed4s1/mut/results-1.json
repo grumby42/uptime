@@ -1,0 +1,98 @@
+[
+ [
+  "hours: no refusal before signature",
+  2,
+  [
+   "ledger: before the letter’s signature a client’s work is refused (the practice’s own time); the prac",
+   "ledger: 8 hours log, the ninth half-hour is refused (over); written approval only from the person wh"
+  ]
+ ],
+ [
+  "hours: practice week not capped",
+  1,
+  [
+   "ledger: the practice’s own week is limited too (40 h; each client’s bought hours, and any approved o"
+  ]
+ ],
+ [
+  "approval: verbal approval accepted",
+  2,
+  [
+   "ledger: 8 hours log, the ninth half-hour is refused (over); written approval only from the person wh",
+   "ledger: the practice’s own week is limited too (40 h; each client’s bought hours, and any approved o"
+  ]
+ ],
+ [
+  "clauses: T1 window 4h",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 "
+  ]
+ ],
+ [
+  "clauses: anyone starts a clock",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 "
+  ]
+ ],
+ [
+  "wall: record outside store accepted",
+  1,
+  [
+   "the evidence store’s wall: every drill builds from Fennerby’s store; a drill naming a record from an"
+  ]
+ ],
+ [
+  "letter: weak lines cost nothing",
+  2,
+  [
+   "letter grading as sent: the required rows are D, B, H, T1, T2, X and C, each row one sound wording a",
+   "played: the draft as sent graded (score 0: three sound required lines, four weak lines, one required"
+  ]
+ ],
+ [
+  "letter: weak optional rows kept",
+  2,
+  [
+   "the letter as the town signs it: every required row in its sound wording (B and T2 put right at sign",
+   "played: the draft as sent graded (score 0: three sound required lines, four weak lines, one required"
+  ]
+ ],
+ [
+  "invariant: over-hours not checked",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s ho"
+  ]
+ ],
+ [
+  "invariant: decision timing not checked",
+  1,
+  [
+   "decisions: the invariant catches a decision decided or signed by the practice, one recorded before i"
+  ]
+ ],
+ [
+  "invariant: lines' timing not checked",
+  1,
+  [
+   "outcome timing: at every step of the objective chain the narrative clock only moves forward, and no "
+  ]
+ ],
+ [
+  "plan: over budget accepted",
+  1,
+  [
+   "CRASH ED: Error: follow: condition never met\n    at Object.follow (/tmp/claude-0/-home-claude/421336"
+  ]
+ ],
+ [
+  "council: practice signs the appetite",
+  2,
+  [
+   "played: one decider per decision, a Fennerby person or its council each time, never the practice; th",
+   "recommended run: the series record (started, client 1), the objective done (“Next: client 2, the wat"
+  ]
+ ]
+]
