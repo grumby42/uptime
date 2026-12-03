@@ -33,7 +33,7 @@ const fs = require('fs');
 const path = require('path');
 const FILE = process.env.UPTIME_FILE || 'file://' + path.resolve(__dirname, '../editions/' + (process.env.UPTIME_EDITION || 'town-hall') + '/index.html');
 const CH = /charter/.test(FILE);
-const HV = /heaving-line/.test(FILE);
+const HV = /lighterage/.test(FILE);
 const CR = /crossroads/.test(FILE), TRACK = process.env.TRACK === 'dfir' ? 'dfir' : 'manager';
 const MODE = process.argv[2] || 'desktop';
 const GAMER = process.env.GAMER === '1';
@@ -401,14 +401,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const hscroll = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
   const quietInAlerts = Object.keys(stats.alertTechs).filter(t => QT_TECHS.includes(t));
   if (HV) {
-    // Heaving Line (edition 4), slice 1: the prologue and client 1 (Fennerby) to the week's summary, as recommended.
+    // Lighterage (edition 4), slice 1: the prologue and client 1 (Fennerby) to the week's summary, as recommended.
     const ser = await page.evaluate(() => JSON.parse(localStorage.getItem('uptime.series') || '{}'));
-    await shot('summary-heaving-line');
+    await shot('summary-lighterage');
     const hv = fin.extra && fin.extra.hv;
-    const hvRes = { edition: 'heaving-line', mode: MODE, finished: true, seconds: Math.round((Date.now() - t0) / 1000), iterations: iter, errors, requests, saveReloadTuesday: savedCheckHv, saveReloadWednesday: savedCheckHv2,
+    const hvRes = { edition: 'lighterage', mode: MODE, finished: true, seconds: Math.round((Date.now() - t0) / 1000), iterations: iter, errors, requests, saveReloadTuesday: savedCheckHv, saveReloadWednesday: savedCheckHv2,
       letter: hv && hv.letter && { grade: hv.letter.grade && { score: hv.letter.grade.score, complete: hv.letter.grade.complete, weak: hv.letter.grade.weak, omitted: hv.letter.grade.omitted }, corrected: hv.letter.signed && hv.letter.signed.corrected },
       plan: hv && hv.plan && hv.plan.sent, ledger: hv && hv.ledger, routes: hv && hv.routes, decisions: hv && hv.decisions && hv.decisions.map(d => d.id + ':' + d.signedBy + '@' + d.at.join(' ')), needs: hv && hv.needs, council: hv && hv.council, appetite: hv && hv.appetite, register: hv && hv.register, audit: hv && hv.audit, dojo: hv && hv.dojo,
-      noHorizontalScroll: hscroll.sw <= hscroll.iw, hscroll, seriesHeavingLine: ser.editions && ser.editions['heaving-line'],
+      noHorizontalScroll: hscroll.sw <= hscroll.iw, hscroll, seriesLighterage: ser.editions && ser.editions['lighterage'],
       final: { day: fin.day, rank: fin.rank, fm: fin.fm, metrics: fin.metrics, objective: fin.objective }, stats };
     console.log(JSON.stringify(hvRes, null, 1));
     await browser.close();
@@ -418,7 +418,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       hv.council.first.every(Boolean) && hv.appetite.approvedBy === 'Fennerby’s town council' && hv.audit.length === 5 && hv.audit.every(a => !a.bad.length) && hv.dojo.every(Boolean) &&
       hv.decisions.every(d => !/practice|CISO/.test(d.signedBy)) && hv.ledger.requests.filter(r => r.clock).every(r => r.met) &&
       fin.metrics.hvLetter === 100 && fin.metrics.hvSigned === 100 && fin.metrics.hvHours === 8 && fin.metrics.hvOwned === 100 && fin.f.hvHitch && fin.objective.done && /Next: client 2, the water co-op\./.test(fin.objective.text);
-    process.exit(errors.length || requests.length || !hvOk || !savedCheckHv || !savedCheckHv.restored || !savedCheckHv.exportRoundTrip || !savedCheckHv2 || !savedCheckHv2.restored || !savedCheckHv2.exportRoundTrip || !ser.editions || !ser.editions['heaving-line'] || ser.editions['heaving-line'].client1 !== true || !hvRes.noHorizontalScroll ? 1 : 0);
+    process.exit(errors.length || requests.length || !hvOk || !savedCheckHv || !savedCheckHv.restored || !savedCheckHv.exportRoundTrip || !savedCheckHv2 || !savedCheckHv2.restored || !savedCheckHv2.exportRoundTrip || !ser.editions || !ser.editions['lighterage'] || ser.editions['lighterage'].client1 !== true || !hvRes.noHorizontalScroll ? 1 : 0);
   }
   if (CH) {
     const ser = await page.evaluate(() => JSON.parse(localStorage.getItem('uptime.series') || '{}'));

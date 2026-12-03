@@ -1,5 +1,5 @@
 import json
-L='editions/heaving-line/ledger.js'; S='editions/heaving-line/story.js'; T='editions/heaving-line/town-story.js'
+L='editions/lighterage/ledger.js'; S='editions/lighterage/story.js'; T='editions/lighterage/town-story.js'
 m=[
  ["hours: borrowing allowed (bucket check off)",L,"  if (bucket !== act.client) return {ok: false, reason: act.client","  if (false) return {ok: false, reason: act.client"],
  ["hours: no refusal before signature",L,"if (hvMin(act.at) < hvMin(c.effective)) return","if (false) return"],
@@ -39,7 +39,7 @@ m=[
  ["plan: out-of-scope items approved",S,"!!(sel[it.id] && !it.out) || !!it.need","!!sel[it.id] || !!it.need"],
  ["council: resolution recorded as the Board",T,"h.appetite.approvedBy = 'Fennerby’s town council';","h.appetite.approvedBy = 'The Compact Board';"],
  ["council: practice signs the appetite",T,"decider: 'Fennerby’s town council', signedBy: 'Hilde Brennock', at: [109, '18:40']","decider: 'Fennerby’s town council', signedBy: 'the practice', at: [109, '18:40']"],
- ["summary: series not marked",T,"Series.markEdition('heaving-line', {client1: true});",""],
+ ["summary: series not marked",T,"Series.markEdition('lighterage', {client1: true});",""],
 ]
 json.dump(m,open('muts.json','w',encoding='utf-8'),indent=1,ensure_ascii=False)
 for n,f,a,b in m:

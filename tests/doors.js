@@ -5,11 +5,11 @@
 //  - arrival: facing the exit direction, one step past a door in the destination that leads back.
 //  - round trip: that door's own exit direction is the opposite one and it lands on the tile you stepped from.
 //  - every exit tile (E) is a real door, and nobody stands on an arrival tile.
-// Usage: node doors.js   (UPTIME_FILE=file:///... to test another build; UPTIME_EDITION=crossroads for edition 2, =charter for edition 3, =heaving-line for edition 4)
+// Usage: node doors.js   (UPTIME_FILE=file:///... to test another build; UPTIME_EDITION=crossroads for edition 2, =charter for edition 3, =lighterage for edition 4)
 const { chromium } = require('playwright');
 const path = require('path');
 const FILE = process.env.UPTIME_FILE || 'file://' + path.resolve(__dirname, '../editions/' + (process.env.UPTIME_EDITION || 'town-hall') + '/index.html');
-const CR = /crossroads/.test(FILE), CH = /charter/.test(FILE), HV = /heaving-line/.test(FILE);
+const CR = /crossroads/.test(FILE), CH = /charter/.test(FILE), HV = /lighterage/.test(FILE);
 (async () => {
   const b = await chromium.launch(); const page = await (await b.newContext()).newPage(); const errs = [];
   page.on('pageerror', e => errs.push(e.message)); page.on('console', m => m.type() === 'error' && errs.push(m.text()));
@@ -50,7 +50,7 @@ const CR = /crossroads/.test(FILE), CH = /charter/.test(FILE), HV = /heaving-lin
   // An old save standing on hub 1,10 (a wall since the door-orientation fix) loads onto the nearest floor tile.
   const mig = await page.evaluate(([CR, CH, HV]) => {
     const keep = G;
-    if (HV) {  // Heaving Line: an old save standing on the practice's hours ledger (2,1) loads onto the nearest floor tile.
+    if (HV) {  // Lighterage: an old save standing on the practice's hours ledger (2,1) loads onto the nearest floor tile.
       G = Object.assign(newState(7), {map: 'hvpractice', x: 2, y: 1});
       const was = tileDef('hvpractice', 2, 1).solid;
       G = decodeSave(encodeSave(G)); fixupState();
@@ -111,10 +111,10 @@ const CR = /crossroads/.test(FILE), CH = /charter/.test(FILE), HV = /heaving-lin
   }) : null;
   await b.close();
   const results = [
-    { name: HV ? 'Heaving Line: an old save on the practice’s hours ledger (2,1) loads onto the nearest walkable floor tile' : CH ? 'Charter: an old save on the risk register (3,1) loads onto the nearest walkable floor tile' : CR ? 'old save on a wall tile (library 1,1) loads onto the nearest walkable floor tile' : 'old save on a now-wall tile (hub 1,10) loads onto the nearest walkable floor tile', ok: mig.was && !mig.solid && !mig.door && !mig.blocked && Math.abs(mig.x - mig.ox) + Math.abs(mig.y - mig.oy) <= 2, info: mig },
+    { name: HV ? 'Lighterage: an old save on the practice’s hours ledger (2,1) loads onto the nearest walkable floor tile' : CH ? 'Charter: an old save on the risk register (3,1) loads onto the nearest walkable floor tile' : CR ? 'old save on a wall tile (library 1,1) loads onto the nearest walkable floor tile' : 'old save on a now-wall tile (hub 1,10) loads onto the nearest walkable floor tile', ok: mig.was && !mig.solid && !mig.door && !mig.blocked && Math.abs(mig.x - mig.ox) + Math.abs(mig.y - mig.oy) <= 2, info: mig },
     { name: 'every door pair: exit wall matches the arrival side, facing away from the door', ok: r.bad.length === 0, info: r.bad },
     { name: 'every exit tile is a working door', ok: r.orphans.length === 0, info: r.orphans },
-    HV ? { name: 'checked all Heaving Line doors (the practice, Fennerby’s town office and its council chamber: 4 one-way links, each with its matching door back)', ok: r.pairs.length === 4 && ['hvpractice', 'hvtown', 'hvcouncil'].every(m => r.pairs.some(x => x.startsWith(m + ' '))), info: r.pairs }
+    HV ? { name: 'checked all Lighterage doors (the practice, Fennerby’s town office and its council chamber: 4 one-way links, each with its matching door back)', ok: r.pairs.length === 4 && ['hvpractice', 'hvtown', 'hvcouncil'].every(m => r.pairs.some(x => x.startsWith(m + ' '))), info: r.pairs }
     : CH ? { name: 'checked all Charter doors (the Compact offices and the Compact Board room: 2 one-way links, each with its matching door back)', ok: r.pairs.length === 2 && ['choffice', 'chboard'].every(m => r.pairs.some(x => x.startsWith(m + ' '))), info: r.pairs }
     : CR ? { name: 'checked all Crossroads doors (war room, square, Library, Library Board, School District, School Board, Clinic, Clinic Board, Dispatch, Dispatch Board, Airport, Airport Board, the Compact operations room, the Compact Board: 26 one-way links)', ok: r.pairs.length === 26 && ['cwar', 'csquare', 'library', 'lboard', 'school', 'sboard', 'clinic', 'cnboard', 'dispatch', 'dpboard', 'airport', 'apboard', 'fnops', 'fnboard'].every(m => r.pairs.some(x => x.startsWith(m + ' '))), info: r.pairs }
        : { name: 'checked all doors (at least 38 one-way links, Water Plant and Council Chambers included)', ok: r.pairs.length >= 38 && r.pairs.some(x => /^water /.test(x)) && r.pairs.some(x => /^ptboard /.test(x)) && r.pairs.some(x => /^water 14,15 -> council /.test(x)) && r.pairs.some(x => /^council /.test(x)) && r.pairs.some(x => /^ccboard /.test(x)), info: r.pairs.length },

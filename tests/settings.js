@@ -530,19 +530,19 @@ const FAKE_AUDIO = () => {
     await b.close();
   }
 
-  // ---- Heaving Line (edition 4) shares the settings too: one key, the palette swap, the tick on the ledger once the letter is signed ----
+  // ---- Lighterage (edition 4) shares the settings too: one key, the palette swap, the tick on the ledger once the letter is signed ----
   {
     const b = await chromium.launch(); const c = await b.newContext(); const p = await c.newPage(); const errs = [];
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
     p.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) errs.push('request ' + r.url()); });
     await p.goto(FILE); await p.waitForFunction(() => window.__UPTIME && window.__UPTIME.peek().ui);
     await p.evaluate(() => Settings.set({ palette: 'contrast', textSize: 'large' }));
-    await p.goto('file://' + require('path').resolve(__dirname, '../editions/heaving-line/index.html')); await p.waitForFunction(() => window.__UPTIME && window.__UPTIME.peek().ui);
+    await p.goto('file://' + require('path').resolve(__dirname, '../editions/lighterage/index.html')); await p.waitForFunction(() => window.__UPTIME && window.__UPTIME.peek().ui);
     const r = await p.evaluate(() => ({ pal: Settings.v.palette, text: Settings.v.textSize, swapped: JSON.stringify(Settings.palColours('hvLedgerOk')) !== JSON.stringify(PAL.hvLedgerOk),
       tick: stateBadge('hvLedgerOk') === 'ok', plain: ['hvLedger', 'hvDesk', 'hvDojo', 'hvFile', 'hvCounter', 'hvTable', 'hvMinutes'].every(k => !stateBadge(k)), key: EDITION.saveKey }));
-    check('Heaving Line reads the shared settings (palette, text size), swaps its own palettes, and ticks the ledger once the letter is signed (not colour alone)', r.pal === 'contrast' && r.text === 'large' && r.swapped && r.tick && r.plain && r.key === 'uptime.heaving-line.save', r);
+    check('Lighterage reads the shared settings (palette, text size), swaps its own palettes, and ticks the ledger once the letter is signed (not colour alone)', r.pal === 'contrast' && r.text === 'large' && r.swapped && r.tick && r.plain && r.key === 'uptime.lighterage.save', r);
     await p.evaluate(() => Settings.set({ palette: 'classic', textSize: 'normal' }));
-    check('Heaving Line settings run: no console errors or requests', !errs.length, errs);
+    check('Lighterage settings run: no console errors or requests', !errs.length, errs);
     await b.close();
   }
 

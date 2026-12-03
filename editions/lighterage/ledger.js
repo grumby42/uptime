@@ -1,6 +1,6 @@
 /* ============================================================
-   UPTIME · editions/heaving-line/ledger.js
-   Heaving Line's primitives (game models):
+   UPTIME · editions/lighterage/ledger.js
+   Lighterage's primitives (game models):
    - the hours ledger (SPEC_ed4 primitive 1): each client buys a fixed number of
      hours a week (Monday to Sunday); every action is logged against the one
      client it was for; going over a client's hours needs that client's owner's

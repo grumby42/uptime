@@ -1,6 +1,6 @@
 /* ============================================================
-   UPTIME · editions/heaving-line/prologue-data.js
-   Heaving Line's prologue (Day 106, Monday): the practice's terms (four
+   UPTIME · editions/lighterage/prologue-data.js
+   Lighterage's prologue (Day 106, Monday): the practice's terms (four
    questions, dojo-style, mirroring Charter's remit: you recommend and the
    client decides), the engagement letter's rows (each with one sound wording
    and weak ones), the 16 CFR 314.4(a) comparison card (a comparison only: it

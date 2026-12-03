@@ -167,7 +167,7 @@ const CH_EXTRA = [
   // the Board report only (CH_REP_ONLY below), where it was found; reported in every Charter district.
   ['G:as', /\bas\b/i],
 ];
-// Heaving Line-only groups (edition 4, slice 1, 3 Dec 2026): the practice's words. Measured and enforced inside Heaving Line
+// Lighterage-only groups (edition 4, slice 1, 3 Dec 2026): the practice's words. Measured and enforced inside Lighterage
 // only, so the Town Hall, Crossroads and Charter tables (and --report) are unchanged.
 const HV_EXTRA = [
   ['G:hours', /\b(hours?|week|weeks|weekly|ledger|bill|billed|invoice|invoiced)\b/i],
@@ -241,9 +241,9 @@ const files = fs.readdirSync(root + '/editions/town-hall').filter(f => f.endsWit
   .concat(fs.readdirSync(root + '/engine').filter(f => f.endsWith('.js')).map(f => 'engine/' + f));
 const crFiles = fs.existsSync(root + '/editions/crossroads') ? fs.readdirSync(root + '/editions/crossroads').filter(f => f.endsWith('.js')).map(f => 'editions/crossroads/' + f) : [];
 const chFiles = fs.existsSync(root + '/editions/charter') ? fs.readdirSync(root + '/editions/charter').filter(f => f.endsWith('.js')).map(f => 'editions/charter/' + f) : [];
-const hvFiles = fs.existsSync(root + '/editions/heaving-line') ? fs.readdirSync(root + '/editions/heaving-line').filter(f => f.endsWith('.js')).map(f => 'editions/heaving-line/' + f) : [];
+const hvFiles = fs.existsSync(root + '/editions/lighterage') ? fs.readdirSync(root + '/editions/lighterage').filter(f => f.endsWith('.js')).map(f => 'editions/lighterage/' + f) : [];
 const DISTRICTS = ['frontdesk', 'mailroom', 'clerks', 'market', 'records', 'basement', 'server', 'water', 'council'];
-const district = f => { const b = path.basename(f); if (f.startsWith('editions/heaving-line/')) return /^town-/.test(b) ? 'hv-town' : 'hv-prologue'; if (f.startsWith('editions/charter/')) return /^budget-/.test(b) ? 'ch-budget' : /^suppliers-/.test(b) ? 'ch-suppliers' : /^policy-/.test(b) ? 'ch-policy' : /^report-/.test(b) ? 'ch-report' : /^finale-/.test(b) ? 'ch-finale' : 'ch-prologue'; if (f.startsWith('editions/crossroads/')) return /^library-/.test(b) ? 'cr-library' : /^school-/.test(b) ? 'cr-school' : /^clinic-/.test(b) ? 'cr-clinic' : /^dispatch-/.test(b) ? 'cr-dispatch' : /^airport-/.test(b) ? 'cr-airport' : /^finale-/.test(b) ? 'cr-finale' : 'cr-prologue'; if (/^(data|story|quiet)\.js$/.test(b) || f.startsWith('engine')) return 'frontdesk'; return b.split('-')[0]; };
+const district = f => { const b = path.basename(f); if (f.startsWith('editions/lighterage/')) return /^town-/.test(b) ? 'hv-town' : 'hv-prologue'; if (f.startsWith('editions/charter/')) return /^budget-/.test(b) ? 'ch-budget' : /^suppliers-/.test(b) ? 'ch-suppliers' : /^policy-/.test(b) ? 'ch-policy' : /^report-/.test(b) ? 'ch-report' : /^finale-/.test(b) ? 'ch-finale' : 'ch-prologue'; if (f.startsWith('editions/crossroads/')) return /^library-/.test(b) ? 'cr-library' : /^school-/.test(b) ? 'cr-school' : /^clinic-/.test(b) ? 'cr-clinic' : /^dispatch-/.test(b) ? 'cr-dispatch' : /^airport-/.test(b) ? 'cr-airport' : /^finale-/.test(b) ? 'cr-finale' : 'cr-prologue'; if (/^(data|story|quiet)\.js$/.test(b) || f.startsWith('engine')) return 'frontdesk'; return b.split('-')[0]; };
 function strOf(n) {
   if (!n) return null;
   if (n.type === 'Literal' && typeof n.value === 'string') return n.value;
@@ -340,7 +340,7 @@ const crOpts = crGraded.flatMap(L => L.items.map(x => Object.assign({file: L.fil
 // Board's Round 3 since the slice-1 review) dropped its list from the scan.
 const chGraded = chLists.filter(L => !L.items.filter(x => x.good).every(x => SKIP.test(x.label)));
 const chOpts = chGraded.flatMap(L => L.items.map(x => Object.assign({file: L.file, d: district(L.file), key: L.key, t: L.type}, x)));
-// Heaving Line (edition 4) uses the whole-label filter too, as Charter does.
+// Lighterage (edition 4) uses the whole-label filter too, as Charter does.
 const hvGraded = hvLists.filter(L => !L.items.filter(x => x.good).every(x => SKIP.test(x.label)));
 const hvOpts = hvGraded.flatMap(L => L.items.map(x => Object.assign({file: L.file, d: district(L.file), key: L.key, t: L.type}, x)));
 // --dump=FILE (since Charter slice 4): write every graded list, by population, for tools/lentell.js and tools/tells2.js.
@@ -702,9 +702,9 @@ if (report && chOpts.length) {
   if (chWarns.length) console.log('Charter warnings:\n  ' + chWarns.join('\n  '));
   const bb = chBand.filter(x => !x.ok); if (bb.length) console.log('Charter band:\n  ' + bb.map(x => x.n + ' ' + fmt(x.st)).join('\n  '));
 }
-// ---- Heaving Line (edition 4): a fourth population, held to Charter's rules from its first build ----
+// ---- Lighterage (edition 4): a fourth population, held to Charter's rules from its first build ----
 // Its districts are the prologue (data, ledger, prologue-data, story) and client 1, Fennerby (town-*.js). Every stem-matched
-// word at 70% and the 35-65% band; every Crossroads, Charter and Heaving Line group in the band from n >= 3; punctuation
+// word at 70% and the 35-65% band; every Crossroads, Charter and Lighterage group in the band from n >= 3; punctuation
 // (the lone mark and the lone absence) and names (every named character, each of Fennerby's people, the deciders together,
 // Thackmoor, and the record IDs, so a list cannot be beaten by the option citing a record); lone features; and the length
 // tell at both ends: in every scored list the right answer is the longest in no more lists than chance (rounded up) and the
@@ -717,7 +717,7 @@ const hvListsIn = s => s === 'hv-all' ? hvGraded : hvGraded.filter(L => district
 const hvFails = [], hvWarns = [];
 for (const [name, re] of CR_WORDS) for (const s of HV_DISTRICTS.concat(['hv-all'], TYPES)) {
   const st = stat(hvScope(s), re); if (st.n < MIN_N) continue;
-  const where = (TYPES.includes(s) ? 'heaving-line list type ' : '') + s;
+  const where = (TYPES.includes(s) ? 'lighterage list type ' : '') + s;
   if (st.lean >= THRESH || st.lean <= 1 - THRESH) hvFails.push(name + ' in ' + where + ': ' + fmt(st));
   else if (st.lean > WARN || st.lean < 1 - WARN) hvWarns.push(name + ' in ' + where + ': ' + fmt(st));
 }
@@ -752,7 +752,7 @@ function lenEnds(Ls) {
 }
 const hvLen = HV_DISTRICTS.concat(['hv-all']).map(s => Object.assign({s}, lenEnds(hvListsIn(s))));
 // The letter's rows (HV_LETTER_ROWS): in the scan, one sound wording each, no records cited, the editor showing none, and the rank check.
-const hvPrSrc = fs.existsSync(root + '/editions/heaving-line/prologue-data.js') ? fs.readFileSync(root + '/editions/heaving-line/prologue-data.js', 'utf8') : '';
+const hvPrSrc = fs.existsSync(root + '/editions/lighterage/prologue-data.js') ? fs.readFileSync(root + '/editions/lighterage/prologue-data.js', 'utf8') : '';
 let hvRows = [], hvRank = {top2: 0, exp: 0, low: 0, n: 0}, hvRowRefs = [], hvEditorRefs = false;
 if (hvPrSrc) {
   const vm = require('vm'), ctx = {}; vm.createContext(ctx);
@@ -763,22 +763,22 @@ if (hvPrSrc) {
     const len = r.variants.map(v => v.label.length), g = r.variants.findIndex(v => v.good), rank = len.filter(x => x > len[g]).length + 1;
     hvRank.n++; hvRank.exp += 2 / len.length; if (rank <= 2) hvRank.top2++; if (rank >= 3 || len[g] === Math.min(...len)) hvRank.low++;
   }
-  const sj = fs.existsSync(root + '/editions/heaving-line/story.js') ? fs.readFileSync(root + '/editions/heaving-line/story.js', 'utf8') : '';
+  const sj = fs.existsSync(root + '/editions/lighterage/story.js') ? fs.readFileSync(root + '/editions/lighterage/story.js', 'utf8') : '';
   hvEditorRefs = /refs/.test((sj.split('async function hvLetterEdit')[1] || '').split('\nfunction ')[0]);
 }
 const hvRowLists = hvGraded.filter(L => L.top === 'HV_LETTER_ROWS' && /prologue-data\.js$/.test(L.file));
 if (report && hvOpts.length) {
-  console.log('\nHeaving Line (' + hvGraded.length + ' graded lists, ' + hvOpts.length + ' options)\n' + 'word'.padEnd(18) + HV_DISTRICTS.concat(['hv-all']).map(s => s.padEnd(19)).join(''));
+  console.log('\nLighterage (' + hvGraded.length + ' graded lists, ' + hvOpts.length + ' options)\n' + 'word'.padEnd(18) + HV_DISTRICTS.concat(['hv-all']).map(s => s.padEnd(19)).join(''));
   for (const [name, re] of CR_WORDS.concat(HV_GROUPS)) console.log(name.padEnd(18) + HV_DISTRICTS.concat(['hv-all']).map(s => fmt(stat(hvScope(s), re)).padEnd(19)).join(''));
-  console.log('\nHeaving Line punctuation and names (enforced)');
+  console.log('\nLighterage punctuation and names (enforced)');
   for (const r of hvPunct.concat(hvNameRows)) console.log(r.n.padEnd(26) + pFmt(r.st) + (r.ln ? ' lone ' + loneFmt(r.ln) : '') + (r.la ? ' absent ' + loneFmt(r.la) : '') + (r.ok ? '' : '  OUT'));
-  console.log('\nHeaving Line lone features (enforced)');
+  console.log('\nLighterage lone features (enforced)');
   for (const x of hvLf) console.log(x.s.padEnd(12) + lfTop(x.rows, 8).map(r => (r.fail ? '!' : r.flag ? '*' : '') + lfFmt(r)).join(', '));
-  console.log('\nHeaving Line length, both ends (enforced)');
+  console.log('\nLighterage length, both ends (enforced)');
   for (const x of hvLen) console.log(x.s.padEnd(12) + 'lists ' + x.n + '  longest-is-right ' + x.lg + ' (chance ' + x.exp.toFixed(1) + ')  shortest-is-right ' + x.sh + ' (chance ' + x.expSh.toFixed(1) + ')' + (x.ok ? '' : '  OUT'));
-  if (hvFails.length) console.log('Heaving Line tells:\n  ' + hvFails.join('\n  '));
-  if (hvWarns.length) console.log('Heaving Line warnings:\n  ' + hvWarns.join('\n  '));
-  const hb = hvBand.filter(x => !x.ok); if (hb.length) console.log('Heaving Line band:\n  ' + hb.map(x => x.n + ' ' + fmt(x.st)).join('\n  '));
+  if (hvFails.length) console.log('Lighterage tells:\n  ' + hvFails.join('\n  '));
+  if (hvWarns.length) console.log('Lighterage warnings:\n  ' + hvWarns.join('\n  '));
+  const hb = hvBand.filter(x => !x.ok); if (hb.length) console.log('Lighterage band:\n  ' + hb.map(x => x.n + ' ' + fmt(x.st)).join('\n  '));
 }
 if (report) process.exit(0);  // --report prints every population's tables and never fails
 const checks = [
@@ -814,15 +814,15 @@ if (chFiles.length) checks.push(
   ['Charter: no length tell in the Disclosure terminals and the Board’s questions (CH_FIN_DOJO, CH_FIN_BOARD_SPECS, CH_FIN_SENT_QS: ' + chFinQs.n + ' lists, ' + chFinQs.sent + ' on the packets as sent) — the right answer is the longest in ' + chFinQs.lg + ' (at most chance, ' + chFinQs.exp.toFixed(1) + ', rounded up) and the shortest in ' + chFinQs.sh + ' (at most chance + 1)', chFinQs.n >= 6 && chFinQs.sent === 6 && chFinQs.lg <= Math.ceil(chFinQs.exp) && chFinQs.sh <= Math.ceil(chFinQs.exp) + 1],
   ['Charter: no lone-feature tell (the same rule as Crossroads); strongest leans: ' + chLf.map(x => x.s + ' ' + lfTop(x.rows, 3).map(lfFmt).join(', ')).join('; '), !chLfFails.length]);
 if (hvFiles.length) checks.push(
-  ['Heaving Line: source scan found graded lists in the prologue and Fennerby (' + hvGraded.length + ' lists, ' + hvOpts.length + ' options)', HV_DISTRICTS.every(d => hvGraded.some(L => district(L.file) === d))],
-  ['Heaving Line: no tracked word or group leans ' + THRESH * 100 + '% or more (n>=' + MIN_N + ', stem-matched) in its districts, its list types or overall, and none outside ' + Math.round((1 - WARN) * 100) + '–' + WARN * 100 + '% (no warnings)', !hvFails.length && !hvWarns.length],
-  ['Heaving Line stays within ' + Math.round((1 - WARN) * 100) + '–' + WARN * 100 + '% on every Crossroads and Charter group and its own (hours, client, letter, practice, writing, town), n>=' + CR_BAND_MIN_N + ' (' + hvBand.filter(x => x.st.n >= CR_BAND_MIN_N).map(x => x.n + ' ' + fmt(x.st)).join(', ') + ')', hvBand.every(x => x.ok)],
-  ['Heaving Line: no punctuation tell (; : dash parentheses), the lone-mark and lone-absence picks no better than chance (' + hvPunct.map(x => x.n + ' ' + pFmt(x.st) + ' lone ' + loneFmt(x.ln) + ' absent ' + loneFmt(x.la)).join(', ') + ')', hvPunct.every(x => x.ok)],
-  ['Heaving Line: no name or record tell — any named character, Rowena, Wenna, Hugh, Neve, Councillor Bly, the mayor, the deciders together, Thackmoor, the Compact, and the record IDs, each also as the lone mark (' + hvNameRows.map(x => x.n + ' ' + pFmt(x.st) + ' lone ' + loneFmt(x.ln)).join(', ') + ')', hvNameRows.every(x => x.ok)],
-  ['Heaving Line: no length tell at either end — in each district and overall, the right answer is the longest in no more lists than chance (rounded up) and the shortest in no more than chance + 1, and neither so seldom that ruling it out wins (within 2 sd + 1 of chance) (' + hvLen.map(x => x.s + ' longest ' + x.lg + ' (' + x.exp.toFixed(1) + '), shortest ' + x.sh + ' (' + x.expSh.toFixed(1) + ')').join('; ') + ')', hvLen.every(x => x.ok)],
-  ['Heaving Line: the engagement letter’s rows (HV_LETTER_ROWS, the lines the scorecard grades) are scanned: ' + hvRowLists.length + ' lists, of ' + hvRows.length + ' rows in the source, each with exactly one sound wording; no wording cites a record and the editor shows none', hvRows.length > 0 && hvRowLists.length === hvRows.length && hvRowLists.every(L => L.items.filter(x => x.good).length === 1) && !hvRowRefs.length && !hvEditorRefs],
-  ['Heaving Line: no length tell in the letter’s rows — the sound wording is the longest or second-longest in ' + hvRank.top2 + ' of ' + hvRank.n + ' rows (chance ' + hvRank.exp.toFixed(1) + '), and the shortest or third-longest or lower in ' + hvRank.low + ' (at least a third)', hvRank.n > 0 && hvRank.top2 <= Math.ceil(hvRank.exp) && hvRank.low * 3 >= hvRank.n],
-  ['Heaving Line: no lone-feature tell (the same rule as Crossroads and Charter); strongest leans: ' + hvLf.map(x => x.s + ' ' + lfTop(x.rows, 3).map(lfFmt).join(', ')).join('; '), !hvLfFails.length]);
+  ['Lighterage: source scan found graded lists in the prologue and Fennerby (' + hvGraded.length + ' lists, ' + hvOpts.length + ' options)', HV_DISTRICTS.every(d => hvGraded.some(L => district(L.file) === d))],
+  ['Lighterage: no tracked word or group leans ' + THRESH * 100 + '% or more (n>=' + MIN_N + ', stem-matched) in its districts, its list types or overall, and none outside ' + Math.round((1 - WARN) * 100) + '–' + WARN * 100 + '% (no warnings)', !hvFails.length && !hvWarns.length],
+  ['Lighterage stays within ' + Math.round((1 - WARN) * 100) + '–' + WARN * 100 + '% on every Crossroads and Charter group and its own (hours, client, letter, practice, writing, town), n>=' + CR_BAND_MIN_N + ' (' + hvBand.filter(x => x.st.n >= CR_BAND_MIN_N).map(x => x.n + ' ' + fmt(x.st)).join(', ') + ')', hvBand.every(x => x.ok)],
+  ['Lighterage: no punctuation tell (; : dash parentheses), the lone-mark and lone-absence picks no better than chance (' + hvPunct.map(x => x.n + ' ' + pFmt(x.st) + ' lone ' + loneFmt(x.ln) + ' absent ' + loneFmt(x.la)).join(', ') + ')', hvPunct.every(x => x.ok)],
+  ['Lighterage: no name or record tell — any named character, Rowena, Wenna, Hugh, Neve, Councillor Bly, the mayor, the deciders together, Thackmoor, the Compact, and the record IDs, each also as the lone mark (' + hvNameRows.map(x => x.n + ' ' + pFmt(x.st) + ' lone ' + loneFmt(x.ln)).join(', ') + ')', hvNameRows.every(x => x.ok)],
+  ['Lighterage: no length tell at either end — in each district and overall, the right answer is the longest in no more lists than chance (rounded up) and the shortest in no more than chance + 1, and neither so seldom that ruling it out wins (within 2 sd + 1 of chance) (' + hvLen.map(x => x.s + ' longest ' + x.lg + ' (' + x.exp.toFixed(1) + '), shortest ' + x.sh + ' (' + x.expSh.toFixed(1) + ')').join('; ') + ')', hvLen.every(x => x.ok)],
+  ['Lighterage: the engagement letter’s rows (HV_LETTER_ROWS, the lines the scorecard grades) are scanned: ' + hvRowLists.length + ' lists, of ' + hvRows.length + ' rows in the source, each with exactly one sound wording; no wording cites a record and the editor shows none', hvRows.length > 0 && hvRowLists.length === hvRows.length && hvRowLists.every(L => L.items.filter(x => x.good).length === 1) && !hvRowRefs.length && !hvEditorRefs],
+  ['Lighterage: no length tell in the letter’s rows — the sound wording is the longest or second-longest in ' + hvRank.top2 + ' of ' + hvRank.n + ' rows (chance ' + hvRank.exp.toFixed(1) + '), and the shortest or third-longest or lower in ' + hvRank.low + ' (at least a third)', hvRank.n > 0 && hvRank.top2 <= Math.ceil(hvRank.exp) && hvRank.low * 3 >= hvRank.n],
+  ['Lighterage: no lone-feature tell (the same rule as Crossroads and Charter); strongest leans: ' + hvLf.map(x => x.s + ' ' + lfTop(x.rows, 3).map(lfFmt).join(', ')).join('; '), !hvLfFails.length]);
 if (warns.length) console.log('WARN thin margin (outside ' + Math.round((1 - WARN) * 100) + '–' + WARN * 100 + '%, not a failure):\n  ' + warns.join('\n  '));
 for (const [n, ok] of checks) console.log((ok ? 'PASS ' : 'FAIL ') + n);
 if (fails.length) console.log('  ' + fails.join('\n  '));
@@ -832,11 +832,11 @@ if (lfFails.length) console.log('  Crossroads lone features: ' + lfFails.join(',
 if (chFails.length || chWarns.length) console.log('  Charter: ' + chFails.concat(chWarns).join('\n  Charter: '));
 const chBad = chBand.filter(x => !x.ok); if (chBad.length) console.log('  Charter band: ' + chBad.map(x => x.n + ' ' + fmt(x.st)).join(', '));
 if (chLfFails.length) console.log('  Charter lone features: ' + chLfFails.join(', '));
-if (hvFails.length || hvWarns.length) console.log('  Heaving Line: ' + hvFails.concat(hvWarns).join('\n  Heaving Line: '));
-const hvBad = hvBand.filter(x => !x.ok); if (hvBad.length) console.log('  Heaving Line band: ' + hvBad.map(x => x.n + ' ' + fmt(x.st)).join(', '));
-if (hvLfFails.length) console.log('  Heaving Line lone features: ' + hvLfFails.join(', '));
-const hvPBad = hvPunct.concat(hvNameRows).filter(x => !x.ok); if (hvPBad.length) console.log('  Heaving Line punctuation/names: ' + hvPBad.map(x => x.n + ' ' + pFmt(x.st) + (x.ln ? ' lone ' + loneFmt(x.ln) : '')).join(', '));
-const hvLBad = hvLen.filter(x => !x.ok); if (hvLBad.length) console.log('  Heaving Line length: ' + hvLBad.map(x => x.s + ' longest ' + x.lg + '/' + x.n + ' (' + x.exp.toFixed(1) + ') shortest ' + x.sh + ' (' + x.expSh.toFixed(1) + ')').join(', '));
+if (hvFails.length || hvWarns.length) console.log('  Lighterage: ' + hvFails.concat(hvWarns).join('\n  Lighterage: '));
+const hvBad = hvBand.filter(x => !x.ok); if (hvBad.length) console.log('  Lighterage band: ' + hvBad.map(x => x.n + ' ' + fmt(x.st)).join(', '));
+if (hvLfFails.length) console.log('  Lighterage lone features: ' + hvLfFails.join(', '));
+const hvPBad = hvPunct.concat(hvNameRows).filter(x => !x.ok); if (hvPBad.length) console.log('  Lighterage punctuation/names: ' + hvPBad.map(x => x.n + ' ' + pFmt(x.st) + (x.ln ? ' lone ' + loneFmt(x.ln) : '')).join(', '));
+const hvLBad = hvLen.filter(x => !x.ok); if (hvLBad.length) console.log('  Lighterage length: ' + hvLBad.map(x => x.s + ' longest ' + x.lg + '/' + x.n + ' (' + x.exp.toFixed(1) + ') shortest ' + x.sh + ' (' + x.expSh.toFixed(1) + ')').join(', '));
 const chPBad = chPunct.concat(chNameRows).filter(x => !x.ok); if (chPBad.length) console.log('  Charter punctuation/names: ' + chPBad.map(x => x.n + ' ' + pFmt(x.st) + (x.ln ? ' lone ' + loneFmt(x.ln) : '')).join(', '));
 const pBad = punctRows.concat(nameRows).filter(x => !x.ok); if (pBad.length) console.log('  Crossroads punctuation/names: ' + pBad.map(x => x.n + ' ' + pFmt(x.st) + (x.ln ? ' lone ' + loneFmt(x.ln) : '')).join(', '));
 process.exit(checks.every(c => c[1]) ? 0 : 1);

@@ -7,5 +7,5 @@ run phone-th node tests/bot.js phone $UPTIME_OUT/pth
 run phone-crm env UPTIME_EDITION=crossroads TRACK=manager node tests/bot.js phone $UPTIME_OUT/pcrm
 run phone-crd env UPTIME_EDITION=crossroads TRACK=dfir node tests/bot.js phone $UPTIME_OUT/pcrd
 run phone-ch env UPTIME_EDITION=charter node tests/bot.js phone $UPTIME_OUT/pch
-run phone-hv env UPTIME_EDITION=heaving-line node tests/bot.js phone $UPTIME_OUT/phv
+run phone-hv env UPTIME_EDITION=lighterage node tests/bot.js phone $UPTIME_OUT/phv
 echo "PHONE DONE" >> $L/summary.txt

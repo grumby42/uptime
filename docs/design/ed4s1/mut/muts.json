@@ -1,236 +1,236 @@
 [
  [
   "hours: borrowing allowed (bucket check off)",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "  if (bucket !== act.client) return {ok: false, reason: act.client",
   "  if (false) return {ok: false, reason: act.client"
  ],
  [
   "hours: no refusal before signature",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "if (hvMin(act.at) < hvMin(c.effective)) return",
   "if (false) return"
  ],
  [
   "hours: over-hours not refused",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "if (hvUsed(act.client, week) + act.h > c.bought + hvApproved(act.client, week) + 1e-9) return",
   "if (false) return"
  ],
  [
   "hours: approvals ignored in the cap",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "if (hvUsed(act.client, week) + act.h > c.bought + hvApproved(act.client, week) + 1e-9)",
   "if (hvUsed(act.client, week) + act.h > c.bought + 1e-9)"
  ],
  [
   "hours: practice week not capped",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "} else if (hvPracticeWeek(week).free - act.h < -1e-9) return",
   "} else if (false) return"
  ],
  [
   "hours: weeks start on Sunday",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "const hvWeek = day => Math.floor((day - 1) / 7);",
   "const hvWeek = day => Math.floor(day / 7);"
  ],
  [
   "hours: bought hours not committed in practice week",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   ".reduce((s, c) => s + c.bought + hvApproved(c.id, week), 0);",
   ".reduce((s, c) => s + hvApproved(c.id, week), 0);"
  ],
  [
   "approval: verbal approval accepted",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "  if (!inWriting) return {ok: false, reason: 'not in writing'};",
   ""
  ],
  [
   "approval: anyone may approve",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "  if (by !== hvActing(client, at[0])) return {ok: false, reason: by + ' does not direct the practice for ' + client};",
   ""
  ],
  [
   "approval: delegation ignores its day",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "dl.client === client && dl.day === day ? dl.to",
   "dl.client === client ? dl.to"
  ],
  [
   "clauses: T1 window 4h",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "window: {h: 2}}",
   "window: {h: 4}}"
  ],
  [
   "clauses: T2 counts weekends",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "if ((d - 1) % 7 < 5) k++;",
   "k++;"
  ],
  [
   "clauses: T2 clock without writing",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "(r.clause !== 'T2' || r.inWriting)",
   "(true)"
  ],
  [
   "clauses: anyone starts a clock",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "const clock = r.from === by && r.clause",
   "const clock = r.clause"
  ],
  [
   "clauses: late answers counted met",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "r.met = r.clock ? hvMin(at) <= hvMin(r.due) : null;",
   "r.met = r.clock ? true : null;"
  ],
  [
   "wall: other client's drill builds",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "  if (D.client !== client) throw new Error(",
   "  if (false) throw new Error("
  ],
  [
   "wall: record outside store accepted",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "    if (!R) throw new Error('wall: record '",
   "    if (false) throw new Error('wall: record '"
  ],
  [
   "wall: later-dated record accepted",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "if (R.at && hvMin(R.at) > hvMin(D.at)) throw",
   "if (false) throw"
  ],
  [
   "letter: optional sound rows earn",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "soundReq = req.filter(x => x.grade === 'sound');",
   "soundReq = out.filter(x => x.grade === 'sound');"
  ],
  [
   "letter: weak lines cost nothing",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "- 10 * weak.length -",
   "- 0 * weak.length -"
  ],
  [
   "letter: omission costs like weak",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "- 20 * omitted.length;",
   "- 10 * omitted.length;"
  ],
  [
   "letter: weak required row signed as written",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "if (r.req) { if (!v || !v.good) corrected.push(r.id); rows.push({id: r.id, text: r.variants[hvLetterGood(r) - 1].label}); }",
   "if (r.req) { if (!v || !v.good) corrected.push(r.id); rows.push({id: r.id, text: v ? v.label : ''}); }"
  ],
  [
   "letter: weak optional rows kept",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "    else if (v) struck.push(r.id);",
   "    else if (v) rows.push({id: r.id, text: v.label});"
  ],
  [
   "routing: retries count as first",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "h.routes.push({key: key, first: !!first});",
   "h.routes.push({key: key, first: true});"
  ],
  [
   "invariant: borrowing not checked",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "for (const e of L.entries) if (e.bucket !== e.client) bad.push(",
   "for (const e of L.entries) if (false) bad.push("
  ],
  [
   "invariant: over-hours not checked",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "if (hvUsed(c.id, w) > c.bought + hvApproved(c.id, w) + 1e-9) bad.push(",
   "if (false) bad.push("
  ],
  [
   "invariant: approver not checked",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "for (const a of L.approvals) if (a.by !== hvActing(a.client, a.at[0])) bad.push(",
   "for (const a of L.approvals) if (false) bad.push("
  ],
  [
   "invariant: practice may decide",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "if (!d.decider || /practice|CISO|you\\b/i.test(d.decider) || /practice|CISO|you\\b/i.test(d.signedBy || '')) bad.push(",
   "if (!d.decider) bad.push("
  ],
  [
   "invariant: decision timing not checked",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "if (hvMin(d.at) > hvMin(hvNow())) bad.push('decision '",
   "if (false) bad.push('decision '"
  ],
  [
   "invariant: appetite approver not checked",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "h.appetite.approvedBy !== 'Fennerby’s town council') bad.push(",
   "false) bad.push("
  ],
  [
   "invariant: register owners not checked",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "if (!o || !HV_CLIENTS.fennerby.people.includes(o) || o === 'Neve Callard' || !h.register.review[l.id]) bad.push(",
   "if (!o) bad.push("
  ],
  [
   "invariant: lines' timing not checked",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "for (const o of s.knows || []) if (hvMin(HV_OUTCOMES[o]) > hvMin(s.at)) bad.push(",
   "for (const o of s.knows || []) if (false) bad.push("
  ],
  [
   "clock: council outcome at 18:00",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "approved: [109, '18:40']}",
   "approved: [109, '18:00']}"
  ],
  [
   "clock: delegation outcome on Day 107 morning",
-  "editions/heaving-line/ledger.js",
+  "editions/lighterage/ledger.js",
   "delegation: [107, '17:10']",
   "delegation: [107, '09:00']"
  ],
  [
   "plan: over budget accepted",
-  "editions/heaving-line/story.js",
+  "editions/lighterage/story.js",
   "    if (hrs > HV_PLAN_BUDGET) {",
   "    if (false) {"
  ],
  [
   "plan: out-of-scope items approved",
-  "editions/heaving-line/story.js",
+  "editions/lighterage/story.js",
   "!!(sel[it.id] && !it.out) || !!it.need",
   "!!sel[it.id] || !!it.need"
  ],
  [
   "council: resolution recorded as the Board",
-  "editions/heaving-line/town-story.js",
+  "editions/lighterage/town-story.js",
   "h.appetite.approvedBy = 'Fennerby’s town council';",
   "h.appetite.approvedBy = 'The Compact Board';"
  ],
  [
   "council: practice signs the appetite",
-  "editions/heaving-line/town-story.js",
+  "editions/lighterage/town-story.js",
   "decider: 'Fennerby’s town council', signedBy: 'Hilde Brennock', at: [109, '18:40']",
   "decider: 'Fennerby’s town council', signedBy: 'the practice', at: [109, '18:40']"
  ],
  [
   "summary: series not marked",
-  "editions/heaving-line/town-story.js",
-  "Series.markEdition('heaving-line', {client1: true});",
+  "editions/lighterage/town-story.js",
+  "Series.markEdition('lighterage', {client1: true});",
   ""
  ]
 ]

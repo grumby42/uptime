@@ -727,11 +727,11 @@ const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.
     check('Charter ' + name + ': no console errors or network requests', !errs.length, errs);
     await c.close();
   }
-  // Heaving Line (edition 4): the HUD band and the longest objective (the prologue's and Fennerby's); the scorecard, the
+  // Lighterage (edition 4): the HUD band and the longest objective (the prologue's and Fennerby's); the scorecard, the
   // comparison card, the letter editor, the letter as it stands, the letter's debrief at its longest, the plan, the
   // appetite with its whole draft, the register, the hours ledger with a full week, the council's resolution and the
   // week's summary fit above the controls with no sideways overflow, at phone portrait, phone landscape and desktop.
-  const HVF = 'file://' + path.resolve(__dirname, '../editions/heaving-line/index.html');
+  const HVF = 'file://' + path.resolve(__dirname, '../editions/lighterage/index.html');
   for (const [name, opt] of Object.entries({
     phone360: { viewport: { width: 360, height: 800 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
     phoneLand: { viewport: { width: 800, height: 360 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
@@ -751,11 +751,11 @@ const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.
       const h = hud.getBoundingClientRect(), s = sc.getBoundingClientRect(), lh = parseFloat(getComputedStyle(hud).lineHeight) || 15;
       return { overlap: h.bottom > s.top + 0.5 && h.top < s.bottom, truncated: ob.scrollWidth > ob.clientWidth + 1 || ob.scrollHeight > ob.clientHeight + 1 || st.scrollWidth > st.clientWidth + 1, lines: Math.round(ob.getBoundingClientRect().height / lh), sw: document.documentElement.scrollWidth, W: innerWidth }; });
     const h0 = await hud();
-    check('Heaving Line ' + name + ': HUD band clear of the map, nothing truncated, no horizontal scroll', !h0.overlap && !h0.truncated && h0.sw <= h0.W, h0);
+    check('Lighterage ' + name + ': HUD band clear of the map, nothing truncated, no horizontal scroll', !h0.overlap && !h0.truncated && h0.sw <= h0.W, h0);
     const lo = await p.evaluate(() => { const re = /(?:\bat\(|\btext:\s*)(['"])((?:(?!\1)[^\\]|\\.)*)\1/g, all = []; const src = objective.toString() + hvObjective.toString(); let m; while ((m = re.exec(src))) all.push(m[2]); all.sort((a, b) => b.length - a.length); return all[0]; });
     await p.evaluate(t => { window.__ro = objective; objective = () => ({ text: t, map: 'hvpractice', x: 1, y: 1 }); }, lo); await sleep(150);
     const h1 = await hud();
-    check('Heaving Line ' + name + ': the longest objective (' + lo.length + ' chars) wraps in full, at most 3 lines', lo.length > 60 && !h1.truncated && !h1.overlap && h1.lines <= 3, h1);
+    check('Lighterage ' + name + ': the longest objective (' + lo.length + ' chars) wraps in full, at most 3 lines', lo.length > 60 && !h1.truncated && !h1.overlap && h1.lines <= 3, h1);
     await p.evaluate(() => { objective = window.__ro; });
     const modalFit = () => p.evaluate(() => { const box = document.querySelector('#modal .mbox').getBoundingClientRect(), pad = document.getElementById('pad'), mb = document.getElementById('mbody'), mo = document.getElementById('mopts');
       const padTop = pad.getBoundingClientRect().height ? pad.getBoundingClientRect().top : innerHeight;
@@ -764,7 +764,7 @@ const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.
       return { title: document.querySelector('#modal .mbox').textContent.slice(0, 40), top: Math.round(box.top), bottom: Math.round(box.bottom), padTop: Math.round(padTop), H: innerHeight, btnsOk, overflow: mb.scrollWidth > mb.clientWidth + 1 || mo.scrollWidth > mo.clientWidth + 1, wrapped }; });
     const fits = m => m.top >= 0 && (touch && portrait ? m.bottom <= m.padTop + 0.5 : m.bottom <= m.H + 0.5) && (!touch || m.btnsOk) && !m.overflow;
     const drop = () => p.evaluate(() => { UI.modal = null; UI.mode = null; UI.modalEl.classList.remove('show'); UI.modalEl.innerHTML = ''; });
-    const shot = n => p.screenshot({ path: OUT + '/layout-heaving-line-' + name + '-' + n + '.png' });
+    const shot = n => p.screenshot({ path: OUT + '/layout-lighterage-' + name + '-' + n + '.png' });
     // The state after Monday: the letter sent with every line sound, signed, the plan sent; then the week filled in.
     await p.evaluate(() => {
       const h = hvState(), f = G.f, picks = Object.fromEntries(HV_LETTER_ROWS.map(r => [r.id, hvLetterRec(r)]));
@@ -779,29 +779,29 @@ const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.
     });
     await p.evaluate(() => { UI.openModal('Scorecard', scorecardHtml(), [{ label: 'Back' }]); }); await sleep(250);
     const sc = await modalFit();
-    check('Heaving Line ' + name + ': scorecard modal fits, table numbers and targets on one line', fits(sc) && !sc.wrapped.length, sc);
+    check('Lighterage ' + name + ': scorecard modal fits, table numbers and targets on one line', fits(sc) && !sc.wrapped.length, sc);
     await drop();
     await p.evaluate(() => { UI.openModal('A comparison card', HV_3144A_HTML, [{ label: 'Back to the letter', meta: { back: true } }], { closable: false, cls: 'summary' }); }); await sleep(250);
     const cd = await modalFit();
-    check('Heaving Line ' + name + ': the comparison card (16 CFR 314.4(a)) fits above the controls, no sideways overflow', fits(cd) && !cd.wrapped.length, cd);
+    check('Lighterage ' + name + ': the comparison card (16 CFR 314.4(a)) fits above the controls, no sideways overflow', fits(cd) && !cd.wrapped.length, cd);
     await shot('card'); await drop();
     await p.evaluate(() => { run(hvLetterEdit); }); await sleep(300);
     const le = await modalFit();
-    check('Heaving Line ' + name + ': the letter editor (every line, the card, Read, Send) fits above the controls, no overflow', fits(le) && /engagement letter/i.test(le.title), le);
+    check('Lighterage ' + name + ': the letter editor (every line, the card, Read, Send) fits above the controls, no overflow', fits(le) && /engagement letter/i.test(le.title), le);
     await shot('letter'); await drop();
     await p.evaluate(() => { UI.openModal('The letter as it stands', hvLetterHtml(hvState().letter.picks), [{ label: 'Back to the letter', meta: { back: true } }], { closable: false, cls: 'summary' }); }); await sleep(250);
     const ls = await modalFit();
-    check('Heaving Line ' + name + ': the letter as it stands (every line) fits above the controls, no sideways overflow', fits(ls), ls);
+    check('Lighterage ' + name + ': the letter as it stands (every line) fits above the controls, no sideways overflow', fits(ls), ls);
     await drop();
     await p.evaluate(() => { // the longest debrief: every row in its longest unsound wording (or left out where it has none)
       const picks = Object.fromEntries(HV_LETTER_ROWS.map(r => { let best = 0, len = -1; r.variants.forEach((v, i) => { if (!v.good && v.label.length > len) { len = v.label.length; best = i + 1; } }); return [r.id, best]; }));
       UI.openModal('The draft, as sent (12:00)', hvLetterDebriefHtml(hvLetterGrade(picks)), [{ label: 'Continue', meta: { good: true } }], { closable: false, cls: 'summary' }); }); await sleep(250);
     const ld = await modalFit();
-    check('Heaving Line ' + name + ': the letter’s debrief at its longest (every line unsound) fits, table cells on one line', fits(ld) && !ld.wrapped.length, ld);
+    check('Lighterage ' + name + ': the letter’s debrief at its longest (every line unsound) fits, table cells on one line', fits(ld) && !ld.wrapped.length, ld);
     await shot('letter-debrief'); await drop();
     await p.evaluate(() => { run(hvPlanEdit); }); await sleep(300);
     const pl = await modalFit();
-    check('Heaving Line ' + name + ': the first-30-days plan (every item, Send) fits above the controls, no overflow', fits(pl) && /30 days/.test(pl.title), pl);
+    check('Lighterage ' + name + ': the first-30-days plan (every item, Send) fits above the controls, no overflow', fits(pl) && /30 days/.test(pl.title), pl);
     await shot('plan'); await drop();
     await p.evaluate(() => {
       const ap = { levels: {}, tol: {} }; for (const c of HV_APPETITE) { const g = c.opts.find(o => o.good); ap.levels[c.id] = g.level; ap.tol[c.id] = g.tol; }
@@ -809,32 +809,32 @@ const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.
       hvState().appetite = Object.assign(ap, { first: [], approvedBy: 'Fennerby’s town council', approvedAt: [109, '18:40'] });
       UI.openModal('Fennerby’s appetite · ' + c.name, '<p>' + esc(c.intro) + '</p><p><b>' + esc(c.ask) + '</b></p>' + hvAppetiteHtml(ap), c.opts.map(o => ({ label: o.label, meta: { good: !!o.good } })), { closable: false, cls: 'drill' }); }); await sleep(250);
     const ap = await modalFit();
-    check('Heaving Line ' + name + ': the appetite (its longest category, the whole draft) fits above the controls, table cells on one line', fits(ap) && !ap.wrapped.length, ap);
+    check('Lighterage ' + name + ': the appetite (its longest category, the whole draft) fits above the controls, table cells on one line', fits(ap) && !ap.wrapped.length, ap);
     await shot('appetite'); await drop();
     await p.evaluate(() => { const r = hvRegisterInit(); for (const q of HV_OWNERS) r.owners[q.line] = q.resp.find(x => x.good).owner; for (const l of HV_REG_LINES) r.review[l.id] = HV_REVIEW_DAY; run(hvRegisterView); }); await sleep(300);
     const rg = await modalFit();
-    check('Heaving Line ' + name + ': the register (every line, its owner and review date) fits above the controls, table cells on one line', fits(rg) && !rg.wrapped.length, rg);
+    check('Lighterage ' + name + ': the register (every line, its owner and review date) fits above the controls, table cells on one line', fits(rg) && !rg.wrapped.length, rg);
     await shot('register'); await drop();
     await p.evaluate(() => { run(hvLedgerView); }); await sleep(300);
     const lg = await modalFit();
-    check('Heaving Line ' + name + ': the hours ledger (a full week, the requests and their clocks) fits above the controls, table cells on one line', fits(lg) && !lg.wrapped.length && /hours ledger/.test(lg.title), lg);
+    check('Lighterage ' + name + ': the hours ledger (a full week, the requests and their clocks) fits above the controls, table cells on one line', fits(lg) && !lg.wrapped.length && /hours ledger/.test(lg.title), lg);
     await shot('ledger'); await drop();
     await p.evaluate(() => { const h = hvState(); UI.openModal('The council’s resolution (18:40)', '<p>Fennerby’s town council resolves: it approves the town’s risk-appetite statement below; it notes the register, an owner and a review date (Day 137) on every line; it notes the engagement letter signed by the administrator on Day 106. Signed: Hilde Brennock, mayor. Minute: Wenna Pollard, clerk. (game)</p>' + hvAppetiteHtml(h.appetite) + hvRegisterHtml(), [{ label: 'Continue', meta: { good: true } }], { closable: false, cls: 'summary' }); }); await sleep(250);
     const rs = await modalFit();
-    check('Heaving Line ' + name + ': the council’s resolution (the statement and the register) fits above the controls, table cells on one line', fits(rs) && !rs.wrapped.length, rs);
+    check('Lighterage ' + name + ': the council’s resolution (the statement and the register) fits above the controls, table cells on one line', fits(rs) && !rs.wrapped.length, rs);
     await shot('resolution'); await drop();
     await p.evaluate(() => { const h = hvState(); h.terms = { first: [true, true, true, true] }; h.council = { first: [true, true, true] }; G.f.hvCouncil = true; G.f.hvPurchase = true; G.day = 110; run(hvSummary); }); await sleep(400);
     const su = await modalFit();
-    check('Heaving Line ' + name + ': the week’s summary (the drills, the ledger, the scorecard) fits above the controls, table cells on one line', fits(su) && !su.wrapped.length && /first week/.test(su.title), su);
+    check('Lighterage ' + name + ': the week’s summary (the drills, the ledger, the scorecard) fits above the controls, table cells on one line', fits(su) && !su.wrapped.length && /first week/.test(su.title), su);
     await shot('summary'); await drop();
-    check('Heaving Line ' + name + ': no console errors or network requests', !errs.length, errs);
+    check('Lighterage ' + name + ': no console errors or network requests', !errs.length, errs);
     await c.close();
   }
   // Modal share (review of Crossroads slice 1, B6), both editions: a long body with six long options, and a long body
   // with a lone Back button, at phone portrait, phone landscape (two sizes) and desktop. The body keeps at least 30% of
   // the box (or shows whole); the options show at least one full row (or show whole); a lone Back button is never
   // squeezed or scrolled away.
-  for (const [ed, file] of [['Town Hall', FILE], ['Crossroads', 'file://' + path.resolve(__dirname, '../editions/crossroads/index.html')], ['Charter', 'file://' + path.resolve(__dirname, '../editions/charter/index.html')], ['Heaving Line', 'file://' + path.resolve(__dirname, '../editions/heaving-line/index.html')]]) {
+  for (const [ed, file] of [['Town Hall', FILE], ['Crossroads', 'file://' + path.resolve(__dirname, '../editions/crossroads/index.html')], ['Charter', 'file://' + path.resolve(__dirname, '../editions/charter/index.html')], ['Lighterage', 'file://' + path.resolve(__dirname, '../editions/lighterage/index.html')]]) {
     for (const [name, opt] of Object.entries({
       phone360x640: { viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
       phone390x844: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
@@ -884,9 +884,9 @@ const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.
     const opens3 = /editions\/charter\/index\.html$/.test(p.url()) && await p.evaluate(() => EDITION.id === 'charter');
     check('series menu: the Charter entry opens the Charter edition', opens3 && !errs.length && !reqs.length, { opens3, errs, reqs });
     await p.goto('file://' + path.resolve(__dirname, '../index.html'));
-    await p.click('a.ed[href*="heaving-line"]'); await p.waitForFunction(() => window.__UPTIME && window.__UPTIME.peek().ui, null, { timeout: 5000 });
-    const opens4 = /editions\/heaving-line\/index\.html$/.test(p.url()) && await p.evaluate(() => EDITION.id === 'heaving-line');
-    check('series menu: the Heaving Line entry opens the Heaving Line edition', opens4 && !errs.length && !reqs.length, { opens4, errs, reqs });
+    await p.click('a.ed[href*="lighterage"]'); await p.waitForFunction(() => window.__UPTIME && window.__UPTIME.peek().ui, null, { timeout: 5000 });
+    const opens4 = /editions\/lighterage\/index\.html$/.test(p.url()) && await p.evaluate(() => EDITION.id === 'lighterage');
+    check('series menu: the Lighterage entry opens the Lighterage edition', opens4 && !errs.length && !reqs.length, { opens4, errs, reqs });
     await c.close();
   }
   await b.close();

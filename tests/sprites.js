@@ -408,19 +408,19 @@ function check(name, ok, info) { results.push(ok ? { name, ok: true } : { name, 
     await cp.close();
   }
 
-  // ---------- Heaving Line (edition 4): the same rules on its maps and people ----------
+  // ---------- Lighterage (edition 4): the same rules on its maps and people ----------
   {
-    const HVF = 'file://' + path.resolve(__dirname, '../editions/heaving-line/index.html');
+    const HVF = 'file://' + path.resolve(__dirname, '../editions/lighterage/index.html');
     const cp = await ctx.newPage();
-    cp.on('pageerror', e => errs.push('heaving-line pageerror: ' + e.message));
-    cp.on('console', m => { if (m.type() === 'error') errs.push('heaving-line: ' + m.text()); });
-    cp.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) errs.push('heaving-line request ' + r.url()); });
+    cp.on('pageerror', e => errs.push('lighterage pageerror: ' + e.message));
+    cp.on('console', m => { if (m.type() === 'error') errs.push('lighterage: ' + m.text()); });
+    cp.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) errs.push('lighterage request ' + r.url()); });
     await cp.goto(HVF); await cp.waitForFunction(() => window.__UPTIME && window.__UPTIME.peek().ui);
     await cp.evaluate(() => { __UPTIME.seed(7); __UPTIME.turbo(true); __UPTIME.drawn(); [...document.querySelectorAll('#mopts .opt')].find(e => /New game/.test(e.textContent)).click(); });
     for (let i = 0; i < 300; i++) { const q = await cp.evaluate(() => __UPTIME.peek()); if (!q.ui && !q.busy && q.started) break; if (q.ui) await cp.evaluate(() => { if (UI.mode === 'say') UI.handle('a'); else { const m = UI.modal || UI.choice; const g = m.items.findIndex(o => o.meta && o.meta.good); m.cursor = g < 0 ? 0 : g; UI.handle('a'); } }); await sleep(15); }
     const hf = await cp.evaluate(() => { const V = {up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0]};
       return NPCS.map(n => { const v = V[n.dir] || [0, 0], t = tileDef(n.map, n.x + v[0], n.y + v[1]); return { id: n.id, map: n.map, solid: !t || !!t.solid, chars: CHAR_SPRITES.includes(n.spr || 'player') }; }); });
-    check('Heaving Line (f): no NPC faces into an adjacent solid tile; every NPC uses a four-facing character sprite', hf.length >= 8 && hf.every(f => !f.solid && f.chars), hf.filter(f => f.solid || !f.chars));
+    check('Lighterage (f): no NPC faces into an adjacent solid tile; every NPC uses a four-facing character sprite', hf.length >= 8 && hf.every(f => !f.solid && f.chars), hf.filter(f => f.solid || !f.chars));
     const arr = await cp.evaluate(async () => {
       const out = [];
       for (const m in MAPS) for (const k in MAPS[m].doors || {}) {
@@ -430,7 +430,7 @@ function check(name, ok, info) { results.push(ok ? { name, ok: true } : { name, 
       }
       return out;
     });
-    check('Heaving Line (c): every door’s warp turns the player to face away from it (all four links)', arr.length === 4 && arr.every(a => a.got === a.want && a.map), arr);
+    check('Lighterage (c): every door’s warp turns the player to face away from it (all four links)', arr.length === 4 && arr.every(a => a.got === a.want && a.map), arr);
     const turn = await cp.evaluate(async () => {
       G.map = 'hvtown'; G.x = 15; G.y = 2; G.dir = 'right';
       interact(); await new Promise(r => setTimeout(r, 120));
@@ -440,7 +440,7 @@ function check(name, ok, info) { results.push(ok ? { name, ok: true } : { name, 
       const e2 = __UPTIME.drawn().find(x => x.id === 'callard');
       return { during: dir, after: e2 && e2.dir };
     });
-    check('Heaving Line (d): in Fennerby’s town office, Neve Callard turns to the player while talking (faces left), then back (down)', turn.during === 'left' && turn.after === 'down', turn);
+    check('Lighterage (d): in Fennerby’s town office, Neve Callard turns to the player while talking (faces left), then back (down)', turn.during === 'left' && turn.after === 'down', turn);
     await cp.close();
   }
 

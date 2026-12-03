@@ -1,6 +1,6 @@
 /* ============================================================
-   UPTIME · editions/heaving-line/story.js
-   Heaving Line (edition 4, the fractional CISO / vCISO): EDITION settings,
+   UPTIME · editions/lighterage/story.js
+   Lighterage (edition 4, the fractional CISO / vCISO): EDITION settings,
    state, the carry-over (read only: the Charter save, and the Crossroads,
    Crossroads New Game+ and Town Hall saves, are never written), the engine
    hooks, the per-client scorecard, the objective chain, the NPC lines (each
@@ -15,17 +15,17 @@
 'use strict';
 
 const EDITION = {
-  id: 'heaving-line',
-  saveKey: 'uptime.heaving-line.save',
+  id: 'lighterage',
+  saveKey: 'uptime.lighterage.save',
   ownMetrics: true,           // the analyst scorecard is replaced by the practice's, per client (EDITION_METRICS)
   noTools: true,              // no tool console: the practice's tools are the letter, the ledger and each client's records
   badgeFlags: ['hvHitch'],
-  title: 'Heaving Line edition',
+  title: 'Lighterage edition',
   blurb: 'After Charter, the Compact Board moves its CISO role to a fractional retainer from the next quarter, and you set up a small practice of your own. Your first client is a neighbouring town: draft its engagement letter, keep every hour on its ledger, and run its first week with its own records, its own register and its own council. You recommend; the client decides and signs.',
   fmActionsCat: 'Practice notes (game)',
   fmIntro: 'Descriptions are our own words. No ATT&amp;CK technique in this edition so far; the entries not met yet open later.',
-  creditsName: 'Heaving Line edition',
-  creditsFacts: 'Heaving Line (the prologue and Fennerby): the FTC’s Safeguards Rule, 16 CFR 314.4(a), quoted from the Legal Information Institute (Cornell Law School) and the Code of Federal Regulations (govinfo), as a labelled comparison only (it binds the financial institutions it covers, not a town); NIST CSF 2.0 GV.RR-02 as worded in the CSF 2.0 Core, NIST CSWP 29 (26 February 2024), with one example from the Implementation Examples; NICE Framework task T1060 and T1779 and the Executive Cybersecurity Leadership work role (OG-WRL-007), as shown on CISA NICCS (version 2.0.0 on the role page), and NIST’s page “Occupations, Jobs, and Work Roles”. No ATT&CK technique. Facts recalled from Charter are quoted from Charter.'
+  creditsName: 'Lighterage edition',
+  creditsFacts: 'Lighterage (the prologue and Fennerby): the FTC’s Safeguards Rule, 16 CFR 314.4(a), quoted from the Legal Information Institute (Cornell Law School) and the Code of Federal Regulations (govinfo), as a labelled comparison only (it binds the financial institutions it covers, not a town); NIST CSF 2.0 GV.RR-02 as worded in the CSF 2.0 Core, NIST CSWP 29 (26 February 2024), with one example from the Implementation Examples; NICE Framework task T1060 and T1779 and the Executive Cybersecurity Leadership work role (OG-WRL-007), as shown on CISA NICCS (version 2.0.0 on the role page), and NIST’s page “Occupations, Jobs, and Work Roles”. No ATT&CK technique. Facts recalled from Charter are quoted from Charter.'
 };
 const HV_CH_KEY = 'uptime.charter.save', HV_TH_KEY = 'uptime.slice1.save', HV_CR_KEY = 'uptime.crossroads.save', HV_NG_KEY = 'uptime.crossroads.ngplus.save';   // read for the carry-over, never written
 const HV_CH_BADGES = [['Ballast', 'chBallast'], ['Hawser', 'chHawser'], ['Sheet Bend', 'chSheetBend'], ['Rolling Hitch', 'chRollingHitch'], ['Heaving Line', 'chHeavingLine']];
@@ -36,7 +36,7 @@ const HV_TH_BADGES = [['Key', g => g.badge], ['Seal', g => g.f && g.f.mrSeal], [
 /* ---------- State ---------- */
 function newState(seed) {
   return {
-    v: 1, edition: 'heaving-line', seed: seed, map: 'hvpractice', x: 13, y: 7, dir: 'up',
+    v: 1, edition: 'lighterage', seed: seed, map: 'hvpractice', x: 13, y: 7, dir: 'up',
     day: 106, f: {}, party: [], active: 0, items: {guide: 0},
     focus: 50, focusMax: 50, rep: 50, uptime: 99.95,
     health: {}, rank: 'Fractional CISO', badge: false, track: {}, name: 'Lead',
@@ -78,12 +78,12 @@ function hvCarry() {
 function hvCarryHtml(c) {
   let h = '';
   h += c.ch === 'none' ? '<p>No Charter save in this browser. You start as the Compact’s former CISO with a clean history (game).</p>'
-    : '<p>Charter, from your ' + (c.ch === 'save' ? 'save' : 'series record') + ': ' + (c.chDone ? 'the edition finished' : 'the edition not finished there (Heaving Line starts you after it anyway, game)') + '. Badges, as history: <b>' + (c.chBadges.length ? c.chBadges.map(esc).join(' · ') : 'none recorded') + '</b>.</p>';
+    : '<p>Charter, from your ' + (c.ch === 'save' ? 'save' : 'series record') + ': ' + (c.chDone ? 'the edition finished' : 'the edition not finished there (Lighterage starts you after it anyway, game)') + '. Badges, as history: <b>' + (c.chBadges.length ? c.chBadges.map(esc).join(' · ') : 'none recorded') + '</b>.</p>';
   if (c.cr !== 'none') h += '<p>Crossroads, from your ' + (c.cr === 'save' ? 'saves' : 'series record') + '. Badges, as history: <b>' + (c.crBadges.length ? c.crBadges.map(esc).join(' · ') : 'none recorded') + '</b>.</p>';
   if (c.th !== 'none') h += '<p>Town Hall, from your ' + (c.th === 'save' ? 'save' : 'series record') + '. Badges, as history: <b>' + (c.thBadges.length ? c.thBadges.map(esc).join(' · ') : 'none recorded') + '</b>.</p>';
   h += '<p>The suspicion file: <b>' + c.clues + '</b> Unexplained note' + (c.clues === 1 ? '' : 's') + ' in this browser’s series record. Still open: who, and why.</p>';
   if (c.heavingLine) h += '<p>The Heaving Line Badge: every facts packet in this edition will arrive with its rule’s due time beside it (game). None is due this week.</p>';
-  h += '<p class="small">Carried into play (game): Focus +2 if Charter was finished. Nothing here changes your Charter, Crossroads or Town Hall saves; Heaving Line keeps its own.</p>';
+  h += '<p class="small">Carried into play (game): Focus +2 if Charter was finished. Nothing here changes your Charter, Crossroads or Town Hall saves; Lighterage keeps its own.</p>';
   return h;
 }
 
@@ -129,7 +129,7 @@ function editionScorecard() {
     (h.carry ? '<p class="small">Carried: Charter ' + (h.carry.chDone ? 'finished' : h.carry.ch === 'none' ? 'not played here' : 'not finished') + (h.carry.chBadges.length ? ' · Charter badges ' + h.carry.chBadges.join(', ') : '') + ' · suspicion file ' + qtCount() + ' notes.</p>' : '') +
     '<p class="small">Every number here is a game model (game). Objective: ' + esc(objective().text) + '</p>';
 }
-function peekExtra() { return {hvSummary: !!(G.f && G.f.hvSummary), hv: G.hv ? JSON.parse(JSON.stringify(G.hv)) : null, now: hvNow(), series: Series.load().editions['heaving-line'] || null}; }
+function peekExtra() { return {hvSummary: !!(G.f && G.f.hvSummary), hv: G.hv ? JSON.parse(JSON.stringify(G.hv)) : null, now: hvNow(), series: Series.load().editions['lighterage'] || null}; }
 
 /* ---------- Intro (new game) ---------- */
 async function introScript() {
@@ -138,9 +138,9 @@ async function introScript() {
   if (c.name) G.name = c.name;
   G.focusMax = 50 + (c.chDone ? 2 : 0); G.focus = G.focusMax;
   qtMirror();
-  Series.markEdition('heaving-line', {started: true});
+  Series.markEdition('lighterage', {started: true});
   await say('Day 106, Monday, 08:30. A rented room in Riverbend, a desk, a filing cabinet with one empty drawer, and a whiteboard ruled into hours. Your practice.');
-  await UI.openModal('What you carry into Heaving Line', hvCarryHtml(c), [{label: 'Continue', meta: {good: true}}], {closable: false, cls: 'summary'});
+  await UI.openModal('What you carry into Lighterage', hvCarryHtml(c), [{label: 'Continue', meta: {good: true}}], {closable: false, cls: 'summary'});
   const i = await UI.openModal('The nameplate on the practice’s door', '<p>What should it say? Type it, then tap or click your choice. (Leave it blank to keep “' + esc(G.name) + '”.)</p><textarea id="codebox" rows="1" maxlength="24" placeholder="' + esc(G.name) + '"></textarea>',
     [{label: 'Keep “' + G.name + '”', meta: {good: true, k: 'keep'}}, {label: 'Use the name I typed', meta: {k: 'use'}}], {closable: false, nav: 'name-plate'});
   if (i === 1) { const n = String(lastImportText || '').replace(/[^\p{L}\p{N} .’'-]/gu, '').trim().slice(0, 24); if (n) G.name = n; }
@@ -175,7 +175,7 @@ async function hvSay(text, who, knows, at) {
   hvState().said.push({who: who || '', at: (at || hvNow()).slice(), knows: knows || []});
   await say(text, who);
 }
-// The idle line for each person, from the flags: [text, knows]. tests/heaving-line.js reads it at every step.
+// The idle line for each person, from the flags: [text, knows]. tests/lighterage.js reads it at every step.
 function hvIdle(id) {
   const f = G.f;
   switch (id) {

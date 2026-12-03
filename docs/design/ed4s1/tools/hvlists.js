@@ -1,4 +1,4 @@
-// Dump every Heaving Line graded list with lengths and ranks (a working tool for balancing; not a test).
+// Dump every Lighterage graded list with lengths and ranks (a working tool for balancing; not a test).
 const cp = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const root = path.resolve(__dirname, '../../../..'), dump = path.join(os.tmpdir(), 'hvl-' + process.pid + '.json');
 try { cp.execFileSync('node', [path.join(root, 'tests/tells.js'), '--dump=' + dump], {cwd: root, stdio: 'ignore'}); } catch (e) {}

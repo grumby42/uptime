@@ -1,5 +1,5 @@
 /* ============================================================
-   UPTIME · editions/heaving-line/town-data.js
+   UPTIME · editions/lighterage/town-data.js
    Client 1, Fennerby (Days 107 to 109): its evidence store, its draft
    risk-appetite statement (for its own council, never the Compact Board), its
    first register (owners and review dates), three drills whose evidence is its

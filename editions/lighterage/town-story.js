@@ -1,5 +1,5 @@
 /* ============================================================
-   UPTIME · editions/heaving-line/town-story.js
+   UPTIME · editions/lighterage/town-story.js
    Client 1, Fennerby (Days 107 to 110): the town's appetite statement drafted
    with Rowena (a draft for the town's own council), the three drills (from
    Fennerby's own store), each decision routed to its decider (first pick
@@ -292,7 +292,7 @@ async function hvSummary() {
   if (!f.hvSummary) {
     hvLog({client: 'practice', h: 0.5, what: 'The week’s notes, the ledger and Fennerby’s invoice', at: [110, '09:00']});
     f.hvSummary = true; touchCSF('Govern'); hvAudit('Fennerby: the week’s end (Day 110)');
-    Series.markEdition('heaving-line', {client1: true});
+    Series.markEdition('lighterage', {client1: true});
     track();
   }
   const ok = l => l && l.every(Boolean), d = k => h.drills[k];

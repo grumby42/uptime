@@ -1,6 +1,6 @@
 /* ============================================================
-   UPTIME · editions/heaving-line/data.js
-   Heaving Line (edition 4, the fractional CISO / vCISO): base tables the
+   UPTIME · editions/lighterage/data.js
+   Lighterage (edition 4, the fractional CISO / vCISO): base tables the
    shared engine needs, the maps (the practice's office, Fennerby's town office
    and its council chamber), the people met there, Field Manual text and the
    game notes. Like Charter, it has no wild alerts: no alert mix (THREATS is
@@ -8,7 +8,7 @@
    hours ledger, each client's own evidence store, drills whose evidence is
    records, the client's own appetite statement, register and governing body.
    People, Fennerby, its records, accounts, counts, times, hours and prices are
-   invented (game). Real facts are cited in CREDITS.md, section "Heaving Line".
+   invented (game). Real facts are cited in CREDITS.md, section "Lighterage".
    Timeline: docs/design/edition4-timeline.md; every line here is checked
    against it.
    ============================================================ */
@@ -101,7 +101,7 @@ const HV_MAPS = ['hvpractice', 'hvtown', 'hvcouncil'];
 const GROUPS = {};          // no building groups: no baseline-hardening metric
 const ACCOUNTS_TOTAL = 1;   // unused (no MFA metric here)
 
-/* ---------- People (Fennerby's are invented and searched; CREDITS.md, "Heaving Line") ---------- */
+/* ---------- People (Fennerby's are invented and searched; CREDITS.md, "Lighterage") ---------- */
 const NPCS = [
   {id: 'arkwell', name: 'Rowena Arkwell', role: 'town administrator, Fennerby (directs the practice)', map: 'hvtown', x: 3, y: 2, dir: 'down', pal: 'arkwell', cond: G => !(G.f.hvDay107 && !G.f.hvDay108) && !(G.f.hvPurchase && !G.f.hvCouncil)},
   {id: 'tremlett', name: 'Hugh Tremlett', role: 'finance officer, Fennerby', map: 'hvtown', x: 8, y: 2, dir: 'down', pal: 'tremlett'},
@@ -145,11 +145,11 @@ const FACTS = {
   hvnice: {name: 'A fractional CISO in the NICE Framework', desc: '“vCISO” and “fractional CISO” are job titles, not NICE work roles. NIST: “A single job may be responsible for one or more Work Role or for only a portion of a role.” The closest work is Executive Cybersecurity Leadership (OG-WRL-007), done for several organisations; its tasks include T1060, “Advise senior management on organizational cybersecurity efforts”, and T1779, “Coordinate strategic planning efforts with internal and external partners”.', src: 'NIST NICE Framework Resource Center, “Occupations, Jobs, and Work Roles”; CISA NICCS, Executive Cybersecurity Leadership work role page (it shows NICE Framework version 2.0.0) and task page T1060'}
 };
 const GAME_NOTES = [
-  'Heaving Line keeps the series’ day count from Charter (Day 1 was Crossroads’ first Monday), so it starts on Day 106, a Monday, and every recalled Charter day keeps its number. (game)',
+  'Lighterage keeps the series’ day count from Charter (Day 1 was Crossroads’ first Monday), so it starts on Day 106, a Monday, and every recalled Charter day keeps its number. (game)',
   'The Compact Board’s minute of Day 102, the end of the CISO’s employment, the retainer from Day 155 and Edda’s acting role are invented. The retainer’s terms are not decided in this slice. (game)',
   'Fennerby, its council, its people (Rowena Arkwell, Wenna Pollard, Hugh Tremlett, Neve Callard, Councillor Morwenna Bly, Mayor Hilde Brennock), Thackmoor IT, every account, server, record, time, count, price, hour and limit are invented. Fennerby is not a member of the Compact. (game)',
   'The practice, its hours (8 a week bought by Fennerby, 40 a week in the practice), the ledger, the response times, the letter’s rows and wordings, the grading and the letter score are invented. No fee or pay figure is shown. (game)',
   'Fennerby’s appetite statement, its tolerances, its register and its lines are invented, written in game words. (game)',
   'The Lighterman’s Hitch Badge’s effects (every request that reaches the practice arrives logged against its client, with its clause’s trigger time beside it; Focus +4) are invented. (game)',
-  'The FTC rule on the comparison card binds the financial institutions it covers, not a town. Heaving Line never says what any law requires of Fennerby. (game)'
+  'The FTC rule on the comparison card binds the financial institutions it covers, not a town. Lighterage never says what any law requires of Fennerby. (game)'
 ];

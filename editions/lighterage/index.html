@@ -236,7 +236,7 @@ body.portrait.bigtext #panel{font-size:17px}
 </div>
 <div id="modal" role="dialog" aria-modal="true"></div>
 <script>
-const BUILD_ID = 'ARCD-20261203-2156Z', BUILD_TS = '2026-12-03 21:56 UTC';
+const BUILD_ID = 'ARCD-20261203-2329Z', BUILD_TS = '2026-12-03 23:29 UTC';
 /* ---- engine/core-data.js ---- */
 /* ============================================================
    UPTIME · engine/core-data.js
@@ -1488,10 +1488,10 @@ function qtFmHtml() {
   return h;
 }
 
-/* ---- editions/heaving-line/data.js ---- */
+/* ---- editions/lighterage/data.js ---- */
 /* ============================================================
-   UPTIME · editions/heaving-line/data.js
-   Heaving Line (edition 4, the fractional CISO / vCISO): base tables the
+   UPTIME · editions/lighterage/data.js
+   Lighterage (edition 4, the fractional CISO / vCISO): base tables the
    shared engine needs, the maps (the practice's office, Fennerby's town office
    and its council chamber), the people met there, Field Manual text and the
    game notes. Like Charter, it has no wild alerts: no alert mix (THREATS is
@@ -1499,7 +1499,7 @@ function qtFmHtml() {
    hours ledger, each client's own evidence store, drills whose evidence is
    records, the client's own appetite statement, register and governing body.
    People, Fennerby, its records, accounts, counts, times, hours and prices are
-   invented (game). Real facts are cited in CREDITS.md, section "Heaving Line".
+   invented (game). Real facts are cited in CREDITS.md, section "Lighterage".
    Timeline: docs/design/edition4-timeline.md; every line here is checked
    against it.
    ============================================================ */
@@ -1592,7 +1592,7 @@ const HV_MAPS = ['hvpractice', 'hvtown', 'hvcouncil'];
 const GROUPS = {};          // no building groups: no baseline-hardening metric
 const ACCOUNTS_TOTAL = 1;   // unused (no MFA metric here)
 
-/* ---------- People (Fennerby's are invented and searched; CREDITS.md, "Heaving Line") ---------- */
+/* ---------- People (Fennerby's are invented and searched; CREDITS.md, "Lighterage") ---------- */
 const NPCS = [
   {id: 'arkwell', name: 'Rowena Arkwell', role: 'town administrator, Fennerby (directs the practice)', map: 'hvtown', x: 3, y: 2, dir: 'down', pal: 'arkwell', cond: G => !(G.f.hvDay107 && !G.f.hvDay108) && !(G.f.hvPurchase && !G.f.hvCouncil)},
   {id: 'tremlett', name: 'Hugh Tremlett', role: 'finance officer, Fennerby', map: 'hvtown', x: 8, y: 2, dir: 'down', pal: 'tremlett'},
@@ -1636,19 +1636,19 @@ const FACTS = {
   hvnice: {name: 'A fractional CISO in the NICE Framework', desc: '“vCISO” and “fractional CISO” are job titles, not NICE work roles. NIST: “A single job may be responsible for one or more Work Role or for only a portion of a role.” The closest work is Executive Cybersecurity Leadership (OG-WRL-007), done for several organisations; its tasks include T1060, “Advise senior management on organizational cybersecurity efforts”, and T1779, “Coordinate strategic planning efforts with internal and external partners”.', src: 'NIST NICE Framework Resource Center, “Occupations, Jobs, and Work Roles”; CISA NICCS, Executive Cybersecurity Leadership work role page (it shows NICE Framework version 2.0.0) and task page T1060'}
 };
 const GAME_NOTES = [
-  'Heaving Line keeps the series’ day count from Charter (Day 1 was Crossroads’ first Monday), so it starts on Day 106, a Monday, and every recalled Charter day keeps its number. (game)',
+  'Lighterage keeps the series’ day count from Charter (Day 1 was Crossroads’ first Monday), so it starts on Day 106, a Monday, and every recalled Charter day keeps its number. (game)',
   'The Compact Board’s minute of Day 102, the end of the CISO’s employment, the retainer from Day 155 and Edda’s acting role are invented. The retainer’s terms are not decided in this slice. (game)',
   'Fennerby, its council, its people (Rowena Arkwell, Wenna Pollard, Hugh Tremlett, Neve Callard, Councillor Morwenna Bly, Mayor Hilde Brennock), Thackmoor IT, every account, server, record, time, count, price, hour and limit are invented. Fennerby is not a member of the Compact. (game)',
   'The practice, its hours (8 a week bought by Fennerby, 40 a week in the practice), the ledger, the response times, the letter’s rows and wordings, the grading and the letter score are invented. No fee or pay figure is shown. (game)',
   'Fennerby’s appetite statement, its tolerances, its register and its lines are invented, written in game words. (game)',
   'The Lighterman’s Hitch Badge’s effects (every request that reaches the practice arrives logged against its client, with its clause’s trigger time beside it; Focus +4) are invented. (game)',
-  'The FTC rule on the comparison card binds the financial institutions it covers, not a town. Heaving Line never says what any law requires of Fennerby. (game)'
+  'The FTC rule on the comparison card binds the financial institutions it covers, not a town. Lighterage never says what any law requires of Fennerby. (game)'
 ];
 
-/* ---- editions/heaving-line/ledger.js ---- */
+/* ---- editions/lighterage/ledger.js ---- */
 /* ============================================================
-   UPTIME · editions/heaving-line/ledger.js
-   Heaving Line's primitives (game models):
+   UPTIME · editions/lighterage/ledger.js
+   Lighterage's primitives (game models):
    - the hours ledger (SPEC_ed4 primitive 1): each client buys a fixed number of
      hours a week (Monday to Sunday); every action is logged against the one
      client it was for; going over a client's hours needs that client's owner's
@@ -1871,10 +1871,10 @@ function hvAuditNow() {
 }
 function hvAudit(label) { const h = hvState(), bad = hvAuditNow(); h.audit.push({label: label, day: G.day, bad: bad}); if (bad.length) console.warn('invariant: ' + label + ': ' + bad.join('; ')); return bad; }
 
-/* ---- editions/heaving-line/prologue-data.js ---- */
+/* ---- editions/lighterage/prologue-data.js ---- */
 /* ============================================================
-   UPTIME · editions/heaving-line/prologue-data.js
-   Heaving Line's prologue (Day 106, Monday): the practice's terms (four
+   UPTIME · editions/lighterage/prologue-data.js
+   Lighterage's prologue (Day 106, Monday): the practice's terms (four
    questions, dojo-style, mirroring Charter's remit: you recommend and the
    client decides), the engagement letter's rows (each with one sound wording
    and weak ones), the 16 CFR 314.4(a) comparison card (a comparison only: it
@@ -1994,10 +1994,10 @@ const HV_PLAN_ITEMS = [
   {id: 'q2', name: 'Run the town’s help desk on Monday mornings', h: 8, out: 'the help desk'},
   {id: 'q3', name: 'Choose and sign for a backup service for the town', h: 3, out: 'signing for the town'}];
 
-/* ---- editions/heaving-line/story.js ---- */
+/* ---- editions/lighterage/story.js ---- */
 /* ============================================================
-   UPTIME · editions/heaving-line/story.js
-   Heaving Line (edition 4, the fractional CISO / vCISO): EDITION settings,
+   UPTIME · editions/lighterage/story.js
+   Lighterage (edition 4, the fractional CISO / vCISO): EDITION settings,
    state, the carry-over (read only: the Charter save, and the Crossroads,
    Crossroads New Game+ and Town Hall saves, are never written), the engine
    hooks, the per-client scorecard, the objective chain, the NPC lines (each
@@ -2012,17 +2012,17 @@ const HV_PLAN_ITEMS = [
 'use strict';
 
 const EDITION = {
-  id: 'heaving-line',
-  saveKey: 'uptime.heaving-line.save',
+  id: 'lighterage',
+  saveKey: 'uptime.lighterage.save',
   ownMetrics: true,           // the analyst scorecard is replaced by the practice's, per client (EDITION_METRICS)
   noTools: true,              // no tool console: the practice's tools are the letter, the ledger and each client's records
   badgeFlags: ['hvHitch'],
-  title: 'Heaving Line edition',
+  title: 'Lighterage edition',
   blurb: 'After Charter, the Compact Board moves its CISO role to a fractional retainer from the next quarter, and you set up a small practice of your own. Your first client is a neighbouring town: draft its engagement letter, keep every hour on its ledger, and run its first week with its own records, its own register and its own council. You recommend; the client decides and signs.',
   fmActionsCat: 'Practice notes (game)',
   fmIntro: 'Descriptions are our own words. No ATT&amp;CK technique in this edition so far; the entries not met yet open later.',
-  creditsName: 'Heaving Line edition',
-  creditsFacts: 'Heaving Line (the prologue and Fennerby): the FTC’s Safeguards Rule, 16 CFR 314.4(a), quoted from the Legal Information Institute (Cornell Law School) and the Code of Federal Regulations (govinfo), as a labelled comparison only (it binds the financial institutions it covers, not a town); NIST CSF 2.0 GV.RR-02 as worded in the CSF 2.0 Core, NIST CSWP 29 (26 February 2024), with one example from the Implementation Examples; NICE Framework task T1060 and T1779 and the Executive Cybersecurity Leadership work role (OG-WRL-007), as shown on CISA NICCS (version 2.0.0 on the role page), and NIST’s page “Occupations, Jobs, and Work Roles”. No ATT&CK technique. Facts recalled from Charter are quoted from Charter.'
+  creditsName: 'Lighterage edition',
+  creditsFacts: 'Lighterage (the prologue and Fennerby): the FTC’s Safeguards Rule, 16 CFR 314.4(a), quoted from the Legal Information Institute (Cornell Law School) and the Code of Federal Regulations (govinfo), as a labelled comparison only (it binds the financial institutions it covers, not a town); NIST CSF 2.0 GV.RR-02 as worded in the CSF 2.0 Core, NIST CSWP 29 (26 February 2024), with one example from the Implementation Examples; NICE Framework task T1060 and T1779 and the Executive Cybersecurity Leadership work role (OG-WRL-007), as shown on CISA NICCS (version 2.0.0 on the role page), and NIST’s page “Occupations, Jobs, and Work Roles”. No ATT&CK technique. Facts recalled from Charter are quoted from Charter.'
 };
 const HV_CH_KEY = 'uptime.charter.save', HV_TH_KEY = 'uptime.slice1.save', HV_CR_KEY = 'uptime.crossroads.save', HV_NG_KEY = 'uptime.crossroads.ngplus.save';   // read for the carry-over, never written
 const HV_CH_BADGES = [['Ballast', 'chBallast'], ['Hawser', 'chHawser'], ['Sheet Bend', 'chSheetBend'], ['Rolling Hitch', 'chRollingHitch'], ['Heaving Line', 'chHeavingLine']];
@@ -2033,7 +2033,7 @@ const HV_TH_BADGES = [['Key', g => g.badge], ['Seal', g => g.f && g.f.mrSeal], [
 /* ---------- State ---------- */
 function newState(seed) {
   return {
-    v: 1, edition: 'heaving-line', seed: seed, map: 'hvpractice', x: 13, y: 7, dir: 'up',
+    v: 1, edition: 'lighterage', seed: seed, map: 'hvpractice', x: 13, y: 7, dir: 'up',
     day: 106, f: {}, party: [], active: 0, items: {guide: 0},
     focus: 50, focusMax: 50, rep: 50, uptime: 99.95,
     health: {}, rank: 'Fractional CISO', badge: false, track: {}, name: 'Lead',
@@ -2075,12 +2075,12 @@ function hvCarry() {
 function hvCarryHtml(c) {
   let h = '';
   h += c.ch === 'none' ? '<p>No Charter save in this browser. You start as the Compact’s former CISO with a clean history (game).</p>'
-    : '<p>Charter, from your ' + (c.ch === 'save' ? 'save' : 'series record') + ': ' + (c.chDone ? 'the edition finished' : 'the edition not finished there (Heaving Line starts you after it anyway, game)') + '. Badges, as history: <b>' + (c.chBadges.length ? c.chBadges.map(esc).join(' · ') : 'none recorded') + '</b>.</p>';
+    : '<p>Charter, from your ' + (c.ch === 'save' ? 'save' : 'series record') + ': ' + (c.chDone ? 'the edition finished' : 'the edition not finished there (Lighterage starts you after it anyway, game)') + '. Badges, as history: <b>' + (c.chBadges.length ? c.chBadges.map(esc).join(' · ') : 'none recorded') + '</b>.</p>';
   if (c.cr !== 'none') h += '<p>Crossroads, from your ' + (c.cr === 'save' ? 'saves' : 'series record') + '. Badges, as history: <b>' + (c.crBadges.length ? c.crBadges.map(esc).join(' · ') : 'none recorded') + '</b>.</p>';
   if (c.th !== 'none') h += '<p>Town Hall, from your ' + (c.th === 'save' ? 'save' : 'series record') + '. Badges, as history: <b>' + (c.thBadges.length ? c.thBadges.map(esc).join(' · ') : 'none recorded') + '</b>.</p>';
   h += '<p>The suspicion file: <b>' + c.clues + '</b> Unexplained note' + (c.clues === 1 ? '' : 's') + ' in this browser’s series record. Still open: who, and why.</p>';
   if (c.heavingLine) h += '<p>The Heaving Line Badge: every facts packet in this edition will arrive with its rule’s due time beside it (game). None is due this week.</p>';
-  h += '<p class="small">Carried into play (game): Focus +2 if Charter was finished. Nothing here changes your Charter, Crossroads or Town Hall saves; Heaving Line keeps its own.</p>';
+  h += '<p class="small">Carried into play (game): Focus +2 if Charter was finished. Nothing here changes your Charter, Crossroads or Town Hall saves; Lighterage keeps its own.</p>';
   return h;
 }
 
@@ -2126,7 +2126,7 @@ function editionScorecard() {
     (h.carry ? '<p class="small">Carried: Charter ' + (h.carry.chDone ? 'finished' : h.carry.ch === 'none' ? 'not played here' : 'not finished') + (h.carry.chBadges.length ? ' · Charter badges ' + h.carry.chBadges.join(', ') : '') + ' · suspicion file ' + qtCount() + ' notes.</p>' : '') +
     '<p class="small">Every number here is a game model (game). Objective: ' + esc(objective().text) + '</p>';
 }
-function peekExtra() { return {hvSummary: !!(G.f && G.f.hvSummary), hv: G.hv ? JSON.parse(JSON.stringify(G.hv)) : null, now: hvNow(), series: Series.load().editions['heaving-line'] || null}; }
+function peekExtra() { return {hvSummary: !!(G.f && G.f.hvSummary), hv: G.hv ? JSON.parse(JSON.stringify(G.hv)) : null, now: hvNow(), series: Series.load().editions['lighterage'] || null}; }
 
 /* ---------- Intro (new game) ---------- */
 async function introScript() {
@@ -2135,9 +2135,9 @@ async function introScript() {
   if (c.name) G.name = c.name;
   G.focusMax = 50 + (c.chDone ? 2 : 0); G.focus = G.focusMax;
   qtMirror();
-  Series.markEdition('heaving-line', {started: true});
+  Series.markEdition('lighterage', {started: true});
   await say('Day 106, Monday, 08:30. A rented room in Riverbend, a desk, a filing cabinet with one empty drawer, and a whiteboard ruled into hours. Your practice.');
-  await UI.openModal('What you carry into Heaving Line', hvCarryHtml(c), [{label: 'Continue', meta: {good: true}}], {closable: false, cls: 'summary'});
+  await UI.openModal('What you carry into Lighterage', hvCarryHtml(c), [{label: 'Continue', meta: {good: true}}], {closable: false, cls: 'summary'});
   const i = await UI.openModal('The nameplate on the practice’s door', '<p>What should it say? Type it, then tap or click your choice. (Leave it blank to keep “' + esc(G.name) + '”.)</p><textarea id="codebox" rows="1" maxlength="24" placeholder="' + esc(G.name) + '"></textarea>',
     [{label: 'Keep “' + G.name + '”', meta: {good: true, k: 'keep'}}, {label: 'Use the name I typed', meta: {k: 'use'}}], {closable: false, nav: 'name-plate'});
   if (i === 1) { const n = String(lastImportText || '').replace(/[^\p{L}\p{N} .’'-]/gu, '').trim().slice(0, 24); if (n) G.name = n; }
@@ -2172,7 +2172,7 @@ async function hvSay(text, who, knows, at) {
   hvState().said.push({who: who || '', at: (at || hvNow()).slice(), knows: knows || []});
   await say(text, who);
 }
-// The idle line for each person, from the flags: [text, knows]. tests/heaving-line.js reads it at every step.
+// The idle line for each person, from the flags: [text, knows]. tests/lighterage.js reads it at every step.
 function hvIdle(id) {
   const f = G.f;
   switch (id) {
@@ -2435,9 +2435,9 @@ async function hvLedgerView() {
   await UI.openModal('The hours ledger', hvLedgerHtml(), [{label: 'Back', meta: {back: true}}], {closable: false, cls: 'summary'});
 }
 
-/* ---- editions/heaving-line/town-data.js ---- */
+/* ---- editions/lighterage/town-data.js ---- */
 /* ============================================================
-   UPTIME · editions/heaving-line/town-data.js
+   UPTIME · editions/lighterage/town-data.js
    Client 1, Fennerby (Days 107 to 109): its evidence store, its draft
    risk-appetite statement (for its own council, never the Compact Board), its
    first register (owners and review dates), three drills whose evidence is its
@@ -2735,9 +2735,9 @@ const HV_COUNCIL_SPECS = () => [
           {label: 'Of course, and the extra hours can be billed in writing at the end of the month', why: 'Going over needs Rowena’s written approval first, and the help desk is out of the letter’s scope.'},
           {label: 'Never: a security lead doesn’t touch a help desk, whatever the letter says', why: 'The letter decides what is in scope, and the town can change it with a new letter.'}]}];
 
-/* ---- editions/heaving-line/town-story.js ---- */
+/* ---- editions/lighterage/town-story.js ---- */
 /* ============================================================
-   UPTIME · editions/heaving-line/town-story.js
+   UPTIME · editions/lighterage/town-story.js
    Client 1, Fennerby (Days 107 to 110): the town's appetite statement drafted
    with Rowena (a draft for the town's own council), the three drills (from
    Fennerby's own store), each decision routed to its decider (first pick
@@ -3030,7 +3030,7 @@ async function hvSummary() {
   if (!f.hvSummary) {
     hvLog({client: 'practice', h: 0.5, what: 'The week’s notes, the ledger and Fennerby’s invoice', at: [110, '09:00']});
     f.hvSummary = true; touchCSF('Govern'); hvAudit('Fennerby: the week’s end (Day 110)');
-    Series.markEdition('heaving-line', {client1: true});
+    Series.markEdition('lighterage', {client1: true});
     track();
   }
   const ok = l => l && l.every(Boolean), d = k => h.drills[k];

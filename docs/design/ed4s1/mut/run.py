@@ -9,8 +9,8 @@ for i,(name,f,a,b) in enumerate(muts):
     p=W+'/'+f; orig=open(p,encoding='utf-8').read()
     if orig.count(a)!=1: res.append([name,'ANCHOR MISSING']); continue
     open(p,'w',encoding='utf-8').write(orig.replace(a,b))
-    subprocess.run(['python3','tools/build.py','heaving-line'],cwd=W,capture_output=True)
-    r=subprocess.run(['node','tests/heaving-line.js'],cwd=W,capture_output=True,text=True,env=dict(os.environ,UPTIME_OUT=W+'/out'))
+    subprocess.run(['python3','tools/build.py','lighterage'],cwd=W,capture_output=True)
+    r=subprocess.run(['node','tests/lighterage.js'],cwd=W,capture_output=True,text=True,env=dict(os.environ,UPTIME_OUT=W+'/out'))
     t=r.stdout; i0=t.find('{')
     try: d=json.loads(t[i0:]); fails=[k for k,v in d['results'].items() if v!='ok']
     except Exception: fails=['CRASH '+(r.stderr or t)[-300:]]

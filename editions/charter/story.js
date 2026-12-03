@@ -282,7 +282,7 @@ function finObjective(at) {
   if (!f.chFinDay94) return at('End the day at your desk.', 'choffice', 26, 9);
   if (!f.chFinBoard) return at('Thursday 14:00: the Compact Board room: the debrief.', 'chboard', 8, 3);
   if (!f.chFinSummary) return at('16:00: your desk: the edition’s end.', 'choffice', 26, 9);
-  return {text: 'Charter done. Next: Heaving Line, the fourth edition (the series menu).', done: true};
+  return {text: 'Charter done. Next: Lighterage, the fourth edition (the series menu).', done: true};
 }
 
 /* ---------- Interactions ---------- */

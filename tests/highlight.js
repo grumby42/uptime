@@ -12,7 +12,7 @@
 //     (rule reviews, triage advisories) are kept apart: the key is the title, labels and good flags.
 //  5. The verdict scale (False positive / Benign / Malicious) is fixed, so its highlight must start on Back; every other
 //     fixed-order graded list that opens on a chosen item ({cursor}) must not open on a good option either.
-// Usage: node highlight.js   (UPTIME_FILE=file:///... to test another build; UPTIME_EDITION=heaving-line plays Heaving Line's
+// Usage: node highlight.js   (UPTIME_FILE=file:///... to test another build; UPTIME_EDITION=lighterage plays Lighterage's
 //        prologue and Fennerby's week, no alert battles; UPTIME_EDITION=crossroads TRACK=manager|dfir
 //        plays Crossroads instead: it has no alert battles, so the verdict-scale check is not applicable there, and its
 //        run records fewer lists; UPTIME_EDITION=charter plays Charter's prologue and Budget, no alert battles either)
@@ -21,9 +21,9 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const FILE = process.env.UPTIME_FILE || 'file://' + path.resolve(__dirname, '../editions/' + (process.env.UPTIME_EDITION || 'town-hall') + '/index.html');
-const HV = /heaving-line/.test(FILE);
+const HV = /lighterage/.test(FILE);
 const CH = /charter/.test(FILE) || HV;
-const CR = /crossroads/.test(FILE) || CH;   // Charter and Heaving Line, like Crossroads, have no alert battles
+const CR = /crossroads/.test(FILE) || CH;   // Charter and Lighterage, like Crossroads, have no alert battles
 const OUT = process.env.UPTIME_OUT || __dirname + '/out';
 fs.mkdirSync(OUT, { recursive: true });
 const LOG = OUT + '/highlight-log.jsonl';
@@ -56,7 +56,7 @@ function staticScan() {
     .concat(fs.readdirSync(root + '/engine').filter(f => f.endsWith('.js')).map(f => 'engine/' + f))
     .concat(fs.existsSync(root + '/editions/crossroads') ? fs.readdirSync(root + '/editions/crossroads').filter(f => f.endsWith('.js')).map(f => 'editions/crossroads/' + f) : [])
     .concat(fs.existsSync(root + '/editions/charter') ? fs.readdirSync(root + '/editions/charter').filter(f => f.endsWith('.js')).map(f => 'editions/charter/' + f) : [])
-    .concat(fs.existsSync(root + '/editions/heaving-line') ? fs.readdirSync(root + '/editions/heaving-line').filter(f => f.endsWith('.js')).map(f => 'editions/heaving-line/' + f) : []);
+    .concat(fs.existsSync(root + '/editions/lighterage') ? fs.readdirSync(root + '/editions/lighterage').filter(f => f.endsWith('.js')).map(f => 'editions/lighterage/' + f) : []);
   const sites = [], bad = [];
   const prop = (o, k) => o && o.type === 'ObjectExpression' && o.properties.find(p => p.key && (p.key.name === k || p.key.value === k));
   for (const f of files) {
@@ -153,7 +153,7 @@ function staticScan() {
   check('run: fixed-order graded lists open on a neutral item (Back / Leave it), never on a good one' + (CR ? ' (Crossroads: the report scale; none on the manager track)' : ''), (fixed.length > 0 || CR) && fixed.every(r => !r.cursorGood), [...new Set(fixed.filter(r => r.cursorGood).map(r => r.title + ' → ' + r.cursorLabel))]);
   // Verdict scale starts on Back.
   const verdicts = recs.filter(r => r.items.some(i => i.verdict));
-  if (CR) check((HV ? 'Heaving Line' : CH ? 'Charter' : 'Crossroads') + ': no alert battles, so no verdict scale is opened (n/a)', verdicts.length === 0, verdicts.length);
+  if (CR) check((HV ? 'Lighterage' : CH ? 'Charter' : 'Crossroads') + ': no alert battles, so no verdict scale is opened (n/a)', verdicts.length === 0, verdicts.length);
   else check('verdict scale opens on Back', verdicts.length > 0 && verdicts.every(r => r.items.find(i => i.label === r.cursorLabel && i.back)), verdicts.slice(0, 3).map(r => r.cursorLabel));
   // Many seeds through the engine's own shuffle + cursor code.
   // Keyed by title + labels + good flags, so repeated rounds with the same labels (and different answers) stay distinct.

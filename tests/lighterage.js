@@ -1,5 +1,5 @@
-// Heaving Line (edition 4, the fractional CISO / vCISO) slice 1 checks, with real keyboard input where it plays.
-// Covers: the series menu (Town Hall, Crossroads, Charter, Heaving Line, then "Next edition: coming later"); the carry-over
+// Lighterage (edition 4, the fractional CISO / vCISO) slice 1 checks, with real keyboard input where it plays.
+// Covers: the series menu (Town Hall, Crossroads, Charter, Lighterage, then "Next edition: coming later"); the carry-over
 // with no earlier save (fresh defaults), with only the Charter save, with only Charter's series record, with every earlier
 // save (Town Hall, Crossroads, Crossroads New Game+, Charter), and with a damaged Charter save, every earlier save
 // byte-for-byte unchanged (the name, Charter's badges as history, the Quiet Thread notes, Charter's editionComplete hook:
@@ -19,11 +19,11 @@
 // signing, a plan over the hours refused then sent with an out-of-scope item struck, wrong first routes scored, a wrong
 // first answer at the council) and its scorecard; the recommended run to the week's summary ("Next: client 2, the water
 // co-op"), the series record, the earlier saves unchanged; zero console errors and network requests.
-// Usage: node tests/heaving-line.js   (UPTIME_FILE=file:///.../heaving-line/index.html to test another build)
+// Usage: node tests/lighterage.js   (UPTIME_FILE=file:///.../lighterage/index.html to test another build)
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
-const FILE = process.env.UPTIME_FILE || 'file://' + path.resolve(__dirname, '../editions/heaving-line/index.html');
+const FILE = process.env.UPTIME_FILE || 'file://' + path.resolve(__dirname, '../editions/lighterage/index.html');
 const MENU = path.resolve(__dirname, '../index.html');
 const OUT = process.env.UPTIME_OUT || __dirname + '/out';
 fs.mkdirSync(OUT, { recursive: true });
@@ -153,8 +153,8 @@ async function session(ctx, seed) {
   // ---- The series menu ----
   {
     const html = fs.readFileSync(MENU, 'utf8');
-    const iT = html.indexOf('editions/town-hall/index.html'), iC = html.indexOf('editions/crossroads/index.html'), iH = html.indexOf('editions/charter/index.html'), iV = html.indexOf('editions/heaving-line/index.html'), iS = html.indexOf('Next edition: coming later');
-    check('series menu: Town Hall, Crossroads, Charter, Heaving Line (4), then “Next edition: coming later”', iT > 0 && iC > iT && iH > iC && iV > iH && iS > iV && /<b>4\. Heaving Line<\/b>/.test(html), { iT, iC, iH, iV, iS });
+    const iT = html.indexOf('editions/town-hall/index.html'), iC = html.indexOf('editions/crossroads/index.html'), iH = html.indexOf('editions/charter/index.html'), iV = html.indexOf('editions/lighterage/index.html'), iS = html.indexOf('Next edition: coming later');
+    check('series menu: Town Hall, Crossroads, Charter, Lighterage (4), then “Next edition: coming later”', iT > 0 && iC > iT && iH > iC && iV > iH && iS > iV && /<b>4\. Lighterage<\/b>/.test(html), { iT, iC, iH, iV, iS });
   }
 
   // ======== Carry-over ========
@@ -162,10 +162,10 @@ async function session(ctx, seed) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const S = await session(ctx, seed);
     await S.newGame();
-    const p = await S.settle([], /What you carry into Heaving Line/);
+    const p = await S.settle([], /What you carry into Lighterage/);
     const html = await S.modalText();
     await S.settle([], /^08:45: your desk/);
-    const st = await S.page.evaluate(keys => ({ carry: G.hv.carry, name: G.name, focusMax: G.focusMax, keep: Object.fromEntries(keys.map(k => [k, localStorage.getItem(k)])), own: !!localStorage.getItem('uptime.heaving-line.save') || true, clues: Series.qt().cluesFound.slice() }),
+    const st = await S.page.evaluate(keys => ({ carry: G.hv.carry, name: G.name, focusMax: G.focusMax, keep: Object.fromEntries(keys.map(k => [k, localStorage.getItem(k)])), own: !!localStorage.getItem('uptime.lighterage.save') || true, clues: Series.qt().cluesFound.slice() }),
       ['uptime.slice1.save', 'uptime.crossroads.save', 'uptime.crossroads.ngplus.save', 'uptime.charter.save']);
     st.html = html; st.errors = S.errors; st.requests = S.requests;
     await ctx.close();
@@ -328,9 +328,9 @@ async function session(ctx, seed) {
     const crCode = CR_SAVE;
     const msg = await U.page.evaluate(c => { try { sameEdition(decodeSave(c)); return 'loaded'; } catch (e) { return e.message; } }, crCode);
     const msg2 = await U.page.evaluate(c => { try { sameEdition(decodeSave(c)); return 'loaded'; } catch (e) { return e.message; } }, CH_SAVE);
-    check('import: a Crossroads or a Charter save code is refused by Heaving Line', /another Uptime edition/.test(msg) && /another Uptime edition/.test(msg2), { msg, msg2 });
+    check('import: a Crossroads or a Charter save code is refused by Lighterage', /another Uptime edition/.test(msg) && /another Uptime edition/.test(msg2), { msg, msg2 });
     const fm = await U.page.evaluate(() => { G = newState(1); hvState(); return { cat: EDITION.fmActionsCat, intro: EDITION.fmIntro, key: EDITION.saveKey, techs: Object.keys(TECH).length, threats: Object.keys(THREATS).length, facts: Object.keys(FACTS) }; });
-    check('Field Manual and edition: practice notes (game), no ATT&CK technique, no alert mix, its own save key, the three verified facts', fm.cat === 'Practice notes (game)' && fm.techs === 0 && fm.threats === 0 && fm.key === 'uptime.heaving-line.save' && fm.facts.join() === 'hv3144a,hvgvrr,hvnice', fm);
+    check('Field Manual and edition: practice notes (game), no ATT&CK technique, no alert mix, its own save key, the three verified facts', fm.cat === 'Practice notes (game)' && fm.techs === 0 && fm.threats === 0 && fm.key === 'uptime.lighterage.save' && fm.facts.join() === 'hv3144a,hvgvrr,hvnice', fm);
     const card = await U.page.evaluate(() => HV_3144A_HTML);
     check('the comparison card quotes 16 CFR 314.4(a) as fetched (its opening, “may be employed by”, “To the extent”, (1) to (3)) and is labelled as binding the financial institutions the FTC’s rule covers, not a town',
       /comparison only/.test(card) && /not a town/.test(card) && card.includes('“Designate a qualified individual responsible for overseeing and implementing your information security program and enforcing your information security program (for purposes of this part, "Qualified Individual").”') &&
@@ -392,7 +392,7 @@ async function session(ctx, seed) {
       wed.dl.to === 'Wenna Pollard' && !wed.arkwell && wed.req.find(r => r.id === 'REQ1').met === true && wed.req.find(r => r.id === 'CALL2').clock === false && wed.req.find(r => r.id === 'CALL2').passedTo === 'Wenna Pollard', wed);
     await S.follow(p => p.f.hvSummary, [], /^End of Fennerby’s first week/);
     const end = await S.modalText();
-    const fin = await P.evaluate(() => ({ m: metricVals(), obj: objective(), ser: Series.load().editions['heaving-line'], audit: G.hv.audit, keep: ['uptime.slice1.save', 'uptime.crossroads.save', 'uptime.charter.save'].map(k => localStorage.getItem(k)), appetite: G.hv.appetite, hitch: G.f.hvHitch, focusMax: G.focusMax }));
+    const fin = await P.evaluate(() => ({ m: metricVals(), obj: objective(), ser: Series.load().editions['lighterage'], audit: G.hv.audit, keep: ['uptime.slice1.save', 'uptime.crossroads.save', 'uptime.charter.save'].map(k => localStorage.getItem(k)), appetite: G.hv.appetite, hitch: G.f.hvHitch, focusMax: G.focusMax }));
     check('recommended run: the week’s summary (the ledger 8.0 of 8, the practice’s 3.0 unbilled, 29.0 free; the town’s scheduled work reported as scheduled, not done; the lesson) and “Next: client 2, the water co-op”; every metric at its target; the appetite approved by Fennerby’s council at 18:40; the badge; Focus 50 + 2 (Charter finished) + 2 (terminals) + 4 (badge)',
       /Next: client 2, the water co-op\./.test(end) && /8\.0 of 8/.test(end) && /not yet on any record here/.test(end) && /The practice recommends/.test(end) && fin.m.hvLetter === 100 && fin.m.hvSigned === 100 && fin.m.hvHours === 8 && fin.m.hvOwned === 100 &&
       fin.appetite.approvedBy === 'Fennerby’s town council' && fin.appetite.approvedAt.join() === '109,18:40' && fin.hitch && fin.focusMax === 58, { m: fin.m, f: fin.focusMax, end: end.slice(0, 400) });
@@ -403,7 +403,7 @@ async function session(ctx, seed) {
   }
 
   await browser.close();
-  const out = { suite: 'heaving-line', seconds: Math.round((Date.now() - t0) / 1000), passed: Object.values(results).filter(v => v === 'ok').length, failed: Object.values(results).filter(v => v !== 'ok').length, results };
+  const out = { suite: 'lighterage', seconds: Math.round((Date.now() - t0) / 1000), passed: Object.values(results).filter(v => v === 'ok').length, failed: Object.values(results).filter(v => v !== 'ok').length, results };
   console.log(JSON.stringify(out, null, 1));
   process.exit(failed ? 1 : 0);
-})().catch(e => { console.error('HEAVING LINE FAILED:', e.stack || e.message); process.exit(2); });
+})().catch(e => { console.error('LIGHTERAGE FAILED:', e.stack || e.message); process.exit(2); });
