@@ -1,0 +1,21 @@
+Town Hall land800x360 {"n":688,"keep":272,"scroll":416,"minShare":0.31031976744186046,"hidAtOpen":231,"aRevealed":231,"cueO":416,"cueT":94,"toastLane":588,"toastHeld":100} bad 0 input/cue/toast 0
+Town Hall land844x390 {"n":688,"keep":369,"scroll":319,"minShare":0.3088235294117647,"hidAtOpen":194,"aRevealed":194,"cueO":319,"cueT":117,"toastLane":592,"toastHeld":96} bad 0 input/cue/toast 0
+Town Hall phone390x844 {"n":688,"keep":666,"scroll":22,"minShare":0.3220211161387632,"hidAtOpen":14,"aRevealed":14,"cueO":22,"cueT":244,"toastLane":631,"toastHeld":57} bad 0 input/cue/toast 0
+Town Hall phone360x640 {"n":688,"keep":359,"scroll":329,"minShare":0.31699346405228757,"hidAtOpen":208,"aRevealed":208,"cueO":329,"cueT":94,"toastLane":574,"toastHeld":114} bad 0 input/cue/toast 0
+Town Hall desktop1280x800 {"n":688,"keep":688,"scroll":0,"minShare":0.3671875,"hidAtOpen":0,"aRevealed":0,"cueO":0,"cueT":168,"toastLane":688,"toastHeld":0} bad 0 input/cue/toast 0
+Crossroads land800x360 {"n":1297,"keep":471,"scroll":826,"minShare":0.31031976744186046,"hidAtOpen":570,"aRevealed":570,"cueO":826,"cueT":203,"toastLane":1043,"toastHeld":254} bad 0 input/cue/toast 0
+Crossroads land844x390 {"n":1297,"keep":854,"scroll":443,"minShare":0.3155080213903743,"hidAtOpen":256,"aRevealed":256,"cueO":443,"cueT":219,"toastLane":894,"toastHeld":403} bad 0 input/cue/toast 0
+Crossroads phone390x844 {"n":1297,"keep":1255,"scroll":42,"minShare":0.3284313725490196,"hidAtOpen":0,"aRevealed":0,"cueO":42,"cueT":439,"toastLane":1275,"toastHeld":22} bad 0 input/cue/toast 0
+Crossroads phone360x640 {"n":1297,"keep":825,"scroll":472,"minShare":0.31917211328976036,"hidAtOpen":286,"aRevealed":286,"cueO":472,"cueT":198,"toastLane":1069,"toastHeld":228} bad 0 input/cue/toast 0
+Crossroads desktop1280x800 {"n":1297,"keep":1297,"scroll":0,"minShare":0.4030612244897959,"hidAtOpen":0,"aRevealed":0,"cueO":0,"cueT":233,"toastLane":1297,"toastHeld":0} bad 0 input/cue/toast 0
+Charter land800x360 {"n":353,"keep":159,"scroll":194,"minShare":0.3648255813953488,"hidAtOpen":91,"aRevealed":91,"cueO":194,"cueT":77,"toastLane":271,"toastHeld":82} bad 0 input/cue/toast 0
+Charter land844x390 {"n":353,"keep":212,"scroll":141,"minShare":0.4157754010695187,"hidAtOpen":88,"aRevealed":88,"cueO":141,"cueT":61,"toastLane":305,"toastHeld":48} bad 0 input/cue/toast 0
+Charter phone390x844 {"n":353,"keep":353,"scroll":0,"minShare":0.4019607843137255,"hidAtOpen":0,"aRevealed":0,"cueO":0,"cueT":143,"toastLane":353,"toastHeld":0} bad 0 input/cue/toast 0
+Charter phone360x640 {"n":353,"keep":219,"scroll":134,"minShare":0.4014161220043573,"hidAtOpen":87,"aRevealed":87,"cueO":134,"cueT":61,"toastLane":245,"toastHeld":108} bad 0 input/cue/toast 0
+Charter desktop1280x800 {"n":353,"keep":353,"scroll":0,"minShare":0.6154336734693877,"hidAtOpen":0,"aRevealed":0,"cueO":0,"cueT":81,"toastLane":353,"toastHeld":0} bad 0 input/cue/toast 0
+Heaving Line land800x360 {"n":80,"keep":36,"scroll":44,"minShare":0.31031976744186046,"hidAtOpen":20,"aRevealed":20,"cueO":44,"cueT":13,"toastLane":59,"toastHeld":21} bad 0 input/cue/toast 0
+Heaving Line land844x390 {"n":80,"keep":50,"scroll":30,"minShare":0.4157754010695187,"hidAtOpen":19,"aRevealed":19,"cueO":30,"cueT":10,"toastLane":64,"toastHeld":16} bad 0 input/cue/toast 0
+Heaving Line phone390x844 {"n":80,"keep":80,"scroll":0,"minShare":0.3512443438914027,"hidAtOpen":0,"aRevealed":0,"cueO":0,"cueT":27,"toastLane":75,"toastHeld":5} bad 0 input/cue/toast 0
+Heaving Line phone360x640 {"n":80,"keep":50,"scroll":30,"minShare":0.4014161220043573,"hidAtOpen":19,"aRevealed":19,"cueO":30,"cueT":10,"toastLane":61,"toastHeld":19} bad 0 input/cue/toast 0
+Heaving Line desktop1280x800 {"n":80,"keep":80,"scroll":0,"minShare":0.5486288265306123,"hidAtOpen":0,"aRevealed":0,"cueO":0,"cueT":15,"toastLane":80,"toastHeld":0} bad 0 input/cue/toast 0
+exit 0

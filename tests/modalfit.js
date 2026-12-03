@@ -35,7 +35,7 @@ const MC = require('./modalcases');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = process.env.UPTIME_OUT || __dirname + '/out';
 fs.mkdirSync(OUT, { recursive: true });
-const TH = 'file://' + ROOT + '/editions/town-hall/index.html', CRF = 'file://' + ROOT + '/editions/crossroads/index.html', CHF = 'file://' + ROOT + '/editions/charter/index.html';
+const TH = 'file://' + ROOT + '/editions/town-hall/index.html', CRF = 'file://' + ROOT + '/editions/crossroads/index.html', CHF = 'file://' + ROOT + '/editions/charter/index.html', HVF = 'file://' + ROOT + '/editions/heaving-line/index.html';
 const VIEWPORTS = {
   land800x360: { viewport: { width: 800, height: 360 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   land844x390: { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
@@ -58,13 +58,14 @@ async function corpus() {
       runBot({ UPTIME_MODAL_LOG: dir + '/town-hall.jsonl', UPTIME_FILE: TH }, dir + '/bot-th'),
       runBot({ UPTIME_MODAL_LOG: dir + '/cr-manager.jsonl', UPTIME_FILE: CRF, TRACK: 'manager' }, dir + '/bot-crm'),
       runBot({ UPTIME_MODAL_LOG: dir + '/cr-dfir.jsonl', UPTIME_FILE: CRF, TRACK: 'dfir' }, dir + '/bot-crd'),
-      runBot({ UPTIME_MODAL_LOG: dir + '/charter.jsonl', UPTIME_FILE: CHF }, dir + '/bot-ch')]);
+      runBot({ UPTIME_MODAL_LOG: dir + '/charter.jsonl', UPTIME_FILE: CHF }, dir + '/bot-ch'),
+      runBot({ UPTIME_MODAL_LOG: dir + '/heaving-line.jsonl', UPTIME_FILE: HVF }, dir + '/bot-hv')]);
     check('the four desktop bots that record the graded modals finish (Town Hall, Crossroads manager, Crossroads DFIR, Charter)', rc.every(x => x === 0), rc);
   }
   const read = f => fs.existsSync(dir + '/' + f) ? fs.readFileSync(dir + '/' + f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : [];
-  const th = read('town-hall.jsonl'), cr = read('cr-manager.jsonl').concat(read('cr-dfir.jsonl')), ch = read('charter.jsonl');
+  const th = read('town-hall.jsonl'), cr = read('cr-manager.jsonl').concat(read('cr-dfir.jsonl')), ch = read('charter.jsonl'), hv = read('heaving-line.jsonl');
   const dedupe = L => { const seen = new Set(); return L.filter(m => { const k = m.title + '\u0001' + m.body + '\u0001' + m.items.map(i => i.label).join('\u0001'); if (seen.has(k)) return false; seen.add(k); return true; }); };
-  return { th: dedupe(th).map((m, i) => Object.assign(m, { id: 'played#' + i + ' ' + m.title.slice(0, 40) })), cr: dedupe(cr).map((m, i) => Object.assign(m, { id: 'played#' + i + ' ' + m.title.slice(0, 40) })), ch: dedupe(ch).map((m, i) => Object.assign(m, { id: 'played#' + i + ' ' + m.title.slice(0, 40) })) };
+  return { th: dedupe(th).map((m, i) => Object.assign(m, { id: 'played#' + i + ' ' + m.title.slice(0, 40) })), cr: dedupe(cr).map((m, i) => Object.assign(m, { id: 'played#' + i + ' ' + m.title.slice(0, 40) })), ch: dedupe(ch).map((m, i) => Object.assign(m, { id: 'played#' + i + ' ' + m.title.slice(0, 40) })), hv: dedupe(hv).map((m, i) => Object.assign(m, { id: 'played#' + i + ' ' + m.title.slice(0, 40) })) };
 }
 
 // Page side: open each case and measure it. Returns the failures and a summary.
@@ -288,10 +289,10 @@ function toastCheck() {
   const b = await chromium.launch();
   const SHOTS = process.env.SHOTS;
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
-  for (const [ed, file, dir, played] of [['Town Hall', TH, 'town-hall', C.th], ['Crossroads', CRF, 'crossroads', C.cr], ['Charter', CHF, 'charter', C.ch]]) {
+  for (const [ed, file, dir, played] of [['Town Hall', TH, 'town-hall', C.th], ['Crossroads', CRF, 'crossroads', C.cr], ['Charter', CHF, 'charter', C.ch], ['Heaving Line', HVF, 'heaving-line', C.hv]]) {
     const N = MC.names(ROOT + '/editions/' + dir);
-    check(ed + ': the generator finds drill sets' + (dir === 'crossroads' ? ', reports' : '') + ' and clue stages (' + N.drills.length + ' drill sets, ' + N.reports.length + ' reports, ' + N.stages.length + ' stage functions)', N.drills.length >= (dir === 'charter' ? 1 : dir === 'crossroads' ? 6 : 8) && N.stages.length >= (dir === 'charter' ? 0 : dir === 'crossroads' ? 12 : 1) && (dir !== 'crossroads' || N.reports.length >= 10), N);
-    check(ed + ': the recorded play has graded modals (' + played.length + ')', played.length >= (dir === 'charter' ? 30 : 150), played.length);
+    check(ed + ': the generator finds drill sets' + (dir === 'crossroads' ? ', reports' : '') + ' and clue stages (' + N.drills.length + ' drill sets, ' + N.reports.length + ' reports, ' + N.stages.length + ' stage functions)', N.drills.length >= (dir === 'charter' || dir === 'heaving-line' ? 1 : dir === 'crossroads' ? 6 : 8) && N.stages.length >= (dir === 'charter' || dir === 'heaving-line' ? 0 : dir === 'crossroads' ? 12 : 1) && (dir !== 'crossroads' || N.reports.length >= 10), N);
+    check(ed + ': the recorded play has graded modals (' + played.length + ')', played.length >= (dir === 'heaving-line' ? 20 : dir === 'charter' ? 30 : 150), played.length);
     for (const [vn, opt] of Object.entries(VIEWPORTS)) {
       const c = await b.newContext(opt); const errs = [];
       if (SETTINGS_INIT) await c.addInitScript(v => { try { localStorage.setItem('uptime.settings', v); } catch (e) {} }, SETTINGS_INIT);
@@ -314,7 +315,7 @@ function toastCheck() {
         const w4 = ['magda', 'bea', 'ruth', 'paz', 'odile', 'beatriz', 'rae', 'magda', 'bea']; apC().rota = { assign: w4, stats: rotaStats(AP_ROTA, w4) }; fnC().rota = rotaAuto(FN_ROTA, fnPre(), SD_ROTA_ORDER); G.day = 34; });
       await p.evaluate('window.__mfT = {' + [].concat(N.drills, N.reports, N.stages).map(n => n + ': (typeof ' + n + ' !== "undefined" ? ' + n + ' : null)').join(', ') + '}');
       const g = await p.evaluate(MC.gen, N);
-      if (vn === 'land800x360') check(ed + ': every generated case builds (' + g.cases.length + ' cases)', !g.errors.length && g.cases.length > (dir === 'charter' ? 30 : 50), g.errors);
+      if (vn === 'land800x360') check(ed + ': every generated case builds (' + g.cases.length + ' cases)', !g.errors.length && g.cases.length > (dir === 'charter' || dir === 'heaving-line' ? 30 : 50), g.errors);
       const all = g.cases.concat(played);
       const res = { bad: [], bad2: [], stat: { n: 0, keep: 0, scroll: 0, minShare: 1, hidAtOpen: 0, aRevealed: 0, cueO: 0, cueT: 0, toastLane: 0, toastHeld: 0 } };
       for (let i = 0; i < all.length; i += 150) {
