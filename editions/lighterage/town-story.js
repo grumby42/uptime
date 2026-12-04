@@ -49,6 +49,8 @@ function hvQueryHook(client, D) {
   return async (q, src) => {
     const cost = HV_QUERY_COST[q.kind] || 0;
     if (!cost) return true;
+    // The practice's own drills (slice 2 fix pass, m-4): a query that decides nothing costs the practice's own time.
+    if (client === 'practice') { const x = hvLog({client: 'practice', h: cost, what: 'The practice’s own drill: a query that decided nothing (' + (q.kind === 'broad' ? 'a wall of rows' : 'a trap') + '): ' + src.name, at: D.at, waste: true}); return true; }
     const wk = hvWeek(D.at[0]), C = HV_CLIENTS[client], OVER = client === 'tarnwick' ? HVC_OVER : HV_OVER;
     const act = {client: client, h: cost, what: 'Drill query that decided nothing (' + (q.kind === 'broad' ? 'a wall of rows' : 'a trap') + '): ' + src.name, at: D.at, waste: true};
     if (cost <= hvSpare(client, wk) + 1e-9) { hvLog(act); return true; }
@@ -74,7 +76,7 @@ function hvQueryHook(client, D) {
 async function hvDrill(key, client) {
   const cl = client || HV_C1, c = hvC(cl), D = hvDrillBuild(key, cl);
   // The Lighterman's Hitch Badge (slice 1's power, from the next client on): the client's spare hours beside the query budget.
-  if (G.f.hvHitch && cl !== HV_C1) await say('Lighterman’s Hitch: ' + HV_CLIENTS[cl].name + '’s spare hours this week: ' + hvH(Math.max(0, hvSpare(cl, hvWeek(D.at[0])))) + ' h, beside a query budget of ' + (D.budget || 2) + '. (game)');
+  if (G.f.hvHitch && HV_CLIENTS[cl] && cl !== HV_C1) await say('Lighterman’s Hitch: ' + HV_CLIENTS[cl].name + '’s spare hours this week: ' + hvH(Math.max(0, hvSpare(cl, hvWeek(D.at[0])))) + ' h, beside a query budget of ' + (D.budget || 2) + '. (game)');
   const r = await doDrill(Object.assign({}, D, {onQuery: hvQueryHook(cl, D)}));
   c.drills[key] = {score: r.score, verdictOk: r.verdictOk, supported: r.supported, keys: r.keys, broad: r.broad, trap: r.trap, client: D.client, read: D.client, wrote: cl};
   c.needs.total++; if (r.verdictOk && r.supported) c.needs.met++;
@@ -136,8 +138,8 @@ async function hvDrillA() {
   hvWork({client: HV_C1, h: 1, what: 'Drill: does Thackmoor still have access?', at: [107, '10:30'], work: 'drill:access'});
   await hvDrill('access');
   await hvRouteAsk(HV_C1, 'disable', HV_ROUTES.disable, 'Rowena Arkwell');
-  hvDecide({id: 'disable', client: HV_C1, what: 'Thackmoor’s accounts: tm-admin and the remote-support account disabled now', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [107, '11:40']});
-  hvDecide({id: 'rotate', client: HV_C1, what: 'tm-backup: its password changed now and the backup job’s stored credential with it; the job moved to a town account and tm-backup retired by Friday', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [107, '11:40']});
+  hvDecide({id: 'disable', client: HV_C1, what: 'Thackmoor’s accounts: tm-admin and the remote-support account disabled now', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [107, '11:40'], outcome: ['disabled']});
+  hvDecide({id: 'rotate', client: HV_C1, what: 'tm-backup: its password changed now and the backup job’s stored credential with it; the job moved to a town account and tm-backup retired by Friday', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [107, '11:40'], outcome: ['rotated']});
   G.f.hvDrillA = true;
   await hvSay('11:40. My decision: tm-admin and the remote-support account off now. tm-backup isn’t switched off blind, or the backups stop: its password is to be changed now, and the job’s stored credential with it. Neve moves the job to a town account and retires tm-backup by Friday.', 'Rowena Arkwell', ['disabled'], [107, '11:40']);
   await hvSay('And I’m asking Thackmoor in writing for a list of every credential and copy it held, and their deletion confirmed under section 9. One more: whose remote-support tool is it, ours or Thackmoor’s, and who owns it now? Neve will find out. It goes on F1.', 'Rowena Arkwell', ['disabled'], [107, '11:40']);
@@ -239,7 +241,7 @@ async function hvRegisterTask() {
       first = false;
       await say(q.resp[i].why);
     }
-    r.first.push(first); hvRoute(HV_C1, 'owner-' + q.line, first);
+    r.first.push(first);   // slice 2 fix pass (N-7): counted in the register figure only, not also as a routing
   }
   const items = HV_REVIEW.map(x => ({label: x.label, meta: {good: !!x.good}}));
   let first = true;

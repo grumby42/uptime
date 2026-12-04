@@ -308,7 +308,7 @@ Everything here is (game) unless marked [fact] or [Town Hall]. It supersedes the
 - Drill 2 is **the practice's own conflict check**: client `practice`, its store only, **on the practice's own time (0.5 h, unbilled), never on the co-op's hours**. Reading Fennerby's letter there sends nothing to anyone, and **nothing from a practice drill is ever sent to a client** (the invariant checks it).
 
 ## Letters and terms: the notice duty, in writing [M-7]
-- Fennerby's row C, sound wording: "Confidentiality: the town’s records stay in its store and reach no other client without its written consent, and if any do, the town is told that day in writing".
+- Fennerby's row C, sound wording: "Confidentiality: the town’s records reach no other client without its written consent, and if any do, the town is told that day in writing".
 - The co-op's row C, sound wording: its records stay in its store and reach no other client without its written consent, nor another client's reach it; any that do are told to their owner the same day and deleted where they landed.
 - The practice's terms (Day 106, the fourth term) add the same duty as TRM's last sentence.
 - So who is told, and by when, comes from these texts: **the owner whose record or name went, in writing, the same day (BRN); the client it reached, asked in writing the same day to disregard and delete it and to confirm; its confirmation recorded in its own file**. A breach said to a board: the board's secretary is asked to keep it out of the minute, and confirms.
@@ -388,6 +388,10 @@ Everything here is (game) unless marked [fact] or [Town Hall]. It supersedes the
 - **Path-dependent outcomes** (their time is read from the state, or never): req2Sent (Day 113 17:00, or Day 117 09:00 on the held path); breachToldF (the first notice to Rowena, if any); consentF and refusedF (Day 115 09:30, only on the path where she answers that way); disclosedC (Day 115 09:45, only if a fact moved); declinedC (the decline's own time).
 - The check reads every NPC line, every decision's own words (a decision may not name what is found after it), and every store record's name against its time; and it flags a line in one week that names a weekday from another week's outcome ("by Friday" in week 2 about week 1's restores).
 - The timing walk runs every path the played tests take: the recommended (ask, consent), the poor (held requirement, a breach, refusal), the decline path, and the 08:00 call back.
+
+## Answer wording (built as timed)
+- Every scored list was rebalanced for the scanner's new Lighterage checks (M-10) by moving words, never by changing what an answer teaches; a few slice-1 Fennerby options moved too ("FS-01 alone", "every server", the C rows). The night call's right answer begins "The operator on call’s screens first"; the routing answers say "the board’s president" rather than his name.
+- The gateway tile on the co-op's map shows "off" from Monday (the letter step), as its text does.
 
 ## Names
 - No new invented name. New record IDs (PBK, TKB, ALM, CHGC3, TRM-P, LETF-C, LETC-C, QWP, BRN) and policy numbers (G-1, G-3) are generic.

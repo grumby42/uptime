@@ -411,7 +411,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const hvRes = { edition: 'lighterage', mode: MODE, finished: true, seconds: Math.round((Date.now() - t0) / 1000), iterations: iter, errors, requests, saveReloadTuesday: savedCheckHv, saveReloadWednesday: savedCheckHv2, saveReloadCoop: savedCheckCp,
       letter: hv && hv.letter && { grade: hv.letter.grade && { score: hv.letter.grade.score, complete: hv.letter.grade.complete, weak: hv.letter.grade.weak, omitted: hv.letter.grade.omitted }, corrected: hv.letter.signed && hv.letter.signed.corrected },
       plan: hv && hv.plan && hv.plan.sent, ledger: hv && hv.ledger, routes: hv && hv.routes, decisions: hv && hv.decisions && hv.decisions.map(d => d.id + ':' + d.signedBy + '@' + d.at.join(' ')), needs: hv && hv.needs, council: hv && hv.council, appetite: hv && hv.appetite, register: hv && hv.register, audit: hv && hv.audit, dojo: hv && hv.dojo,
-      coop: cp && { letter: cp.letter && cp.letter.grade && cp.letter.grade.score, routes: cp.routes, needs: cp.needs, council: cp.council, conflict: cp.conflict, consentAsk: cp.consentAsk, night: cp.night, file: cp.file, quiet: cp.quiet },
+      coop: cp && { letter: cp.letter && cp.letter.grade && cp.letter.grade.score, routes: cp.routes, needs: cp.needs, council: cp.council, conflict: cp.conflict, consentAsk: cp.consentAsk, night: cp.night, file: cp.file, quiet: cp.quiet, firstAdvice: cp.firstAdvice, minuteNotes: cp.minuteNotes },
+      practiceDrill: hvAll && hvAll.c && hvAll.c.practice && hvAll.c.practice.drills,
       walls: hvAll && { sent: hvAll.sent.length, breaches: hvAll.breaches, consents: hvAll.consents, moves: hvAll.moves },
       noHorizontalScroll: hscroll.sw <= hscroll.iw, hscroll, seriesLighterage: ser.editions && ser.editions['lighterage'],
       final: { day: fin.day, rank: fin.rank, fm: fin.fm, metrics: fin.metrics, objective: fin.objective }, stats };
@@ -420,19 +421,24 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const usedW = (c, w) => hv ? hv.ledger.entries.filter(e => e.bucket === c && e.week === w).reduce((s, e) => s + e.h, 0) : -1;
     // Fix pass (review_lighterage1.md): the recommended week 1 is 7.5 of the 8 hours (no query that decided nothing), seven
     // routes (Wenna's hours ask is not a client decision), each of REQ1's answers sent as it was ready, no approval of extra hours.
-    // Slice 2: Fennerby's week 2 is 2.0 of 8 (its requirement and its note), eight routes; the co-op's week 5.5 of 6, six routes
-    // all right first time, every needs met, the conflict disclosed at the first reply, both consents in both files, no breach,
-    // no fact moved, every clock met, the invariant clean at all ten checkpoints.
+    // Slice 2 (as fixed, review_lighterage2.md): Fennerby's week 2 is 6.0 of 8 (its requirement, its note and the plan's approved
+    // week-2 items), five routes (the register's owner picks count in the register figure only, N-7); the co-op's week 5.5 of 6,
+    // three routes all right first time (who decides today, the appetite, maint2), both its drills' needs met and the practice's
+    // own conflict check run on the practice's time; the bot takes the decline path (a conflict cited, nobody named): no consent
+    // asked, nothing moved, no breach; the gateway off and rl-support's password changed at Day 113 09:40 by the president
+    // under G-1, each interim decision noted in the board's minute; every clock met; the invariant clean at all ten checkpoints.
     const hvOk = hv && hv.letter.grade.score === 100 && hv.letter.grade.complete === 100 && !hv.letter.signed.corrected.length && hv.plan.sent && !hv.plan.sent.out.length && hv.plan.sent.hours <= 32 &&
-      Math.abs(usedW('fennerby', 15) - 7.5) < 1e-9 && Math.abs(usedW('fennerby', 16) - 2) < 1e-9 && Math.abs(usedW('tarnwick', 16) - 5.5) < 1e-9 && !hv.ledger.entries.some(e => e.waste) && !hv.ledger.approvals.length && hv.ledger.entries.every(e => e.bucket === e.client) && hv.routes.length === 8 && hv.routes.every(r => r.first) && hv.needs.met === 3 && hv.needs.total === 3 &&
+      Math.abs(usedW('fennerby', 15) - 7.5) < 1e-9 && Math.abs(usedW('fennerby', 16) - 6) < 1e-9 && Math.abs(usedW('tarnwick', 16) - 5.5) < 1e-9 && !hv.ledger.entries.some(e => e.waste) && !hv.ledger.approvals.length && hv.ledger.entries.every(e => e.bucket === e.client) && hv.routes.length === 5 && hv.routes.every(r => r.first) && hv.needs.met === 3 && hv.needs.total === 3 &&
       [1, 2, 3].every(n => hv.answers[n] && hv.answers[n].k === 'send') && hv.hoursAsk && hv.hoursAsk.first &&
       hv.council.first.every(Boolean) && hv.appetite.approvedBy === 'Fennerby’s town council' && hv.audit.length === 10 && hv.audit.every(a => !a.bad.length) && hv.dojo.every(Boolean) &&
       hv.decisions.every(d => !/practice|CISO/.test(d.signedBy)) && hv.ledger.requests.filter(r => r.clock).every(r => r.met) &&
-      cp && cp.letter.grade.score === 100 && cp.routes.length === 6 && cp.routes.every(r => r.first) && cp.needs.met === 3 && cp.needs.total === 3 && cp.council.first.every(Boolean) && cp.conflict.first === 'disclose' && cp.consentAsk.first === 'ask' && cp.night.first === 'now' &&
-      cp.appetite.approvedBy === 'the co-op’s board' && hvAll.breaches.length === 0 && hvAll.moves.length === 0 && hvAll.consents.length === 1 && Object.keys(hvAll.consents[0].by).length === 2 && hvAll.dojo2.every(Boolean) &&
-      ['tarnwick', 'fennerby'].every(c => hvAll.c[c].file.filter(e => e.type === 'consent').length === 2) && cp.quiet && !cp.quiet.linked &&
-      fin.metrics.hvLetter === 100 && fin.metrics.hvSigned === 100 && fin.metrics.hvHours === 2 && fin.metrics.hvWaste === 0 && fin.metrics.hvOwned === 100 && fin.metrics.hvCouncil === 100 && fin.metrics.hvOut === 0 && fin.metrics.hvBreaches === 0 && fin.metrics.hvConf === 0 &&
-      fin.metrics.cpLetter === 100 && fin.metrics.cpSigned === 100 && fin.metrics.cpHours === 5.5 && fin.metrics.cpWaste === 0 && fin.metrics.cpOwned === 100 && fin.metrics.cpBoard === 100 && fin.metrics.cpBreaches === 0 && fin.metrics.cpConf === 0 &&
+      cp && cp.letter.grade.score === 100 && cp.routes.length === 3 && cp.routes.every(r => r.first) && cp.needs.met === 2 && cp.needs.total === 2 && cp.council.first.every(Boolean) && cp.conflict.first === 'decline' && cp.conflict.route === 'decline' && !cp.consentAsk && cp.night.first === 'now' && cp.firstAdvice && cp.firstAdvice.ok &&
+      hvAll.c.practice && hvAll.c.practice.drills.wall && hvAll.c.practice.drills.wall.read === 'practice' && hv.ledger.requests.find(r => r.id === 'REQC1' && r.client === 'tarnwick').answered.join() === '114,14:30' &&
+      hvAll.decisions.some(d => d.id === 'gateway-off' && d.at.join() === '113,09:40' && d.decider === 'Dunstan Elcombe' && d.interim === 'G-1') && hvAll.decisions.some(d => d.id === 'rotate-c') && ['gateway-off', 'rotate-c', 'maint2-off', 'ews-rule', 'emergency-path'].every(id => (cp.minuteNotes || []).includes(id)) &&
+      cp.appetite.approvedBy === 'the co-op’s board' && hvAll.breaches.length === 0 && hvAll.moves.length === 0 && hvAll.consents.length === 0 && hvAll.dojo2.every(Boolean) &&
+      ['tarnwick', 'fennerby'].every(c => hvAll.c[c].file.filter(e => e.type === 'consent').length === 0) && cp.quiet && !cp.quiet.linked &&
+      fin.metrics.hvLetter === 100 && fin.metrics.hvSigned === 100 && fin.metrics.hvHours === 6 && fin.metrics.hvWaste === 0 && fin.metrics.hvOwned === 100 && fin.metrics.hvCouncil === 100 && fin.metrics.hvOut === 0 && fin.metrics.hvBreaches === 0 && fin.metrics.hvConf === 0 && fin.metrics.hvReq2 === 100 &&
+      fin.metrics.cpLetter === 100 && fin.metrics.cpSigned === 100 && fin.metrics.cpHours === 5.5 && fin.metrics.cpWaste === 0 && fin.metrics.cpOwned === 100 && fin.metrics.cpBoard === 100 && fin.metrics.cpBreaches === 0 && fin.metrics.cpConf === 0 && fin.metrics.cpAdvice === 100 && fin.metrics.cpWalls === 100 &&
       fin.f.hvHitch && fin.f.cpMooring && fin.objective.done && /Next: client 3 and the Compact retainer\./.test(fin.objective.text);
     process.exit(errors.length || requests.length || !hvOk || !savedCheckHv || !savedCheckHv.restored || !savedCheckHv.exportRoundTrip || !savedCheckHv2 || !savedCheckHv2.restored || !savedCheckHv2.exportRoundTrip || !savedCheckCp || !savedCheckCp.restored || !savedCheckCp.exportRoundTrip || !ser.editions || !ser.editions['lighterage'] || ser.editions['lighterage'].client1 !== true || ser.editions['lighterage'].client2 !== true || !hvRes.noHorizontalScroll ? 1 : 0);
   }

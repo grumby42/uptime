@@ -43,6 +43,17 @@
      leak in play is recorded as a breach against the client whose confidence
      was broken, and its owner told in writing the same day; consents are
      recorded in both clients' engagement files; the invariant checks all of it.
+   - slice 2 fix pass (review_lighterage2.md): a leak is found by a client's names, by
+     the records a note carries (fact tags), and by its facts in a note's own words
+     even with no name (HV_CLIENTS[c].facts: with one other client, "unnamed" names
+     it); a breach is contained, not only told (the owner told and the recipient asked
+     to disregard and delete it, the same day, as the letters and terms say, and its
+     confirmation recorded); the practice keeps its own store and runs its own drills,
+     whose results go to no client; a co-op decision on the plant's safe running before
+     its board approves an appetite is the board's, or its president's between
+     meetings (policy G-1), and the board's next minute notes it; outcomes whose time
+     depends on the path are read from the state (hvOutcomeAt); decisions and records
+     are checked by their own words too.
    State: G.hv (hvState() creates the parts a save lacks, and moves a save from
    before the fix pass into the per-client shape).
    Timeline: docs/design/edition4-timeline.md.
@@ -62,10 +73,16 @@ const HV_CLIENTS = {
     // The words that identify this client to anyone else (its name, its people, its contractor): a note to another client,
     // or another client's person's line, that carries one of them is a leak (slice 2, the walls).
     names: ['Fennerby', 'Rowena', 'Arkwell', 'Wenna', 'Pollard', 'Tremlett', 'Neve', 'Callard', 'Morwenna', 'Bly', 'Hilde', 'Brennock', 'Thackmoor'],
+    // Fix pass (M-6): this client's facts as another client would read them with no name attached. The practice has one
+    // other client, so "another client uses it" names Fennerby. Each pattern is a statement derived from Fennerby's store.
+    facts: [{rec: 'ACC', fact: 'uses Quaywick Remote', re: /\b(another|other|one) (client|party|council|town)\b[^.]{0,80}?\b(uses?|has|runs) (it|Quaywick)\b|\b(councils|towns|clients) [^.]{0,30}\buse (it|Quaywick)\b/i},
+      {rec: 'ACC', fact: 'a contractor’s account left enabled', re: /\b(contractor|supplier|technician)’s? (technician )?account (was )?left (enabled|on)\b|\baccount left (enabled|on) after\b/i}],
     flags: {register: 'hvRegister', approved: 'approved', signed: 'hvSigned'}, capNote: 'The 8 are the council’s cap, set by its resolution.',
     // The week's committed work (weeks of Days 106 and 113): each item's hours, logged when it is done.
     committed: {106: [['plan', 1], ['appetite', 1.5], ['drill:access', 1], ['drill:restore', 1], ['drill:directs', 0.5], ['directive', 0.5], ['register', 0.5], ['papers', 0.5], ['council', 1]],
-      113: [['requirement', 1.5], ['note', 0.5]]}},
+      // Week 2 (fix pass, m-1): the requirement and the note, and the plan's approved week-2 items, told not played (each only
+      // if Rowena's plan approved it: the third element names the plan item).
+      113: [['requirement', 1.5], ['note', 0.5], ['plan:p7', 2, 'p7'], ['plan:p5', 2, 'p5']]}},
   // Client 2 (slice 2): the water co-op. Its board set the 6 hours (resolution of Day 102); the general manager directs.
   tarnwick: {id: 'tarnwick', name: 'the Tarnwick co-op', owner: 'Ottilie Grisdale', ownerRole: 'general manager', body: 'the co-op’s board',
     capBy: 'the co-op’s board', bought: 6, effective: [113, '15:00'],
@@ -74,8 +91,15 @@ const HV_CLIENTS = {
     notOwner: ['Emrys Hollin'],   // the chief operator runs operations; he is not the decider of record
     clauses: {T1: {h: 1}, T2: {wd: 3}},
     names: ['Tarnwick', 'Ottilie', 'Grisdale', 'Emrys', 'Hollin', 'Rhian', 'Tavener', 'Dunstan', 'Elcombe', 'Rillmark'],
+    facts: [{rec: 'BRD', fact: 'a water co-op', re: /\bwater (co-op|co-operative|plant)\b/i},
+      {rec: 'REQC1', fact: 'asks to assess Quaywick', re: /\b(another|other|one) (client|party)\b[^.]{0,40}\b(asks?|wants)\b[^.]{0,30}\bassess/i}],
+    // Fix pass (M-1, M-5): policy G-2 makes any risk to the plant's safe running the board's until it approves an appetite;
+    // policy G-1 has its president decide for it between meetings what cannot wait, in writing, reported at its next meeting.
+    president: 'Dunstan Elcombe', interimRule: 'G-1',
     flags: {register: 'cpRegister', approved: 'boardApproved', signed: 'cpSigned'}, capNote: 'The 6 are the board’s cap, set by its resolution.',
-    committed: {113: [['appetite', 1], ['drill:session', 1], ['drill:wall', 0.5], ['drill:decides', 0.5], ['vendorpath', 0.5], ['register', 0.5], ['papers', 0.25], ['incident', 0.25], ['board', 1]]}}
+    // Fix pass (m-4): drill 2 is the practice's own conflict check, unbilled; drill 1 reads the 90-day log and the plant's own
+    // records (1.5 h).
+    committed: {113: [['appetite', 1], ['drill:session', 1.5], ['drill:decides', 0.5], ['vendorpath', 0.5], ['register', 0.5], ['papers', 0.25], ['incident', 0.25], ['board', 1]]}}
 };
 const HV_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const hvDayName = d => HV_WEEKDAYS[(d - 1) % 7];
@@ -115,7 +139,7 @@ function hvState() {
 function hvC(client) {
   const h = hvState(), c = h.c[client] || (h.c[client] = {});
   const base = {letter: null, plan: null, appetite: null, register: null, council: null, directive: null, minute: null, delegation: null,
-    drills: {}, routes: [], needs: {met: 0, total: 0}, answers: {}, hoursAsk: null, file: []};
+    drills: {}, routes: [], needs: {met: 0, total: 0}, answers: {}, hoursAsk: null, file: [], records: {}};
   for (const k in base) if (c[k] === undefined) c[k] = base[k];
   return c;
 }
@@ -133,7 +157,14 @@ function hvCommitted(client, week) {
   const c = HV_CLIENTS[client], plan = c && c.committed && Object.entries(c.committed).find(([d]) => hvWeek(+d) === week);
   if (!plan) return 0;
   const done = new Set(hvState().ledger.entries.filter(e => e.bucket === client && e.week === week && e.work).map(e => e.work));
-  return plan[1].filter(([id]) => !done.has(id)).reduce((s, [, h]) => s + h, 0);
+  return hvCommittedItems(client, week).filter(([id]) => !done.has(id)).reduce((s, [, h]) => s + h, 0);
+}
+// The week's committed items; a plan item only if the client's approved plan has it (fix pass, m-1).
+function hvCommittedItems(client, week) {
+  const c = HV_CLIENTS[client], plan = c && c.committed && Object.entries(c.committed).find(([d]) => hvWeek(+d) === week);
+  if (!plan) return [];
+  const cs = hvState().c[client], ap = cs && cs.plan && cs.plan.approved;
+  return plan[1].filter(it => !it[2] || !!(ap && ap[it[2]]));
 }
 // What the week can spare for anything beyond its committed work.
 function hvSpare(client, week) { return hvLeft(client, week) - hvCommitted(client, week); }
@@ -212,6 +243,8 @@ function hvBreaches(client) { return hvState().ledger.requests.filter(r => (!cli
 /* ---------- The per-client evidence store (records in HV_STORES, town-data.js; drills in HV_DRILLS[client]) ---------- */
 // Build a drill for its own client: every source names a record in that client's store, dated at or before the drill, or a
 // person who is that client's. Anything else (another client's record, "what you remember from another client") is refused.
+// The practice's own drills (fix pass, m-4) read only the practice's store, have no people, and their results are sent to no
+// client (the invariant checks it).
 function hvDrillBuild(key, client) {
   const D = (HV_DRILLS[client] || {})[key], store = HV_STORES[client], C = HV_CLIENTS[client];
   if (!D) throw new Error('no drill ' + key + ' for ' + client);
@@ -235,29 +268,35 @@ function hvMove(m) {
   if (R.personal) return {ok: false, reason: 'personal records never move between clients'};
   const missing = [A.owner, B.owner].filter(n => !(m.consents && m.consents[n] === 'written'));
   if (missing.length) return {ok: false, reason: 'needs both owners’ written consent (missing: ' + missing.join(', ') + ')'};
-  const mv = {rec: m.rec, from: m.from, to: m.to, consents: Object.assign({}, m.consents), at: m.at.slice()};
+  const mv = Object.assign({rec: m.rec, from: m.from, to: m.to, consents: Object.assign({}, m.consents), at: m.at.slice()}, m.fact ? {fact: m.fact} : {});
   hvState().moves.push(mv);
   // Recorded in both engagement files; each file names its own client's records, the other client unnamed.
-  hvC(m.from).file.push({type: 'move', rec: m.rec, of: 'own', at: m.at.slice()});
-  hvC(m.to).file.push({type: 'move', rec: m.rec, of: 'other', at: m.at.slice()});
+  hvC(m.from).file.push(Object.assign({type: 'move', rec: m.rec, of: 'own', at: m.at.slice()}, m.fact ? {fact: m.fact} : {}));
+  hvC(m.to).file.push(Object.assign({type: 'move', rec: m.rec, of: 'other', at: m.at.slice()}, m.fact ? {fact: m.fact} : {}));
   return {ok: true};
 }
 
 /* ---------- The confidentiality walls (slice 2): what the practice sends, consents, breaches ---------- */
 // The words of another client in a text: its names (its own name, its people, its contractor). Case-sensitive, whole words.
 function hvNamesIn(text, client) { const C = HV_CLIENTS[client]; if (!C || !C.names) return []; return C.names.filter(n => new RegExp('(^|[^\\p{L}])' + n + '(?![\\p{L}])', 'u').test(text || '')); }
-// Which other clients a note or line reaches into: by their names in its words, or by a record of theirs it carries.
+// A client's facts in a text's own words, with or without a name (fix pass, M-6): each a statement derived from its store.
+function hvFactsIn(text, client) { const C = HV_CLIENTS[client]; return C && C.facts ? C.facts.filter(f => f.re.test(text || '')).map(f => ({client: client, rec: f.rec, fact: f.fact})) : []; }
+// Whose a carried record is: a practice record holding a client's text (the practice's copy of its letter) is that client's.
+function hvFactOwner(f) { if (f.client !== 'practice') return f.client; const R = HV_STORES.practice && HV_STORES.practice.records[f.rec]; return R && R.of || null; }
+// Which other clients a note or line reaches into: by their names in its words, by a record of theirs it carries (its fact
+// tags), or by one of their facts in its words with no name (fix pass, M-6).
 function hvLeaksOf(item, to) {
   const out = [];
   for (const id in HV_CLIENTS) {
     if (id === to) continue;
-    const names = hvNamesIn(item.text, id), facts = (item.facts || []).filter(f => f.client === id);
-    if ((names.length || facts.length) && !hvMoveCovers(id, to, facts, names)) out.push({client: id, names: names, facts: facts.map(f => f.rec)});
+    const names = hvNamesIn(item.text, id), facts = (item.facts || []).filter(f => hvFactOwner(f) === id).concat(hvFactsIn(item.text, id))
+      .filter((f, i, a) => a.findIndex(g => g.rec === f.rec && (g.fact || '') === (f.fact || '')) === i);
+    if ((names.length || facts.length) && !hvMoveCovers(id, to, facts, names)) out.push({client: id, names: names, facts: facts.map(f => f.rec + (f.fact ? ': ' + f.fact : ''))});
   }
   return out;
 }
-// A recorded move (both owners' written consent) covers only the records it moved, never a name.
-function hvMoveCovers(from, to, facts, names) { if (names.length || !facts.length) return false; return facts.every(f => hvState().moves.some(m => m.from === from && m.to === to && m.rec === f.rec)); }
+// A recorded move (both owners' written consent) covers only the facts it moved (a record, or one fact from it), never a name.
+function hvMoveCovers(from, to, facts, names) { if (names.length || !facts.length) return false; return facts.every(f => hvState().moves.some(m => m.from === from && m.to === to && m.rec === f.rec && (m.fact || '') === (f.fact || ''))); }
 // The practice sends something to a client in writing (or says it to the client's governing body): recorded with its words and
 // the records it carries. A leak is recorded as a breach against each client whose confidence it broke, and that client's
 // owner is told in writing the same day (the practice's own time), without naming the client it reached.
@@ -268,15 +307,29 @@ function hvSend(to, text, at, opts) {
   if (!o.noBreachCheck) for (const L of hvLeaksOf(item, to)) hvBreach(L.client, item, L);
   return item;
 }
+// Fix pass (M-7): a breach is contained, as each letter's row C and the practice's terms say: the owner whose record or name
+// went is told in writing the same day (BRN, in that client's store), and the client it reached is asked in writing the same
+// day to disregard and delete it (said to a board: kept out of the minute) and to confirm; the confirmation is recorded in
+// its own file. Both notes name nobody; both are the practice's own time.
+const HV_CONFIRM_MIN = 5;   // the recipient's written confirmation, minutes after the request (game)
 function hvBreach(client, item, L) {
-  const h = hvState(), C = HV_CLIENTS[client];
-  const b = {id: 'B' + (h.breaches.length + 1), client: client, sent: item.id, to: item.to, at: item.at.slice(), names: L.names, facts: L.facts, told: C ? C.owner : null};
+  const h = hvState(), C = HV_CLIENTS[client], R = HV_CLIENTS[item.to], said = /^said to the board/.test(item.what || '');
+  const b = {id: 'B' + (h.breaches.length + 1), client: client, sent: item.id, to: item.to, at: item.at.slice(), names: L.names, facts: L.facts, told: C ? C.owner : null, said: said};
   h.breaches.push(b);
   hvC(client).file.push({type: 'breach', id: b.id, at: item.at.slice(), told: b.told});
-  // The notice: the practice's own time; it names neither the other client nor its people.
-  const notice = 'Notice from the practice: on Day ' + item.at[0] + ' at ' + item.at[1] + ' the practice’s note to another client carried ' + (L.names.length ? 'your name' : 'a fact from your records') + '. It should not have. Nothing more of yours goes to that client.';
+  hvC(client).records['BRN' + b.id.slice(1)] = {name: 'The practice’s written notice of a confidentiality breach', at: item.at.slice(), custody: 'the practice’s notice, in this client’s drawer'};
+  // The notice: it names neither the other client nor its people.
+  const notice = 'Notice from the practice: on Day ' + item.at[0] + ' at ' + item.at[1] + ' ' + (said ? 'what the practice said to another client’s governing body' : 'the practice’s note to another client') + ' carried ' + (L.names.length ? 'your name' : 'a fact from your records') + '. It should not have. That client has been asked in writing to disregard and delete it, and to confirm. Nothing more of yours goes to it.';
   hvSend(client, notice, item.at, {what: 'breach notice', noBreachCheck: true});
   hvLog({client: 'practice', h: 0.25, what: 'A confidentiality breach notice to ' + (C ? C.owner : client), at: item.at});
+  // The request to the client it reached: disregard and delete (or keep out of the minute), and confirm in writing.
+  const ask = said ? 'Rhian, as the board’s secretary: please keep out of the minute, and disregard, what the practice said at ' + item.at[1] + ' about another client, and confirm in writing.' :
+    'Please disregard and delete what the practice’s note of Day ' + item.at[0] + ' at ' + item.at[1] + ' carried about another client, and confirm in writing.';
+  hvSend(item.to, ask, item.at, {what: 'disregard request', noBreachCheck: true});
+  hvLog({client: 'practice', h: 0.25, what: 'A request to disregard and delete, to ' + (R ? (said ? 'the board’s secretary' : R.owner) : item.to), at: item.at});
+  const m = hvMin(item.at) + HV_CONFIRM_MIN, cat = [Math.floor(m / 1440) + 1, String(Math.floor((m % 1440) / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')];
+  b.confirmed = {by: said ? 'Rhian Tavener' : R ? R.owner : null, at: cat};
+  hvC(item.to).file.push({type: 'disregarded', id: b.id, at: cat, by: b.confirmed.by, what: said ? 'kept out of the minute, and disregarded' : 'disregarded and deleted'});
   return b;
 }
 function hvConfBreaches(client) { return hvState().breaches.filter(b => b.client === client).length; }
@@ -288,6 +341,13 @@ function hvConsentGive(id, client, at, inWriting) {
   if (!inWriting) return {ok: false, reason: 'not in writing'};
   k.by[client] = {owner: HV_CLIENTS[client].owner, at: at.slice(), written: true};
   for (const c of k.clients) hvC(c).file.push({type: 'consent', id: id, of: c === client ? 'own' : 'other', at: at.slice()});
+  return {ok: true};
+}
+// A written refusal (fix pass, m-5: consent is not a formality): recorded in both files, like a consent.
+function hvConsentRefuse(id, client, at) {
+  const k = hvState().consents.find(c => c.id === id); if (!k || !k.clients.includes(client)) return {ok: false, reason: 'no such consent'};
+  (k.refused || (k.refused = {}))[client] = {owner: HV_CLIENTS[client].owner, at: at.slice(), written: true};
+  for (const c of k.clients) hvC(c).file.push({type: 'consent-refused', id: id, of: c === client ? 'own' : 'other', at: at.slice()});
   return {ok: true};
 }
 function hvConsented(id) { const k = hvState().consents.find(c => c.id === id); return !!k && k.clients.every(c => k.by[c] && k.by[c].written); }
@@ -339,10 +399,11 @@ const HV_STEPS = [
   ['hvDay107', [108, '09:00']], ['hvDrillC', [108, '09:45']], ['hvDirective', [108, '11:25']], ['hvRegister', [108, '14:30']], ['hvDojoDone', [108, '16:00']],
   ['hvDay108', [109, '09:00']], ['hvPurchase', [109, '09:10']], ['hvCouncil', [109, '19:05']], ['hvSummary', [110, '09:00']],
   // Slice 2 (Days 113 to 117): the co-op's week, with Fennerby's light week in the same days.
-  ['cpStart', [113, '08:30']], ['cpReq2', [113, '08:40']], ['cpCall', [113, '09:15']], ['cpLetterSent', [113, '12:00']], ['cpSigned', [113, '15:10']],
+  // Fix pass: Ottilie's call ends at 09:20 (the first advice given); Thursday afternoon at the desk before the board (N-2, m-1).
+  ['cpStart', [113, '08:30']], ['cpReq2', [113, '08:40']], ['cpCall', [113, '09:20']], ['cpLetterSent', [113, '12:00']], ['cpSigned', [113, '15:10']],
   ['cpReq2Sent', [113, '17:00']], ['cpDay113', [114, '09:00']], ['cpAppetite', [114, '10:00']], ['cpDrillA', [114, '11:50']], ['cpConflict', [114, '15:00']],
   ['cpDay114', [115, '09:00']], ['cpDrillC', [115, '09:45']], ['cpVendor', [115, '11:45']], ['cpRegister', [115, '14:30']], ['cpDojoDone', [115, '16:00']],
-  ['cpDay115', [116, '09:00']], ['cpNight', [116, '09:10']], ['cpBoard', [116, '19:45']], ['cpSummary', [117, '09:00']]];
+  ['cpDay115', [116, '09:00']], ['cpNight', [116, '09:10']], ['cpEvening', [116, '18:30']], ['cpBoard', [116, '19:45']], ['cpSummary', [117, '09:00']]];
 function hvNow(f) { const F = f || (G && G.f) || {}; let now = HV_STEPS[0][1]; for (const [k, at] of HV_STEPS) if (k === 'start' || F[k]) now = at; return now; }
 // When each outcome happens. A line that knows an outcome may be spoken only at or after its time.
 const HV_OUTCOMES = {
@@ -350,10 +411,31 @@ const HV_OUTCOMES = {
   disabled: [107, '11:40'], rotated: [107, '11:45'], restoreDecided: [107, '15:10'], delegation: [107, '17:10'], call2: [108, '08:40'], purchaseRec: [108, '11:20'],
   registerSet: [108, '14:30'], papers: [108, '17:00'], purchaseDecided: [109, '09:00'], approved: [109, '18:40'],
   // Slice 2.
-  req2: [113, '08:30'], callC1: [113, '09:00'], signedC: [113, '15:00'], reqC0: [113, '15:10'], req2Sent: [113, '17:00'], gatewayOff: [114, '11:40'], maint2: [114, '11:50'],
-  reqC1: [114, '14:00'], disclosed: [114, '14:30'], consentT: [114, '14:40'], consentAsked: [114, '15:00'], cmp: [114, '15:00'], consentF: [115, '09:30'], ewsRule: [115, '11:20'],
-  registerC: [115, '14:30'], papersC: [115, '17:00'], nightCall: [115, '23:10'], nightDecided: [116, '09:00'], boardApproved: [116, '19:40']};
-function hvKnown(o, now) { return hvMin(HV_OUTCOMES[o]) <= hvMin(now || hvNow()); }
+  // Fix pass (M-1 to M-8): containment and rotation on Monday morning, the compare on Monday afternoon, maint2 found in drill 1
+  // and disabled after, the emergency path on Wednesday.
+  req2: [113, '08:30'], callC1: [113, '09:00'], firstAdvice: [113, '09:05'], gatewayOff: [113, '09:45'], rotatedC: [113, '09:50'], cmp: [113, '14:00'], signedC: [113, '15:00'], reqC0: [113, '15:10'],
+  maint2: [114, '11:30'], maint2Off: [114, '11:45'], reqC1: [114, '14:00'], consentT: [114, '14:40'], consentAsked: [114, '15:00'], ewsRule: [115, '11:15'], emergencyPath: [115, '11:15'],
+  registerC: [115, '14:30'], papersC: [115, '17:00'], nightCall: [115, '23:10'], nightDecided: [116, '09:00'], boardApproved: [116, '19:40'],
+  // Path-dependent outcomes (fix pass, M-8): their time is read from the state (hvOutcomeAt); null here.
+  req2Sent: null, breachToldF: null, breachToldC: null, consentF: null, refusedF: null, disclosedC: null, declinedC: null};
+// When an outcome happened on this path, or null if it has not (and may never).
+function hvOutcomeAt(o) {
+  if (HV_OUTCOMES[o]) return HV_OUTCOMES[o];
+  const h = (typeof G !== 'undefined' && G && G.hv) || null, c = id => h && h.c && h.c[id];
+  const first = L => L.length ? L.map(x => x.at).sort((a, b) => hvMin(a) - hvMin(b))[0] : null;
+  switch (o) {
+    case 'req2Sent': { const r = c('fennerby') && c('fennerby').req2; return r && r.sentAt || null; }
+    case 'breachToldF': return h ? first((h.breaches || []).filter(b => b.client === 'fennerby')) : null;
+    case 'breachToldC': return h ? first((h.breaches || []).filter(b => b.client === 'tarnwick')) : null;
+    case 'consentF': { const k = h && (h.consents || []).find(x => x.id === 'CQ'); return k && k.by.fennerby ? k.by.fennerby.at : null; }
+    case 'refusedF': { const k = h && (h.consents || []).find(x => x.id === 'CQ'); return k && k.refused && k.refused.fennerby ? k.refused.fennerby.at : null; }
+    case 'disclosedC': return h ? first((h.moves || []).filter(m => m.to === 'tarnwick')) : null;
+    case 'declinedC': { const x = c('tarnwick') && c('tarnwick').conflict; return x && x.declinedAt || null; }
+  }
+  return null;
+}
+function hvKnown(o, now) { const at = hvOutcomeAt(o); return !!at && hvMin(at) <= hvMin(now || hvNow()); }
+function hvKnownAt(o, at) { const t = hvOutcomeAt(o); return !!t && hvMin(t) <= hvMin(at); }
 // The signs of each outcome in a line's own words (fix pass, M-6: the timing check reads what a line says, not only how it
 // was tagged). A line whose words show an outcome knows it, whatever its tags say.
 const HV_SIGNS = [
@@ -372,15 +454,26 @@ const HV_SIGNS = [
   ['approved', /\b(approved the statement|approved, and signed|statement approved|council approved)\b/i],
   // Slice 2.
   ['req2', /\b(requirement draft|draft the requirement|draft of the requirement)\b/i],
+  ['req2Sent', /\b(draft is with me|draft came|draft is with you|requirement draft, for your decision)\b/i],
   ['signedC', /\b(our letter’s signed|letter is signed, and in effect)\b/i],
   ['gatewayOff', /\b(gateway’s off|gateway is off|off between windows|between approved windows)\b/i],
+  ['rotatedC', /\brl-support’s password (changed|was changed)\b|\bchanged rl-support’s password\b/i],
+  ['cmp', /\b(set points match|logic and set points (match|unchanged)|matched its backup|compare at 14:00)\b/i],
   ['maint2', /\bmaint2\b/],
-  ['disclosed', /\b(another client of (yours|the practice)|another client uses)\b/i],
-  ['consentF', /\b(I consented|gave my consent|both consented|other client’s owner consented)\b/i],
+  ['disclosedC', /\b(another client of (yours|the practice) uses|another client uses)\b/i],
+  ['consentF', /\b(I consented|gave my consent|both consented|other (client’s owner|party) consented)\b/i],
+  ['refusedF', /\b(I said no|I declined in writing|other party said no|other (client’s owner|party) declined)\b/i],
+  ['breachToldF', /\byour notice of\b/i],
   ['ewsRule', /\b(engineering workstation only|EWS-01 only|to EWS-01, not)\b/i],
+  ['emergencyPath', /\bemergency path\b/i],
   ['registerC', /\bT[1-5] is (mine|yours|hers)\b/i],
   ['nightCall', /\b(last night|23:10|23:05)\b/i],
   ['boardApproved', /\b(board approved|approved by the board|board accepted)\b/i]];
+// Weekday drift (fix pass, M-8): a line that shows an outcome and names a bare weekday ("by Friday") must be spoken in the
+// outcome's own week; "Friday" in week 2 is not week 1's Friday. A weekday with its day number ("Sunday, Day 112") is exact.
+const HV_WEEKDAY_RE = /\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b(?!,? Day \d)/;
+// The words of a line that show outcome o, when they name a bare weekday ("restored by Friday"); else null.
+function hvWeekdayOf(o, text) { const sg = HV_SIGNS.find(([k]) => k === o), m = sg && (text || '').match(sg[1]); return m && HV_WEEKDAY_RE.test(m[0] + ' ') ? m[0] : null; }
 function hvSigns(text) { return HV_SIGNS.filter(([, re]) => re.test(text || '')).map(([o]) => o); }
 
 /* ---------- The invariant (rules and records agree), at each checkpoint ---------- */
@@ -403,7 +496,21 @@ function hvAuditNow() {
     if (c && (c.notOwner || []).some(n => n === d.decider || n === d.signedBy)) bad.push('decision ' + d.id + ': ' + d.decider + ' is not the decider of record');
     if (c && d.above && d.decider !== c.body) bad.push('decision ' + d.id + ': above the appetite, decided by ' + d.decider + ', not by ' + c.body);
     if (hvMin(d.at) > hvMin(hvNow())) bad.push('decision ' + d.id + ': recorded at ' + hvAtText(d.at) + ', after now');
+    // Fix pass (M-8): a decision's own words know nothing found after it (its own outcome aside).
+    for (const o of hvSigns(d.what)) if (!(d.outcome || []).includes(o) && !hvKnownAt(o, d.at)) bad.push('decision ' + d.id + ' at ' + hvAtText(d.at) + ' names ' + o + ', found later');
+    // Fix pass (M-5): before its governing body approves an appetite, a decision on a risk to the plant's safe running is
+    // the body's, or its president's between meetings under the client's rule (G-1), marked interim, never the owner's.
+    if (c && d.plant && c.president) {
+      const ap = h.c[d.client] && h.c[d.client].appetite, appAt = ap && ap.approvedAt;
+      if (!appAt || hvMin(d.at) < hvMin(appAt)) {
+        if (!(d.decider === c.body || (d.decider === c.president && d.interim === c.interimRule))) bad.push('decision ' + d.id + ': a plant risk before the appetite, decided by ' + d.decider + ', not by ' + c.body + ' or its president under ' + c.interimRule);
+      }
+    }
   }
+  // Every interim decision is reported in the body's next minute (G-1).
+  for (const cid in h.c) { const cs = h.c[cid]; if (cs.minute && cs.minuteAt) for (const d of h.decisions.filter(x => x.client === cid && x.interim && hvMin(x.at) < hvMin(cs.minuteAt))) if (!(cs.minuteNotes || []).includes(d.id)) bad.push('decision ' + d.id + ': interim, not noted in the minute of ' + hvAtText(cs.minuteAt)); }
+  // Records: no record's own name knows an outcome after its time (the store's records, and the clients' runtime records).
+  for (const cid in HV_STORES) for (const k in HV_STORES[cid].records) { const R = HV_STORES[cid].records[k]; for (const o of hvSigns(R.name)) if (R.at && !hvKnownAt(o, R.at)) bad.push('record ' + k + ' (' + hvAtText(R.at) + ') names ' + o + ', found later'); }
   for (const cid in h.c) {
     const cs = h.c[cid], C = HV_CLIENTS[cid];
     // The appetite: the client's own body approves it, never the Compact Board; not before its time.
@@ -426,6 +533,8 @@ function hvAuditNow() {
     }
     for (const r of cs.routes || []) if (r.client !== cid) bad.push('routing: ' + r.key + ' of ' + r.client + ' recorded under ' + cid);
   }
+  // The practice's own drills (fix pass, m-4): read and written in the practice's store only.
+  const pr = h.c.practice; if (pr) for (const k in pr.drills || {}) { const r = pr.drills[k]; if (r.read !== 'practice' || r.wrote !== 'practice') bad.push('wall: the practice’s drill ' + k + ' read ' + r.read + '’s store and wrote to ' + r.wrote + '’s'); }
   for (const m of h.moves) {
     const R = HV_STORES[m.from] && HV_STORES[m.from].records[m.rec];
     if (!R || R.personal) bad.push('wall: ' + m.rec + ' moved from ' + m.from + ' to ' + m.to + (R ? ': a personal record' : ''));
@@ -439,12 +548,29 @@ function hvAuditNow() {
   for (const it of h.sent || []) {
     for (const L of hvLeaksOf(it, it.to)) if (!(h.breaches || []).some(b => b.sent === it.id && b.client === L.client)) bad.push('wall: ' + it.id + ' to ' + it.to + ' carried ' + L.client + '’s ' + (L.names.length ? 'name (' + L.names.join(', ') + ')' : 'records (' + L.facts.join(', ') + ')') + ', not recorded as a breach');
     for (const f of it.facts || []) { const R = HV_STORES[f.client] && HV_STORES[f.client].records[f.rec]; if (f.client !== it.to && R && R.personal) bad.push('wall: personal record ' + f.rec + ' sent to ' + it.to); }
+    // Nothing from the practice's own store goes to a client (fix pass, m-4: its drills' results are its own).
+    for (const f of it.facts || []) if (f.client === 'practice') bad.push('wall: ' + it.id + ' to ' + it.to + ' carried the practice’s own record ' + f.rec);
   }
-  for (const b of h.breaches || []) { if (!(h.c[b.client] && h.c[b.client].file.some(e => e.type === 'breach' && e.id === b.id))) bad.push('wall: breach ' + b.id + ' not in ' + b.client + '’s file'); if (!(h.sent || []).some(s => s.to === b.client && /^Notice from the practice/.test(s.text) && hvMin(s.at) === hvMin(b.at))) bad.push('wall: breach ' + b.id + ': ' + b.client + '’s owner not told'); }
+  // Breaches (fix pass, M-7): in the affected client's file and store; its owner told in writing the same day; the client it
+  // reached asked in writing the same day to disregard and delete it, and its confirmation in that client's own file that day.
+  const sameDay = (a, b) => a[0] === b[0] && hvMin(a) >= hvMin(b);
+  for (const b of h.breaches || []) {
+    if (!(h.c[b.client] && h.c[b.client].file.some(e => e.type === 'breach' && e.id === b.id))) bad.push('wall: breach ' + b.id + ' not in ' + b.client + '’s file');
+    if (!(h.c[b.client] && h.c[b.client].records && h.c[b.client].records['BRN' + b.id.slice(1)])) bad.push('wall: breach ' + b.id + ': no BRN in ' + b.client + '’s store');
+    if (!(h.sent || []).some(s => s.to === b.client && /^Notice from the practice/.test(s.text) && sameDay(s.at, b.at))) bad.push('wall: breach ' + b.id + ': ' + b.client + '’s owner not told the same day');
+    if (!(h.sent || []).some(s => s.to === b.to && s.what === 'disregard request' && sameDay(s.at, b.at))) bad.push('wall: breach ' + b.id + ': ' + b.to + ' not asked to disregard and delete it the same day');
+    if (!(h.c[b.to] && h.c[b.to].file.some(e => e.type === 'disregarded' && e.id === b.id && sameDay(e.at, b.at)))) bad.push('wall: breach ' + b.id + ': no confirmation from ' + b.to + ' that day');
+  }
   for (const k of h.consents || []) for (const g in k.by) for (const c of k.clients) if (!(h.c[c] && h.c[c].file.some(e => e.type === 'consent' && e.id === k.id && e.of === (c === g ? 'own' : 'other') && hvMin(e.at) === hvMin(k.by[g].at)))) bad.push('wall: consent ' + k.id + ' (' + g + ') not in ' + c + '’s engagement file');
-  for (const s of h.said) { const own = Object.keys(HV_CLIENTS).find(id => HV_CLIENTS[id].people.includes(s.who)); if (own) for (const id in HV_CLIENTS) if (id !== own && hvNamesIn(s.text, id).length) bad.push('wall: ' + s.who + ' (' + own + ') spoke ' + id + '’s name: ' + hvNamesIn(s.text, id).join(', ')); }
+  for (const k of h.consents || []) for (const g in k.refused || {}) for (const c of k.clients) if (!(h.c[c] && h.c[c].file.some(e => e.type === 'consent-refused' && e.id === k.id && e.of === (c === g ? 'own' : 'other') && hvMin(e.at) === hvMin(k.refused[g].at)))) bad.push('wall: refusal ' + k.id + ' (' + g + ') not in ' + c + '’s engagement file');
+  for (const s of h.said) { const own = Object.keys(HV_CLIENTS).find(id => HV_CLIENTS[id].people.includes(s.who)); if (own) for (const id in HV_CLIENTS) { if (id !== own && hvNamesIn(s.text, id).length) bad.push('wall: ' + s.who + ' (' + own + ') spoke ' + id + '’s name: ' + hvNamesIn(s.text, id).join(', '));
+    // Fix pass (M-6): nor one of its facts with the name taken off, unless both owners consented to that fact moving.
+    const fx = id !== own ? hvFactsIn(s.text, id).filter(f => !hvMoveCovers(id, own, [f], [])) : []; if (fx.length) bad.push('wall: ' + s.who + ' (' + own + ') spoke ' + id + '’s fact: ' + fx.map(f => f.fact).join(', ')); } }
   // Lines spoken: none knew an outcome before its time, by its tags or by its own words.
-  for (const s of h.said) for (const o of new Set((s.knows || []).concat(hvSigns(s.text)))) if (hvMin(HV_OUTCOMES[o]) > hvMin(s.at)) bad.push('line before its time: ' + s.who + ' knew ' + o + ' at ' + hvAtText(s.at));
+  for (const s of h.said) for (const o of new Set((s.knows || []).concat(hvSigns(s.text)))) {
+    if (!hvKnownAt(o, s.at)) bad.push('line before its time: ' + s.who + ' knew ' + o + ' at ' + hvAtText(s.at));
+    else if (hvWeekdayOf(o, s.text) && hvWeek(hvOutcomeAt(o)[0]) !== hvWeek(s.at[0])) bad.push('line out of its week: ' + s.who + ' says “' + hvWeekdayOf(o, s.text) + '” about ' + o + ' at ' + hvAtText(s.at));
+  }
   return bad;
 }
 function hvAudit(label) { const h = hvState(), bad = hvAuditNow(); h.audit.push({label: label, day: G.day, bad: bad}); if (bad.length) console.warn('invariant: ' + label + ': ' + bad.join('; ')); return bad; }

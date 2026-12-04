@@ -1,0 +1,2479 @@
+[
+ {
+  "name": "hours: borrowing allowed (bucket check off)",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  if (bucket !== act.client) return {ok: false, reason: act.client",
+    "  if (false) return {ok: false, reason: act.client"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "hours: no refusal before signature",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (hvMin(act.at) < hvMin(c.effective)) return",
+    "if (false) return"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "hours: over-hours not refused",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (hvUsed(act.client, week) + act.h > hvCap(act.client, week) + 1e-9) return",
+    "if (false) return"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "hours: approvals ignored in the cap",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "function hvCap(client, week) { const c = HV_CLIENTS[client]; return c ? c.bought + hvApproved(client, week) : Infinity; }",
+    "function hvCap(client, week) { const c = HV_CLIENTS[client]; return c ? c.bought : Infinity; }"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "hours: practice week not capped",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "} else if (hvPracticeWeek(week).free - act.h < -1e-9) return",
+    "} else if (false) return"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "hours: weeks start on Sunday",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "const hvWeek = day => Math.floor((day - 1) / 7);",
+    "const hvWeek = day => Math.floor(day / 7);"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "hours: bought hours not committed in practice week",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    ".reduce((s, c) => s + c.bought + hvApproved(c.id, week), 0);",
+    ".reduce((s, c) => s + hvApproved(c.id, week), 0);"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "approval: verbal approval accepted",
+  "group": "s1 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  if (!inWriting) return {ok: false, reason: 'not in writing'};\n  if (by !== c.capBy)",
+    "  if (by !== c.capBy)"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "approval: anyone may approve",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  if (by !== c.capBy) return {ok: false, reason:",
+    "  if (false) return {ok: false, reason:"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "delegation: ignores its day",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "return dl && dl.client === client && dl.day === day ? dl : null;",
+    "return dl && dl.client === client ? dl : null;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "clauses: T1 window 4h",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "window: {h: 2}}",
+    "window: {h: 4}}"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "clauses: T2 counts weekends",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if ((d - 1) % 7 < 5) k++;",
+    "k++;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "clauses: T2 clock without writing",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "else if (C && r.clause === 'T2') clock = !!r.inWriting && hvDirectors",
+    "else if (C && r.clause === 'T2') clock = hvDirectors"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "clauses: anyone starts a T2 clock",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "clock = !!r.inWriting && hvDirectors(r.client, r.at[0]).includes(r.from);",
+    "clock = !!r.inWriting;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "clauses: late answers counted met",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "r.met = r.clock ? hvMin(at) <= hvMin(r.due) : null;",
+    "r.met = r.clock ? true : null;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "wall: other client's drill builds",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  if (D.client !== client) throw new Error(",
+    "  if (false) throw new Error("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "wall: record outside store accepted",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "    if (!R) throw new Error('wall: record '",
+    "    if (false) throw new Error('wall: record '"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "wall: later-dated record accepted",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (R.at && hvMin(R.at) > hvMin(D.at)) throw",
+    "if (false) throw"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "letter: optional sound rows earn",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "soundReq = req.filter(x => x.grade === 'sound');",
+    "soundReq = out.filter(x => x.grade === 'sound');"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "letter: weak lines cost nothing",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "- 10 * weak.length -",
+    "- 0 * weak.length -"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "letter: omission costs like weak",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "- 20 * omitted.length;",
+    "- 10 * omitted.length;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "letter: weak required row signed as written",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (r.req) { if (!v || !v.good) corrected.push(r.id); rows.push({id: r.id, text: r.variants[hvLetterGood(r) - 1].label}); }",
+    "if (r.req) { if (!v || !v.good) corrected.push(r.id); rows.push({id: r.id, text: v ? v.label : ''}); }"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "letter: weak optional rows kept",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "    else if (v) struck.push(r.id);",
+    "    else if (v) rows.push({id: r.id, text: v.label});"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "routing: retries count as first",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "c.routes.push({client: client, key: key, first: !!first});",
+    "c.routes.push({client: client, key: key, first: true});"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: borrowing not checked",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "for (const e of L.entries) if (e.bucket !== e.client) bad.push(",
+    "for (const e of L.entries) if (false) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: over-hours not checked",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (hvUsed(c.id, w) > hvCap(c.id, w) + 1e-9) bad.push(",
+    "if (false) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: approver not checked",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (!c || a.by !== c.capBy || !a.inWriting) bad.push(",
+    "if (false) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: practice may decide",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (!d.decider || /practice|CISO|you\\b/i.test(d.decider) || /practice|CISO|you\\b/i.test(d.signedBy || '')) bad.push(",
+    "if (!d.decider) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: decision timing not checked",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (hvMin(d.at) > hvMin(hvNow())) bad.push('decision '",
+    "if (false) bad.push('decision '"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: appetite approver not checked",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "(!C || cs.appetite.approvedBy !== C.body)) bad.push(",
+    "false) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: register owners not checked",
+  "group": "s1 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (!o || !C.people.includes(o) || (C.notOwner || []).includes(o) || !cs.register.review[l.id]) bad.push(",
+    "if (!o) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: lines' timing not checked",
+  "group": "s1 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "    if (!hvKnownAt(o, s.at)) bad.push('line before its time: '",
+    "    if (false) bad.push('line before its time: '"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "clock: council outcome at 18:00",
+  "group": "s1 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "approved: [109, '18:40'],",
+    "approved: [109, '18:00'],"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "clock: delegation outcome on Day 107 morning",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "delegation: [107, '17:10']",
+    "delegation: [107, '09:00']"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "plan: over budget accepted",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "    if (hrs > HV_PLAN_BUDGET) {",
+    "    if (false) {"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "plan: out-of-scope items approved",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "!!(sel[it.id] && !it.out) || !!it.need",
+    "!!sel[it.id] || !!it.need"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "council: resolution recorded as the Board",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/town-story.js",
+    "h.appetite.approvedBy = HV_CLIENTS[HV_C1].body;",
+    "h.appetite.approvedBy = 'The Compact Board';"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "council: practice signs the appetite",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/town-story.js",
+    "decider: 'Fennerby’s town council', signedBy: 'Hilde Brennock', at: [109, '18:40']});\n  hvDecide({id: 'carry'",
+    "decider: 'Fennerby’s town council', signedBy: 'the practice', at: [109, '18:40']});\n  hvDecide({id: 'carry'"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "summary: series not marked",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/town-story.js",
+    "Series.markEdition('lighterage', {client1: true});",
+    ""
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-1 approval: the owner may approve",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  if (by !== c.capBy) return {ok: false, reason:",
+    "  if (by !== c.capBy && by !== c.owner) return {ok: false, reason:"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-1 approval: whoever directs that day may approve",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  if (by !== c.capBy) return {ok: false, reason:",
+    "  if (by !== c.capBy && !hvDirectors(client, at[0]).includes(by)) return {ok: false, reason:"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-1 invariant: an approval by the owner passes",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (!c || a.by !== c.capBy || !a.inWriting) bad.push(",
+    "if (!c || (a.by !== c.capBy && a.by !== c.owner) || !a.inWriting) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-1 invariant: an unwritten approval passes",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (!c || a.by !== c.capBy || !a.inWriting) bad.push(",
+    "if (!c || a.by !== c.capBy) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-1 letter: the administrator's approval is the sound H",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/prologue-data.js",
+    "{label: 'Hours: 8 a week, going over with the administrator’s written approval first', grade: 'misplaced',",
+    "{label: 'Hours: 8 a week, going over with the administrator’s written approval first', good: true, grade: 'sound',"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-1 dojo 3: the administrator's approval is right",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/town-data.js",
+    "'All 4 now: another client’s spare hours cover the other 2'], good: 0,",
+    "'All 4 now: another client’s spare hours cover the other 2'], good: 1,"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-1 plan: Rowena approves more than 32",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "More is the council’s to decide, not mine: it set the hours. Bring it within them.",
+    "I’ll approve more in writing this once."
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-2 queries cost nothing",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "const HV_QUERY_COST = {broad: 0.5, trap: 0.25};",
+    "const HV_QUERY_COST = {broad: 0, trap: 0};"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-2 a query runs whatever the week can spare",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/town-story.js",
+    "if (cost <= hvSpare(client, wk) + 1e-9) { hvLog(act); return true; }",
+    "if (true) { hvLog(Object.assign({}, act, {h: Math.min(cost, Math.max(0, hvLeft(client, wk)))})); return true; }"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-2 committed work not reserved",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "function hvSpare(client, week) { return hvLeft(client, week) - hvCommitted(client, week); }",
+    "function hvSpare(client, week) { return hvLeft(client, week); }"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-2 waste not counted",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "act.waste ? {waste: true} : {}",
+    "{}"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-2 register metric fixed at 100",
+  "group": "s1 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "o[p + 'Owned'] = c.register && c.register.first && c.register.first.length >= 4 ? hvFirstPct(c.register.first) : null;",
+    "o[p + 'Owned'] = c.register ? 100 : null;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-2 council metric fixed at 100",
+  "group": "s1 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "o[p + (client === HV_C1 ? 'Council' : 'Board')] = c.council && c.council.first && c.council.first.length ? hvFirstPct(c.council.first) : null;",
+    "o[p + (client === HV_C1 ? 'Council' : 'Board')] = c.council ? 100 : null;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-2 out-of-scope metric fixed at 0",
+  "group": "s1 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "if (client === HV_C1) o.hvOut = c.plan && c.plan.sent ? c.plan.sent.out.length : null;",
+    "if (client === HV_C1) o.hvOut = c.plan && c.plan.sent ? 0 : null;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-2 held answers sent on time",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/town-story.js",
+    "for (const n of held) c.answers[n] = {k: (c.answers[n] && c.answers[n].k) || 'hold', at: [108, '16:30']};",
+    "for (const n of held) c.answers[n] = {k: (c.answers[n] && c.answers[n].k) || 'hold', at: [108, '09:45']};"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-2 the hours ask counted as a client decision",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/town-story.js",
+    "  h.hoursAsk = {first: hFirst};",
+    "  h.hoursAsk = {first: hFirst}; hvRoute(HV_C1, 'hours', hFirst);"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-2 the over-hours pick not recorded",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/town-story.js",
+    "    hvRoute(client, 'over-hours', first); track();",
+    "    track();"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-7 T1 only for the owner",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (C && r.clause === 'T1') clock = C.callers.includes(r.from);",
+    "if (C && r.clause === 'T1') clock = r.from === C.owner;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-7 T1 from anyone",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (C && r.clause === 'T1') clock = C.callers.includes(r.from);",
+    "if (C && r.clause === 'T1') clock = true;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-7 T1 director not told",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "told: clock && r.clause === 'T1' ? duty : null,",
+    "told: null,"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-3 the delegation replaces the owner",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "return [C.owner].concat(dl ? [dl.to] : []); }",
+    "return dl ? [dl.to] : [C.owner]; }"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8 record-less source unchecked",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "      if (!s.person || !C || !C.people.includes(s.person)) throw new Error('wall: source '",
+    "      if (false) throw new Error('wall: source '"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8 invariant: read/wrote stores not compared",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (r.read !== cid || r.wrote !== cid) bad.push('wall: drill '",
+    "if (false) bad.push('wall: drill '"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8 invariant: a drill under the wrong client passes",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (!D || D.client !== cid) { bad.push('wall: drill ' + k + ' recorded under '",
+    "if (!D) { bad.push('wall: drill ' + k + ' recorded under '"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8 routes keyed by key alone",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "function hvRoute(client, key, first) { const c = hvC(client); if (!c.routes.some(r => r.key === key))",
+    "function hvRoute(client, key, first) { const c = hvC(client); if (!Object.values(hvState().c).some(x => (x.routes || []).some(r => r.key === key)))"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8 a personal record may move",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  if (R.personal) return {ok: false, reason: 'personal records never move between clients'};",
+    ""
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8 one owner's consent is enough",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "const missing = [A.owner, B.owner].filter(",
+    "const missing = [A.owner].filter("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8 invariant: moves unchecked",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (!R || R.personal) bad.push('wall: ' + m.rec + ' moved from '",
+    "if (false) bad.push('wall: ' + m.rec + ' moved from '"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8 save not migrated",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  if (old.length) {",
+    "  if (false) {"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-6 Fennerby's door open on Monday",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/data.js",
+    "return f.hvSigned ? undefined : f.hvCall ?",
+    "return true ? undefined : f.hvCall ?"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-6 lines checked by their tags only",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "for (const o of new Set((s.knows || []).concat(hvSigns(s.text))))",
+    "for (const o of new Set(s.knows || []))"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-6 Rowena's first line knows the letter",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "      return ['Rowena Arkwell, administrator.', []];",
+    "      return ['Rowena Arkwell, administrator. You’ll want my letter signed before anything else.', []];"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-6 the mayor in the chamber all week",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/data.js",
+    "pal: 'brennock', cond: G => !!G.f.hvPurchase && !G.f.hvCouncil},",
+    "pal: 'brennock'},"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-3 the sign-in records not needed",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/town-data.js",
+    "needs: ['acc', 'con', 'sig'],",
+    "needs: ['acc', 'con'],"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-3 the council told no sign-in at all",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/town-data.js",
+    "{label: 'By the sign-in records, none after Day 90 but tm-backup’s nightly job from FS-01. Beyond that, not known', good: true},",
+    "{label: 'By the town’s records, no sign-in by them after Day 90. Beyond that, not known', good: true},"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-3 ruled out on a summary field",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/town-data.js",
+    "why: 'Not seen in the sign-in records (SIG, to 10:00): its last sign-in was Day 90 at 16:42.'",
+    "why: 'Ruled out by these records: its last sign-in was Day 90 at 16:42.'"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-4 no rotation decision",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/town-story.js",
+    "  hvDecide({id: 'rotate', client: HV_C1,",
+    "  if (false) hvDecide({id: 'rotate', client: HV_C1,"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-4 tm-backup's password left to Friday",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/town-data.js",
+    "its password changed now and the job’s stored credential with it; then the job moves to a town account, and tm-backup is retired by Friday",
+    "Neve moves the job to a town account, and tm-backup is retired by Friday"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-4 the tenant question dropped",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/town-data.js",
+    "what: 'Thackmoor’s accounts left enabled after Day 92; tm-backup’s password changed, the account retired by Friday; whose remote-support tool it is, not yet known.',",
+    "what: 'Thackmoor’s accounts left enabled after Day 92; tm-backup’s password changed, the account retired by Friday.',"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "B-1 the categorical claim back",
+  "group": "s1 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "this game makes no claim about what applies to Fennerby, which is for the town’s attorney.",
+    "and no US rule binds it to any of this."
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "N-1 straight quote marks back",
+  "group": "s1",
+  "edits": [
+   [
+    "editions/lighterage/prologue-data.js",
+    "(for purposes of this part, “Qualified Individual”).”</p>",
+    "(for purposes of this part, \"Qualified Individual\").”</p>"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "walls: names never detected",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (!C || !C.names) return [];",
+    "if (true) return [];"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "walls: facts never counted as a leak",
+  "group": "s2 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "facts = (item.facts || []).filter(f => hvFactOwner(f) === id).concat(hvFactsIn(item.text, id))",
+    "facts = [].concat([])"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "walls: a leak sent is not recorded as a breach",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  if (!o.noBreachCheck) for (const L of hvLeaksOf(item, to)) hvBreach(L.client, item, L);",
+    ""
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "walls: a breach not filed in the affected client's file",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  hvC(client).file.push({type: 'breach', id: b.id, at: item.at.slice(), told: b.told});",
+    ""
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "walls: the affected owner not told",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  hvSend(client, notice, item.at, {what: 'breach notice', noBreachCheck: true});",
+    ""
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "walls: the notice names the other client",
+  "group": "s2 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    ": 'the practice’s note to another client') + ' carried '",
+    ": 'the practice’s note to ' + HV_CLIENTS[item.to].name) + ' carried '"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "walls: the breach notice costs no practice time",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  hvLog({client: 'practice', h: 0.25, what: 'A confidentiality breach notice to '",
+    "  0 && hvLog({client: 'practice', h: 0.25, what: 'A confidentiality breach notice to '"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: an unrecorded leak passes",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (!(h.breaches || []).some(b => b.sent === it.id && b.client === L.client)) bad.push('wall: ' + it.id",
+    "if (false) bad.push('wall: ' + it.id"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: a personal record sent passes",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (f.client !== it.to && R && R.personal) bad.push(",
+    "if (false) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: a breach unfiled passes",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (!(h.c[b.client] && h.c[b.client].file.some(e => e.type === 'breach' && e.id === b.id))) bad.push(",
+    "if (false) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: an owner not told passes",
+  "group": "s2 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (!(h.sent || []).some(s => s.to === b.client && /^Notice from the practice/.test(s.text) && sameDay(s.at, b.at))) bad.push(",
+    "if (false) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: consents checked in one file only",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "for (const c of k.clients) if (!(h.c[c] && h.c[c].file.some(e => e.type === 'consent'",
+    "for (const c of k.clients.slice(0, 1)) if (!(h.c[c] && h.c[c].file.some(e => e.type === 'consent'"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: a client's person may speak another's names",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (id !== own && hvNamesIn(s.text, id).length) bad.push('wall: ' + s.who",
+    "if (false) bad.push('wall: ' + s.who"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: moves not checked in both files",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "    if (!(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'",
+    "    if (false) if (!(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "invariant: a move checked in the receiving file only",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "    if (!(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'",
+    "    if (false && !(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "consents: a phoned consent accepted",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  if (!inWriting) return {ok: false, reason: 'not in writing'};\n  k.by[client]",
+    "  k.by[client]"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "consents: recorded in the giver's file only",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  for (const c of k.clients) hvC(c).file.push({type: 'consent', id: id,",
+    "  for (const c of [client]) hvC(c).file.push({type: 'consent', id: id,"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "moves: recorded in the source's file only",
+  "group": "s2 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  hvC(m.to).file.push(Object.assign({type: 'move', rec: m.rec, of: 'other', at: m.at.slice()}, m.fact ? {fact: m.fact} : {}));",
+    ""
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "moves: a move covers names too",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (names.length || !facts.length) return false;",
+    "if (names.length) return true; if (!facts.length) return false;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "co-op: T1 is 2 hours",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "clauses: {T1: {h: 1}, T2: {wd: 3}},",
+    "clauses: {T1: {h: 2}, T2: {wd: 3}},"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "co-op: T2 is 2 working days",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "clauses: {T1: {h: 1}, T2: {wd: 3}},",
+    "clauses: {T1: {h: 1}, T2: {wd: 2}},"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "clocks: every client on Fennerby's clauses",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "function hvWindow(clause, client) { const C = client && HV_CLIENTS[client];",
+    "function hvWindow(clause, client) { const C = null;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "co-op: its general manager may approve hours",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "    capBy: 'the co-op’s board', bought: 6,",
+    "    capBy: 'Ottilie Grisdale', bought: 6,"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "co-op: 8 hours bought",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "    capBy: 'the co-op’s board', bought: 6,",
+    "    capBy: 'the co-op’s board', bought: 8,"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "co-op: no reserve for the incident line",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "['papers', 0.25], ['incident', 0.25], ['board', 1]]}}",
+    "['papers', 0.25], ['board', 1]]}}"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "co-op: the chief operator may own a risk",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "    notOwner: ['Emrys Hollin'],",
+    "    notOwner: [],"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "routing: the chief operator may decide",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "    if (c && (c.notOwner || []).some(n => n === d.decider || n === d.signedBy)) bad.push(",
+    "    if (false) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "routing: above the appetite, anyone may decide",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "    if (c && d.above && d.decider !== c.body) bad.push(",
+    "    if (false) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "routing: the gap decided by the general manager",
+  "group": "s2 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "accepted, and minuted with its acceptance', decider: 'the co-op’s board', signedBy: 'Dunstan Elcombe',",
+    "accepted, and minuted with its acceptance', decider: 'Ottilie Grisdale', signedBy: 'Ottilie Grisdale',"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "conflict: a wrong first reply never sent",
+  "group": "s2 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "    const sent = cpSendChosen(HV_C2, o, at, 'REQC1 reply');",
+    "    const sent = o.good ? cpSendChosen(HV_C2, o, at, 'REQC1 reply') : {id: null};"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "conflict: the reply carries no record",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "function cpSendChosen(to, o, at, what) { return hvSend(to, o.label, at, {facts: o.facts || [], what: what}); }",
+    "function cpSendChosen(to, o, at, what) { return hvSend(to, o.label, at, {facts: [], what: what}); }"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "consent: the request to Rowena never sent",
+  "group": "s2 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "    if (o.k !== 'skip' && !o.refused) { hvSend(HV_C1, o.label,",
+    "    if (o.k !== 'skip' && !o.refused && o.good) { hvSend(HV_C1, o.label,"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "consent: Rowena's consent never given",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "  hvConsentGive('CQ', HV_C1, [115, '09:30'], true);",
+    ""
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "consent: Ottilie's consent never given",
+  "group": "s2 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "  hvConsentGive('CQ', HV_C2, at40, true);",
+    ""
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "board: answers not said to the board",
+  "group": "s2 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "      if (pick === null) { pick = i; const it = cpSendChosen(HV_C2,",
+    "      if (pick === null) { pick = i; const it = 0 && cpSendChosen(HV_C2,"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "night: the call back always on time",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "  const at = first === 'morning' ? [116, '08:00'] : [115, '23:20'];",
+    "  const at = [115, '23:20'];"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "night: the incident call starts no clock",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "  hvRequest({id: 'CALLC2', client: HV_C2, from: 'Emrys Hollin', clause: 'T1',",
+    "  hvRequest({id: 'CALLC2', client: HV_C2, from: 'Emrys Hollin', clause: 'T3',"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "requirement: held, it still goes at 17:00 on Monday",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "  c.req2 = {firstWhen: firstWhen, firstWhat: firstWhat, when: when,",
+    "  when = 'now'; c.req2 = {firstWhen: firstWhen, firstWhat: firstWhat, when: when,"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "requirement: the quotes cost nothing",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "    if (k === 'quotes' && !wasted) { wasted = true; hvLog(",
+    "    if (k === 'quotes' && !wasted) { wasted = true; 0 && hvLog("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "requirement: decided in this slice by the practice",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "  await hvRouteAsk(HV_C1, 'requirement', HVF_REQ_ROUTE, 'Rowena Arkwell');",
+    "  await hvRouteAsk(HV_C1, 'requirement', HVF_REQ_ROUTE, 'Rowena Arkwell'); hvDecide({id: 'requirement', client: HV_C1, what: 'x', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [113, '17:00']});"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "recall: one quotation not exact",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "the session recorded, the box switched off when the window ends",
+    "the session recorded, the gateway switched off when the window ends"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "recall: the card leaves one out",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "  HVC_RECALL.map(r =>",
+    "  HVC_RECALL.slice(1).map(r =>"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "F1: resolved in slice 2",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/town-data.js",
+    "whose remote-support tool it is, not yet known.'",
+    "the remote-support tool is Thackmoor’s tenant.'"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "observation: not kept in the co-op's file",
+  "group": "s2 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "  c.file.push({type: 'observation', id: 'maint2', at: [114, '11:30']});",
+    ""
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "door: the co-op open before its letter is signed",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/data.js",
+    "return f.cpSigned ? undefined : f.cpCall ?",
+    "return true ? undefined : f.cpCall ?"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "timing: the gateway's outcome later than Ottilie's decision",
+  "group": "s2 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "gatewayOff: [113, '09:45']",
+    "gatewayOff: [113, '09:55']"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "timing: Ottilie's Tuesday line before her decision",
+  "group": "s2 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "      if (f.cpDrillA) return ['maint2 is off, on Dunstan’s decision.",
+    "      if (f.cpAppetite) return ['maint2 is off, on Dunstan’s decision."
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "timing: Rowena's consent known before 09:30",
+  "group": "s2 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "['cpDay114', [115, '09:00']], ['cpDrillC', [115, '09:45']]",
+    "['cpDay114', [115, '09:00']], ['cpDrillC', [115, '09:20']]"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "walls: Rowena names the co-op",
+  "group": "s2 (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "['I consented in writing: you may tell one other party we use it, our name kept out. '",
+    "['I consented in writing: you may tell the Tarnwick co-op we use it, our name kept out. '"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "walls: Emrys names Fennerby's contractor",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "Emrys Hollin, chief operator. The gateway’s on, as it always has been.",
+    "Emrys Hollin, chief operator. The gateway’s on, as Thackmoor’s was."
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "scorecard: confidentiality breaches fixed at 0",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "  o[p + 'Conf'] = on ? hvConfBreaches(client) : null;",
+    "  o[p + 'Conf'] = on ? 0 : null;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "scorecard: the co-op's response-time breaches fixed",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "  o[p + 'Breaches'] = on ? hvBreaches(client) : null;",
+    "  o[p + 'Breaches'] = on ? (client === 'tarnwick' ? 0 : hvBreaches(client)) : null;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "scorecard: register counts owners only",
+  "group": "s2",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "c.register.first.length >= 4 ? hvFirstPct(c.register.first) : null;",
+    "c.register.first.length >= 4 ? hvFirstPct(c.register.first.slice(0, 3)) : null;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-1: containment after the appetite, on Tuesday",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "cpInterim({id: 'gateway-off', what: 'VG-01 off between approved windows from now, on only for a ticket, the operators told', at: [113, '09:40'],",
+    "cpInterim({id: 'gateway-off', what: 'VG-01 off between approved windows from now, on only for a ticket, the operators told', at: [114, '11:40'],"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-1: the first advice not recorded",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "  c.advice = [first === 'contain'];",
+    "  c.advice = [true];"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-1: the first advice not asked",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "    const i = await choose('09:05: your first advice to Ottilie, on the call (the practice’s own time):', items, {shuffle: true});",
+    "    const i = items.findIndex(x => x.meta.good);"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-2: rl-support never rotated",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "  cpInterim({id: 'rotate-c', what:",
+    "  0 && cpInterim({id: 'rotate-c', what:"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-2: the gap without supervised sessions",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "each watched live on EWS-01 by the operator on call and noted, rl-support’s password changed after each window, Ottilie told of any ticket out of hours, and the emergency path through the operator on call, owned by Ottilie in writing; without MFA or recording; accepted",
+    "rl-support’s password changed after each window, Ottilie told of any ticket out of hours, and the emergency path through the operator on call, owned by Ottilie in writing; without MFA or recording; accepted"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-3: the compare without set points",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "CMP: {name: 'Emrys’s compare: the filter controller’s logic and set points against the backup after TK-311'",
+    "CMP: {name: 'Emrys’s compare: the filter controller’s logic against its Day 103 backup'"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-3: the 30-day export",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "VGL: {name: 'The vendor gateway’s session log, all 90 days it keeps, to Day 113 09:30'",
+    "VGL: {name: 'The vendor gateway’s session log, 30 days to Day 113 09:30'"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-3: the board told 'matched its backup'",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "resp: [{label: 'By our records: one session, no ticket, to the filter controller. Its logic and set points match, and the filters ran normally. Beyond that, unknown', good: true},",
+    "resp: [{label: 'By the gateway’s log: one session, no ticket, to a controller that matched its backup. Beyond that, not known', good: true},"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-3: the plant’s own records not a key query",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "        {q: 'What did the plant do from 02:00 to 03:00 on Sunday?', kind: 'focus', key: true,",
+    "        {q: 'What did the plant do from 02:00 to 03:00 on Sunday?', kind: 'focus',"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-9: the ticket book not photographed",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "custody: 'kept by Emrys in the control room; photographed by him at 09:30, hash noted, a copy in the co-op’s store'",
+    "custody: 'kept by Emrys in the control room'"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-4: the emergency path dropped from the recommendation",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "EWS-01 only, an emergency path the operator on call opens, owned by Ottilie in writing, and the gap to the board', good: true},",
+    "EWS-01 only, and the gap to the board', good: true},"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-4: the emergency path owned by nobody",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "  hvDecide({id: 'emergency-own', client: HV_C2,",
+    "  0 && hvDecide({id: 'emergency-own', client: HV_C2,"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-4: the night without the plant’s own screens",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "{label: 'The operator on call’s screens first: no alarm, so no window. Ring Rillmark back on the contract’s number, log it, tell Ottilie now', good: true, k: 'now'},",
+    "{label: 'No window without a ticket: call Emrys back now, Rillmark rung back on the contract’s number, logged', good: true, k: 'now'},"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-4: the minute without the emergency path",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "the gap to Day 130 with its interim measures and the emergency path owned by the general manager in writing (its decision",
+    "the gap to Day 130 with its interim measures (its decision"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-4: the recall without the sign-off for the path",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "  {file: 'water-story.js', where: 'to Gil, on the 3 a.m. call', text: 'You sign for that path: it’s your risk, in writing, not mine.'}];",
+    "  {file: 'water-story.js', where: 'to Gil, on the 3 a.m. call', text: 'You sign for that path: it’s your risk, in writing.'}];"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-5: the general manager decides the plant before the appetite",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "function cpInterim(d) { return hvDecide(Object.assign({client: HV_C2, decider: 'Dunstan Elcombe', signedBy: 'Dunstan Elcombe', interim: 'G-1', plant: true}, d)); }",
+    "function cpInterim(d) { return hvDecide(Object.assign({client: HV_C2, decider: 'Ottilie Grisdale', signedBy: 'Ottilie Grisdale', plant: true}, d)); }"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-5: the plant-before-the-appetite rule off",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "    if (c && d.plant && c.president) {",
+    "    if (false) {"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-5: interim decisions not noted in the minute",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "  h.minuteAt = [116, '19:40']; h.minuteNotes = interim.map(d => d.id);",
+    "  h.minuteAt = [116, '19:40']; h.minuteNotes = [];"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-5: the minute-notes rule off",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "if (!(cs.minuteNotes || []).includes(d.id)) bad.push(",
+    "if (false) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-5: G-1 missing from the co-op’s records",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "  PBK: {name: 'The board’s policy book: G-1 (between meetings, the president) and G-3 (the general manager’s purchase limit)', at: [46, '19:40'], custody: 'the board’s policy book'},\n",
+    ""
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-6: facts in words never found",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "function hvFactsIn(text, client) { const C = HV_CLIENTS[client]; return C && C.facts ?",
+    "function hvFactsIn(text, client) { const C = null; return C && C.facts ?"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-6: 'another client, unnamed' graded right",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "  {label: 'Another client of the practice uses Quaywick, unnamed. With both owners’ written consent I assess it from your own records alone', k: 'unnamed',",
+    "  {label: 'Another client of the practice uses Quaywick, unnamed. With both owners’ written consent I assess it from your own records alone', good: true, k: 'unnamed',"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-6: declining not a right reply",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "so I decline. An independent assessor can do it from your records', good: true, k: 'decline', bot: true},",
+    "so I decline. An independent assessor can do it from your records', k: 'decline', bot: true},"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-6: a move covers another fact from the same record",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "m.rec === f.rec && (m.fact || '') === (f.fact || '')));",
+    "m.rec === f.rec));"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-7: the client it reached never asked to disregard",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  hvSend(item.to, ask, item.at, {what: 'disregard request', noBreachCheck: true});",
+    ""
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-7: its confirmation never recorded",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  hvC(item.to).file.push({type: 'disregarded', id: b.id, at: cat,",
+    "  0 && hvC(item.to).file.push({type: 'disregarded', id: b.id, at: cat,"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-7: no BRN in the affected client’s store",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  hvC(client).records['BRN' + b.id.slice(1)] =",
+    "  ({})['BRN' + b.id.slice(1)] ="
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-7: the same-minute rule back",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "const sameDay = (a, b) => a[0] === b[0] && hvMin(a) >= hvMin(b);",
+    "const sameDay = (a, b) => hvMin(a) === hvMin(b);"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-7: the co-op’s letter without the notice duty",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "{label: 'Confidentiality: no record crosses to or from another client without its owner’s written consent, and any that does is told that day and deleted', good: true,",
+    "{label: 'Confidentiality: no record crosses to or from another client without its owner’s written consent', good: true,"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8: Rowena's held-path line",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "const sent = fc.req2 && fc.req2.sentAt && hvMin(fc.req2.sentAt) <= hvMin(now);",
+    "const sent = !!fc.req2;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8: Neve's week-1 line carried into week 2",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "      if (f.cpStart) return ['The restore log goes to Rowena, not to you: ask her for it in writing.', []];\n",
+    ""
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8: maint2 decided before it was found",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "cpInterim({id: 'maint2-off', what: 'maint2 disabled now (disabling destroys nothing; the account list keeps its record)', at: [114, '11:40'],",
+    "cpInterim({id: 'maint2-off', what: 'maint2 disabled now (disabling destroys nothing; the account list keeps its record)', at: [114, '11:20'],"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8: the 08:00 path credits the practice’s call",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "He rang Rillmark back on the contract’s number at 23:30, on his own, as the emergency path says; you confirm it now.",
+    "You tell him to ring Rillmark back on the contract’s number, and he does."
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8: the weekday-drift rule off",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "    else if (hvWeekdayOf(o, s.text) && hvWeek(hvOutcomeAt(o)[0]) !== hvWeek(s.at[0]))",
+    "    else if (false)"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8: decisions’ words not read",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "    for (const o of hvSigns(d.what)) if (!(d.outcome || []).includes(o) && !hvKnownAt(o, d.at)) bad.push(",
+    "    for (const o of hvSigns(d.what)) if (false) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8: records’ names not read",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "for (const o of hvSigns(R.name)) if (R.at && !hvKnownAt(o, R.at)) bad.push(",
+    "for (const o of hvSigns(R.name)) if (false) bad.push("
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-8: the requirement draft known as sent on every path",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "    case 'req2Sent': { const r = c('fennerby') && c('fennerby').req2; return r && r.sentAt || null; }",
+    "    case 'req2Sent': return [113, '17:00'];"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-9: 'not a co-op' back",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/data.js",
+    "Lighterage makes no claim about what applies to the co-op: that is for its own lawyer. (game)",
+    "The FTC rule binds certain financial institutions, not a co-op. (game)"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-9: the card built by replacing Fennerby’s again",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "const HVC_3144A_HTML = () => HV_3144A_CARD({who: 'the co-op', a: 'a co-op', the: 'the co-op'});",
+    "const HVC_3144A_HTML = () => HV_3144A_HTML;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-1: the plan’s week-2 items not committed",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "      113: [['requirement', 1.5], ['note', 0.5], ['plan:p7', 2, 'p7'], ['plan:p5', 2, 'p5']]}},",
+    "      113: [['requirement', 1.5], ['note', 0.5]]}},"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-1: the weekly note asks for no record",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    " Please send me the restore log’s entries for FIN-01 and PRM-01, and Neve’s change record retiring tm-backup: neither is on record here.', [117, '09:00']",
+    "', [117, '09:00']"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-2: the vendor path counted as a routing again",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "  c.vendorPath = {first: first}; (c.advice || (c.advice = [])).push(first);",
+    "  c.vendorPath = {first: first}; (c.advice || (c.advice = [])).push(first); hvRoute(HV_C2, 'vendor-path', first);"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-3: the conflict reply not scored",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "  c.walls = [first === 'decline' || first === 'ask'];",
+    "  c.walls = [true];"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-3: the requirement’s picks not scored",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "o.hvReq2 = c.req2 && c.req2.firstWhat ? hvFirstPct([c.req2.firstWhen === 'now', c.req2.firstWhat === 'req']) : null;",
+    "o.hvReq2 = c.req2 && c.req2.firstWhat ? 100 : null;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-4: drill 2 billed to the co-op",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "  hvLog({client: 'practice', h: 0.5, what: 'The practice’s own conflict check (drill): may it use what it knows elsewhere?', at: [114, '14:00']});",
+    "  hvLog({client: HV_C2, h: 0.5, what: 'The practice’s own conflict check (drill): may it use what it knows elsewhere?', at: [114, '14:00']});"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-4: the practice’s drill reads the co-op’s store",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "      {id: 'letc', rec: 'LETC-C', name: 'The co-op’s letter, row C (the practice’s copy)', qs: [",
+    "      {id: 'letc', rec: 'LETC', name: 'The co-op’s letter, row C (the practice’s copy)', qs: ["
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-5: Rowena consents after a breach",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "    const broken = h.breaches.some(b => b.client === HV_C1 && hvMin(b.at) < hvMin([115, '09:30']));",
+    "    const broken = false;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-5: a refusal filed in one file only",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "  for (const c of k.clients) hvC(c).file.push({type: 'consent-refused', id: id,",
+    "  for (const c of [client]) hvC(c).file.push({type: 'consent-refused', id: id,"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-6: the consent without the product-fault clause",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "nothing else of Fennerby’s moves; a fault found in the product itself may be told to Fennerby, unnamed';",
+    "nothing else of Fennerby’s moves';"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-8: every reply stamped 14:30",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "    const at = cpPlus([114, '14:30'], 5 * n++);",
+    "    const at = [114, '14:30']; n++;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-11: the lawyer never asked about outside notice",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "  hvDecide({id: 'outside', client: HV_C2,",
+    "  0 && hvDecide({id: 'outside', client: HV_C2,"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-12: no key-person note",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/story.js",
+    "(client === HV_C2 ? ' A key-person risk, stated:",
+    "(false ? ' A key-person risk, stated:"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-13: the decline reply without “no tie”",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "{label: 'I have a conflict I can’t describe, and no tie to Quaywick, so I decline.",
+    "{label: 'I have a conflict I can’t describe, so I decline, whatever the tie."
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "m-14: no caption on the summary’s tables",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "<table class=\"sc\"><caption>Hours, week of Day 113</caption>",
+    "<table class=\"sc\">"
+   ],
+   [
+    "editions/lighterage/coop-story.js",
+    "<table class=\"sc\"><caption>The co-op’s drills, and the practice’s own</caption>",
+    "<table class=\"sc\">"
+   ],
+   [
+    "editions/lighterage/coop-story.js",
+    "<table class=\"sc\"><caption>The co-op’s register</caption>",
+    "<table class=\"sc\">"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "N-1: Emrys saw it on Sunday",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "Emrys Hollin, who runs the plant, saw it this morning at 07:30.",
+    "Emrys Hollin, who runs the plant, saw it then."
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "N-2: the board table occupied from Thursday morning",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/data.js",
+    "cond: G => !!G.f.cpEvening && !G.f.cpBoard},\n  {id: 'grisdalec'",
+    "cond: G => !!G.f.cpNight && !G.f.cpBoard},\n  {id: 'grisdalec'"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "N-4: round 2 without the day",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "ask: '“Was Sunday’s session, on Day 112, an attack?”',",
+    "ask: '“Was Sunday’s session an attack?”',"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "N-5: the board’s notice says “note”",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/ledger.js",
+    "const h = hvState(), C = HV_CLIENTS[client], R = HV_CLIENTS[item.to], said = /^said to the board/.test(item.what || '');",
+    "const h = hvState(), C = HV_CLIENTS[client], R = HV_CLIENTS[item.to], said = false;"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "N-7: register owners counted in routing again",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "    r.first.push(first);   // N-7: counted in the register figure only, not also as a routing",
+    "    r.first.push(first); hvRoute(HV_C2, 'owner-' + q.line, first);"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "N-8: the requirement without where the copies sit",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    " Where the copies sit: encrypted, held apart from the town’s network, reachable only with MFA.",
+    ""
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "N-9: maint2 not asked of Rillmark",
+  "group": "fix",
+  "edits": [
+   [
+    "editions/lighterage/coop-story.js",
+    "which named engineers hold rl-support, and whether maint2 is theirs', decider: 'Ottilie Grisdale'",
+    "and which named engineers hold rl-support', decider: 'Ottilie Grisdale'"
+   ]
+  ],
+  "suite": "lighterage"
+ },
+ {
+  "name": "M-10: a lone 'No' right opener (the over-hours screen)",
+  "group": "fix (scanner)",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "{label: 'No: run it, and put the extra on the practice’s own time', k: 'practice',",
+    "{label: 'Run it, and put the extra on the practice’s own time', k: 'practice',"
+   ]
+  ],
+  "suite": "tells"
+ },
+ {
+  "name": "M-10: 'both' in right answers only",
+  "group": "fix (scanner)",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "'Tell B another client uses it, unnamed: with only two clients, they both stay anonymous',",
+    "'Tell B another client uses it, unnamed: with only two clients, they stay anonymous',"
+   ],
+   [
+    "editions/lighterage/coop-data.js",
+    "'Nothing, ever, whatever both owners say in writing and wherever the fact came from'], good: 0,",
+    "'Nothing, ever, whatever the owners say in writing and wherever the fact came from'], good: 0,"
+   ],
+   [
+    "editions/lighterage/coop-data.js",
+    "Another client of the practice uses Quaywick, unnamed. With both owners’ written consent I assess it",
+    "Another client of the practice uses Quaywick, unnamed. With your written consent I assess it"
+   ],
+   [
+    "editions/lighterage/coop-data.js",
+    "'Nothing to ask: with both of them unnamed, I can only tell",
+    "'Nothing to ask: with them unnamed, I can only tell"
+   ]
+  ],
+  "suite": "tells"
+ },
+ {
+  "name": "M-10: 'operator' in wrong answers only",
+  "group": "fix (scanner)",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "{label: 'The operator on call’s screens first: no alarm,",
+    "{label: 'Our own screens first: no alarm,"
+   ],
+   [
+    "editions/lighterage/coop-data.js",
+    "Ottilie within it, the operators running the plant. I advise', good: true},",
+    "Ottilie within it, Emrys running the plant. I advise', good: true},"
+   ]
+  ],
+  "suite": "tells"
+ },
+ {
+  "name": "M-10: 'resolution' in right answers only",
+  "group": "fix (scanner)",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "{label: 'Run it, and ask the board for the hours by resolution at Thursday’s 19:00 meeting', k: 'after',",
+    "{label: 'Run it, and ask the board for the hours at Thursday’s 19:00 meeting', k: 'after',"
+   ],
+   [
+    "editions/lighterage/coop-data.js",
+    "approves them in writing first, no resolution needed', grade: 'misplaced',",
+    "approves them in writing first', grade: 'misplaced',"
+   ]
+  ],
+  "suite": "tells"
+ },
+ {
+  "name": "M-10: 'ticket' in right answers",
+  "group": "fix (scanner)",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "Rillmark is a long-established vendor, and §6 of its contract covers support at any hour, ticket or not', why:",
+    "Rillmark is a long-established vendor, and §6 of its contract covers support at any hour', why:"
+   ],
+   [
+    "editions/lighterage/coop-data.js",
+    "Emrys Hollin: he runs the plant day and night, approves its tickets, and has told everyone it’s fine', why:",
+    "Emrys Hollin: he runs the plant day and night, knows the gateway, and has told everyone it’s fine', why:"
+   ],
+   [
+    "editions/lighterage/coop-data.js",
+    "and each session gets a ticket after', why:",
+    "and nothing came of it', why:"
+   ]
+  ],
+  "suite": "tells"
+ },
+ {
+  "name": "M-10: 'only' in right answers",
+  "group": "fix (scanner)",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "'Tell B another client uses it, unnamed: with only two clients,",
+    "'Tell B another client uses it, unnamed: with two clients,"
+   ],
+   [
+    "editions/lighterage/coop-data.js",
+    "'Leave it on until the board meets on Thursday: only it decides about the plant",
+    "'Leave it on until the board meets on Thursday: it alone decides about the plant"
+   ],
+   [
+    "editions/lighterage/coop-data.js",
+    "Ottilie told by text only, and Emrys",
+    "Ottilie told by text, and Emrys"
+   ],
+   [
+    "editions/lighterage/coop-data.js",
+    "I can only tell the other client",
+    "I can tell the other client"
+   ]
+  ],
+  "suite": "tells"
+ },
+ {
+  "name": "M-10: the length tell back (the reply’s right answers longest)",
+  "group": "fix (scanner)",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "With both owners’ written consent I assess it from your own records alone', k: 'unnamed',",
+    "With both owners’ consent I assess it', k: 'unnamed',"
+   ],
+   [
+    "editions/lighterage/coop-data.js",
+    "{label: 'Fennerby, another client of mine, uses it too: with your consent I can tell you what its records showed', k: 'name',",
+    "{label: 'Fennerby uses it too', k: 'name',"
+   ]
+  ],
+  "suite": "tells"
+ }
+]

@@ -181,6 +181,12 @@ const HV_EXTRA = [
   ['G:consent', /\b(consent|consents|consented|both owners)\b/i],
   // LESSONS 14: a Yes/No opener must not mark the right or the wrong answer.
   ['G:open-yesno', /^(Yes|No)\b/],
+  // Slice 2 fix pass (review_lighterage2 M-10): the words the slice is about, which leaned in the co-op's lists while only
+  // reported: held to the band in Lighterage.
+  ['G:ticket', /\b(ticket|tickets|ticketed|ticket’s)\b/i],
+  ['G:both', /\bboth\b/i],
+  ['G:only', /\bonly\b/i],
+  ['G:operator', /\b(operator|operators|operator’s)\b/i],
 ];
 
 // ---- Stems and inflections (review of Crossroads slice 5, 9 Nov 2026, S11) ----
@@ -799,6 +805,38 @@ function rankAvoid(Ls) {
 }
 const raFmt = (s, o) => s.padEnd(16) + 'lists ' + String(o.n).padStart(3) + '  right at an extreme ' + String(o.hit).padStart(3) + '  chance ' + o.exp.toFixed(1) + ' (sd ' + o.sd.toFixed(1) + ', floor ' + o.floor.toFixed(1) + ')' + (o.ok ? '' : '  AVOIDS BOTH ENDS');
 const hvAvoid = HV_DISTRICTS.concat(['hv-all']).map(s => Object.assign({s}, rankAvoid(hvListsIn(s)))).concat([Object.assign({s: 'hv-letter-rows'}, rankAvoid(hvRows.map(r => r.variants.map(v => ({label: v.label, good: !!v.good})))))]);
+// ---- Lighterage word leans and lone openers (slice 2 fix pass, review_lighterage2 M-10; enforced for Lighterage only) ----
+// (1) Every word EXTRA reports (only, operator, every, now, compare, risk, owner, council ...) is held to the 70% rule at n >= 5
+// in Lighterage's districts, overall and its list types, as the tracked words are. (2) Any word at all, stem-matched, that sits
+// only, or all but once, in right answers or in wrong ones (n >= 4, lean 70% or more either way) fails when that is beyond
+// chance: 2.5 sd of the binomial on the population's share of right options (a few hundred words are tested, so the bare rule
+// flags some by chance). (3) The lone opener: in a single-answer list, the right answer may not be the only option opening
+// "Yes", "No" or "Nothing"; and across a population the lone opener is no better than chance either way (the lone-mark rule).
+// The earlier editions are measured by (2) and (3) in --report only, printed before their rank-avoidance block, so their
+// report lines and that block are unchanged; what it flags there goes to BACKLOG.md.
+const HV_EXTRA_FAILS = [];
+for (const [name, re] of stemmed(EXTRA)) for (const s of HV_DISTRICTS.concat(['hv-all'], TYPES)) {
+  const st = stat(hvScope(s), re); if (st.n < MIN_N) continue;
+  if (st.lean >= THRESH || st.lean <= 1 - THRESH) HV_EXTRA_FAILS.push(name + ' in ' + (TYPES.includes(s) ? 'lighterage list type ' : '') + s + ': ' + fmt(st));
+}
+const WL_N = 4, WL_K = 2.5;
+function wordLeans(Ls) {
+  const opts = Ls.flatMap(L => L.items), G = opts.filter(o => o.good).length, B = opts.length - G, p = G / Math.max(1, G + B), T = {};
+  for (const o of opts) for (const w of new Set((o.label.toLowerCase().replace(/'/g, '’').match(/[a-zà-ɏ0-9]+(’[a-z]+)?/g) || []).map(stem))) { const r = T[w] || (T[w] = {w, g: 0, b: 0}); if (o.good) r.g++; else r.b++; }
+  return Object.values(T).map(r => { const n = r.g + r.b, rg = G ? r.g / G : 0, rb = B ? r.b / B : 0, lean = rg + rb ? rb / (rg + rb) : 0.5, z = n ? (r.g - n * p) / Math.sqrt(n * p * (1 - p)) : 0;
+    return Object.assign(r, {n, lean, z, flag: n >= WL_N && Math.min(r.g, r.b) <= 1 && (lean >= THRESH || lean <= 1 - THRESH), fail: n >= WL_N && Math.min(r.g, r.b) <= 1 && (lean >= THRESH || lean <= 1 - THRESH) && Math.abs(z) >= WL_K}); });
+}
+const wlFmt = r => r.w + ' ' + r.g + '/' + r.b + ' (' + (r.lean <= 0.5 ? 'right' : 'wrong') + ', z ' + r.z.toFixed(1) + ')';
+const OPENERS = [['Yes', /^Yes\b/], ['No', /^No\b/], ['Nothing', /^Nothing\b/]];
+function loneOpeners(Ls) {
+  const right = [];
+  for (const L of Ls) { if (L.key === 'cards' || L.items.filter(x => x.good).length !== 1) continue; for (const [w, re] of OPENERS) { const m = L.items.filter(x => re.test(x.label)); if (m.length === 1 && m[0].good) right.push(w + ': ' + path.basename(L.file) + ':' + L.line + ' ' + m[0].label.slice(0, 50)); } }
+  return {right, pop: OPENERS.map(([w, re]) => Object.assign({w}, lone(Ls, re)))};
+}
+const hvWl = HV_DISTRICTS.concat(['hv-all']).map(s => ({s, rows: wordLeans(hvListsIn(s))}));
+const hvWlFails = hvWl.flatMap(x => x.rows.filter(r => r.fail).map(r => x.s + ' ' + wlFmt(r)));
+const hvLo = HV_DISTRICTS.concat(['hv-all']).map(s => Object.assign({s}, loneOpeners(hvListsIn(s))));
+const hvLoFails = hvLo.flatMap(x => x.right.map(r => x.s + ' the right answer is the lone ' + r).concat(x.pop.filter(p => !p.ok).map(p => x.s + ' lone “' + p.w + '” ' + loneFmt(p))));
 if (report && hvOpts.length) {
   console.log('\nLighterage (' + hvGraded.length + ' graded lists, ' + hvOpts.length + ' options)\n' + 'word'.padEnd(18) + HV_DISTRICTS.concat(['hv-all']).map(s => s.padEnd(19)).join(''));
   for (const [name, re] of CR_WORDS.concat(HV_GROUPS)) console.log(name.padEnd(18) + HV_DISTRICTS.concat(['hv-all']).map(s => fmt(stat(hvScope(s), re)).padEnd(19)).join(''));
@@ -813,6 +851,21 @@ if (report && hvOpts.length) {
   const hb = hvBand.filter(x => !x.ok); if (hb.length) console.log('Lighterage band:\n  ' + hb.map(x => x.n + ' ' + fmt(x.st)).join('\n  '));
   console.log('\nLighterage rank avoidance, both ends (enforced)');
   for (const x of hvAvoid) console.log(raFmt(x.s, x));
+  console.log('\nLighterage word leans (enforced since the slice-2 fix pass): EXTRA words at 70%; any word only or nearly only on one side beyond chance');
+  if (HV_EXTRA_FAILS.length) console.log('  EXTRA: ' + HV_EXTRA_FAILS.join('; '));
+  for (const x of hvWl) console.log(x.s.padEnd(12) + x.rows.filter(r => r.flag).sort((a, b) => Math.abs(b.z) - Math.abs(a.z)).slice(0, 8).map(r => (r.fail ? '!' : '*') + wlFmt(r)).join(', '));
+  console.log('\nLighterage lone openers (enforced)');
+  for (const x of hvLo) console.log(x.s.padEnd(12) + x.pop.map(p => p.w + ' ' + loneFmt(p)).join(', ') + (x.right.length ? '  RIGHT LONE: ' + x.right.join('; ') : ''));
+}
+if (report) {
+  // The earlier editions, measured by the same two checks, report only (slice-2 fix pass); printed here so the report's earlier
+  // lines and the rank-avoidance block below are unchanged.
+  const thIn = s => s === 'all' ? graded : graded.filter(L => district(L.file) === s), crIn = s => s === 'cr-all' ? crGraded : crGraded.filter(L => district(L.file) === s), chIn = s => s === 'ch-all' ? chGraded : chGraded.filter(L => district(L.file) === s);
+  console.log('\nWord leans and lone openers, earlier editions (report only, since the Lighterage slice-2 fix pass)');
+  for (const [pops, inn] of [[DISTRICTS.concat(['all']), thIn], [CR_DISTRICTS.concat(['cr-all']), crIn], [CH_DISTRICTS.concat(['ch-all']), chIn]]) for (const s of pops) {
+    const wl = wordLeans(inn(s)).filter(r => r.fail), lo = loneOpeners(inn(s));
+    console.log(s.padEnd(14) + 'words ' + (wl.length ? wl.sort((a, b) => Math.abs(b.z) - Math.abs(a.z)).map(wlFmt).join(', ') : '-') + ' | lone right openers ' + lo.right.length + (lo.pop.some(p => !p.ok) ? ' | lone ' + lo.pop.filter(p => !p.ok).map(p => p.w + ' ' + loneFmt(p)).join(', ') : ''));
+  }
 }
 if (report) {
   // The earlier editions' rank avoidance: measured, never enforced (their content is not changed by this check).
@@ -866,7 +919,10 @@ if (hvFiles.length) checks.push(
   ['Lighterage: the engagement letters’ rows (HV_LETTER_ROWS and, since slice 2, the co-op’s HVC_LETTER_ROWS: the lines the scorecards grade) are scanned: ' + hvRowLists.length + ' lists, of ' + hvRows.length + ' rows in the source, each with exactly one sound wording; no wording cites a record and the editor shows none', hvRows.length > 0 && hvRowLists.length === hvRows.length && hvRowLists.every(L => L.items.filter(x => x.good).length === 1) && !hvRowRefs.length && !hvEditorRefs],
   ['Lighterage: no length tell in the letter’s rows — the sound wording is the longest or second-longest in ' + hvRank.top2 + ' of ' + hvRank.n + ' rows (chance ' + hvRank.exp.toFixed(1) + '), and the shortest or third-longest or lower in ' + hvRank.low + ' (at least a third)', hvRank.n > 0 && hvRank.top2 <= Math.ceil(hvRank.exp) && hvRank.low * 3 >= hvRank.n],
   ['Lighterage: no two-sided rank avoidance — in each district, overall and in the letter’s rows, the right answer sits at a length extreme (the longest or the shortest) in at least chance - 2 sd of its single-answer lists (' + hvAvoid.map(x => x.s + ' ' + x.hit + ' of ' + x.n + ' (chance ' + x.exp.toFixed(1) + ', floor ' + x.floor.toFixed(1) + ')').join('; ') + ')', hvAvoid.every(x => x.ok)],
-  ['Lighterage: no lone-feature tell (the same rule as Crossroads and Charter); strongest leans: ' + hvLf.map(x => x.s + ' ' + lfTop(x.rows, 3).map(lfFmt).join(', ')).join('; '), !hvLfFails.length]);
+  ['Lighterage: no lone-feature tell (the same rule as Crossroads and Charter); strongest leans: ' + hvLf.map(x => x.s + ' ' + lfTop(x.rows, 3).map(lfFmt).join(', ')).join('; '), !hvLfFails.length],
+  ['Lighterage (slice 2 fix pass, M-10): no reported word (only, operator, every, now, compare, risk, owner, council and the rest of EXTRA) leans 70% or more at n>=' + MIN_N + ' in a district, a list type or overall (' + (HV_EXTRA_FAILS.join('; ') || 'none') + ')', !HV_EXTRA_FAILS.length],
+  ['Lighterage (slice 2 fix pass, M-10): no word sits only, or all but once, in right answers or in wrong ones beyond chance (n>=' + WL_N + ', lean 70%, ' + WL_K + ' sd) (' + (hvWlFails.join('; ') || 'none') + ')', !hvWlFails.length],
+  ['Lighterage (slice 2 fix pass, M-10): no list’s right answer is its only option opening “Yes”, “No” or “Nothing”, and the lone opener is no better than chance either way (' + (hvLoFails.join('; ') || 'none') + ')', !hvLoFails.length]);
 if (warns.length) console.log('WARN thin margin (outside ' + Math.round((1 - WARN) * 100) + '–' + WARN * 100 + '%, not a failure):\n  ' + warns.join('\n  '));
 for (const [n, ok] of checks) console.log((ok ? 'PASS ' : 'FAIL ') + n);
 if (fails.length) console.log('  ' + fails.join('\n  '));

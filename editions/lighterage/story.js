@@ -27,7 +27,7 @@ const EDITION = {
   fmActionsCat: 'Practice notes (game)',
   fmIntro: 'Descriptions are our own words. No ATT&amp;CK technique in this edition so far; the entries not met yet open later.',
   creditsName: 'Lighterage edition',
-  creditsFacts: 'Lighterage (the prologue, Fennerby and the Tarnwick co-op): the FTC’s Safeguards Rule, 16 CFR 314.4(a), quoted from the Legal Information Institute (Cornell Law School) and the Code of Federal Regulations (govinfo), as a labelled comparison only (it binds the financial institutions it covers, not a town or a co-op); NIST CSF 2.0 GV.RR-02 as worded in the CSF 2.0 Core, NIST CSWP 29 (26 February 2024), with one example from the Implementation Examples; NICE Framework task T1060 and T1779 and the Executive Cybersecurity Leadership work role (OG-WRL-007), as shown on CISA NICCS (version 2.0.0 on the role page), and NIST’s page “Occupations, Jobs, and Work Roles”. No ATT&CK technique. Facts recalled from Charter, and Town Hall’s Water Plant lesson, are quoted from those editions.'
+  creditsFacts: 'Lighterage (the prologue, Fennerby and the Tarnwick co-op): the FTC’s Safeguards Rule, 16 CFR 314.4(a), quoted from the Legal Information Institute (Cornell Law School) and the Code of Federal Regulations (govinfo), as a labelled comparison only, with 16 CFR 314.2(h)(1)’s words on what a financial institution does (“engaging in an activity that is financial in nature”) and no claim about what applies to the town or the co-op; NIST CSF 2.0 GV.RR-02 as worded in the CSF 2.0 Core, NIST CSWP 29 (26 February 2024), with one example from the Implementation Examples; NICE Framework task T1060 and T1779 and the Executive Cybersecurity Leadership work role (OG-WRL-007), as shown on CISA NICCS (version 2.0.0 on the role page), and NIST’s page “Occupations, Jobs, and Work Roles”. No ATT&CK technique. Facts recalled from Charter, and Town Hall’s Water Plant lesson, are quoted from those editions.'
 };
 const HV_CH_KEY = 'uptime.charter.save', HV_TH_KEY = 'uptime.slice1.save', HV_CR_KEY = 'uptime.crossroads.save', HV_NG_KEY = 'uptime.crossroads.ngplus.save';   // read for the carry-over, never written
 const HV_CH_BADGES = [['Ballast', 'chBallast'], ['Hawser', 'chHawser'], ['Sheet Bend', 'chSheetBend'], ['Rolling Hitch', 'chRollingHitch'], ['Heaving Line', 'chHeavingLine']];
@@ -44,7 +44,7 @@ function newState(seed) {
     health: {}, rank: 'Fractional CISO', badge: false, track: {}, name: 'Lead',
     m: {closed: 0, judged: 0, correctShown: 0, evOk: 0, ttaSum: 0, ttaN: 0, esc: 0, escOk: 0, missed: 0, surfaced: 0, overreact: 0, autoClosed: 0, events: 0, today: 0},
     targets: {hvLetter: 100, hvSigned: 100, hvHours: 8, hvWaste: 0, hvOwned: 100, hvCouncil: 100, hvOut: 0, hvBreaches: 0, hvConf: 0,
-      cpLetter: 100, cpSigned: 100, cpHours: 6, cpWaste: 0, cpOwned: 100, cpBoard: 100, cpBreaches: 0, cpConf: 0},
+      cpLetter: 100, cpSigned: 100, cpHours: 6, cpWaste: 0, cpOwned: 100, cpBoard: 100, cpBreaches: 0, cpConf: 0, cpAdvice: 100, cpWalls: 100, hvReq2: 100},
     mfaSet: [], fm: {}, csf: {}, brief: {}, pcs: {}, dojo: [false, false, false],
     fpWeight: 50, queue: 0, steps: 0, auto: false, autoReview: false, playMs: 0,
     hv: null
@@ -93,8 +93,8 @@ function hvCarryHtml(c) {
 /* ---------- Engine hooks ---------- */
 function hudStatus() { return 'Day ' + G.day + ' (' + hvDayName(G.day) + ') · ' + G.rank + ' · Focus ' + G.focus + '/' + G.focusMax + ' · ' + (G.map === 'hvpractice' ? 'the practice' : G.map === 'hvcoop' ? 'the co-op' : 'Fennerby'); }
 async function editionQueue() { await say('No alert queue at the practice: each client’s own staff work their alerts, and what needs you reaches you as a request, logged against that client.'); }
-// The ledger ticks once a letter is signed; the co-op's gateway once it is off between approved windows (its text says so too).
-function editionTile(d, ch) { if (ch === 'Ħ' && G.f.hvSigned) d.pal = 'hvLedgerOk'; if (ch === 'Ɯ' && G.f.cpDrillA) d.pal = 'hvGateOk'; return d; }
+// The ledger ticks once a letter is signed; the co-op's gateway once it is off between approved windows (Monday 09:45, known by the letter's time; its text says so too).
+function editionTile(d, ch) { if (ch === 'Ħ' && G.f.hvSigned) d.pal = 'hvLedgerOk'; if (ch === 'Ɯ' && G.f.cpLetterSent) d.pal = 'hvGateOk'; return d; }
 function surfaceMissed() { return Promise.resolve(); }   // no wild alerts here, so nothing can be missed
 async function evolveCheck() {}
 function triggers() { return false; }
@@ -116,6 +116,9 @@ function hvMetricsFor(client) {
   if (client === HV_C1) o.hvOut = c.plan && c.plan.sent ? c.plan.sent.out.length : null;
   o[p + 'Breaches'] = on ? hvBreaches(client) : null;
   o[p + 'Conf'] = on ? hvConfBreaches(client) : null;
+  // Slice 2 fix pass (m-2, m-3): the practice's own advice as sent, and the conflict and the walls, each first pick.
+  if (client === HV_C2) { o.cpAdvice = c.advice && c.advice.length ? hvFirstPct(c.advice) : null; o.cpWalls = c.walls && c.walls.length ? hvFirstPct(c.walls) : null; }
+  if (client === HV_C1) o.hvReq2 = c.req2 && c.req2.firstWhat ? hvFirstPct([c.req2.firstWhen === 'now', c.req2.firstWhat === 'req']) : null;
   return o;
 }
 function editionMetricVals() { return Object.assign(hvMetricsFor(HV_C1), hvMetricsFor(HV_C2)); }
@@ -129,8 +132,11 @@ const EDITION_METRICS = [
   {k: 'hvOut', c: 'fennerby', label: 'Plan: out-of-scope items sent', unit: '', higher: false},
   {k: 'hvBreaches', c: 'fennerby', label: 'Response-time breaches', unit: '', higher: false},
   {k: 'hvConf', c: 'fennerby', label: 'Confidentiality breaches', unit: '', higher: false},
+  {k: 'hvReq2', c: 'fennerby', label: 'Week 2: the requirement right first time (when, and what)', unit: '%', higher: true, when: () => !!G.f.cpStart},
   {k: 'cpLetter', c: 'tarnwick', label: 'Engagement letter complete (your draft as sent)', unit: '%', higher: true},
   {k: 'cpSigned', c: 'tarnwick', label: 'Client decisions routed to the client’s decider (your first pick)', unit: '%', higher: true},
+  {k: 'cpAdvice', c: 'tarnwick', label: 'Your advice right first time (the first call, the vendor path, the night call)', unit: '%', higher: true},
+  {k: 'cpWalls', c: 'tarnwick', label: 'Conflict and walls right first time (your reply, your request)', unit: '%', higher: true},
   {k: 'cpHours', c: 'tarnwick', label: 'Hours used against bought, this week', unit: ' h', higher: false},
   {k: 'cpWaste', c: 'tarnwick', label: 'Hours that decided nothing, this week', unit: ' h', higher: false},
   {k: 'cpOwned', c: 'tarnwick', label: 'Register owners and review date right first time', unit: '%', higher: true},
@@ -147,7 +153,9 @@ function hvClientScoreHtml(client, v) {
   // "Best" for the hours used is meaningless (the week's lowest reading is Monday's): shown as "—" (N-2).
   const rows = METRICS.filter(d => d.c === client && (!d.when || d.when())).map(d => { const tr = G.track[d.k] || {}; return '<tr><td>' + d.label + '</td><td><b>' + fmt(d, v[d.k]) + '</b></td><td>' + (d.k === p + 'Hours' ? '—' : fmt(d, tr.best)) + '</td><td>' + tgt(d) + '</td></tr>'; }).join('');
   return '<h3>Client ' + (client === HV_C1 ? '1: Fennerby' : '2: the Tarnwick co-op') + '</h3><table class="sc score"><tr><th>Metric</th><th>Now</th><th>Best</th><th>Target</th></tr>' + rows + '</table>' +
-    '<p class="small">' + (c.letter && c.letter.grade ? 'Letter score <b>' + c.letter.grade.score + '</b> / 100 (only required lines earn). ' : 'No letter sent yet. ') + 'Drills with every needs met: <b>' + c.needs.met + ' of ' + c.needs.total + '</b>.</p>';
+    '<p class="small">' + (c.letter && c.letter.grade ? 'Letter score <b>' + c.letter.grade.score + '</b> / 100 (only required lines earn). ' : 'No letter sent yet. ') + 'Drills with every needs met: <b>' + c.needs.met + ' of ' + c.needs.total + '</b>.' +
+    // Fix pass (m-12): the co-op's 1-hour call back, day and night, rests on one person.
+    (client === HV_C2 ? ' A key-person risk, stated: the co-op’s 1-hour call back, day and night, rests on one practitioner, and the letter names no cover. (game)' : '') + '</p>';
 }
 function editionScorecard() {
   const v = metricVals(), h = hvState(), wk = hvWeek(Math.max(106, G.day));
@@ -214,9 +222,8 @@ function hvIdle(id) {
   switch (id) {
     case 'arkwell': case 'arkwellc':
       // Slice 2: Rowena knows Fennerby's own week, and of the co-op only "another client", unnamed, from 09:30 Wednesday.
-      if (f.cpDrillC) return ['I consented in writing: another client of yours, unnamed, and nothing of ours moves. The requirement is mine by Day 120.', ['consentF']];
-      if (f.cpReq2Sent && f.cpStart) return ['Your requirement draft is with me. I decide it by Day 120, as I said.', ['req2']];
-      if (f.cpStart) return ['I sent you the request this morning: the requirement draft, for my decision by Day 120.', ['req2']];
+      // Fix pass (M-8, m-5): what she knows follows what reached her, on every path (the draft, a breach notice, her answer).
+      if (f.cpStart) return hvRowenaWeek2();
       if (f.hvCouncil) return ['The council approved the statement. It’s the town’s now, and so is the register.', ['approved']];
       if (f.hvPurchase) return ['Not that quote yet: the requirement first, by Day 120. My decision. The council at 18:00.', ['purchaseDecided']];
       if (f.hvDrillB) return ['Restores from every server, every month, in the log. Neve’s work, my decision.', ['restoreDecided']];
@@ -234,7 +241,9 @@ function hvIdle(id) {
     case 'pollardc':
       return ['Wenna Pollard, for the minute tonight. The mayor opens when you’re ready.', []];
     case 'callard':
-      if (f.hvDrillB) return ['FIN-01 and PRM-01 restored by Friday, logged. Then every server, every month.', ['restoreDecided']];
+      // Fix pass of slice 2 (M-8): in week 2 she reports nothing done that no record shows, and no week-1 weekday.
+      if (f.cpStart) return ['The restore log goes to Rowena, not to you: ask her for it in writing.', []];
+      if (f.hvDrillB) return ['FIN-01 and PRM-01 to be restored by Friday, each in the log. Then every server, every month.', ['restoreDecided']];
       if (f.hvDrillA) return ['tm-admin and the remote-support account are off since 11:42, and tm-backup’s password changed at 11:45. I’m moving the backup job off it. And I’ve asked whose remote-support tool it is.', ['disabled', 'rotated']];
       return ['Neve Callard. I run the accounts and the backups for Rowena, part-time. Thackmoor did most of it before.', []];
     case 'tremlett':
@@ -251,6 +260,22 @@ function hvIdle(id) {
       return cpIdle(id);
   }
   return ['', []];
+}
+
+// Rowena in week 2 (fix pass, M-8, m-5): the requirement draft "with me" only once it is; a breach notice once she has one; her
+// Wednesday answer only if she was asked, as she gave it; nothing of the co-op beyond "one other party".
+function hvRowenaWeek2() {
+  const f = G.f, h = hvState(), fc = hvC(HV_C1), now = hvNow(), k = (h.consents || []).find(x => x.id === 'CQ');
+  const sent = fc.req2 && fc.req2.sentAt && hvMin(fc.req2.sentAt) <= hvMin(now);
+  const req = sent ? (fc.req2.when === 'now' ? 'Your requirement draft is with me. I decide it by Day 120, as I said.' : 'Your draft came with Friday’s note, late. I decide it by Day 120.') :
+    !fc.req2 ? 'I sent you the request this morning: the requirement draft, for my decision by Day 120.' :
+    hvMin(now) >= hvMin([115, '08:30']) ? 'Your requirement draft was due on Wednesday at 08:30. I’m still waiting.' : 'I’m waiting on your requirement draft: Wednesday at 08:30, by the letter.';
+  const reqK = sent ? ['req2Sent'] : ['req2'];
+  if (k && k.refused && k.refused.fennerby && hvMin(k.refused.fennerby.at) <= hvMin(now)) return ['I said no in writing: not this week, after Tuesday’s notice. ' + req, ['refusedF', 'breachToldF'].concat(reqK)];
+  if (k && k.by && k.by.fennerby && hvMin(k.by.fennerby.at) <= hvMin(now)) return ['I consented in writing: you may tell one other party we use it, our name kept out. ' + req, ['consentF'].concat(reqK)];
+  const b = (h.breaches || []).find(x => x.client === HV_C1 && hvMin(x.at) <= hvMin(now));
+  if (b) return ['Your notice of Day ' + b.at[0] + ' is on my desk. Nothing more of ours goes anywhere. ' + req, ['breachToldF'].concat(reqK)];
+  return [req, reqK];
 }
 
 /* ---------- Interactions ---------- */
@@ -333,7 +358,7 @@ async function hvRouteAsk(client, key, spec, who) {
 /* ---------- Prologue (Day 106 08:45, your desk): the practice's terms ---------- */
 async function hvTermsTask() {
   const h = hvState();
-  await UI.openModal('The practice’s terms (game)', '<ul><li>Each client keeps the accountability for its own security: its governing body decides its appetite and any risk above it, and the owner it names decides the rest and signs.</li><li>Each client’s named owner directs you, in writing. A call from anyone else is a request, logged and passed on.</li><li>Each client buys its own hours. Every hour goes on that client’s ledger; going over needs whoever set the hours to decide it first, in writing.</li><li>Each client’s records stay in its own store. Nothing crosses between clients without both owners’ written consent; personal records never do.</li><li>You recommend, and run the programme a client directs. You sign nothing for a client.</li></ul>',
+  await UI.openModal('The practice’s terms (game)', '<ul><li>Each client keeps the accountability for its own security: its governing body decides its appetite and any risk above it, and the owner it names decides the rest and signs.</li><li>Each client’s named owner directs you, in writing. A call from anyone else is a request, logged and passed on.</li><li>Each client buys its own hours. Every hour goes on that client’s ledger; going over needs whoever set the hours to decide it first, in writing.</li><li>Each client’s records stay in its own store. Nothing crosses between clients without both owners’ written consent; personal records never do. If one client’s record or name ever reaches another client, the practice tells the first client’s owner in writing the same day, and asks the other to disregard and delete it and to confirm in writing.</li><li>You recommend, and run the programme a client directs. You sign nothing for a client.</li></ul>',
     [{label: 'Four questions, to be sure', meta: {good: true}}], {closable: false, cls: 'summary'});
   h.terms = {first: []};
   await hvStages(HV_TERMS, h.terms.first);
@@ -397,7 +422,8 @@ function hvLetterDebriefHtml(g, client) {
 async function hvLetterTask() {
   const h = hvC(HV_C1);
   // Fix pass (B-1): scoped to the card's rule; what any law requires of Fennerby is for the town's attorney.
-  await UI.openModal('Before you draft', '<p>Rowena’s town is not a financial institution, and the rule on this card binds certain financial institutions, not a town; what any law requires of Fennerby is for the town’s attorney. But that one US rule frames a contracted security lead in a shape worth seeing.</p>' + HV_3144A_HTML,
+  // Slice 2 fix pass (M-9): no claim at all about what applies to the town.
+  await UI.openModal('Before you draft', '<p>This card is a comparison only. The rule on it applies to financial institutions as 16 CFR 314.2 defines them, by what a business does; this game makes no claim about what applies to Fennerby, which is for the town’s attorney. But that one US rule frames a contracted security lead in a shape worth seeing.</p>' + HV_3144A_HTML,
     [{label: 'To the letter', meta: {good: true}}], {closable: false, cls: 'summary'});
   unlock('fact', 'hv3144a');
   const picks = await hvLetterEdit();

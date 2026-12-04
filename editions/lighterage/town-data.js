@@ -188,16 +188,16 @@ const HV_DRILLS = {fennerby: {
          wall: ['Day {i}  01:{t}  FS-01  job ok', 'Day {i}  01:{t}  FIN-01  job ok', 'Day {i}  01:{t}  PRM-01  job ok']}]}
     ],
     verdicts: [
-      {label: 'Not true in its own words: only FS-01 was restored, none since Day 65, the others never', good: true, needs: ['pol', 'rlog'],
+      {label: 'Not true in its own words: FS-01 alone was restored, none since Day 65, the others never', good: true, needs: ['pol', 'rlog'],
        needsWhy: 'the answer rests on two records: what the policy calls a test, and the log of tests done. You read only one of them.',
        why: 'The policy asks for a monthly restore from each server, logged; the log has FS-01 alone, three times, the last on Day 65, so its own next test (Day 93) was missed too.'},
-      {label: 'True: every nightly job for 30 nights succeeded, on all three servers', why: 'A job that succeeds proves a copy was made. The policy’s test is a restore, logged.'},
+      {label: 'True: every nightly job for 30 nights succeeded, on FS-01, FIN-01 and PRM-01', why: 'A job that succeeds proves a copy was made. The policy’s test is a restore, logged.'},
       {label: 'True: the monthly report from the town’s last contractor says they were tested', why: 'A tick in a report isn’t the log the policy names. The log has FS-01 alone.'},
       {label: 'Not true, and the town’s backups would fail if it needed them today', why: 'Untested isn’t failing: nobody knows yet. Say what the log shows, and test.'}],
     reasons: [
-      {label: 'The policy’s test is a logged restore from each server: the log has FS-01 alone', good: true, why: 'The policy’s own words against the record they name.'},
+      {label: 'The policy’s test is a logged restore from every server: the log has FS-01 alone', good: true, why: 'The policy’s own words against the record they name.'},
       {label: 'The dashboard shows every job on every server succeeded for 30 nights running, with no failures', why: 'Jobs are copies made. The question was restores tested.'},
-      {label: 'The monthly report ticked the line, every month, in writing', why: 'A tick is a claim. The log is the record.'}],
+      {label: 'The monthly report ticked the line each month, in writing', why: 'A tick is a claim. The log is the record.'}],
     alts: [
       {label: 'A restore was done after Day 65 and never logged', good: true, why: 'Weighed: the policy’s test is the log entry, and no other record shows one.'},
       {label: 'FIN-01 and PRM-01 aren’t backed up at all', good: true, why: 'Ruled out: the dashboard lists their nightly jobs. Copied, but never restored.'},

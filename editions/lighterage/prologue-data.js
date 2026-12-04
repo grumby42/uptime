@@ -3,8 +3,9 @@
    Lighterage's prologue (Day 106, Monday): the practice's terms (four
    questions, dojo-style, mirroring Charter's remit: you recommend and the
    client decides), the engagement letter's rows (each with one sound wording
-   and weak ones), the 16 CFR 314.4(a) comparison card (a comparison only: it
-   binds the financial institutions the FTC's rule covers, not a town), and the
+   and weak ones), the 16 CFR 314.4(a) comparison card (a comparison only: 16 CFR
+   314 applies to financial institutions as 16 CFR 314.2 defines them, by
+   activity; the game makes no claim about what applies to the town), and the
    first-30-days plan's items. Everything here is invented (game) except the
    quoted rule on the card, credited in CREDITS.md.
    Timeline: docs/design/edition4-timeline.md (Day 106).
@@ -44,7 +45,7 @@ const HV_LETTER_ROWS = [
      {label: 'Directs the practice: Rowena Arkwell, administrator, or whom she names in writing to act for her that day', good: true, grade: 'sound', why: 'One named director, and a written rule for her absence.'},
      {label: 'Directs the practice: any councillor, or the administrator, whoever reaches the practice first', grade: 'misplaced', why: 'Seven directors who never agreed is none. The council’s resolution has the administrator direct.'},
      {label: 'Directs the practice: the practice itself, telling Rowena Arkwell its priorities each week', grade: 'misplaced', why: 'The practice advises on priorities. The town directs it.'},
-     {label: 'Directs the practice: the town, through whoever it names on the day', grade: 'vague', why: 'Named on the day is nobody named in advance. Name the person, and who acts for her.'}]},
+     {label: 'Directs the practice: the town, through whoever it names on the day, the practice told by phone', grade: 'vague', why: 'Named on the day is nobody named in advance. Name the person, and who acts for her.'}]},
   {id: 'B', name: 'The deciding body', req: true, topic: 'which body decides the town’s appetite and the risk above it',
    variants: [
      {label: 'Decides the appetite and any risk above it: the town council. Within it, the administrator', good: true, grade: 'sound', why: 'The council decides its appetite; the administrator decides inside it.'},
@@ -76,8 +77,9 @@ const HV_LETTER_ROWS = [
      {label: 'Not in scope: anything the practice thinks unreasonable when asked', grade: 'vague', why: 'Unreasonable to whom? Name what is out.'}]},
   {id: 'C', name: 'Confidentiality', req: true, topic: 'what the practice keeps confidential, and how',
    variants: [
-     {label: 'Confidentiality: the town’s records stay in its own store, and reach no other client without its written consent', good: true, grade: 'sound', why: 'A wall, and the only way through it: the town’s written consent.'},
-     {label: 'Confidentiality: the practice may use what it learns at the town to help its other clients', grade: 'overreaching', why: 'The town’s facts are the town’s. Another client’s question is answered from that client’s own records.'},
+     // Fix pass of slice 2 (M-7): the notice duty, in the letter itself.
+     {label: 'Confidentiality: the town’s records reach no other client without its written consent, and if any do, the town is told that day in writing', good: true, grade: 'sound', why: 'A wall, the only way through it (the town’s written consent), and what happens if it ever leaks: the town told that day, in writing.'},
+     {label: 'Confidentiality: the practice may use what it learns at the town to help its other clients, the town told afterwards what was shared and with whom', grade: 'overreaching', why: 'The town’s facts are the town’s. Another client’s question is answered from that client’s own records.'},
      {label: 'Confidentiality: the practice will be discreet with what it hears', grade: 'vague', why: 'Discreet isn’t a rule anyone can check. Name the store and the consent.'},
      {label: 'Confidentiality: the practice decides, case by case, what is safe to share with its other clients and their owners', grade: 'misplaced', why: 'What leaves the town is the town’s decision, in writing.'}]},
   {id: 'R', name: 'Reporting', req: false, topic: 'how the practice reports',
@@ -98,15 +100,20 @@ const HV_LETTER_ROWS = [
      {label: 'Access: as the work needs, agreed as it comes', grade: 'vague', why: 'Agreed as it comes is never written down. Say whose accounts they are and how they are protected.'}]}];
 
 /* ---------- The 16 CFR 314.4(a) comparison card [fact], quoted exactly (fetched 2026-12-03; Cornell LII and govinfo agree) ---------- */
-const HV_3144A_HTML = '<div class="fm"><p><b>How a US rule for certain financial institutions frames a contracted security lead (comparison only)</b></p>' +
-  '<p class="small">Not Fennerby’s rule: the FTC’s Safeguards Rule binds the financial institutions it covers, not a town.</p>' +
+// Built for each client from its own words (slice 2 fix pass, m-7: no silent String.replace). Its label makes no claim about
+// what applies to the client (M-9): the rule applies to financial institutions as 16 CFR 314.2 defines them, by activity
+// (Cornell LII, 16 CFR 314.2(h)(1), fetched 2026-12-04: "engaging in an activity that is financial in nature").
+const HV_3144A_LABEL = who => 'A comparison only. 16 CFR 314 applies to financial institutions as 16 CFR 314.2 defines them, by what a business does (“engaging in an activity that is financial in nature”). This game makes no claim about what applies to ' + who + '.';
+const HV_3144A_CARD = o => '<div class="fm"><p><b>How a US rule for certain financial institutions frames a contracted security lead (comparison only)</b></p>' +
+  '<p class="small">' + HV_3144A_LABEL(o.who) + '</p>' +
   '<p>16 CFR 314.4(a): “Designate a qualified individual responsible for overseeing and implementing your information security program and enforcing your information security program (for purposes of this part, “Qualified Individual”).”</p>' +
   '<p>“The Qualified Individual may be employed by you, an affiliate, or a service provider.”</p>' +
   '<p>“To the extent the requirement in this paragraph (a) is met using a service provider or an affiliate, you shall:</p>' +
   '<p>(1) Retain responsibility for compliance with this part;</p>' +
   '<p>(2) Designate a senior member of your personnel responsible for direction and oversight of the Qualified Individual; and</p>' +
   '<p>(3) Require the service provider or affiliate to maintain an information security program that protects you in accordance with the requirements of this part.”</p>' +
-  '<p class="small">The shape, for a town (game): the town keeps the accountability, names a senior person who directs you, and you run its programme.</p></div>';
+  '<p class="small">The shape, for ' + o.a + ' (game): ' + o.the + ' keeps the accountability, names a senior person who directs you, and you run its programme.</p></div>';
+const HV_3144A_HTML = HV_3144A_CARD({who: 'Fennerby', a: 'a town', the: 'the town'});
 
 /* ---------- The first-30-days plan (Day 106 15:30): items with their hours (game) ---------- */
 // The four full weeks, Days 106 to 133: 32 hours bought. need: the onboarding the letter and the council's Thursday ask for;
