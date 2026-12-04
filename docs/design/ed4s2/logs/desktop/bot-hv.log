@@ -1,0 +1,898 @@
+{
+ "edition": "lighterage",
+ "mode": "desktop",
+ "finished": true,
+ "seconds": 62,
+ "iterations": 795,
+ "errors": [],
+ "requests": [],
+ "saveReloadTuesday": {
+  "restored": true,
+  "exportRoundTrip": true,
+  "day": 107,
+  "map": "hvtown",
+  "x": 15,
+  "y": 2
+ },
+ "saveReloadWednesday": {
+  "restored": true,
+  "exportRoundTrip": true,
+  "day": 108,
+  "map": "hvtown",
+  "x": 13,
+  "y": 5
+ },
+ "saveReloadCoop": {
+  "restored": true,
+  "exportRoundTrip": true,
+  "day": 114,
+  "map": "hvcoop",
+  "x": 14,
+  "y": 2
+ },
+ "letter": {
+  "grade": {
+   "score": 100,
+   "complete": 100,
+   "weak": [],
+   "omitted": []
+  },
+  "corrected": []
+ },
+ "plan": {
+  "sel": {
+   "p1": true,
+   "p2": true,
+   "p3": true,
+   "p4": true,
+   "p5": true,
+   "p6": true,
+   "p7": true,
+   "p8": true,
+   "p9": true,
+   "q1": false,
+   "q2": false,
+   "q3": false
+  },
+  "hours": 27,
+  "out": [],
+  "missing": [],
+  "logged": true
+ },
+ "ledger": {
+  "entries": [
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 2,
+    "what": "Fennerby’s engagement letter, drafted (before signature)",
+    "at": [
+     106,
+     "10:00"
+    ],
+    "week": 15
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1,
+    "what": "The first-30-days plan",
+    "at": [
+     106,
+     "15:30"
+    ],
+    "week": 15,
+    "work": "plan"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1.5,
+    "what": "The town’s appetite statement, drafted with Rowena",
+    "at": [
+     107,
+     "09:00"
+    ],
+    "week": 15,
+    "work": "appetite"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1,
+    "what": "Drill: does Thackmoor still have access?",
+    "at": [
+     107,
+     "10:30"
+    ],
+    "week": 15,
+    "work": "drill:access"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1,
+    "what": "Drill: is “backups tested monthly” true?",
+    "at": [
+     107,
+     "14:00"
+    ],
+    "week": 15,
+    "work": "drill:restore"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "Drill: who directs the practice today?",
+    "at": [
+     108,
+     "09:00"
+    ],
+    "week": 15,
+    "work": "drill:directs"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "The councillor’s quote: the practice’s view, in writing",
+    "at": [
+     108,
+     "11:00"
+    ],
+    "week": 15,
+    "work": "directive"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "The town’s first risk register",
+    "at": [
+     108,
+     "14:00"
+    ],
+    "week": 15,
+    "work": "register"
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.5,
+    "what": "The practice’s own notes: Engagement & Accountability",
+    "at": [
+     108,
+     "15:30"
+    ],
+    "week": 15
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "The council’s papers: the draft statement, the register and the letter’s summary, to Wenna for 17:00",
+    "at": [
+     108,
+     "16:30"
+    ],
+    "week": 15,
+    "work": "papers"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1,
+    "what": "The council’s session",
+    "at": [
+     109,
+     "18:00"
+    ],
+    "week": 15,
+    "work": "council"
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.5,
+    "what": "The week’s notes, the ledger and Fennerby’s hours statement",
+    "at": [
+     110,
+     "09:00"
+    ],
+    "week": 15
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 2,
+    "what": "The co-op’s engagement letter, drafted (before signature)",
+    "at": [
+     113,
+     "10:00"
+    ],
+    "week": 16
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1.5,
+    "what": "Fennerby’s backup requirement, drafted for Rowena",
+    "at": [
+     113,
+     "15:30"
+    ],
+    "week": 16,
+    "work": "requirement"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 1,
+    "what": "The co-op’s appetite statement, drafted with Ottilie",
+    "at": [
+     114,
+     "09:00"
+    ],
+    "week": 16,
+    "work": "appetite"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 1,
+    "what": "Drill: was Sunday’s vendor session approved?",
+    "at": [
+     114,
+     "10:30"
+    ],
+    "week": 16,
+    "work": "drill:session"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 0.5,
+    "what": "Drill: may the practice use what it knows elsewhere?",
+    "at": [
+     114,
+     "14:00"
+    ],
+    "week": 16,
+    "work": "drill:wall"
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.25,
+    "what": "The conflict: a written request for consent to another client’s owner",
+    "at": [
+     114,
+     "15:00"
+    ],
+    "week": 16
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 0.5,
+    "what": "Drill: who decides the always-on path?",
+    "at": [
+     115,
+     "09:00"
+    ],
+    "week": 16,
+    "work": "drill:decides"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 0.5,
+    "what": "The plant vendor’s path: the practice’s recommendation",
+    "at": [
+     115,
+     "11:00"
+    ],
+    "week": 16,
+    "work": "vendorpath"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 0.5,
+    "what": "The co-op’s first risk register",
+    "at": [
+     115,
+     "14:00"
+    ],
+    "week": 16,
+    "work": "register"
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.5,
+    "what": "The practice’s own notes: Walls & Conflicts",
+    "at": [
+     115,
+     "15:30"
+    ],
+    "week": 16
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 0.25,
+    "what": "The board’s papers: the draft appetite, the register, the letter’s summary, the vendor path, to Rhian for 17:00",
+    "at": [
+     115,
+     "16:30"
+    ],
+    "week": 16,
+    "work": "papers"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 0.25,
+    "what": "The incident line: a call back to Emrys",
+    "at": [
+     115,
+     "23:20"
+    ],
+    "week": 16,
+    "work": "incident"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 1,
+    "what": "The board’s session",
+    "at": [
+     116,
+     "19:00"
+    ],
+    "week": 16,
+    "work": "board"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "The week’s note to Rowena",
+    "at": [
+     117,
+     "09:00"
+    ],
+    "week": 16,
+    "work": "note"
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.5,
+    "what": "The week’s notes, the two ledgers and each client’s hours statement",
+    "at": [
+     117,
+     "09:00"
+    ],
+    "week": 16
+   }
+  ],
+  "approvals": [],
+  "requests": [
+   {
+    "id": "REQ1",
+    "client": "fennerby",
+    "from": "Rowena Arkwell",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     106,
+     "15:10"
+    ],
+    "what": "Three questions",
+    "clock": true,
+    "due": [
+     108,
+     "15:10"
+    ],
+    "answered": [
+     108,
+     "09:45"
+    ],
+    "told": null,
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "CALL2",
+    "client": "fennerby",
+    "from": "Morwenna Bly",
+    "at": [
+     108,
+     "08:40"
+    ],
+    "what": "Start on the purchase she wants approved",
+    "clock": false,
+    "due": null,
+    "answered": [
+     108,
+     "09:45"
+    ],
+    "told": null,
+    "passedTo": "Wenna Pollard",
+    "met": null
+   },
+   {
+    "id": "REQ2",
+    "client": "fennerby",
+    "from": "Rowena Arkwell",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     113,
+     "08:30"
+    ],
+    "what": "The backup service’s requirement",
+    "clock": true,
+    "due": [
+     115,
+     "08:30"
+    ],
+    "answered": [
+     113,
+     "17:00"
+    ],
+    "told": null,
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "REQC0",
+    "client": "tarnwick",
+    "from": "Ottilie Grisdale",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     113,
+     "15:10"
+    ],
+    "what": "Two questions",
+    "clock": true,
+    "due": [
+     116,
+     "15:10"
+    ],
+    "answered": [
+     115,
+     "09:45"
+    ],
+    "told": null,
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "REQC1",
+    "client": "tarnwick",
+    "from": "Ottilie Grisdale",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     114,
+     "14:00"
+    ],
+    "what": "Assess Quaywick",
+    "clock": true,
+    "due": [
+     117,
+     "14:00"
+    ],
+    "answered": [
+     114,
+     "14:30"
+    ],
+    "told": null,
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "CALLC2",
+    "client": "tarnwick",
+    "from": "Emrys Hollin",
+    "clause": "T1",
+    "at": [
+     115,
+     "23:10"
+    ],
+    "what": "The incident line: a vendor call asking for a window with no ticket",
+    "clock": true,
+    "due": [
+     116,
+     "00:10"
+    ],
+    "answered": [
+     115,
+     "23:20"
+    ],
+    "told": "Ottilie Grisdale",
+    "passedTo": null,
+    "met": true
+   }
+  ]
+ },
+ "routes": [
+  {
+   "client": "fennerby",
+   "key": "appetite",
+   "first": true
+  },
+  {
+   "client": "fennerby",
+   "key": "disable",
+   "first": true
+  },
+  {
+   "client": "fennerby",
+   "key": "restore",
+   "first": true
+  },
+  {
+   "client": "fennerby",
+   "key": "purchase",
+   "first": true
+  },
+  {
+   "client": "fennerby",
+   "key": "owner-F1",
+   "first": true
+  },
+  {
+   "client": "fennerby",
+   "key": "owner-F2",
+   "first": true
+  },
+  {
+   "client": "fennerby",
+   "key": "owner-F3",
+   "first": true
+  },
+  {
+   "client": "fennerby",
+   "key": "requirement",
+   "first": true
+  }
+ ],
+ "decisions": [
+  "letter:Rowena Arkwell@106 15:00",
+  "plan:Rowena Arkwell@106 16:00",
+  "disable:Rowena Arkwell@107 11:40",
+  "rotate:Rowena Arkwell@107 11:40",
+  "restore:Rowena Arkwell@107 15:10",
+  "defer-quote:Wenna Pollard@108 11:20",
+  "hours-108:Wenna Pollard@108 11:25",
+  "purchase:Rowena Arkwell@109 09:00",
+  "appetite:Hilde Brennock@109 18:40",
+  "carry:Hilde Brennock@109 18:40",
+  "letter-c:Ottilie Grisdale@113 15:00",
+  "gateway-off:Ottilie Grisdale@114 11:40",
+  "conflict-route:Ottilie Grisdale@114 14:40",
+  "consent-q:Rowena Arkwell@115 09:30",
+  "ews-rule:Ottilie Grisdale@115 11:20",
+  "replace:Ottilie Grisdale@115 11:20",
+  "night-call:Ottilie Grisdale@116 09:00",
+  "appetite-c:Dunstan Elcombe@116 19:40",
+  "always-on:Dunstan Elcombe@116 19:40",
+  "gap:Dunstan Elcombe@116 19:40",
+  "gap-run:Ottilie Grisdale@116 19:40"
+ ],
+ "needs": {
+  "met": 3,
+  "total": 3
+ },
+ "council": {
+  "first": [
+   true,
+   true,
+   true
+  ]
+ },
+ "appetite": {
+  "levels": {
+   "avail": "Moderate",
+   "privacy": "Low",
+   "fin": "Moderate"
+  },
+  "tol": {
+   "avail": "no town service down more than 1 working day, the paper forms covering it meanwhile",
+   "privacy": "no system holding residents’ records reachable from outside without MFA, and every such session logged",
+   "fin": "no single loss above $10k without the council’s decision, and no payment detail changed without a call-back on a known number"
+  },
+  "first": [
+   true,
+   true,
+   true
+  ],
+  "draftAt": [
+   107,
+   "10:30"
+  ],
+  "approvedBy": "Fennerby’s town council",
+  "approvedAt": [
+   109,
+   "18:40"
+  ]
+ },
+ "register": {
+  "owners": {
+   "F1": "Rowena Arkwell",
+   "F2": "Rowena Arkwell",
+   "F3": "Hugh Tremlett",
+   "F4": "Wenna Pollard",
+   "F5": "Rowena Arkwell"
+  },
+  "review": {
+   "F1": 137,
+   "F2": 137,
+   "F3": 137,
+   "F4": 137,
+   "F5": 137
+  },
+  "first": [
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "audit": [
+  {
+   "label": "Monday’s end (Day 106)",
+   "day": 107,
+   "bad": []
+  },
+  {
+   "label": "Tuesday’s end (Day 107)",
+   "day": 108,
+   "bad": []
+  },
+  {
+   "label": "Wednesday’s end (Day 108)",
+   "day": 109,
+   "bad": []
+  },
+  {
+   "label": "Fennerby: the council’s resolution (Day 109)",
+   "day": 109,
+   "bad": []
+  },
+  {
+   "label": "Fennerby: the week’s end (Day 110)",
+   "day": 110,
+   "bad": []
+  },
+  {
+   "label": "Monday’s end (Day 113)",
+   "day": 114,
+   "bad": []
+  },
+  {
+   "label": "Tuesday’s end (Day 114)",
+   "day": 115,
+   "bad": []
+  },
+  {
+   "label": "Wednesday’s end (Day 115)",
+   "day": 116,
+   "bad": []
+  },
+  {
+   "label": "The co-op: the board’s resolution (Day 116)",
+   "day": 116,
+   "bad": []
+  },
+  {
+   "label": "The week’s end (Day 117)",
+   "day": 117,
+   "bad": []
+  }
+ ],
+ "dojo": [
+  true,
+  true,
+  true
+ ],
+ "coop": {
+  "letter": 100,
+  "routes": [
+   {
+    "client": "tarnwick",
+    "key": "appetite",
+    "first": true
+   },
+   {
+    "client": "tarnwick",
+    "key": "session",
+    "first": true
+   },
+   {
+    "client": "tarnwick",
+    "key": "vendor-path",
+    "first": true
+   },
+   {
+    "client": "tarnwick",
+    "key": "owner-T1",
+    "first": true
+   },
+   {
+    "client": "tarnwick",
+    "key": "owner-T2",
+    "first": true
+   },
+   {
+    "client": "tarnwick",
+    "key": "owner-T3",
+    "first": true
+   }
+  ],
+  "needs": {
+   "met": 3,
+   "total": 3
+  },
+  "council": {
+   "first": [
+    true,
+    true,
+    true
+   ]
+  },
+  "conflict": {
+   "first": "disclose",
+   "ok": true
+  },
+  "consentAsk": {
+   "first": "ask",
+   "ok": true
+  },
+  "night": {
+   "first": "now",
+   "at": [
+    115,
+    "23:20"
+   ]
+  },
+  "file": [
+   {
+    "type": "observation",
+    "id": "maint2",
+    "at": [
+     114,
+     "11:50"
+    ]
+   },
+   {
+    "type": "consent",
+    "id": "CQ",
+    "of": "own",
+    "at": [
+     114,
+     "14:40"
+    ]
+   },
+   {
+    "type": "consent",
+    "id": "CQ",
+    "of": "other",
+    "at": [
+     115,
+     "09:30"
+    ]
+   }
+  ],
+  "quiet": {
+   "what": "maint2: a local account on VG-01, created in 2020 by an account no longer on the list; no sign-in in the 90 days kept; no owner in any co-op record; disabled on Ottilie’s decision. Not explained.",
+   "at": [
+    114,
+    "11:50"
+   ],
+   "linked": null
+  }
+ },
+ "walls": {
+  "sent": 12,
+  "breaches": [],
+  "consents": [
+   {
+    "id": "CQ",
+    "about": "an assessment, for one client, of a supplier the other client uses; nothing moves; neither named",
+    "clients": [
+     "tarnwick",
+     "fennerby"
+    ],
+    "by": {
+     "tarnwick": {
+      "owner": "Ottilie Grisdale",
+      "at": [
+       114,
+       "14:40"
+      ],
+      "written": true
+     },
+     "fennerby": {
+      "owner": "Rowena Arkwell",
+      "at": [
+       115,
+       "09:30"
+      ],
+      "written": true
+     }
+    }
+   }
+  ],
+  "moves": []
+ },
+ "noHorizontalScroll": true,
+ "hscroll": {
+  "sw": 1280,
+  "iw": 1280
+ },
+ "seriesLighterage": {
+  "started": true,
+  "client1": true,
+  "client2": true
+ },
+ "final": {
+  "day": 117,
+  "rank": "Fractional CISO",
+  "fm": 93,
+  "metrics": {
+   "closed": 0,
+   "acc": null,
+   "tta": null,
+   "esc": null,
+   "evid": null,
+   "uptime": 99.95,
+   "mfa": 0,
+   "patch": 0,
+   "hvLetter": 100,
+   "hvSigned": 100,
+   "hvHours": 2,
+   "hvWaste": 0,
+   "hvOwned": 100,
+   "hvCouncil": 100,
+   "hvOut": 0,
+   "hvBreaches": 0,
+   "hvConf": 0,
+   "cpLetter": 100,
+   "cpSigned": 100,
+   "cpHours": 5.5,
+   "cpWaste": 0,
+   "cpOwned": 100,
+   "cpBoard": 100,
+   "cpBreaches": 0,
+   "cpConf": 0
+  },
+  "objective": {
+   "text": "The week of Day 113 done. Next: client 3 and the Compact retainer.",
+   "done": true
+  }
+ },
+ "stats": {
+  "battles": 0,
+  "says": 115,
+  "steps": 414,
+  "shots": {
+   "hvpractice": 1,
+   "card": 1,
+   "letter": 1,
+   "plan": 1,
+   "hvtown": 1,
+   "hvcouncil": 1,
+   "resolution": 1,
+   "hvend": 1,
+   "hvcoop": 1
+  },
+  "alertTechs": {}
+ }
+}
