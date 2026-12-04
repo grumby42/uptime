@@ -187,6 +187,9 @@ const HV_EXTRA = [
   ['G:both', /\bboth\b/i],
   ['G:only', /\bonly\b/i],
   ['G:operator', /\b(operator|operators|operator’s)\b/i],
+  // Slice 3 (4 Dec 2026): the clinics' words and the Compact's (the any-word lean check below reads the rest: direct, tell, early).
+  ['G:clinic', /\b(clinic|clinics|clinics’|partner|partners|partners’|patient|patients|patient’s)\b/i],
+  ['G:compact', /\b(Compact|Compact’s|member|members|member’s|retainer|retainer’s)\b/i],
 ];
 
 // ---- Stems and inflections (review of Crossroads slice 5, 9 Nov 2026, S11) ----
@@ -252,7 +255,7 @@ const crFiles = fs.existsSync(root + '/editions/crossroads') ? fs.readdirSync(ro
 const chFiles = fs.existsSync(root + '/editions/charter') ? fs.readdirSync(root + '/editions/charter').filter(f => f.endsWith('.js')).map(f => 'editions/charter/' + f) : [];
 const hvFiles = fs.existsSync(root + '/editions/lighterage') ? fs.readdirSync(root + '/editions/lighterage').filter(f => f.endsWith('.js')).map(f => 'editions/lighterage/' + f) : [];
 const DISTRICTS = ['frontdesk', 'mailroom', 'clerks', 'market', 'records', 'basement', 'server', 'water', 'council'];
-const district = f => { const b = path.basename(f); if (f.startsWith('editions/lighterage/')) return /^town-/.test(b) ? 'hv-town' : /^coop-/.test(b) ? 'hv-coop' : 'hv-prologue'; if (f.startsWith('editions/charter/')) return /^budget-/.test(b) ? 'ch-budget' : /^suppliers-/.test(b) ? 'ch-suppliers' : /^policy-/.test(b) ? 'ch-policy' : /^report-/.test(b) ? 'ch-report' : /^finale-/.test(b) ? 'ch-finale' : 'ch-prologue'; if (f.startsWith('editions/crossroads/')) return /^library-/.test(b) ? 'cr-library' : /^school-/.test(b) ? 'cr-school' : /^clinic-/.test(b) ? 'cr-clinic' : /^dispatch-/.test(b) ? 'cr-dispatch' : /^airport-/.test(b) ? 'cr-airport' : /^finale-/.test(b) ? 'cr-finale' : 'cr-prologue'; if (/^(data|story|quiet)\.js$/.test(b) || f.startsWith('engine')) return 'frontdesk'; return b.split('-')[0]; };
+const district = f => { const b = path.basename(f); if (f.startsWith('editions/lighterage/')) return /^town-/.test(b) ? 'hv-town' : /^coop-/.test(b) ? 'hv-coop' : /^clinic-/.test(b) ? 'hv-clinic' : /^compact-/.test(b) ? 'hv-compact' : 'hv-prologue'; if (f.startsWith('editions/charter/')) return /^budget-/.test(b) ? 'ch-budget' : /^suppliers-/.test(b) ? 'ch-suppliers' : /^policy-/.test(b) ? 'ch-policy' : /^report-/.test(b) ? 'ch-report' : /^finale-/.test(b) ? 'ch-finale' : 'ch-prologue'; if (f.startsWith('editions/crossroads/')) return /^library-/.test(b) ? 'cr-library' : /^school-/.test(b) ? 'cr-school' : /^clinic-/.test(b) ? 'cr-clinic' : /^dispatch-/.test(b) ? 'cr-dispatch' : /^airport-/.test(b) ? 'cr-airport' : /^finale-/.test(b) ? 'cr-finale' : 'cr-prologue'; if (/^(data|story|quiet)\.js$/.test(b) || f.startsWith('engine')) return 'frontdesk'; return b.split('-')[0]; };
 function strOf(n) {
   if (!n) return null;
   if (n.type === 'Literal' && typeof n.value === 'string') return n.value;
@@ -723,7 +726,7 @@ if (report && chOpts.length) {
 // shortest in no more than chance + 1, per district and overall. The engagement letter's rows (HV_LETTER_ROWS, the lines the
 // scorecard grades) are checked to be in the scan, one sound wording each, cite no record (and the editor shows none), and
 // the sound wording is the longest or second-longest in no more rows than chance and the shortest-or-third in at least a third.
-const HV_DISTRICTS = ['hv-prologue', 'hv-town', 'hv-coop'];
+const HV_DISTRICTS = ['hv-prologue', 'hv-town', 'hv-coop', 'hv-clinic', 'hv-compact'];
 const hvScope = s => s === 'hv-all' ? hvOpts : TYPES.includes(s) ? hvOpts.filter(x => x.t === s) : hvOpts.filter(x => x.d === s);
 const hvListsIn = s => s === 'hv-all' ? hvGraded : hvGraded.filter(L => district(L.file) === s);
 const hvFails = [], hvWarns = [];
@@ -748,7 +751,12 @@ const HV_NAMES = [
   ['N:coop-named', /\b(Ottilie|Grisdale|Emrys|Hollin|Rhian|Tavener|Dunstan|Elcombe)\b/], ['N:Ottilie', /\b(Ottilie|Grisdale)\b/], ['N:Emrys', /\b(Emrys|Hollin)\b/],
   ['N:Rhian', /\b(Rhian|Tavener)\b/], ['N:Dunstan', /\b(Dunstan|Elcombe|president)\b/i], ['N:cp-deciders', /\b(Ottilie|Grisdale|Rhian|Tavener|board|Elcombe)\b/i],
   ['N:Rillmark', /\bRillmark\b/], ['N:Quaywick', /\bQuaywick\b/],
-  ['N:cp-records', /\b(BRD|DEL|VCT|TKT|VGL|VGA|NET|VBR|VST|CMP|CHGC\d|APD|QRA|LETC|TRM|REQC\d|REQ2|CNS[TF]|CALLC\d|MBR|G-2|TK-\d+|§6)\b/]];
+  ['N:cp-records', /\b(BRD|DEL|VCT|TKT|VGL|VGA|NET|VBR|VST|CMP|CHGC\d|APD|QRA|LETC|TRM|REQC\d|REQ2|CNS[TF]|CALLC\d|MBR|G-2|TK-\d+|§6)\b/],
+  // Slice 3: the clinics' people, their deciders together, the Compact's people, Audra, and the week's records.
+  ['N:bc-named', /\b(Delphine|Marchbank|Hesper|Quayle|Ambrose|Kettlewell|Anselm|Rookwood)\b/], ['N:Delphine', /\b(Delphine|Marchbank)\b/], ['N:Hesper', /\b(Hesper|Quayle)\b/],
+  ['N:Ambrose', /\b(Ambrose|Kettlewell)\b/], ['N:bc-deciders', /\b(Delphine|Marchbank|Hesper|Quayle|partners|partners’)\b/i],
+  ['N:Edda', /\b(Edda|Thornquist)\b/], ['N:Audra', /\b(Audra|Finch)\b/], ['N:Ottilie3', /\bOttilie\b/],
+  ['N:px-records', /\b(RESB|PMN|PSP|STF|EHU|EHL|VBB|MIS|APB|LETB|REQH0|M155|LETP|REQP1|CALLA|CRR|EXR|REQC5|NGL|NGR|AUD|SIGH|EML|CHGF|VG-02|locum2|frontdesk|scan-svc)\b/]];
 const hvPunct = [], hvNameRows = [];
 for (const [name, re] of PUNCT) for (const s of HV_DISTRICTS.concat(['hv-all'])) { const st = pstat(hvScope(s), re), ln = lone(hvListsIn(s), re), la = loneAbsent(hvListsIn(s), re); hvPunct.push({n: name + '@' + s, st, ln, la, ok: pOk(st) && ln.ok && la.ok}); }
 for (const [name, re] of HV_NAMES) for (const s of HV_DISTRICTS.concat(['hv-all'])) { const st = pstat(hvScope(s), re), ln = lone(hvListsIn(s), re); hvNameRows.push({n: name + '@' + s, st, ln, ok: pOk(st) && ln.ok}); }
@@ -778,6 +786,13 @@ if (hvPrSrc) {
   try { vm.runInContext(hvPrSrc + '\n;this.__rows = HV_LETTER_ROWS;', ctx); } catch (e) { ctx.__rows = []; }
   hvRows = ctx.__rows || [];
   if (hvCpSrc) { const c2 = {HV_STORES: {fennerby: {records: {}}}, HV_DRILLS: {}, HV_REG: {}, HV_CLIENTS: {}, esc: s => s}; vm.createContext(c2); try { vm.runInContext(hvCpSrc + '\n;this.__rows = HVC_LETTER_ROWS;', c2); } catch (e) { c2.__rows = []; } hvRows = hvRows.concat(c2.__rows || []); }
+  // Slice 3: the clinics' letter rows (BC_LETTER_ROWS) and the Compact's (PX_LETTER_ROWS), read the same way.
+  for (const [f, top] of [['clinic-data.js', 'BC_LETTER_ROWS'], ['compact-data.js', 'PX_LETTER_ROWS']]) {
+    const src = fs.existsSync(root + '/editions/lighterage/' + f) ? fs.readFileSync(root + '/editions/lighterage/' + f, 'utf8') : '';
+    if (!src) continue;
+    const c3 = {HV_STORES: {fennerby: {records: {}}, tarnwick: {records: {}}}, HV_DRILLS: {fennerby: {}, tarnwick: {}}, HV_REG: {}, HV_CLIENTS: {}, esc: s => s}; vm.createContext(c3);
+    try { vm.runInContext(src + '\n;this.__rows = ' + top + ';', c3); } catch (e) { c3.__rows = []; } hvRows = hvRows.concat(c3.__rows || []);
+  }
   for (const r of hvRows) {
     if (r.variants.some(v => v.refs && v.refs.length)) hvRowRefs.push(r.id);
     const len = r.variants.map(v => v.label.length), g = r.variants.findIndex(v => v.good), rank = len.filter(x => x > len[g]).length + 1;
@@ -786,7 +801,7 @@ if (hvPrSrc) {
   const sj = fs.existsSync(root + '/editions/lighterage/story.js') ? fs.readFileSync(root + '/editions/lighterage/story.js', 'utf8') : '';
   hvEditorRefs = /refs/.test((sj.split('async function hvLetterEdit')[1] || '').split('\nfunction ')[0]);
 }
-const hvRowLists = hvGraded.filter(L => (L.top === 'HV_LETTER_ROWS' && /prologue-data\.js$/.test(L.file)) || (L.top === 'HVC_LETTER_ROWS' && /coop-data\.js$/.test(L.file)));
+const hvRowLists = hvGraded.filter(L => (L.top === 'HV_LETTER_ROWS' && /prologue-data\.js$/.test(L.file)) || (L.top === 'HVC_LETTER_ROWS' && /coop-data\.js$/.test(L.file)) || (L.top === 'BC_LETTER_ROWS' && /clinic-data\.js$/.test(L.file)) || (L.top === 'PX_LETTER_ROWS' && /compact-data\.js$/.test(L.file)));
 // Two-sided rank avoidance (since the Lighterage slice-1 review, M-5): the one-ended checks above cannot see a population
 // whose right answers sit at neither extreme, never the longest and never the shortest, which "rule out the longest and the
 // shortest" beats. In every single-answer list of three or more options the right answer is at a length extreme (the
