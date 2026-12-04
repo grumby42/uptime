@@ -19,10 +19,10 @@ const HV_TERMS = [
           {label: 'The town’s IT coordinator signs: she runs the systems the risk sits in', why: 'Running the systems isn’t owning the risk. The owner the town names signs.'},
           {label: 'Nobody signs: a written note in your own file is enough', why: 'An acceptance nobody signed is nobody’s. The town’s owner signs it.'}]},
   {title: 'The practice’s terms · 2 of 4', ask: 'One client has hours to spare this week; another has run out. Can the second client’s work go on the first client’s hours?',
-   resp: [{label: 'No. Going over its own hours needs that client’s owner’s written approval first', good: true},
+   resp: [{label: 'No. Going over its own hours needs whoever set that client’s hours to decide it first, in writing', good: true},
           {label: 'Yes: the hours belong to the practice, which can move them between clients', why: 'Each client bought its own hours. Moving one client’s hours to another is borrowing what isn’t yours.'},
           {label: 'Yes, if the first client never finds out about it: its spare hours would only go to waste', why: 'A ledger that hides where the hours went can’t be read by either client. Each client’s hours stay its own.'},
-          {label: 'No: the second client’s work stops until next week, whatever its owner says in writing', why: 'It can go on with its owner’s written approval of the extra hours. Ask first.'}]},
+          {label: 'No: its owner’s written approval is enough to go over, whoever set the hours', why: 'Whoever set the hours decides any more. Where a council set them, the owner directs the work within them and can’t approve more.'}]},
   {title: 'The practice’s terms · 3 of 4', ask: 'Who directs your work for a client?',
    resp: [{label: 'The owner the letter names, or whoever it names for her absence', good: true},
           {label: 'Whoever at the client phones first with the most urgent request of their own', why: 'A phone call is a request. The letter names who directs the practice.'},
@@ -41,10 +41,10 @@ const HV_TERMS = [
 const HV_LETTER_ROWS = [
   {id: 'D', name: 'Who directs the practice', req: true, topic: 'who directs the practice',
    variants: [
-     {label: 'Directs the practice: Rowena Arkwell, administrator, or whom she names in writing to act for her', good: true, grade: 'sound', why: 'One named director, and a written rule for her absence.'},
-     {label: 'Directs the practice: any member of the town council, or the administrator, whoever reaches the practice first', grade: 'misplaced', why: 'Seven directors who never agreed is none. The council’s resolution has the administrator direct.'},
-     {label: 'Directs the practice: the practice itself, which sets its own priorities and tells Rowena Arkwell in writing each week', grade: 'misplaced', why: 'The practice advises on priorities. The town directs it.'},
-     {label: 'Directs the practice: the town, through whoever is at hand', grade: 'vague', why: 'Nobody named, so nobody directs. Name the person, and who acts for her.'}]},
+     {label: 'Directs the practice: Rowena Arkwell, administrator, or whom she names in writing to act for her that day', good: true, grade: 'sound', why: 'One named director, and a written rule for her absence.'},
+     {label: 'Directs the practice: any councillor, or the administrator, whoever reaches the practice first', grade: 'misplaced', why: 'Seven directors who never agreed is none. The council’s resolution has the administrator direct.'},
+     {label: 'Directs the practice: the practice itself, telling Rowena Arkwell its priorities each week', grade: 'misplaced', why: 'The practice advises on priorities. The town directs it.'},
+     {label: 'Directs the practice: the town, through whoever it names on the day', grade: 'vague', why: 'Named on the day is nobody named in advance. Name the person, and who acts for her.'}]},
   {id: 'B', name: 'The deciding body', req: true, topic: 'which body decides the town’s appetite and the risk above it',
    variants: [
      {label: 'Decides the appetite and any risk above it: the town council. Within it, the administrator', good: true, grade: 'sound', why: 'The council decides its appetite; the administrator decides inside it.'},
@@ -53,13 +53,13 @@ const HV_LETTER_ROWS = [
      {label: 'Decides: Rowena Arkwell alone, on every risk, the council told when it asks', grade: 'misplaced', why: 'Risk above the appetite is the council’s to decide, not the administrator’s alone.'}]},
   {id: 'H', name: 'Hours a week', req: true, topic: 'the hours the town buys each week',
    variants: [
-     {label: 'Hours: 8 a week, every week, more only with the administrator’s written approval first', good: true, grade: 'sound', why: 'A number, a week, and the rule for going over.'},
-     {label: 'Hours: however many the work needs in a week, all of them invoiced together at the end of each month', grade: 'vague', why: 'No number, no limit: the council’s resolution caps it at 8.'},
+     {label: 'Hours: 8 a week, the council’s cap, any over it by its resolution', good: true, grade: 'sound', why: 'A number, a week, and the rule for going over: the council set the 8, so only the council can approve more.'},
+     {label: 'Hours: however many the work needs in a week, invoiced to the council at the end of each month', grade: 'vague', why: 'No number, no limit: the council’s resolution caps it at 8.'},
      {label: 'Hours: 8 a week, and any hours unused are pooled with the practice’s other clients for their own work', grade: 'overreaching', why: 'The town’s hours are the town’s. They don’t pool with another client’s.'},
-     {label: 'Hours: 8 a week, going over approved by any councillor on the phone', grade: 'misplaced', why: 'A councillor’s call doesn’t approve hours. The administrator does, in writing.'}]},
+     {label: 'Hours: 8 a week, going over with the administrator’s written approval first', grade: 'misplaced', why: 'The council’s resolution set the 8, so only the council can approve more. The administrator directs the work within them.'}]},
   {id: 'T1', name: 'Incident response time', req: true, topic: 'how fast the practice responds to a security incident, and from what',
    variants: [
-     {label: 'Security incident: a call back within 2 hours of the town’s call to the practice’s incident line', good: true, grade: 'sound', why: 'A time, and a trigger the town controls: its own call.'},
+     {label: 'Security incident: a call back within 2 hours of the town’s call to the practice’s incident line, from a caller on its list', good: true, grade: 'sound', why: 'A time, and a trigger the town controls: a call from anyone on its list, not only the administrator.'},
      {label: 'Security incident: a call back within 2 hours of the practice confirming in writing that it is an incident', grade: 'vague', why: 'The practice would start its own clock. A trigger the timed party controls can always start late.'},
      {label: 'Security incident: the practice resolves any incident within 2 hours of it starting, day or night', grade: 'overreaching', why: 'Nobody can promise to resolve an incident in 2 hours. Promise the response, not the outcome.'},
      {label: 'Security incident: the practice responds in its own time, the moment it reasonably can', grade: 'vague', why: 'No time, no trigger: nothing anyone can measure.'}]},
@@ -70,10 +70,10 @@ const HV_LETTER_ROWS = [
      {label: 'Other requests: from any town employee or councillor, by phone or in writing, answered within 2 working days', grade: 'misplaced', why: 'The letter routes requests through the person who directs the practice, not everyone.'}]},
   {id: 'X', name: 'Out of scope', req: true, topic: 'what the practice does not do',
    variants: [
-     {label: 'Not in scope: running all of the town’s IT, legal advice, and signing for the town', good: true, grade: 'sound', why: 'What the 8 hours don’t buy, named, so nobody assumes it.'},
+     {label: 'Not in scope: the town’s IT, legal advice, signing for the town', good: true, grade: 'sound', why: 'What the 8 hours don’t buy, named, so nobody assumes it.'},
      {label: 'Not in scope: nothing at all, the practice covers whatever the town needs, its IT and its help desk included', grade: 'overreaching', why: 'Eight hours can’t cover the town’s IT, and the town keeps its own decisions.'},
      {label: 'Not in scope: settled case by case by the practice when each request arrives from the town', grade: 'misplaced', why: 'Scope is agreed in the letter the administrator signs, not decided later by the practice.'},
-     {label: 'Not in scope: anything unreasonable', grade: 'vague', why: 'Unreasonable to whom? Name what is out.'}]},
+     {label: 'Not in scope: anything the practice thinks unreasonable when asked', grade: 'vague', why: 'Unreasonable to whom? Name what is out.'}]},
   {id: 'C', name: 'Confidentiality', req: true, topic: 'what the practice keeps confidential, and how',
    variants: [
      {label: 'Confidentiality: the town’s records stay in its own store, and reach no other client without its written consent', good: true, grade: 'sound', why: 'A wall, and the only way through it: the town’s written consent.'},
@@ -84,17 +84,23 @@ const HV_LETTER_ROWS = [
    variants: [
      {label: 'Reporting: a short note to the administrator each week', good: true, grade: 'sound', why: 'Regular, written, and through the person who directs the practice.'},
      {label: 'Reporting: straight to the council, in writing, without going through the administrator', grade: 'misplaced', why: 'The administrator directs the practice. Reports to the council go with her.'},
-     {label: 'Reporting: informal updates whenever there is news', grade: 'vague', why: 'Whenever is never on a quiet week. Name the rhythm.'}]},
+     {label: 'Reporting: informal updates to the town whenever there is news', grade: 'vague', why: 'Whenever is never on a quiet week. Name the rhythm.'}]},
   {id: 'E', name: 'Exit', req: false, topic: 'how the engagement ends',
    variants: [
-     {label: 'Exit: 30 days’ notice either way, the practice’s accounts disabled on the last day', good: true, grade: 'sound', why: 'Notice, and the accounts closed the day it ends: the lesson Thackmoor left.'},
-     {label: 'Exit: the practice keeps its accounts and its copies of the town’s records after it leaves, in case the town needs it again', grade: 'overreaching', why: 'An account kept for “in case” is the access Thackmoor left behind.'},
-     {label: 'Exit: agreed between the two sides in writing at the time', grade: 'vague', why: 'At the time is too late to agree. Write it now.'}]}];
+     {label: 'Exit: 30 days’ notice either way, every practice account disabled and every copy returned on the last day', good: true, grade: 'sound', why: 'Notice, and the accounts and copies closed the day it ends: the lesson Thackmoor left.'},
+     {label: 'Exit: the practice keeps its accounts and copies of the town’s records after it leaves, in case', grade: 'overreaching', why: 'An account kept for “in case” is the access Thackmoor left behind.'},
+     {label: 'Exit: agreed between the two sides in writing at the time', grade: 'vague', why: 'At the time is too late to agree. Write it now.'}]},
+  // Fix pass (m-10): the practice's own access to the town's systems, the Thackmoor lesson turned on the practice. Optional.
+  {id: 'A', name: 'The practice’s own access', req: false, topic: 'how the practice reaches the town’s systems',
+   variants: [
+     {label: 'Access: one account per person at the practice, with MFA, none shared, closed at exit', good: true, grade: 'sound', why: 'One person to each account, protected, never shared, and closed when the work ends: the access the town can see and close.'},
+     {label: 'Access: one shared admin login to the town’s systems, kept by the practice for speed in an incident', grade: 'overreaching', why: 'A shared login nobody can trace is the access Thackmoor left behind. One account per person.'},
+     {label: 'Access: as the work needs, agreed as it comes', grade: 'vague', why: 'Agreed as it comes is never written down. Say whose accounts they are and how they are protected.'}]}];
 
 /* ---------- The 16 CFR 314.4(a) comparison card [fact], quoted exactly (fetched 2026-12-03; Cornell LII and govinfo agree) ---------- */
 const HV_3144A_HTML = '<div class="fm"><p><b>How a US rule for certain financial institutions frames a contracted security lead (comparison only)</b></p>' +
   '<p class="small">Not Fennerby’s rule: the FTC’s Safeguards Rule binds the financial institutions it covers, not a town.</p>' +
-  '<p>16 CFR 314.4(a): “Designate a qualified individual responsible for overseeing and implementing your information security program and enforcing your information security program (for purposes of this part, "Qualified Individual").”</p>' +
+  '<p>16 CFR 314.4(a): “Designate a qualified individual responsible for overseeing and implementing your information security program and enforcing your information security program (for purposes of this part, “Qualified Individual”).”</p>' +
   '<p>“The Qualified Individual may be employed by you, an affiliate, or a service provider.”</p>' +
   '<p>“To the extent the requirement in this paragraph (a) is met using a service provider or an affiliate, you shall:</p>' +
   '<p>(1) Retain responsibility for compliance with this part;</p>' +
@@ -111,7 +117,7 @@ const HV_PLAN_ITEMS = [
   {id: 'p2', name: 'The town’s first risk register, an owner and a review date on every line', h: 2, need: true},
   {id: 'p3', name: 'Rowena’s three questions: Thackmoor’s access, the backup claim, who directs in her absence', h: 3, need: true},
   {id: 'p4', name: 'The council’s Thursday session: the papers, then the session', h: 3, need: true},
-  {id: 'p5', name: 'A one-page incident plan for the town, with its contacts', h: 4, rec: true},
+  {id: 'p5', name: 'A one-page incident plan: contacts, and who may order a server off out of hours', h: 4, rec: true},
   {id: 'p6', name: 'A written note to Rowena each week', h: 2, rec: true},
   {id: 'p7', name: 'Who holds the town’s data: its suppliers, from its own contracts', h: 4, rec: true},
   {id: 'p8', name: 'The town’s IT policy read against what is done', h: 4, rec: true},

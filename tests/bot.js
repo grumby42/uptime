@@ -404,7 +404,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     // Lighterage (edition 4), slice 1: the prologue and client 1 (Fennerby) to the week's summary, as recommended.
     const ser = await page.evaluate(() => JSON.parse(localStorage.getItem('uptime.series') || '{}'));
     await shot('summary-lighterage');
-    const hv = fin.extra && fin.extra.hv;
+    const hvAll = fin.extra && fin.extra.hv, hv = hvAll && Object.assign({}, hvAll.c && hvAll.c.fennerby, {ledger: hvAll.ledger, decisions: hvAll.decisions, audit: hvAll.audit, dojo: hvAll.dojo});
     const hvRes = { edition: 'lighterage', mode: MODE, finished: true, seconds: Math.round((Date.now() - t0) / 1000), iterations: iter, errors, requests, saveReloadTuesday: savedCheckHv, saveReloadWednesday: savedCheckHv2,
       letter: hv && hv.letter && { grade: hv.letter.grade && { score: hv.letter.grade.score, complete: hv.letter.grade.complete, weak: hv.letter.grade.weak, omitted: hv.letter.grade.omitted }, corrected: hv.letter.signed && hv.letter.signed.corrected },
       plan: hv && hv.plan && hv.plan.sent, ledger: hv && hv.ledger, routes: hv && hv.routes, decisions: hv && hv.decisions && hv.decisions.map(d => d.id + ':' + d.signedBy + '@' + d.at.join(' ')), needs: hv && hv.needs, council: hv && hv.council, appetite: hv && hv.appetite, register: hv && hv.register, audit: hv && hv.audit, dojo: hv && hv.dojo,
@@ -413,11 +413,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     console.log(JSON.stringify(hvRes, null, 1));
     await browser.close();
     const used = hv ? hv.ledger.entries.filter(e => e.bucket === 'fennerby').reduce((s, e) => s + e.h, 0) : -1;
+    // Fix pass (review_lighterage1.md): the recommended week is 7.5 of the 8 hours (no query that decided nothing), seven
+    // routes (Wenna's hours ask is not a client decision), each of REQ1's answers sent as it was ready, no approval of extra hours.
     const hvOk = hv && hv.letter.grade.score === 100 && hv.letter.grade.complete === 100 && !hv.letter.signed.corrected.length && hv.plan.sent && !hv.plan.sent.out.length && hv.plan.sent.hours <= 32 &&
-      Math.abs(used - 8) < 1e-9 && !hv.ledger.approvals.length && hv.ledger.entries.every(e => e.bucket === e.client) && hv.routes.length === 8 && hv.routes.every(r => r.first) && hv.needs.met === 3 && hv.needs.total === 3 &&
+      Math.abs(used - 7.5) < 1e-9 && !hv.ledger.entries.some(e => e.waste) && !hv.ledger.approvals.length && hv.ledger.entries.every(e => e.bucket === e.client) && hv.routes.length === 7 && hv.routes.every(r => r.first) && hv.needs.met === 3 && hv.needs.total === 3 &&
+      [1, 2, 3].every(n => hv.answers[n] && hv.answers[n].k === 'send') && hv.hoursAsk && hv.hoursAsk.first &&
       hv.council.first.every(Boolean) && hv.appetite.approvedBy === 'Fennerby’s town council' && hv.audit.length === 5 && hv.audit.every(a => !a.bad.length) && hv.dojo.every(Boolean) &&
       hv.decisions.every(d => !/practice|CISO/.test(d.signedBy)) && hv.ledger.requests.filter(r => r.clock).every(r => r.met) &&
-      fin.metrics.hvLetter === 100 && fin.metrics.hvSigned === 100 && fin.metrics.hvHours === 8 && fin.metrics.hvOwned === 100 && fin.f.hvHitch && fin.objective.done && /Next: client 2, the water co-op\./.test(fin.objective.text);
+      fin.metrics.hvLetter === 100 && fin.metrics.hvSigned === 100 && fin.metrics.hvHours === 7.5 && fin.metrics.hvWaste === 0 && fin.metrics.hvOwned === 100 && fin.metrics.hvCouncil === 100 && fin.metrics.hvOut === 0 && fin.metrics.hvBreaches === 0 && fin.f.hvHitch && fin.objective.done && /Next: client 2, the water co-op\./.test(fin.objective.text);
     process.exit(errors.length || requests.length || !hvOk || !savedCheckHv || !savedCheckHv.restored || !savedCheckHv.exportRoundTrip || !savedCheckHv2 || !savedCheckHv2.restored || !savedCheckHv2.exportRoundTrip || !ser.editions || !ser.editions['lighterage'] || ser.editions['lighterage'].client1 !== true || !hvRes.noHorizontalScroll ? 1 : 0);
   }
   if (CH) {

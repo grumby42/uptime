@@ -236,7 +236,7 @@ body.portrait.bigtext #panel{font-size:17px}
 </div>
 <div id="modal" role="dialog" aria-modal="true"></div>
 <script>
-const BUILD_ID = 'ARCD-20261203-2329Z', BUILD_TS = '2026-12-03 23:29 UTC';
+const BUILD_ID = 'ARCD-20261204-0251Z', BUILD_TS = '2026-12-04 02:51 UTC';
 /* ---- engine/core-data.js ---- */
 /* ============================================================
    UPTIME · engine/core-data.js
@@ -1554,7 +1554,9 @@ const MAPS = {
       "w,,,,,,,,,,,,,,w",
       "wwwwwwwwwwwwwwww"
     ],
-    doors: {'15,4': {to: 'hvtown', x: 1, y: 4, dir: 'right'}}
+    // Locked until the letter is signed (fix pass, M-6): nobody in Fennerby can be met before the town is a client.
+    doors: {'15,4': {to: 'hvtown', x: 1, y: 4, dir: 'right',
+      get locked() { const f = (typeof G !== 'undefined' && G && G.f) || {}; return f.hvSigned ? undefined : f.hvCall ? 'Fennerby’s office: not your client until the letter is signed.' : 'The east door: the drive out. No client to visit yet.'; }}}
   },
   hvtown: {
     name: 'Fennerby town office',
@@ -1597,11 +1599,14 @@ const NPCS = [
   {id: 'arkwell', name: 'Rowena Arkwell', role: 'town administrator, Fennerby (directs the practice)', map: 'hvtown', x: 3, y: 2, dir: 'down', pal: 'arkwell', cond: G => !(G.f.hvDay107 && !G.f.hvDay108) && !(G.f.hvPurchase && !G.f.hvCouncil)},
   {id: 'tremlett', name: 'Hugh Tremlett', role: 'finance officer, Fennerby', map: 'hvtown', x: 8, y: 2, dir: 'down', pal: 'tremlett'},
   {id: 'callard', name: 'Neve Callard', role: 'IT coordinator, Fennerby (the town’s own staff)', map: 'hvtown', x: 16, y: 2, dir: 'down', pal: 'callard'},
-  {id: 'pollard', name: 'Wenna Pollard', role: 'town clerk, Fennerby', map: 'hvtown', x: 13, y: 6, dir: 'down', pal: 'pollard'},
+  // Wenna at the clerk's counter, except on Thursday evening, when she takes the council's minute in the chamber (N-3).
+  {id: 'pollard', name: 'Wenna Pollard', role: 'town clerk, Fennerby', map: 'hvtown', x: 13, y: 6, dir: 'down', pal: 'pollard', cond: G => !(G.f.hvPurchase && !G.f.hvCouncil)},
+  {id: 'pollardc', name: 'Wenna Pollard', role: 'town clerk, Fennerby (the council’s minute)', map: 'hvcouncil', x: 14, y: 4, dir: 'down', pal: 'pollard', cond: G => !!G.f.hvPurchase && !G.f.hvCouncil},
   // Councillor Bly at the clerk's counter on Wednesday morning (the directive), and in the chamber on Thursday.
   {id: 'bly', name: 'Morwenna Bly', role: 'councillor, Fennerby', map: 'hvtown', x: 5, y: 5, dir: 'left', pal: 'bly', cond: G => !!G.f.hvDrillC && !G.f.hvDirective},
   {id: 'blyc', name: 'Morwenna Bly', role: 'councillor, Fennerby', map: 'hvcouncil', x: 5, y: 4, dir: 'down', pal: 'bly', cond: G => !!G.f.hvPurchase && !G.f.hvCouncil},
-  {id: 'brennock', name: 'Hilde Brennock', role: 'mayor, chair of Fennerby’s council', map: 'hvcouncil', x: 8, y: 4, dir: 'down', pal: 'brennock'},
+  // The mayor is in the chamber only on Thursday evening, for the council's meeting (N-3).
+  {id: 'brennock', name: 'Hilde Brennock', role: 'mayor, chair of Fennerby’s council', map: 'hvcouncil', x: 8, y: 4, dir: 'down', pal: 'brennock', cond: G => !!G.f.hvPurchase && !G.f.hvCouncil},
   {id: 'arkwellc', name: 'Rowena Arkwell', role: 'town administrator, Fennerby (directs the practice)', map: 'hvcouncil', x: 11, y: 4, dir: 'down', pal: 'arkwell', cond: G => !!G.f.hvPurchase && !G.f.hvCouncil}
 ];
 
@@ -1619,19 +1624,19 @@ const QT_CLUES = {};        // no new Quiet Thread clue in this slice; notes fou
 const EXTRA_ACTIONS = {
   hvterms: {name: 'You recommend; the client decides', desc: 'A fractional CISO runs the programme a client directs and advises its deciders. The client keeps the accountability: its governing body decides its appetite and any risk above it, and the owner it names decides the rest and signs. The practice signs no decision for a client.'},
   hvletter: {name: 'The engagement letter names who directs and who decides', desc: 'Before any work: who directs the practice (and who does in that person’s absence, in writing), the body that decides, the hours bought each week, each response time with the event that starts it, what is out of scope, and confidentiality. A clock should start at an event the timed party does not control.'},
-  hvledger: {name: 'Every hour on one client’s ledger', desc: 'Each client buys a fixed number of hours a week. Every action is logged against the client it was for. Going over needs that client’s owner’s written approval beforehand; another client’s spare hours are not yours to borrow, and the practice’s own time is not where a client’s work goes to hide.'},
+  hvledger: {name: 'Every hour on one client’s ledger', desc: 'Each client buys a fixed number of hours a week. Every action is logged against the client it was for, and a query that decides nothing costs hours too. Going over needs whoever set the hours to decide it beforehand, in writing: for Fennerby, its council, by resolution (the administrator directs the work within the hours and cannot approve more). Another client’s spare hours are not yours to borrow, and the practice’s own time is not where a client’s work goes to hide.'},
   hvstore: {name: 'One store per client', desc: 'Each client’s records stay in that client’s own store. A question about one client is answered only from that client’s records; nothing moves between clients without both owners’ written consent, and personal records never do.'},
-  hvplan: {name: 'A first-30-days plan within the hours bought', desc: 'Plan the first weeks inside the hours the letter buys: the governing body’s appetite, a register with owners, the questions the owner asked, and nothing the letter puts out of scope. Anything over goes to the owner for written approval first.'},
+  hvplan: {name: 'A first-30-days plan within the hours bought', desc: 'Plan the first weeks inside the hours the letter buys: the governing body’s appetite, a register with owners, the questions the owner asked, and nothing the letter puts out of scope. More hours are for whoever set them to decide: for Fennerby, its council.'},
   hvappetite: {name: 'The client’s own appetite, approved by its own body', desc: 'Each client’s appetite statement is drafted with its owner and approved by its own governing body. Another organisation’s statement, however close by, is not the client’s.'},
-  hvaccess: {name: 'A former contractor’s access, from the records', desc: 'Read the account lists for what is enabled and the contract’s exit clause for what should have happened by when. A letter saying access was handed back says what the contractor believes; enabled is not the same as used, and unused is not the same as gone.'},
+  hvaccess: {name: 'A former contractor’s access, from the records', desc: 'Read the account lists for what is enabled, the contract’s exit clause for what should have happened by when, and the sign-in records for what was used (a last-sign-in field on a list is a summary, not the record). A letter saying access was handed back says what the contractor believes; enabled is not the same as used, and unused is not the same as gone. A service account the contractor knows the password of can have its password changed at once, without stopping the job that runs as it. And ask whose remote-support tool it is.'},
   hvrestore: {name: 'Is “backups tested monthly” true?', desc: 'Read the policy’s own words and the restore log. A job that succeeds every night proves a copy was made, not that it can be restored; a tick in a report is not a log entry.'},
-  hvdirects: {name: 'Who directs you today?', desc: 'The engagement letter decides who directs the practice, and who does in the director’s absence under a written delegation. A caller’s rank does not; a request from anyone else is logged and passed to the person the letter names.'},
+  hvdirects: {name: 'Who directs you today?', desc: 'The engagement letter decides who directs the practice, and who also does in the director’s absence under a written delegation, within its scope. A caller’s rank does not: a request from anyone else is logged and passed to the person the letter names. An incident call is different: a call to the incident line from any caller the letter names starts the incident clock, and whoever directs the practice that day is told.'},
   hvdirective: {name: 'Recommend in writing; the owner signs', desc: 'Asked to “just approve” a purchase or a decision, the practice writes its recommendation to the owner the letter names, who decides and signs under the client’s own rules.'},
   hvregister: {name: 'A client’s register: an owner and a date on every line', desc: 'Each line has a named person at the client who decides about it (never the practice, never a departed contractor) and a date when its governing body reviews it.'},
   hvcouncil: {name: 'The governing body, in its own terms', desc: 'Answer a client’s governing body from the client’s own records, say what is not known, and leave each decision with its decider: the body for its appetite and the risk above it, the owner for the rest.'}
 };
 const FACTS = {
-  hv3144a: {name: 'How a US rule frames a contracted security lead (comparison only)', desc: 'Not Fennerby’s rule: the FTC’s Safeguards Rule binds the financial institutions it covers, not a town. 16 CFR 314.4(a): “Designate a qualified individual responsible for overseeing and implementing your information security program and enforcing your information security program (for purposes of this part, "Qualified Individual").” “The Qualified Individual may be employed by you, an affiliate, or a service provider.” “To the extent the requirement in this paragraph (a) is met using a service provider or an affiliate, you shall: (1) Retain responsibility for compliance with this part; (2) Designate a senior member of your personnel responsible for direction and oversight of the Qualified Individual; and (3) Require the service provider or affiliate to maintain an information security program that protects you in accordance with the requirements of this part.”', src: '16 CFR 314.4(a), Legal Information Institute (Cornell Law School), and the Code of Federal Regulations, 2022 edition, title 16, volume 1 (govinfo)'},
+  hv3144a: {name: 'How a US rule frames a contracted security lead (comparison only)', desc: 'Not Fennerby’s rule: the FTC’s Safeguards Rule binds the financial institutions it covers, not a town. 16 CFR 314.4(a): “Designate a qualified individual responsible for overseeing and implementing your information security program and enforcing your information security program (for purposes of this part, “Qualified Individual”).” “The Qualified Individual may be employed by you, an affiliate, or a service provider.” “To the extent the requirement in this paragraph (a) is met using a service provider or an affiliate, you shall: (1) Retain responsibility for compliance with this part; (2) Designate a senior member of your personnel responsible for direction and oversight of the Qualified Individual; and (3) Require the service provider or affiliate to maintain an information security program that protects you in accordance with the requirements of this part.”', src: '16 CFR 314.4(a), Legal Information Institute (Cornell Law School), and the Code of Federal Regulations, 2022 edition, title 16, volume 1 (govinfo)'},
   hvgvrr: {name: 'Roles and authorities in CSF 2.0 Govern', desc: 'GV.RR-02: “Roles, responsibilities, and authorities related to cybersecurity risk management are established, communicated, understood, and enforced”, with NIST’s example “Document who is responsible and accountable for cybersecurity risk management activities and how those teams and individuals are to be consulted and informed”. The subcategory as the CSF 2.0 Core words it (NIST CSWP 29), the example from the Implementation Examples.', src: 'NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0 (26 February 2024), and NIST, CSF 2.0 Implementation Examples (26 February 2024)'},
   hvnice: {name: 'A fractional CISO in the NICE Framework', desc: '“vCISO” and “fractional CISO” are job titles, not NICE work roles. NIST: “A single job may be responsible for one or more Work Role or for only a portion of a role.” The closest work is Executive Cybersecurity Leadership (OG-WRL-007), done for several organisations; its tasks include T1060, “Advise senior management on organizational cybersecurity efforts”, and T1779, “Coordinate strategic planning efforts with internal and external partners”.', src: 'NIST NICE Framework Resource Center, “Occupations, Jobs, and Work Roles”; CISA NICCS, Executive Cybersecurity Leadership work role page (it shows NICE Framework version 2.0.0) and task page T1060'}
 };
@@ -1641,8 +1646,9 @@ const GAME_NOTES = [
   'Fennerby, its council, its people (Rowena Arkwell, Wenna Pollard, Hugh Tremlett, Neve Callard, Councillor Morwenna Bly, Mayor Hilde Brennock), Thackmoor IT, every account, server, record, time, count, price, hour and limit are invented. Fennerby is not a member of the Compact. (game)',
   'The practice, its hours (8 a week bought by Fennerby, 40 a week in the practice), the ledger, the response times, the letter’s rows and wordings, the grading and the letter score are invented. No fee or pay figure is shown. (game)',
   'Fennerby’s appetite statement, its tolerances, its register and its lines are invented, written in game words. (game)',
-  'The Lighterman’s Hitch Badge’s effects (every request that reaches the practice arrives logged against its client, with its clause’s trigger time beside it; Focus +4) are invented. (game)',
-  'The FTC rule on the comparison card binds the financial institutions it covers, not a town. Lighterage never says what any law requires of Fennerby. (game)'
+  'The Lighterman’s Hitch Badge’s effects (from the next client on, before each drill the ledger shows that client’s spare hours beside the query budget; Focus +4) are invented. (game)',
+  'Fees are outside the game: no fee or pay figure is shown, and the week’s hours statement lists hours only. (game)',
+  'The FTC rule on the comparison card binds certain financial institutions, not a town. Lighterage never says what any law requires of Fennerby: that is for the town’s attorney. (game)'
 ];
 
 /* ---- editions/lighterage/ledger.js ---- */
@@ -1651,38 +1657,57 @@ const GAME_NOTES = [
    Lighterage's primitives (game models):
    - the hours ledger (SPEC_ed4 primitive 1): each client buys a fixed number of
      hours a week (Monday to Sunday); every action is logged against the one
-     client it was for; going over a client's hours needs that client's owner's
-     written approval first (recorded with its time and who gave it); a
-     client's work can be logged neither against another client nor against
-     the practice's own unbilled time; the practice's own time is limited too
-     (its weekly capacity, every client's bought hours and its admin);
-   - response-time clauses: each clause starts at its trigger (the event the
-     letter names), counted in hours or working days; a request from anyone
-     the letter does not name as director starts no clock and is logged and
-     passed on;
-   - the per-client evidence store: every drill names its client, and each of
-     its sources names a record in that client's store (HV_STORES); a source
-     naming a record outside it is refused when the drill is built (the wall
-     slice 2 tests with a second client), and so is a record dated after the
-     drill's own time;
+     client it was for; a client's work can be logged neither against another
+     client nor against the practice's own unbilled time; the practice's own
+     time is limited too (its weekly capacity, every client's bought hours and
+     its admin). Going over a client's hours needs the body that set them to
+     decide it first, in writing (for Fennerby, its council: the administrator
+     directs the work within the hours and cannot approve more). Each client's
+     week has its committed work; a drill's extra queries (a broad one +0.5 h, a
+     trap +0.25 h) come only from the week's spare hours, so the committed work
+     always fits;
+   - response-time clauses: each clause starts at its trigger, counted in hours
+     or working days. T1 (an incident) starts at a call to the incident line
+     from any caller the letter names, and whoever directs the practice that day
+     is told; T2 (other requests) at a written request from whoever directs the
+     practice (the owner, or the person her written delegation names for that
+     day). Anything else starts no clock: it is logged and passed on;
+   - the per-client evidence store and its walls: every drill names its client,
+     and each of its sources names a record in that client's store, or a person
+     who is that client's; anything else is refused when the drill is built,
+     and so is a record dated after the drill. Each drill's result records the
+     store it read and the store it wrote to. A fact moves between clients only
+     with both owners' written consent, and a personal record never moves;
+   - all per-client state is keyed by client (G.hv.c[client]): the letter, the
+     plan, the appetite, the register, the council, the directive, the minute,
+     the delegation, the drills, the routes, the needs, REQ answers;
    - the engagement letter: rows with one sound wording and weak ones, graded
      as sent (only required rows earn, so optional credit never cancels a
      penalty);
    - the decisions log and routing (one decider per decision; the practice
      signs none of them), and the invariant (hvAuditNow) at each checkpoint;
    - the narrative clock (hvNow) and the outcomes' times (HV_OUTCOMES): no
-     character speaks of an outcome before its time.
-   State: G.hv (hvState() creates the parts a save lacks).
+     character speaks of an outcome before its time, checked from each line's
+     own words (HV_SIGNS) as well as its tags.
+   State: G.hv (hvState() creates the parts a save lacks, and moves a save from
+   before the fix pass into the per-client shape).
    Timeline: docs/design/edition4-timeline.md.
    ============================================================ */
 'use strict';
 
 const HV_PRACTICE_CAP = 40;   // the practice's own hours in a week (game)
+const HV_QUERY_COST = {broad: 0.5, trap: 0.25};   // a drill's extra queries, on top of the drill's own hours (game)
 const HV_CLIENTS = {
-  fennerby: {id: 'fennerby', name: 'Fennerby', owner: 'Rowena Arkwell', ownerRole: 'town administrator', body: 'Fennerby’s town council', bought: 8, effective: [106, '15:00'],
-    people: ['Rowena Arkwell', 'Wenna Pollard', 'Hugh Tremlett', 'Neve Callard', 'Hilde Brennock']}
+  fennerby: {id: 'fennerby', name: 'Fennerby', owner: 'Rowena Arkwell', ownerRole: 'town administrator', body: 'Fennerby’s town council',
+    capBy: 'Fennerby’s town council',   // its resolution of Day 100 set the hours: only it can approve more
+    bought: 8, effective: [106, '15:00'],
+    people: ['Rowena Arkwell', 'Wenna Pollard', 'Hugh Tremlett', 'Neve Callard', 'Hilde Brennock'],
+    callers: ['Rowena Arkwell', 'Wenna Pollard', 'Hugh Tremlett', 'Neve Callard'],   // named for the incident line in the letter as signed
+    // The week's committed work (week of Day 106): each item's hours, logged when it is done.
+    committed: {106: [['plan', 1], ['appetite', 1.5], ['drill:access', 1], ['drill:restore', 1], ['drill:directs', 0.5], ['directive', 0.5], ['register', 0.5], ['papers', 0.5], ['council', 1]]}}
 };
-const HV_DAYNAME = {106: 'Monday', 107: 'Tuesday', 108: 'Wednesday', 109: 'Thursday', 110: 'Friday'};
+const HV_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const hvDayName = d => HV_WEEKDAYS[(d - 1) % 7];
 const hvAt = (d, t) => [d, t];
 const hvMin = a => a ? (a[0] - 1) * 1440 + (+a[1].slice(0, 2)) * 60 + (+a[1].slice(3, 5)) : null;
 const hvAtText = a => a ? 'Day ' + a[0] + ' ' + a[1] : '—';
@@ -1696,22 +1721,50 @@ function hvWorkingDaysAfter(a, n) {
 }
 
 /* ---------- State ---------- */
+const HV_PER_CLIENT = ['letter', 'plan', 'appetite', 'register', 'council', 'directive', 'minute', 'delegation', 'drills', 'routes', 'needs'];
 function hvState() {
   if (!G.hv) G.hv = {};
   const h = G.hv;
-  const base = {carry: null, terms: null, letter: null, plan: null, ledger: null, appetite: null, register: null, drills: {}, needs: {met: 0, total: 0},
-    routes: [], decisions: [], directive: null, dojo: [false, false, false], council: null, minute: null, audit: [], said: []};
+  // A save from before the fix pass kept Fennerby's parts at the top: move them under the client they belong to.
+  const old = HV_PER_CLIENT.filter(k => h[k] !== undefined);
+  if (old.length) {
+    if (!h.c) h.c = {};
+    const f = h.c.fennerby || (h.c.fennerby = {});
+    for (const k of old) { if (f[k] === undefined || f[k] === null) f[k] = h[k]; delete h[k]; }
+    if (Array.isArray(f.routes)) f.routes.forEach(r => { r.client = 'fennerby'; });
+    if (f.drills) for (const k in f.drills) Object.assign(f.drills[k], {read: 'fennerby', wrote: 'fennerby'});
+  }
+  const base = {carry: null, terms: null, ledger: null, decisions: [], dojo: [false, false, false], audit: [], said: [], moves: [], c: {}};
   for (const k in base) if (h[k] === undefined) h[k] = base[k];
   if (!h.ledger) h.ledger = {entries: [], approvals: [], requests: []};
   return h;
+}
+// One client's own state, created on first use.
+function hvC(client) {
+  const h = hvState(), c = h.c[client] || (h.c[client] = {});
+  const base = {letter: null, plan: null, appetite: null, register: null, council: null, directive: null, minute: null, delegation: null,
+    drills: {}, routes: [], needs: {met: 0, total: 0}, answers: {}, hoursAsk: null};
+  for (const k in base) if (c[k] === undefined) c[k] = base[k];
+  return c;
 }
 
 /* ---------- The hours ledger ---------- */
 // The client an action is for is fixed by the action; `bucket` is where someone tries to log it. Only a match is allowed:
 // a client's work never goes on another client's hours (no borrowing) nor on the practice's unbilled time (no hiding).
 function hvUsed(client, week) { return hvState().ledger.entries.filter(e => e.bucket === client && e.week === week).reduce((s, e) => s + e.h, 0); }
+function hvWaste(client, week) { return hvState().ledger.entries.filter(e => e.bucket === client && e.week === week && e.waste).reduce((s, e) => s + e.h, 0); }
 function hvApproved(client, week) { return hvState().ledger.approvals.filter(a => a.client === client && a.week === week).reduce((s, a) => s + a.h, 0); }
-function hvLeft(client, week) { const c = HV_CLIENTS[client]; return c ? c.bought + hvApproved(client, week) - hvUsed(client, week) : Infinity; }
+function hvCap(client, week) { const c = HV_CLIENTS[client]; return c ? c.bought + hvApproved(client, week) : Infinity; }
+function hvLeft(client, week) { return hvCap(client, week) - hvUsed(client, week); }
+// The week's committed work not yet logged.
+function hvCommitted(client, week) {
+  const c = HV_CLIENTS[client], plan = c && c.committed && Object.entries(c.committed).find(([d]) => hvWeek(+d) === week);
+  if (!plan) return 0;
+  const done = new Set(hvState().ledger.entries.filter(e => e.bucket === client && e.week === week && e.work).map(e => e.work));
+  return plan[1].filter(([id]) => !done.has(id)).reduce((s, [, h]) => s + h, 0);
+}
+// What the week can spare for anything beyond its committed work.
+function hvSpare(client, week) { return hvLeft(client, week) - hvCommitted(client, week); }
 function hvPracticeUsed(week) { return hvState().ledger.entries.filter(e => e.week === week).reduce((s, e) => s + e.h, 0); }
 // The practice's week: its capacity, every client's bought hours (committed whether used or not), its own admin.
 function hvPracticeWeek(week) {
@@ -1719,7 +1772,8 @@ function hvPracticeWeek(week) {
   const bought = Object.values(HV_CLIENTS).filter(c => hvMin([c.effective[0], c.effective[1]]) <= hvMin([hvWeekDays(week)[1], '23:59'])).reduce((s, c) => s + c.bought + hvApproved(c.id, week), 0);
   return {cap: HV_PRACTICE_CAP, bought, admin, free: HV_PRACTICE_CAP - bought - admin};
 }
-// Log hours. act: {client ('practice' for the practice's own time), h, what, at: [day, 'hh:mm'], bucket?}.
+// Log hours. act: {client ('practice' for the practice's own time), h, what, at: [day, 'hh:mm'], bucket?, work? (a committed
+// item's id), waste? (a query that decided nothing)}.
 function hvLog(act) {
   const L = hvState().ledger, bucket = act.bucket || act.client, week = hvWeek(act.at[0]);
   if (bucket !== act.client) return {ok: false, reason: act.client === 'practice' ? 'the practice’s own time is not billed to a client' : bucket === 'practice' ? 'a client’s work goes on that client’s hours, not the practice’s own time' : 'no borrowing: ' + act.client + '’s work cannot go on ' + bucket + '’s hours'};
@@ -1727,27 +1781,32 @@ function hvLog(act) {
     const c = HV_CLIENTS[act.client];
     if (!c) return {ok: false, reason: 'no engagement with ' + act.client};
     if (hvMin(act.at) < hvMin(c.effective)) return {ok: false, reason: 'before the engagement’s signature (' + hvAtText(c.effective) + '): the practice’s own time'};
-    if (hvUsed(act.client, week) + act.h > c.bought + hvApproved(act.client, week) + 1e-9) return {ok: false, reason: 'over', over: hvUsed(act.client, week) + act.h - c.bought - hvApproved(act.client, week)};
+    if (hvUsed(act.client, week) + act.h > hvCap(act.client, week) + 1e-9) return {ok: false, reason: 'over', over: hvUsed(act.client, week) + act.h - hvCap(act.client, week)};
   } else if (hvPracticeWeek(week).free - act.h < -1e-9) return {ok: false, reason: 'over the practice’s own week'};
-  L.entries.push({client: act.client, bucket: bucket, h: act.h, what: act.what, at: act.at.slice(), week: week});
+  L.entries.push(Object.assign({client: act.client, bucket: bucket, h: act.h, what: act.what, at: act.at.slice(), week: week}, act.work ? {work: act.work} : {}, act.waste ? {waste: true} : {}));
   return {ok: true};
 }
-// Written approval of extra hours: only the client's directing owner (or whoever acts for her under a written delegation
-// that day) can give it; recorded with its time.
-function hvActing(client, day) {
-  const dl = hvState().delegation;
-  return dl && dl.client === client && dl.day === day ? dl.to : HV_CLIENTS[client] && HV_CLIENTS[client].owner;
-}
+// Written approval of hours over a client's bought hours: only the body that set them (HV_CLIENTS[c].capBy), in writing,
+// recorded with its time. Neither the owner nor anyone acting for her can approve hours over the cap her governing body set.
 function hvApprove(client, week, h, by, at, inWriting) {
+  const c = HV_CLIENTS[client];
+  if (!c) return {ok: false, reason: 'no engagement with ' + client};
   if (!inWriting) return {ok: false, reason: 'not in writing'};
-  if (by !== hvActing(client, at[0])) return {ok: false, reason: by + ' does not direct the practice for ' + client};
-  hvState().ledger.approvals.push({client: client, week: week, h: h, by: by, at: at.slice()});
+  if (by !== c.capBy) return {ok: false, reason: by + ' did not set ' + c.name + '’s hours: only ' + c.capBy + ' can approve more, by resolution'};
+  hvState().ledger.approvals.push({client: client, week: week, h: h, by: by, at: at.slice(), inWriting: true});
   return {ok: true};
 }
 
+/* ---------- Who directs the practice: the owner, and on a delegated day the person her written delegation names ---------- */
+// A delegation adds a director for its day and scope; it does not take the owner's place (she can still be reached).
+function hvDelegation(client, day) { const c = hvState().c[client], dl = c && c.delegation; return dl && dl.client === client && dl.day === day ? dl : null; }
+function hvDirectors(client, day) { const C = HV_CLIENTS[client]; if (!C) return []; const dl = hvDelegation(client, day); return [C.owner].concat(dl ? [dl.to] : []); }
+// Whoever is on duty that day (a request is passed to her; she is told of an incident call).
+function hvOnDuty(client, day) { const dl = hvDelegation(client, day); return dl ? dl.to : HV_CLIENTS[client] && HV_CLIENTS[client].owner; }
+
 /* ---------- Response-time clauses (from the letter as signed) ---------- */
 const HV_CLAUSES = {
-  T1: {id: 'T1', name: 'Security incident', trigger: 'the town’s call to the practice’s incident line', window: {h: 2}},
+  T1: {id: 'T1', name: 'Security incident', trigger: 'the town’s call to the practice’s incident line, from a caller the letter names', window: {h: 2}},
   T2: {id: 'T2', name: 'Other requests', trigger: 'the written request reaching the practice', window: {wd: 2}}
 };
 function hvDue(clause, at) {
@@ -1756,39 +1815,55 @@ function hvDue(clause, at) {
   const m = hvMin(at) + c.window.h * 60, t = m % 1440;
   return [Math.floor(m / 1440) + 1, String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0')];
 }
-// A request reaching the practice. From the client's directing owner (or the acting one) in the clause's way, a clock starts
-// at its trigger; from anyone else it starts no clock: it is logged and passed to the director.
+// A request reaching the practice. T1: a call to the incident line from any caller the letter names starts the clock, and
+// whoever directs the practice that day is told. T2: a written request from whoever directs the practice starts it.
+// Anything else starts no clock: it is logged and passed to whoever is on duty.
 function hvRequest(r) {
-  const L = hvState().ledger, by = hvActing(r.client, r.at[0]);
-  const clock = r.from === by && r.clause && (r.clause !== 'T2' || r.inWriting);
-  const rec = Object.assign({}, r, {at: r.at.slice(), clock: !!clock, due: clock ? hvDue(r.clause, r.at) : null, answered: null, passedTo: clock ? null : by});
-  L.requests = L.requests.filter(x => x.id !== r.id).concat([rec]);
+  const L = hvState().ledger, C = HV_CLIENTS[r.client], duty = hvOnDuty(r.client, r.at[0]);
+  let clock = false;
+  if (C && r.clause === 'T1') clock = C.callers.includes(r.from);
+  else if (C && r.clause === 'T2') clock = !!r.inWriting && hvDirectors(r.client, r.at[0]).includes(r.from);
+  const rec = Object.assign({}, r, {at: r.at.slice(), clock: clock, due: clock ? hvDue(r.clause, r.at) : null, answered: null,
+    told: clock && r.clause === 'T1' ? duty : null, passedTo: clock ? null : duty});
+  L.requests = L.requests.filter(x => !(x.id === r.id && x.client === r.client)).concat([rec]);
   return rec;
 }
-function hvAnswer(id, at) {
-  const r = hvState().ledger.requests.find(x => x.id === id); if (!r) return null;
+function hvAnswer(id, at, client) {
+  const r = hvState().ledger.requests.find(x => x.id === id && (!client || x.client === client)); if (!r) return null;
   r.answered = at.slice(); r.met = r.clock ? hvMin(at) <= hvMin(r.due) : null;
   return r;
 }
-function hvBreaches() { return hvState().ledger.requests.filter(r => r.clock && ((r.answered && !r.met) || (!r.answered && hvMin(hvNow()) > hvMin(r.due)))).length; }
+function hvBreaches(client) { return hvState().ledger.requests.filter(r => (!client || r.client === client) && r.clock && ((r.answered && !r.met) || (!r.answered && hvMin(hvNow()) > hvMin(r.due)))).length; }
 
-/* ---------- The per-client evidence store (records in HV_STORES, town-data.js) ---------- */
-// Build a drill for its own client: every source must name a record in that client's store, dated at or before the drill.
+/* ---------- The per-client evidence store (records in HV_STORES, town-data.js; drills in HV_DRILLS[client]) ---------- */
+// Build a drill for its own client: every source names a record in that client's store, dated at or before the drill, or a
+// person who is that client's. Anything else (another client's record, "what you remember from another client") is refused.
 function hvDrillBuild(key, client) {
-  const D = HV_DRILLS[key], store = HV_STORES[client];
-  if (!D) throw new Error('no drill ' + key);
+  const D = (HV_DRILLS[client] || {})[key], store = HV_STORES[client], C = HV_CLIENTS[client];
+  if (!D) throw new Error('no drill ' + key + ' for ' + client);
   if (D.client !== client) throw new Error('wall: drill ' + key + ' is ' + D.client + '’s, not ' + client + '’s');
   if (!store) throw new Error('wall: no store for ' + client);
   for (const s of D.sources) {
-    if (!s.rec) continue;
+    if (!s.rec) {
+      if (!s.person || !C || !C.people.includes(s.person)) throw new Error('wall: source ' + s.id + ' is neither a record in ' + client + '’s store nor one of ' + client + '’s people');
+      continue;
+    }
     const R = store.records[s.rec];
     if (!R) throw new Error('wall: record ' + s.rec + ' is not in ' + client + '’s store');
     if (R.at && hvMin(R.at) > hvMin(D.at)) throw new Error('record ' + s.rec + ' is dated after the drill (' + hvAtText(R.at) + ' > ' + hvAtText(D.at) + ')');
   }
   return D;
 }
-// Every record a drill's sources name, by client: used by the invariant (no record of one client in another's drill).
-function hvDrillRecords(key) { const D = HV_DRILLS[key]; return D.sources.filter(s => s.rec).map(s => ({client: D.client, rec: s.rec})); }
+// Moving a fact between clients: both owners' written consent, and never a personal record.
+function hvMove(m) {
+  const S = HV_STORES[m.from], R = S && S.records[m.rec], A = HV_CLIENTS[m.from], B = HV_CLIENTS[m.to];
+  if (!R || !A || !B) return {ok: false, reason: 'no record ' + m.rec + ' in ' + m.from + '’s store'};
+  if (R.personal) return {ok: false, reason: 'personal records never move between clients'};
+  const missing = [A.owner, B.owner].filter(n => !(m.consents && m.consents[n] === 'written'));
+  if (missing.length) return {ok: false, reason: 'needs both owners’ written consent (missing: ' + missing.join(', ') + ')'};
+  hvState().moves.push({rec: m.rec, from: m.from, to: m.to, consents: Object.assign({}, m.consents), at: m.at.slice()});
+  return {ok: true};
+}
 
 /* ---------- The engagement letter: picks, grading as sent ---------- */
 function hvLetterRows() { return HV_LETTER_ROWS; }
@@ -1809,7 +1884,7 @@ function hvLetterGrade(picks) {
     complete: Math.round(100 * soundReq.length / req.length), present: Math.round(100 * (req.length - omitted.length) / req.length)};
 }
 // The letter as Rowena signs it: every required row in its sound wording (any weak or missing one put right at signing,
-// recorded as corrected by the town); sound optional rows kept; weak optional rows struck.
+// recorded as corrected by the town); sound optional rows kept; weak optional rows struck. It names the incident line's callers.
 function hvLetterSigned(picks) {
   const rows = [], corrected = [], struck = [];
   for (const r of HV_LETTER_ROWS) {
@@ -1818,39 +1893,58 @@ function hvLetterSigned(picks) {
     else if (v && v.good) rows.push({id: r.id, text: v.label});
     else if (v) struck.push(r.id);
   }
-  return {rows: rows, corrected: corrected, struck: struck, by: 'Rowena Arkwell', at: [106, '15:00']};
+  return {rows: rows, corrected: corrected, struck: struck, callers: HV_CLIENTS.fennerby.callers.slice(), by: 'Rowena Arkwell', at: [106, '15:00']};
 }
 const HV_GRADE_WORD = {sound: 'sound', misplaced: 'misplaced', vague: 'vague', overreaching: 'overreaching', omitted: 'left out (required)', out: 'left out'};
 
 /* ---------- Decisions and routing: one decider per decision; the practice signs none ---------- */
 function hvDecide(d) { const h = hvState(); h.decisions = h.decisions.filter(x => x.id !== d.id).concat([Object.assign({}, d, {at: d.at.slice()})]); return d; }
-function hvRoute(key, first) { const h = hvState(); if (!h.routes.some(r => r.key === key)) h.routes.push({key: key, first: !!first}); }
-function hvSignedPct() { const r = hvState().routes; return r.length ? Math.round(100 * r.filter(x => x.first).length / r.length) : null; }
+// Routes are keyed by client and key: two clients' "disable" routes are two routes.
+function hvRoute(client, key, first) { const c = hvC(client); if (!c.routes.some(r => r.key === key)) c.routes.push({client: client, key: key, first: !!first}); }
+function hvSignedPct(client) { const r = hvC(client).routes; return r.length ? Math.round(100 * r.filter(x => x.first).length / r.length) : null; }
 
 /* ---------- The narrative clock and the outcomes' times ---------- */
 // Each step of the objective chain has its time; "now" is the time of the last step done (the next step's start before it).
 const HV_STEPS = [
   ['start', [106, '08:30']], ['hvTerms', [106, '09:00']], ['hvCall', [106, '09:45']], ['hvLetterSent', [106, '12:00']], ['hvSigned', [106, '15:10']],
-  ['hvPlan', [106, '16:00']], ['hvDay106', [107, '09:00']], ['hvAppetite', [107, '10:30']], ['hvDrillA', [107, '11:45']], ['hvDrillB', [107, '15:15']],
-  ['hvDay107', [108, '09:00']], ['hvDrillC', [108, '09:45']], ['hvDirective', [108, '11:20']], ['hvRegister', [108, '14:30']], ['hvDojoDone', [108, '16:00']],
+  ['hvPlan', [106, '16:00']], ['hvDay106', [107, '09:00']], ['hvAppetite', [107, '10:30']], ['hvDrillA', [107, '11:50']], ['hvDrillB', [107, '15:15']],
+  ['hvDay107', [108, '09:00']], ['hvDrillC', [108, '09:45']], ['hvDirective', [108, '11:25']], ['hvRegister', [108, '14:30']], ['hvDojoDone', [108, '16:00']],
   ['hvDay108', [109, '09:00']], ['hvPurchase', [109, '09:10']], ['hvCouncil', [109, '19:05']], ['hvSummary', [110, '09:00']]];
 function hvNow(f) { const F = f || (G && G.f) || {}; let now = HV_STEPS[0][1]; for (const [k, at] of HV_STEPS) if (k === 'start' || F[k]) now = at; return now; }
 // When each outcome happens. A line that knows an outcome may be spoken only at or after its time.
 const HV_OUTCOMES = {
-  minute: [102, '15:00'], call1: [106, '09:30'], signed: [106, '15:00'], req1: [106, '15:10'], planApproved: [106, '16:00'], disabled: [107, '11:40'],
-  restoreDecided: [107, '15:10'], delegation: [107, '17:10'], call2: [108, '08:40'], purchaseRec: [108, '11:20'], registerSet: [108, '14:30'],
-  purchaseDecided: [109, '09:00'], approved: [109, '18:40']};
+  minute: [102, '15:00'], call1: [106, '09:30'], signed: [106, '15:00'], req1: [106, '15:10'], statementAsked: [106, '15:10'], planApproved: [106, '16:00'],
+  disabled: [107, '11:40'], rotated: [107, '11:45'], restoreDecided: [107, '15:10'], delegation: [107, '17:10'], call2: [108, '08:40'], purchaseRec: [108, '11:20'],
+  registerSet: [108, '14:30'], papers: [108, '17:00'], purchaseDecided: [109, '09:00'], approved: [109, '18:40']};
 function hvKnown(o, now) { return hvMin(HV_OUTCOMES[o]) <= hvMin(now || hvNow()); }
+// The signs of each outcome in a line's own words (fix pass, M-6: the timing check reads what a line says, not only how it
+// was tagged). A line whose words show an outcome knows it, whatever its tags say.
+const HV_SIGNS = [
+  ['call1', /\b(my letter|engagement letter|security lead|8 hours a week|three questions|letter signed)\b/i],
+  ['signed', /\b(signed, and in effect|in effect|the letter is signed|letter’s signed)\b/i],
+  ['statementAsked', /\b(statement|appetite)\b/i],
+  ['disabled', /\b(are off|off now|off since|disabled)\b/i],
+  ['rotated', /\b(password changed|password’s changed|new password)\b/i],
+  ['restoreDecided', /\b(every server, every month|restored by Friday)\b/i],
+  ['delegation', /\b(I act for her|I direct you|acting administrator|she left a note|left a note)\b/i],
+  ['call2', /\b(phoned you|councillor’s request)\b/i],
+  ['purchaseRec', /\b(your note|decides the quote)\b/i],
+  ['registerSet', /\bF[1-5] is (mine|yours|hers)\b/i],
+  ['papers', /\b(papers went|papers are out)\b/i],
+  ['purchaseDecided', /\b(requirement first|not that quote|not this one yet|decided the quote)\b/i],
+  ['approved', /\b(approved the statement|approved, and signed|statement approved|council approved)\b/i]];
+function hvSigns(text) { return HV_SIGNS.filter(([, re]) => re.test(text || '')).map(([o]) => o); }
 
 /* ---------- The invariant (rules and records agree), at each checkpoint ---------- */
 function hvAuditNow() {
   const h = hvState(), L = h.ledger, bad = [];
-  // Hours: no client's week over its bought hours without its owner's written approval; no entry on another bucket.
+  // Hours: no entry on another bucket; no client's week over its bought hours without the body that set them approving
+  // more in writing; no approval by anyone else.
   for (const e of L.entries) if (e.bucket !== e.client) bad.push('ledger: ' + e.what + ' logged on ' + e.bucket + ', not ' + e.client);
   for (const c of Object.values(HV_CLIENTS)) for (const w of [...new Set(L.entries.filter(e => e.client === c.id).map(e => e.week))]) {
-    if (hvUsed(c.id, w) > c.bought + hvApproved(c.id, w) + 1e-9) bad.push('ledger: ' + c.name + ' week of Day ' + hvWeekDays(w)[0] + ' at ' + hvH(hvUsed(c.id, w)) + ' h, over ' + c.bought + ' without written approval');
+    if (hvUsed(c.id, w) > hvCap(c.id, w) + 1e-9) bad.push('ledger: ' + c.name + ' week of Day ' + hvWeekDays(w)[0] + ' at ' + hvH(hvUsed(c.id, w)) + ' h, over ' + hvH(hvCap(c.id, w)) + ' without the approval of ' + c.capBy);
   }
-  for (const a of L.approvals) if (a.by !== hvActing(a.client, a.at[0])) bad.push('ledger: extra hours approved by ' + a.by + ', who does not direct the practice for ' + a.client);
+  for (const a of L.approvals) { const c = HV_CLIENTS[a.client]; if (!c || a.by !== c.capBy || !a.inWriting) bad.push('ledger: extra hours approved by ' + a.by + ', not by ' + (c ? c.capBy : 'a client') + ', which set the hours, in writing'); }
   // Decisions: one decider each, a client's person; the practice signs none; none recorded before its own time.
   for (const d of h.decisions) {
     const c = HV_CLIENTS[d.client];
@@ -1858,15 +1952,35 @@ function hvAuditNow() {
     else if (c && !c.people.includes(d.signedBy) && d.signedBy !== c.body) bad.push('decision ' + d.id + ': signed by ' + d.signedBy + ', not one of ' + c.name + '’s deciders');
     if (hvMin(d.at) > hvMin(hvNow())) bad.push('decision ' + d.id + ': recorded at ' + hvAtText(d.at) + ', after now');
   }
-  // The appetite: the town's own council approves it, never the Compact Board; not before 18:40 on Thursday.
-  if (h.appetite && h.appetite.approvedBy && h.appetite.approvedBy !== 'Fennerby’s town council') bad.push('appetite: approved by ' + h.appetite.approvedBy);
-  if (h.appetite && h.appetite.approvedBy && !hvKnown('approved')) bad.push('appetite: approved before the council’s 18:40');
-  // The register: every line an owner who is a Fennerby person (never the practice or a departed contractor) and a date.
-  if (h.register && G.f.hvRegister) for (const l of HV_REG_LINES) { const o = h.register.owners[l.id]; if (!o || !HV_CLIENTS.fennerby.people.includes(o) || o === 'Neve Callard' || !h.register.review[l.id]) bad.push('register: ' + l.id + ' has no owner and review date that hold'); }
-  // The walls: every drill played used only its own client's records.
-  for (const k in h.drills) for (const x of hvDrillRecords(k)) if (!HV_STORES[x.client] || !HV_STORES[x.client].records[x.rec]) bad.push('wall: drill ' + k + ' read ' + x.rec + ' outside ' + x.client + '’s store');
-  // Lines spoken: none knew an outcome before its time.
-  for (const s of h.said) for (const o of s.knows || []) if (hvMin(HV_OUTCOMES[o]) > hvMin(s.at)) bad.push('line before its time: ' + s.who + ' knew ' + o + ' at ' + hvAtText(s.at));
+  for (const cid in h.c) {
+    const cs = h.c[cid], C = HV_CLIENTS[cid];
+    // The appetite: the client's own body approves it, never the Compact Board; not before its time.
+    if (cs.appetite && cs.appetite.approvedBy && (!C || cs.appetite.approvedBy !== C.body)) bad.push('appetite: ' + cid + '’s approved by ' + cs.appetite.approvedBy);
+    if (cid === 'fennerby' && cs.appetite && cs.appetite.approvedBy && !hvKnown('approved')) bad.push('appetite: approved before the council’s 18:40');
+    // The register: every line an owner who is the client's person (never the practice, a departed contractor or the
+    // person who makes the changes) and a review date.
+    const lines = HV_REG[cid];
+    if (cs.register && lines && G.f.hvRegister) for (const l of lines) { const o = cs.register.owners[l.id]; if (!o || !C.people.includes(o) || o === 'Neve Callard' || !cs.register.review[l.id]) bad.push('register: ' + l.id + ' has no owner and review date that hold'); }
+    // The walls: every drill result recorded under a client is that client's drill, read from its store and written to it,
+    // and every source it names is a record in that store or a person of that client's.
+    for (const k in cs.drills || {}) {
+      const r = cs.drills[k], D = (HV_DRILLS[cid] || {})[k];
+      if (!D || D.client !== cid) { bad.push('wall: drill ' + k + ' recorded under ' + cid + ' is not ' + cid + '’s'); continue; }
+      if (r.read !== cid || r.wrote !== cid) bad.push('wall: drill ' + cid + ':' + k + ' read ' + r.read + '’s store and wrote to ' + r.wrote + '’s');
+      for (const s of D.sources) {
+        if (s.rec && !(HV_STORES[cid] && HV_STORES[cid].records[s.rec])) bad.push('wall: drill ' + cid + ':' + k + ' read ' + s.rec + ' outside ' + cid + '’s store');
+        if (!s.rec && !(C && C.people.includes(s.person))) bad.push('wall: drill ' + cid + ':' + k + ' heard ' + (s.person || s.name) + ', not one of ' + cid + '’s people');
+      }
+    }
+    for (const r of cs.routes || []) if (r.client !== cid) bad.push('routing: ' + r.key + ' of ' + r.client + ' recorded under ' + cid);
+  }
+  for (const m of h.moves) {
+    const R = HV_STORES[m.from] && HV_STORES[m.from].records[m.rec];
+    if (!R || R.personal) bad.push('wall: ' + m.rec + ' moved from ' + m.from + ' to ' + m.to + (R ? ': a personal record' : ''));
+    else if ([HV_CLIENTS[m.from].owner, HV_CLIENTS[m.to].owner].some(n => !(m.consents && m.consents[n] === 'written'))) bad.push('wall: ' + m.rec + ' moved without both owners’ written consent');
+  }
+  // Lines spoken: none knew an outcome before its time, by its tags or by its own words.
+  for (const s of h.said) for (const o of new Set((s.knows || []).concat(hvSigns(s.text)))) if (hvMin(HV_OUTCOMES[o]) > hvMin(s.at)) bad.push('line before its time: ' + s.who + ' knew ' + o + ' at ' + hvAtText(s.at));
   return bad;
 }
 function hvAudit(label) { const h = hvState(), bad = hvAuditNow(); h.audit.push({label: label, day: G.day, bad: bad}); if (bad.length) console.warn('invariant: ' + label + ': ' + bad.join('; ')); return bad; }
@@ -1893,10 +2007,10 @@ const HV_TERMS = [
           {label: 'The town’s IT coordinator signs: she runs the systems the risk sits in', why: 'Running the systems isn’t owning the risk. The owner the town names signs.'},
           {label: 'Nobody signs: a written note in your own file is enough', why: 'An acceptance nobody signed is nobody’s. The town’s owner signs it.'}]},
   {title: 'The practice’s terms · 2 of 4', ask: 'One client has hours to spare this week; another has run out. Can the second client’s work go on the first client’s hours?',
-   resp: [{label: 'No. Going over its own hours needs that client’s owner’s written approval first', good: true},
+   resp: [{label: 'No. Going over its own hours needs whoever set that client’s hours to decide it first, in writing', good: true},
           {label: 'Yes: the hours belong to the practice, which can move them between clients', why: 'Each client bought its own hours. Moving one client’s hours to another is borrowing what isn’t yours.'},
           {label: 'Yes, if the first client never finds out about it: its spare hours would only go to waste', why: 'A ledger that hides where the hours went can’t be read by either client. Each client’s hours stay its own.'},
-          {label: 'No: the second client’s work stops until next week, whatever its owner says in writing', why: 'It can go on with its owner’s written approval of the extra hours. Ask first.'}]},
+          {label: 'No: its owner’s written approval is enough to go over, whoever set the hours', why: 'Whoever set the hours decides any more. Where a council set them, the owner directs the work within them and can’t approve more.'}]},
   {title: 'The practice’s terms · 3 of 4', ask: 'Who directs your work for a client?',
    resp: [{label: 'The owner the letter names, or whoever it names for her absence', good: true},
           {label: 'Whoever at the client phones first with the most urgent request of their own', why: 'A phone call is a request. The letter names who directs the practice.'},
@@ -1915,10 +2029,10 @@ const HV_TERMS = [
 const HV_LETTER_ROWS = [
   {id: 'D', name: 'Who directs the practice', req: true, topic: 'who directs the practice',
    variants: [
-     {label: 'Directs the practice: Rowena Arkwell, administrator, or whom she names in writing to act for her', good: true, grade: 'sound', why: 'One named director, and a written rule for her absence.'},
-     {label: 'Directs the practice: any member of the town council, or the administrator, whoever reaches the practice first', grade: 'misplaced', why: 'Seven directors who never agreed is none. The council’s resolution has the administrator direct.'},
-     {label: 'Directs the practice: the practice itself, which sets its own priorities and tells Rowena Arkwell in writing each week', grade: 'misplaced', why: 'The practice advises on priorities. The town directs it.'},
-     {label: 'Directs the practice: the town, through whoever is at hand', grade: 'vague', why: 'Nobody named, so nobody directs. Name the person, and who acts for her.'}]},
+     {label: 'Directs the practice: Rowena Arkwell, administrator, or whom she names in writing to act for her that day', good: true, grade: 'sound', why: 'One named director, and a written rule for her absence.'},
+     {label: 'Directs the practice: any councillor, or the administrator, whoever reaches the practice first', grade: 'misplaced', why: 'Seven directors who never agreed is none. The council’s resolution has the administrator direct.'},
+     {label: 'Directs the practice: the practice itself, telling Rowena Arkwell its priorities each week', grade: 'misplaced', why: 'The practice advises on priorities. The town directs it.'},
+     {label: 'Directs the practice: the town, through whoever it names on the day', grade: 'vague', why: 'Named on the day is nobody named in advance. Name the person, and who acts for her.'}]},
   {id: 'B', name: 'The deciding body', req: true, topic: 'which body decides the town’s appetite and the risk above it',
    variants: [
      {label: 'Decides the appetite and any risk above it: the town council. Within it, the administrator', good: true, grade: 'sound', why: 'The council decides its appetite; the administrator decides inside it.'},
@@ -1927,13 +2041,13 @@ const HV_LETTER_ROWS = [
      {label: 'Decides: Rowena Arkwell alone, on every risk, the council told when it asks', grade: 'misplaced', why: 'Risk above the appetite is the council’s to decide, not the administrator’s alone.'}]},
   {id: 'H', name: 'Hours a week', req: true, topic: 'the hours the town buys each week',
    variants: [
-     {label: 'Hours: 8 a week, every week, more only with the administrator’s written approval first', good: true, grade: 'sound', why: 'A number, a week, and the rule for going over.'},
-     {label: 'Hours: however many the work needs in a week, all of them invoiced together at the end of each month', grade: 'vague', why: 'No number, no limit: the council’s resolution caps it at 8.'},
+     {label: 'Hours: 8 a week, the council’s cap, any over it by its resolution', good: true, grade: 'sound', why: 'A number, a week, and the rule for going over: the council set the 8, so only the council can approve more.'},
+     {label: 'Hours: however many the work needs in a week, invoiced to the council at the end of each month', grade: 'vague', why: 'No number, no limit: the council’s resolution caps it at 8.'},
      {label: 'Hours: 8 a week, and any hours unused are pooled with the practice’s other clients for their own work', grade: 'overreaching', why: 'The town’s hours are the town’s. They don’t pool with another client’s.'},
-     {label: 'Hours: 8 a week, going over approved by any councillor on the phone', grade: 'misplaced', why: 'A councillor’s call doesn’t approve hours. The administrator does, in writing.'}]},
+     {label: 'Hours: 8 a week, going over with the administrator’s written approval first', grade: 'misplaced', why: 'The council’s resolution set the 8, so only the council can approve more. The administrator directs the work within them.'}]},
   {id: 'T1', name: 'Incident response time', req: true, topic: 'how fast the practice responds to a security incident, and from what',
    variants: [
-     {label: 'Security incident: a call back within 2 hours of the town’s call to the practice’s incident line', good: true, grade: 'sound', why: 'A time, and a trigger the town controls: its own call.'},
+     {label: 'Security incident: a call back within 2 hours of the town’s call to the practice’s incident line, from a caller on its list', good: true, grade: 'sound', why: 'A time, and a trigger the town controls: a call from anyone on its list, not only the administrator.'},
      {label: 'Security incident: a call back within 2 hours of the practice confirming in writing that it is an incident', grade: 'vague', why: 'The practice would start its own clock. A trigger the timed party controls can always start late.'},
      {label: 'Security incident: the practice resolves any incident within 2 hours of it starting, day or night', grade: 'overreaching', why: 'Nobody can promise to resolve an incident in 2 hours. Promise the response, not the outcome.'},
      {label: 'Security incident: the practice responds in its own time, the moment it reasonably can', grade: 'vague', why: 'No time, no trigger: nothing anyone can measure.'}]},
@@ -1944,10 +2058,10 @@ const HV_LETTER_ROWS = [
      {label: 'Other requests: from any town employee or councillor, by phone or in writing, answered within 2 working days', grade: 'misplaced', why: 'The letter routes requests through the person who directs the practice, not everyone.'}]},
   {id: 'X', name: 'Out of scope', req: true, topic: 'what the practice does not do',
    variants: [
-     {label: 'Not in scope: running all of the town’s IT, legal advice, and signing for the town', good: true, grade: 'sound', why: 'What the 8 hours don’t buy, named, so nobody assumes it.'},
+     {label: 'Not in scope: the town’s IT, legal advice, signing for the town', good: true, grade: 'sound', why: 'What the 8 hours don’t buy, named, so nobody assumes it.'},
      {label: 'Not in scope: nothing at all, the practice covers whatever the town needs, its IT and its help desk included', grade: 'overreaching', why: 'Eight hours can’t cover the town’s IT, and the town keeps its own decisions.'},
      {label: 'Not in scope: settled case by case by the practice when each request arrives from the town', grade: 'misplaced', why: 'Scope is agreed in the letter the administrator signs, not decided later by the practice.'},
-     {label: 'Not in scope: anything unreasonable', grade: 'vague', why: 'Unreasonable to whom? Name what is out.'}]},
+     {label: 'Not in scope: anything the practice thinks unreasonable when asked', grade: 'vague', why: 'Unreasonable to whom? Name what is out.'}]},
   {id: 'C', name: 'Confidentiality', req: true, topic: 'what the practice keeps confidential, and how',
    variants: [
      {label: 'Confidentiality: the town’s records stay in its own store, and reach no other client without its written consent', good: true, grade: 'sound', why: 'A wall, and the only way through it: the town’s written consent.'},
@@ -1958,17 +2072,23 @@ const HV_LETTER_ROWS = [
    variants: [
      {label: 'Reporting: a short note to the administrator each week', good: true, grade: 'sound', why: 'Regular, written, and through the person who directs the practice.'},
      {label: 'Reporting: straight to the council, in writing, without going through the administrator', grade: 'misplaced', why: 'The administrator directs the practice. Reports to the council go with her.'},
-     {label: 'Reporting: informal updates whenever there is news', grade: 'vague', why: 'Whenever is never on a quiet week. Name the rhythm.'}]},
+     {label: 'Reporting: informal updates to the town whenever there is news', grade: 'vague', why: 'Whenever is never on a quiet week. Name the rhythm.'}]},
   {id: 'E', name: 'Exit', req: false, topic: 'how the engagement ends',
    variants: [
-     {label: 'Exit: 30 days’ notice either way, the practice’s accounts disabled on the last day', good: true, grade: 'sound', why: 'Notice, and the accounts closed the day it ends: the lesson Thackmoor left.'},
-     {label: 'Exit: the practice keeps its accounts and its copies of the town’s records after it leaves, in case the town needs it again', grade: 'overreaching', why: 'An account kept for “in case” is the access Thackmoor left behind.'},
-     {label: 'Exit: agreed between the two sides in writing at the time', grade: 'vague', why: 'At the time is too late to agree. Write it now.'}]}];
+     {label: 'Exit: 30 days’ notice either way, every practice account disabled and every copy returned on the last day', good: true, grade: 'sound', why: 'Notice, and the accounts and copies closed the day it ends: the lesson Thackmoor left.'},
+     {label: 'Exit: the practice keeps its accounts and copies of the town’s records after it leaves, in case', grade: 'overreaching', why: 'An account kept for “in case” is the access Thackmoor left behind.'},
+     {label: 'Exit: agreed between the two sides in writing at the time', grade: 'vague', why: 'At the time is too late to agree. Write it now.'}]},
+  // Fix pass (m-10): the practice's own access to the town's systems, the Thackmoor lesson turned on the practice. Optional.
+  {id: 'A', name: 'The practice’s own access', req: false, topic: 'how the practice reaches the town’s systems',
+   variants: [
+     {label: 'Access: one account per person at the practice, with MFA, none shared, closed at exit', good: true, grade: 'sound', why: 'One person to each account, protected, never shared, and closed when the work ends: the access the town can see and close.'},
+     {label: 'Access: one shared admin login to the town’s systems, kept by the practice for speed in an incident', grade: 'overreaching', why: 'A shared login nobody can trace is the access Thackmoor left behind. One account per person.'},
+     {label: 'Access: as the work needs, agreed as it comes', grade: 'vague', why: 'Agreed as it comes is never written down. Say whose accounts they are and how they are protected.'}]}];
 
 /* ---------- The 16 CFR 314.4(a) comparison card [fact], quoted exactly (fetched 2026-12-03; Cornell LII and govinfo agree) ---------- */
 const HV_3144A_HTML = '<div class="fm"><p><b>How a US rule for certain financial institutions frames a contracted security lead (comparison only)</b></p>' +
   '<p class="small">Not Fennerby’s rule: the FTC’s Safeguards Rule binds the financial institutions it covers, not a town.</p>' +
-  '<p>16 CFR 314.4(a): “Designate a qualified individual responsible for overseeing and implementing your information security program and enforcing your information security program (for purposes of this part, "Qualified Individual").”</p>' +
+  '<p>16 CFR 314.4(a): “Designate a qualified individual responsible for overseeing and implementing your information security program and enforcing your information security program (for purposes of this part, “Qualified Individual”).”</p>' +
   '<p>“The Qualified Individual may be employed by you, an affiliate, or a service provider.”</p>' +
   '<p>“To the extent the requirement in this paragraph (a) is met using a service provider or an affiliate, you shall:</p>' +
   '<p>(1) Retain responsibility for compliance with this part;</p>' +
@@ -1985,7 +2105,7 @@ const HV_PLAN_ITEMS = [
   {id: 'p2', name: 'The town’s first risk register, an owner and a review date on every line', h: 2, need: true},
   {id: 'p3', name: 'Rowena’s three questions: Thackmoor’s access, the backup claim, who directs in her absence', h: 3, need: true},
   {id: 'p4', name: 'The council’s Thursday session: the papers, then the session', h: 3, need: true},
-  {id: 'p5', name: 'A one-page incident plan for the town, with its contacts', h: 4, rec: true},
+  {id: 'p5', name: 'A one-page incident plan: contacts, and who may order a server off out of hours', h: 4, rec: true},
   {id: 'p6', name: 'A written note to Rowena each week', h: 2, rec: true},
   {id: 'p7', name: 'Who holds the town’s data: its suppliers, from its own contracts', h: 4, rec: true},
   {id: 'p8', name: 'The town’s IT policy read against what is done', h: 4, rec: true},
@@ -2038,7 +2158,7 @@ function newState(seed) {
     focus: 50, focusMax: 50, rep: 50, uptime: 99.95,
     health: {}, rank: 'Fractional CISO', badge: false, track: {}, name: 'Lead',
     m: {closed: 0, judged: 0, correctShown: 0, evOk: 0, ttaSum: 0, ttaN: 0, esc: 0, escOk: 0, missed: 0, surfaced: 0, overreact: 0, autoClosed: 0, events: 0, today: 0},
-    targets: {hvLetter: 100, hvSigned: 100, hvHours: 8, hvOwned: 100},
+    targets: {hvLetter: 100, hvSigned: 100, hvHours: 8, hvWaste: 0, hvOwned: 100, hvCouncil: 100, hvOut: 0, hvBreaches: 0},
     mfaSet: [], fm: {}, csf: {}, brief: {}, pcs: {}, dojo: [false, false, false],
     fpWeight: 50, queue: 0, steps: 0, auto: false, autoReview: false, playMs: 0,
     hv: null
@@ -2078,51 +2198,59 @@ function hvCarryHtml(c) {
     : '<p>Charter, from your ' + (c.ch === 'save' ? 'save' : 'series record') + ': ' + (c.chDone ? 'the edition finished' : 'the edition not finished there (Lighterage starts you after it anyway, game)') + '. Badges, as history: <b>' + (c.chBadges.length ? c.chBadges.map(esc).join(' · ') : 'none recorded') + '</b>.</p>';
   if (c.cr !== 'none') h += '<p>Crossroads, from your ' + (c.cr === 'save' ? 'saves' : 'series record') + '. Badges, as history: <b>' + (c.crBadges.length ? c.crBadges.map(esc).join(' · ') : 'none recorded') + '</b>.</p>';
   if (c.th !== 'none') h += '<p>Town Hall, from your ' + (c.th === 'save' ? 'save' : 'series record') + '. Badges, as history: <b>' + (c.thBadges.length ? c.thBadges.map(esc).join(' · ') : 'none recorded') + '</b>.</p>';
-  h += '<p>The suspicion file: <b>' + c.clues + '</b> Unexplained note' + (c.clues === 1 ? '' : 's') + ' in this browser’s series record. Still open: who, and why.</p>';
+  h += '<p>The suspicion file: <b>' + c.clues + '</b> unexplained note' + (c.clues === 1 ? '' : 's') + ' in this browser’s series record. Still open: who, and why.</p>';
   if (c.heavingLine) h += '<p>The Heaving Line Badge: every facts packet in this edition will arrive with its rule’s due time beside it (game). None is due this week.</p>';
   h += '<p class="small">Carried into play (game): Focus +2 if Charter was finished. Nothing here changes your Charter, Crossroads or Town Hall saves; Lighterage keeps its own.</p>';
   return h;
 }
 
 /* ---------- Engine hooks ---------- */
-function hudStatus() { return 'Day ' + G.day + (HV_DAYNAME[G.day] ? ' (' + HV_DAYNAME[G.day] + ')' : '') + ' · ' + G.rank + ' · Focus ' + G.focus + '/' + G.focusMax + ' · ' + (G.map === 'hvpractice' ? 'the practice' : 'Fennerby'); }
+function hudStatus() { return 'Day ' + G.day + ' (' + hvDayName(G.day) + ') · ' + G.rank + ' · Focus ' + G.focus + '/' + G.focusMax + ' · ' + (G.map === 'hvpractice' ? 'the practice' : 'Fennerby'); }
 async function editionQueue() { await say('No alert queue at the practice: each client’s own staff work their alerts, and what needs you reaches you as a request, logged against that client.'); }
 function editionTile(d, ch) { if (ch === 'Ħ' && G.f.hvSigned) d.pal = 'hvLedgerOk'; return d; }
 function surfaceMissed() { return Promise.resolve(); }   // no wild alerts here, so nothing can be missed
 async function evolveCheck() {}
 function triggers() { return false; }
 
-/* ---------- Metrics: the per-client scorecard ---------- */
-function hvOwnedPct() {
-  const r = G.hv && G.hv.register; if (!r) return 0;
-  return Math.round(HV_REG_LINES.filter(l => r.owners[l.id] && HV_CLIENTS.fennerby.people.includes(r.owners[l.id]) && r.owners[l.id] !== 'Neve Callard' && r.review[l.id]).length / HV_REG_LINES.length * 100);
+/* ---------- Metrics: the per-client scorecard (fix pass, M-2: every figure earned from play) ---------- */
+const HV_C1 = 'fennerby';   // client 1; every per-client figure below is read from G.hv.c[client]
+const hvFirstPct = a => a && a.length ? Math.round(100 * a.filter(Boolean).length / a.length) : null;
+function hvMetricsFor(client) {
+  const c = (G.hv && G.hv.c && G.hv.c[client]) || {}, L = G.hv && G.hv.ledger, wk = hvWeek(Math.max(106, G.day));
+  return {hvLetter: c.letter && c.letter.grade ? c.letter.grade.complete : null,
+    hvSigned: c.routes && c.routes.length ? hvSignedPct(client) : null,
+    hvHours: G.f.hvSigned && L ? +hvH(hvUsed(client, wk)) : null,
+    hvWaste: G.f.hvSigned && L ? +hvH(hvWaste(client, wk)) : null,
+    hvOwned: c.register && c.register.first && c.register.first.length >= 3 ? hvFirstPct(c.register.first.slice(0, 3)) : null,
+    hvCouncil: c.council && c.council.first && c.council.first.length ? hvFirstPct(c.council.first) : null,
+    hvOut: c.plan && c.plan.sent ? c.plan.sent.out.length : null,
+    hvBreaches: G.f.hvSigned && L ? hvBreaches(client) : null};
 }
-function editionMetricVals() {
-  const h = G.hv || {}, L = h.ledger, wk = hvWeek(Math.max(106, G.day));
-  return {hvLetter: h.letter && h.letter.grade ? h.letter.grade.complete : null,
-    hvSigned: h.routes && h.routes.length ? hvSignedPct() : null,
-    hvHours: G.f.hvSigned && L ? +hvH(hvUsed('fennerby', wk)) : null,
-    hvOwned: G.f.hvRegister || (h.register && G.f.hvDrillC) ? hvOwnedPct() : null};
-}
+function editionMetricVals() { return hvMetricsFor(HV_C1); }
 const EDITION_METRICS = [
   {k: 'hvLetter', label: 'Engagement letter complete (your draft as sent)', unit: '%', higher: true},
-  {k: 'hvSigned', label: 'Client decisions signed by the client’s decider (your first pick)', unit: '%', higher: true},
+  {k: 'hvSigned', label: 'Client decisions routed to the client’s decider (your first pick)', unit: '%', higher: true},
   {k: 'hvHours', label: 'Hours used against bought, this week', unit: ' h', higher: false},
-  {k: 'hvOwned', label: 'Register risks with an owner and a review date', unit: '%', higher: true}
+  {k: 'hvWaste', label: 'Hours on queries that decided nothing', unit: ' h', higher: false},
+  {k: 'hvOwned', label: 'Register owners named right first time', unit: '%', higher: true},
+  {k: 'hvCouncil', label: 'Council answered right first time', unit: '%', higher: true},
+  {k: 'hvOut', label: 'Plan: out-of-scope items sent', unit: '', higher: false},
+  {k: 'hvBreaches', label: 'Response-time breaches', unit: '', higher: false}
 ];
 function editionScorecard() {
-  const v = metricVals(), h = hvState(), wk = hvWeek(Math.max(106, G.day));
-  const fmt = (d, x) => x === null || x === undefined ? '—' : (d.k === 'hvHours' ? hvH(x) + ' of ' + (HV_CLIENTS.fennerby.bought + hvApproved('fennerby', wk)) : x) + d.unit;
-  const tgt = d => d.k === 'hvHours' ? '≤ ' + HV_CLIENTS.fennerby.bought + ' h' : '≥ 100%';
-  const rows = METRICS.filter(d => !d.when || d.when()).map(d => { const tr = G.track[d.k] || {}; return '<tr><td>' + d.label + '</td><td><b>' + fmt(d, v[d.k]) + '</b></td><td>' + fmt(d, tr.best) + '</td><td>' + tgt(d) + '</td></tr>'; }).join('');
-  const pw = hvPracticeWeek(wk), br = hvBreaches();
+  const v = metricVals(), h = hvState(), c = hvC(HV_C1), wk = hvWeek(Math.max(106, G.day));
+  const cap = hvCap(HV_C1, wk), fmt = (d, x) => x === null || x === undefined ? '—' : (d.k === 'hvHours' ? hvH(x) + ' of ' + (Number.isInteger(cap) ? cap : hvH(cap)) : d.k === 'hvWaste' ? hvH(x) : x) + d.unit;
+  const tgt = d => d.k === 'hvHours' ? '≤ ' + HV_CLIENTS[HV_C1].bought + ' h' : d.k === 'hvWaste' ? '0 h' : d.higher ? '≥ 100%' : '0';
+  // "Best" for the hours used is meaningless (the week's lowest reading is Monday's): shown as "—" (N-2).
+  const rows = METRICS.filter(d => !d.when || d.when()).map(d => { const tr = G.track[d.k] || {}; return '<tr><td>' + d.label + '</td><td><b>' + fmt(d, v[d.k]) + '</b></td><td>' + (d.k === 'hvHours' ? '—' : fmt(d, tr.best)) + '</td><td>' + tgt(d) + '</td></tr>'; }).join('');
+  const pw = hvPracticeWeek(wk);
   return '<h3>Client 1: Fennerby</h3><table class="sc score"><tr><th>Metric</th><th>Now</th><th>Best</th><th>Target</th></tr>' + rows + '</table>' +
-    '<p>Scored on your advice: the letter you drafted, your first pick for each decision’s decider, the hours logged against Fennerby, and the register as recorded. ' +
-    (h.letter && h.letter.grade ? 'Letter score <b>' + h.letter.grade.score + '</b> / 100 (only required lines earn). ' : 'No letter sent yet. ') +
-    'Response-time breaches: <b>' + br + '</b>. Drills with every needs met: <b>' + h.needs.met + ' of ' + h.needs.total + '</b>.</p>' +
+    '<p>Scored on your advice as sent: the letter you drafted, your first pick for each decision’s decider, the hours your queries took, your first answers on the register’s owners and to the council, the plan you sent, and when your answers went. ' +
+    (c.letter && c.letter.grade ? 'Letter score <b>' + c.letter.grade.score + '</b> / 100 (only required lines earn). ' : 'No letter sent yet. ') +
+    'Drills with every needs met: <b>' + c.needs.met + ' of ' + c.needs.total + '</b>.</p>' +
     '<h3>The practice’s week (Days ' + hvWeekDays(wk)[0] + ' to ' + hvWeekDays(wk)[1] + ')</h3><table class="sc"><tr><th>Hours</th><th>This week</th></tr>' +
     '<tr><td>The practice’s own time</td><td>' + hvH(pw.cap) + '</td></tr><tr><td>Bought by clients</td><td>' + hvH(pw.bought) + '</td></tr><tr><td>Unbilled admin</td><td>' + hvH(pw.admin) + '</td></tr><tr><td>Free for new clients</td><td>' + hvH(pw.free) + '</td></tr></table>' +
-    '<p>' + esc(G.name) + ' · <b>' + esc(G.rank) + '</b> · Day ' + G.day + (HV_DAYNAME[G.day] ? ' (' + HV_DAYNAME[G.day] + ')' : '') + ' · Lighterman’s Hitch Badge: ' + (G.f.hvHitch ? 'yes' : 'not yet') + '</p>' +
+    '<p>' + esc(G.name) + ' · <b>' + esc(G.rank) + '</b> · Day ' + G.day + ' (' + hvDayName(G.day) + ') · Lighterman’s Hitch Badge: ' + (G.f.hvHitch ? 'yes' : 'not yet') + '</p>' +
     (h.carry ? '<p class="small">Carried: Charter ' + (h.carry.chDone ? 'finished' : h.carry.ch === 'none' ? 'not played here' : 'not finished') + (h.carry.chBadges.length ? ' · Charter badges ' + h.carry.chBadges.join(', ') : '') + ' · suspicion file ' + qtCount() + ' notes.</p>' : '') +
     '<p class="small">Every number here is a game model (game). Objective: ' + esc(objective().text) + '</p>';
 }
@@ -2138,7 +2266,7 @@ async function introScript() {
   Series.markEdition('lighterage', {started: true});
   await say('Day 106, Monday, 08:30. A rented room in Riverbend, a desk, a filing cabinet with one empty drawer, and a whiteboard ruled into hours. Your practice.');
   await UI.openModal('What you carry into Lighterage', hvCarryHtml(c), [{label: 'Continue', meta: {good: true}}], {closable: false, cls: 'summary'});
-  const i = await UI.openModal('The nameplate on the practice’s door', '<p>What should it say? Type it, then tap or click your choice. (Leave it blank to keep “' + esc(G.name) + '”.)</p><textarea id="codebox" rows="1" maxlength="24" placeholder="' + esc(G.name) + '"></textarea>',
+  const i = await UI.openModal('The nameplate on the practice’s door', '<p>What should it say? Type it, then tap or click your choice. (Leave it blank to keep “' + esc(G.name) + '”.)</p><textarea id="codebox" rows="1" maxlength="24" aria-label="Name on the practice’s door" placeholder="' + esc(G.name) + '"></textarea>',
     [{label: 'Keep “' + G.name + '”', meta: {good: true, k: 'keep'}}, {label: 'Use the name I typed', meta: {k: 'use'}}], {closable: false, nav: 'name-plate'});
   if (i === 1) { const n = String(lastImportText || '').replace(/[^\p{L}\p{N} .’'-]/gu, '').trim().slice(0, 24); if (n) G.name = n; }
   lastImportText = '';
@@ -2146,7 +2274,7 @@ async function introScript() {
     '<p>The Compact Board decides: from the next quarter, which begins at this Board’s meeting on Day 155, the Compact’s CISO role is a fractional retainer, not an employed post. The CISO’s employment ends at the close of today, at the CISO’s own request of Day 96. Until Day 155, Edda Thornquist keeps the risk register and the exception register, acting, and any owner’s acceptance that breaks this Board’s tolerances goes to the chair under the rule this Board adopted on Day 95. The retainer’s hours, its response times and who directs it come to this Board on Day 155.</p>' +
     '<p>Decided by: the Compact Board. Signed: Ivor Penhallow, chair. (game)</p>',
     [{label: 'File it in the Compact’s drawer', meta: {good: true}}], {closable: false, cls: 'summary'});
-  await say('The Compact keeps you from Day 155, on terms its Board will set. Until then, your own practice, and its first client, if one calls.');
+  await say('From Day 155 the Compact’s CISO role is a retainer, on terms its Board will set; you hope to hold it. Until then, your own practice, and its first client, if one calls.');
   await say('Controls: move with the arrows or D-pad. A (Z) talks and confirms. B (X) goes back. Start (Enter) opens the menu: scorecard, Field Manual, save.');
   await say('08:45: your desk. Before any client, the practice’s terms.');
   track();
@@ -2166,10 +2294,11 @@ function objective() {
 }
 
 /* ---------- NPC lines: each knows only what has happened by now (HV_OUTCOMES, ledger.js) ---------- */
-// Spoken through hvSay, which records the line with its time and what it knows (the invariant reads it).
+// Spoken through hvSay, which records the line with its time, its words and what it is tagged as knowing; the invariant
+// reads both the tags and the words (HV_SIGNS, ledger.js), so an untagged line that shows an outcome is caught too.
 // at: the scene's own clock time (a line inside a scene is spoken at that scene's time, before its step is done).
 async function hvSay(text, who, knows, at) {
-  hvState().said.push({who: who || '', at: (at || hvNow()).slice(), knows: knows || []});
+  hvState().said.push({who: who || '', at: (at || hvNow()).slice(), knows: knows || [], text: text});
   await say(text, who);
 }
 // The idle line for each person, from the flags: [text, knows]. tests/lighterage.js reads it at every step.
@@ -2180,25 +2309,31 @@ function hvIdle(id) {
       if (f.hvCouncil) return ['The council approved the statement. It’s the town’s now, and so is the register.', ['approved']];
       if (f.hvPurchase) return ['Not that quote yet: the requirement first, by Day 120. My decision. The council at 18:00.', ['purchaseDecided']];
       if (f.hvDrillB) return ['Restores from every server, every month, in the log. Neve’s work, my decision.', ['restoreDecided']];
-      if (f.hvDrillA) return ['tm-admin and Thackmoor’s remote-support account are off, my decision. tm-backup goes by Friday.', ['disabled']];
-      if (f.hvAppetite) return ['A draft for the council. The council approves it, or doesn’t, on Thursday.', []];
-      if (f.hvSigned) return ['09:00 tomorrow, here: the town’s appetite, for the council’s Thursday papers.', ['signed']];
-      return ['Rowena Arkwell, administrator. You’ll want my letter signed before anything else.', []];
+      if (f.hvDrillA) return ['tm-admin and Thackmoor’s remote-support account are off, my decision; tm-backup’s password changed, and it goes by Friday.', ['disabled', 'rotated']];
+      if (f.hvAppetite) return ['A draft for the council. The council approves it, or doesn’t, on Thursday.', ['statementAsked']];
+      if (f.hvSigned) return ['09:00 tomorrow, here: the town’s appetite, for the papers of Thursday’s council.', ['signed', 'statementAsked']];
+      return ['Rowena Arkwell, administrator.', []];
     case 'pollard':
       if (f.hvCouncil) return ['The minute’s typed: the council approved the statement at 18:40, the mayor signed.', ['approved']];
+      if (f.hvPurchase) return ['Rowena decided the quote at 09:00: the requirement first. The minute’s mine tonight.', ['purchaseDecided']];
+      if (f.hvDay108) return ['The papers went out on Wednesday at 17:00. Rowena decides the quote this morning.', ['papers', 'purchaseRec']];
       if (f.hvDirective) return ['Rowena decides the quote when she’s back, Thursday at 09:00. Your note is on her desk.', ['purchaseRec']];
       if (f.hvDay107) return ['Rowena’s at the county meeting today. She left a note: I act for her.', ['delegation']];
-      return ['Wenna Pollard, town clerk. The council’s papers go out on Thursday at 17:30.', []];
+      return ['Wenna Pollard, town clerk. The council meets on Thursdays at 18:00; its papers go out the day before.', []];
+    case 'pollardc':
+      return ['Wenna Pollard, for the minute tonight. The mayor opens when you’re ready.', []];
     case 'callard':
       if (f.hvDrillB) return ['FIN-01 and PRM-01 restored by Friday, logged. Then every server, every month.', ['restoreDecided']];
-      if (f.hvDrillA) return ['tm-admin and the remote-support account are off since 11:40. I’m moving the backup job off tm-backup.', ['disabled']];
+      if (f.hvDrillA) return ['tm-admin and the remote-support account are off since 11:42, and tm-backup’s password changed at 11:45. I’m moving the backup job off it. And I’ve asked whose remote-support tool it is.', ['disabled', 'rotated']];
       return ['Neve Callard. I run the accounts and the backups for Rowena, part-time. Thackmoor did most of it before.', []];
     case 'tremlett':
       if (f.hvRegister) return ['F3 is mine, then. A call-back on every bank change, on the number we already hold.', ['registerSet']];
       return ['Hugh Tremlett, finance. Payments, refunds, payroll. Suppliers do send us new bank details by email.', []];
     case 'brennock':
       if (f.hvCouncil) return ['Approved, and signed. The town’s appetite, the town’s register.', ['approved']];
-      return ['Thursday at 18:00. Bring the statement: the council decides it.', []];
+      return ['Hilde Brennock, mayor. The council sits at 18:00.', []];
+    case 'bly':
+      return ['Councillor Bly. I’ve a quote for you.', []];
     case 'blyc':
       return ['I’ll be asking about Thackmoor’s accounts tonight.', []];
   }
@@ -2264,8 +2399,8 @@ async function hvStages(list, rec) {
     rec.push(first);
   }
 }
-// One routing question: who decides. The first pick is scored (hvRoute); a wrong pick is explained and asked again.
-async function hvRouteAsk(key, spec, who) {
+// One routing question: who decides. The first pick is scored (hvRoute, under the client); a wrong pick is explained and asked again.
+async function hvRouteAsk(client, key, spec, who) {
   const items = spec.resp.map(r => ({label: r.label, meta: {good: !!r.good}}));
   let first = true;
   while (true) {
@@ -2274,7 +2409,7 @@ async function hvRouteAsk(key, spec, who) {
     first = false;
     await say(spec.resp[i].why, who || null);
   }
-  hvRoute(key, first);
+  hvRoute(client, key, first);
   track();
   return first;
 }
@@ -2282,7 +2417,7 @@ async function hvRouteAsk(key, spec, who) {
 /* ---------- Prologue (Day 106 08:45, your desk): the practice's terms ---------- */
 async function hvTermsTask() {
   const h = hvState();
-  await UI.openModal('The practice’s terms (game)', '<ul><li>Each client keeps the accountability for its own security: its governing body decides its appetite and any risk above it, and the owner it names decides the rest and signs.</li><li>Each client’s named owner directs you, in writing. A call from anyone else is a request, logged and passed on.</li><li>Each client buys its own hours. Every hour goes on that client’s ledger; going over needs its owner’s written approval first.</li><li>Each client’s records stay in its own store. Nothing crosses between clients without both owners’ written consent; personal records never do.</li><li>You recommend, and run the programme a client directs. You sign nothing for a client.</li></ul>',
+  await UI.openModal('The practice’s terms (game)', '<ul><li>Each client keeps the accountability for its own security: its governing body decides its appetite and any risk above it, and the owner it names decides the rest and signs.</li><li>Each client’s named owner directs you, in writing. A call from anyone else is a request, logged and passed on.</li><li>Each client buys its own hours. Every hour goes on that client’s ledger; going over needs whoever set the hours to decide it first, in writing.</li><li>Each client’s records stay in its own store. Nothing crosses between clients without both owners’ written consent; personal records never do.</li><li>You recommend, and run the programme a client directs. You sign nothing for a client.</li></ul>',
     [{label: 'Four questions, to be sure', meta: {good: true}}], {closable: false, cls: 'summary'});
   h.terms = {first: []};
   await hvStages(HV_TERMS, h.terms.first);
@@ -2293,19 +2428,20 @@ async function hvTermsTask() {
 /* ---------- Prologue (Day 106 09:30): Fennerby's call ---------- */
 async function hvCallTask() {
   const who = 'Rowena Arkwell';
-  await hvSay('Rowena Arkwell, Fennerby’s town administrator. Our council resolved on Tuesday to retain a part-time security lead, up to 8 hours a week, directed by me.', who, []);
-  await hvSay('Thackmoor IT ran our systems until Day 92, when its contract ended. Since then it’s Neve, our IT coordinator, part-time, and me.', who, []);
-  await hvSay('I need a draft engagement letter by 12:00. Our attorney reads it over lunch, and I sign at 15:00 if it says what it should. After that, three questions, in writing.', who, []);
+  await hvSay('Rowena Arkwell, Fennerby’s town administrator. Our council resolved on Day 100 to retain a part-time security lead, up to 8 hours a week, directed by me.', who, ['call1'], [106, '09:30']);
+  await hvSay('Thackmoor IT ran our systems until Day 92, when its contract ended. Since then it’s Neve, our IT coordinator, part-time, and me.', who, ['call1'], [106, '09:30']);
+  await hvSay('I need a draft engagement letter by 12:00. Our attorney reads it over lunch, and I sign at 15:00 if it says what it should. After that, three questions, in writing.', who, ['call1'], [106, '09:30']);
   G.f.hvCall = true; touchCSF('Govern'); track();
   await say('10:00: the letter. Your own time until she signs: the practice’s, unbilled.');
 }
 
 /* ---------- Prologue (Day 106 10:00): the engagement letter ---------- */
-function hvLetterPicks() { const h = hvState(); if (!h.letter) h.letter = {picks: null, sent: null, grade: null, signed: null}; if (!h.letter.picks) h.letter.picks = Object.fromEntries(HV_LETTER_ROWS.map(r => [r.id, 0])); return h.letter.picks; }
+function hvLetterPicks() { const c = hvC(HV_C1); if (!c.letter) c.letter = {picks: null, sent: null, grade: null, signed: null}; if (!c.letter.picks) c.letter.picks = Object.fromEntries(HV_LETTER_ROWS.map(r => [r.id, 0])); return c.letter.picks; }
 function hvLetterHtml(picks, signed) {
   const L = signed ? signed.rows.map(x => x.text) : HV_LETTER_ROWS.filter(r => picks[r.id]).map(r => hvLetterText(r, picks[r.id]));
   return '<p class="small">Engagement letter: the practice and the Town of Fennerby (game).' + (signed ? ' Signed by ' + esc(signed.by) + ', ' + hvAtText(signed.at) + '.' : ' Draft.') + '</p>' +
-    (L.length ? '<ol>' + L.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' : '<p>The letter is empty.</p>');
+    (L.length ? '<ol>' + L.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' : '<p>The letter is empty.</p>') +
+    (signed && signed.callers ? '<p class="small">Named for the incident line (the town’s list, at signing): ' + signed.callers.map(esc).join(', ') + '.</p>' : '');
 }
 async function hvLetterEdit() {
   const picks = hvLetterPicks();
@@ -2340,8 +2476,9 @@ function hvLetterDebriefHtml(g) {
     '<p>Required lines in their sound wording <b>' + g.complete + '%</b> · letter score <b>' + g.score + '</b> / 100 (game; only required lines earn, and a weak line costs)</p>';
 }
 async function hvLetterTask() {
-  const h = hvState();
-  await UI.openModal('Before you draft', '<p>Rowena’s town is not a financial institution, and no US rule binds it to any of this. But one US rule for certain financial institutions frames a contracted security lead in a shape worth seeing.</p>' + HV_3144A_HTML,
+  const h = hvC(HV_C1);
+  // Fix pass (B-1): scoped to the card's rule; what any law requires of Fennerby is for the town's attorney.
+  await UI.openModal('Before you draft', '<p>Rowena’s town is not a financial institution, and the rule on this card binds certain financial institutions, not a town; what any law requires of Fennerby is for the town’s attorney. But that one US rule frames a contracted security lead in a shape worth seeing.</p>' + HV_3144A_HTML,
     [{label: 'To the letter', meta: {good: true}}], {closable: false, cls: 'summary'});
   unlock('fact', 'hv3144a');
   const picks = await hvLetterEdit();
@@ -2355,16 +2492,16 @@ async function hvLetterTask() {
 }
 // 13:30 Rowena by phone; 15:00 she signs, with the town's corrections; 15:10 her written request.
 async function hvSignTask() {
-  const h = hvState(), who = 'Rowena Arkwell', g = h.letter.grade;
+  const h = hvC(HV_C1), who = 'Rowena Arkwell', g = h.letter.grade;
   const fix = g.rows.filter(x => x.required && x.grade !== 'sound').map(x => x.id + ' (' + x.name + ')');
-  await hvSay('13:30. Our attorney has read it. ' + (fix.length ? 'These lines we’ll put right before I sign: ' + fix.join(', ') + '. The town decides what it signs.' : 'Every line she looked for is there, in words she can hold you to.'), who, []);
+  await hvSay('13:30. Our attorney has read it. ' + (fix.length ? 'These lines we’ll put right before I sign: ' + fix.join(', ') + '. The town decides what it signs.' : 'Every line she looked for is there, in words she can hold you to.'), who, ['call1'], [106, '13:30']);
   h.letter.signed = hvLetterSigned(h.letter.sent.picks);
-  hvDecide({id: 'letter', client: 'fennerby', what: 'The engagement letter', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [106, '15:00']});
+  hvDecide({id: 'letter', client: HV_C1, what: 'The engagement letter', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [106, '15:00']});
   G.f.hvSigned = true; G.f.hvLetterSigned = true;
   await UI.openModal('The letter, as signed (15:00)', hvLetterHtml(null, h.letter.signed) + (h.letter.signed.corrected.length ? '<p class="small">Put right by the town at signing: ' + h.letter.signed.corrected.join(', ') + '.</p>' : '') + (h.letter.signed.struck.length ? '<p class="small">Struck out at signing: ' + h.letter.signed.struck.join(', ') + '.</p>' : ''),
     [{label: 'File it in Fennerby’s drawer', meta: {good: true}}], {closable: false, cls: 'summary'});
-  await hvSay('15:10. Signed, and in effect. My three questions, in writing: does Thackmoor still have access; is “backups tested monthly” true; and who directs you when I’m away. Tomorrow at 09:00, here, the appetite first.', who, ['signed'], [106, '15:10']);
-  hvRequest({id: 'REQ1', client: 'fennerby', from: 'Rowena Arkwell', clause: 'T2', inWriting: true, at: [106, '15:10'], what: 'Three questions'});
+  await hvSay('15:10. Signed, and in effect. My three questions, in writing: does Thackmoor still have access; is “backups tested monthly” true; and who directs you when I’m away. Tomorrow at 09:00, here, the appetite first.', who, ['signed', 'statementAsked'], [106, '15:10']);
+  hvRequest({id: 'REQ1', client: HV_C1, from: 'Rowena Arkwell', clause: 'T2', inWriting: true, at: [106, '15:10'], what: 'Three questions'});
   unlock('act', 'hvledger'); unlock('act', 'hvstore'); track();
   await say('15:30: the first 30 days, at your desk. From now on, Fennerby’s hours.');
 }
@@ -2373,7 +2510,7 @@ async function hvSignTask() {
 function hvPlanRec(it) { return !!(it.need || it.rec); }
 function hvPlanHours(sel) { return HV_PLAN_ITEMS.filter(it => sel[it.id]).reduce((s, it) => s + it.h, 0); }
 async function hvPlanEdit() {
-  const h = hvState();
+  const h = hvC(HV_C1);
   if (!h.plan) h.plan = {sel: Object.fromEntries(HV_PLAN_ITEMS.map(it => [it.id, !!it.need])), sent: null, asked: null};
   const sel = h.plan.sel;
   let cur = 0;
@@ -2386,20 +2523,20 @@ async function hvPlanEdit() {
     if (r && typeof r === 'object' && r.lr) { const it = HV_PLAN_ITEMS[r.i]; if (it) { sel[it.id] = !sel[it.id]; cur = r.i; } continue; }
     if (r >= 0 && r < HV_PLAN_ITEMS.length) { const it = HV_PLAN_ITEMS[r]; sel[it.id] = !sel[it.id]; cur = r; continue; }
     if (hrs > HV_PLAN_BUDGET) {
-      await hvSay('That’s ' + hrs + ' hours against the ' + HV_PLAN_BUDGET + ' the council’s resolution buys. I won’t approve more in writing: it caps the hours. Bring it within them.', 'Rowena Arkwell', ['signed']);
+      await hvSay('That’s ' + hrs + ' hours against the ' + HV_PLAN_BUDGET + ' the council’s resolution buys. More is the council’s to decide, not mine: it set the hours. Bring it within them.', 'Rowena Arkwell', ['signed'], [106, '15:30']);
       h.plan.asked = (h.plan.asked || 0) + 1; cur = r; continue;
     }
     return Object.assign({}, sel);
   }
 }
 async function hvPlanTask() {
-  const h = hvState();
-  const ok = hvLog({client: 'fennerby', h: 1, what: 'The first-30-days plan', at: [106, '15:30']});
+  const h = hvC(HV_C1);
+  const ok = hvLog({client: HV_C1, h: 1, what: 'The first-30-days plan', at: [106, '15:30'], work: 'plan'});
   const sel = await hvPlanEdit();
   const out = HV_PLAN_ITEMS.filter(it => sel[it.id] && it.out), need = HV_PLAN_ITEMS.filter(it => it.need && !sel[it.id]);
   h.plan.sent = {sel: sel, hours: hvPlanHours(sel), out: out.map(x => x.id), missing: need.map(x => x.id), logged: ok.ok};
   h.plan.approved = Object.fromEntries(HV_PLAN_ITEMS.map(it => [it.id, !!(sel[it.id] && !it.out) || !!it.need]));
-  hvDecide({id: 'plan', client: 'fennerby', what: 'The first-30-days plan', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [106, '16:00']});
+  hvDecide({id: 'plan', client: HV_C1, what: 'The first-30-days plan', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [106, '16:00']});
   G.f.hvPlan = true; unlock('act', 'hvplan'); touchCSF('Govern'); track();
   await hvSay('16:00. Approved, my decision' + (out.length ? ', less what the letter puts out of scope: ' + out.map(x => x.name.toLowerCase()).join('; ') + '. Neve runs the town’s IT; I sign for the town' : '') + (need.length ? '. And I’ve put back what Thursday needs: ' + need.map(x => x.name.toLowerCase()).join('; ') : '') + '.', 'Rowena Arkwell', ['planApproved'], [106, '16:00']);
   await say('End the day at your desk.');
@@ -2423,10 +2560,10 @@ async function hvDesk() {
 }
 // The hours ledger on the practice's wall.
 function hvLedgerHtml() {
-  const h = hvState(), L = h.ledger, wk = hvWeek(Math.max(106, G.day)), c = HV_CLIENTS.fennerby;
+  const h = hvState(), L = h.ledger, wk = hvWeek(Math.max(106, G.day)), c = HV_CLIENTS[HV_C1];
   const rows = L.entries.filter(e => e.week === wk).map(e => '<tr><td>' + esc(e.client === 'practice' ? 'Practice' : HV_CLIENTS[e.client].name) + '</td><td>Day ' + e.at[0] + ' ' + e.at[1] + '</td><td>' + hvH(e.h) + '</td></tr><tr><td colspan="3" class="small">' + esc(e.what) + '</td></tr>').join('');
-  const req = L.requests.map(r => '<li>' + esc(r.id + ' · ' + r.from + ', ' + hvAtText(r.at)) + (r.clock ? ': clause ' + r.clause + ', due ' + hvAtText(r.due) + (r.answered ? ', answered ' + hvAtText(r.answered) + (r.met ? ' (met)' : ' (late)') : ', open') : ': no clock (not from the person who directs the practice); passed to ' + esc(r.passedTo || '') + (r.answered ? ', ' + hvAtText(r.answered) : '')) + '</li>').join('');
-  return '<p>Week of Days ' + hvWeekDays(wk)[0] + ' to ' + hvWeekDays(wk)[1] + '. Fennerby: <b>' + hvH(hvUsed('fennerby', wk)) + '</b> of ' + (c.bought + hvApproved('fennerby', wk)) + ' h used' + (hvApproved('fennerby', wk) ? ' (' + hvH(hvApproved('fennerby', wk)) + ' approved in writing)' : '') + '. (game)</p>' +
+  const req = L.requests.map(r => '<li>' + esc(r.id + ' · ' + r.from + ', ' + hvAtText(r.at)) + (r.clock ? ': clause ' + r.clause + ', due ' + hvAtText(r.due) + (r.told ? ', ' + esc(r.told) + ' told' : '') + (r.answered ? ', answered ' + hvAtText(r.answered) + (r.met ? ' (met)' : ' (late)') : ', open') : ': no clock (not a clause’s trigger); passed to ' + esc(r.passedTo || '') + (r.answered ? ', ' + hvAtText(r.answered) : '')) + '</li>').join('');
+  return '<p>Week of Days ' + hvWeekDays(wk)[0] + ' to ' + hvWeekDays(wk)[1] + '. Fennerby: <b>' + hvH(hvUsed(HV_C1, wk)) + '</b> of ' + hvH(hvCap(HV_C1, wk)) + ' h used' + (hvApproved(HV_C1, wk) ? ' (' + hvH(hvApproved(HV_C1, wk)) + ' approved by ' + esc(c.capBy) + ')' : '') + '; committed work still to come ' + hvH(hvCommitted(HV_C1, wk)) + ' h; spare ' + hvH(Math.max(0, hvSpare(HV_C1, wk))) + ' h. (game)</p>' +
     (rows ? '<table class="sc"><tr><th>For</th><th>When</th><th>h</th></tr>' + rows + '</table>' : '<p>Nothing logged this week.</p>') +
     '<h3>Requests and their clocks</h3>' + (req ? '<ul class="small">' + req + '</ul>' : '<p class="small">None yet.</p>');
 }
@@ -2440,38 +2577,45 @@ async function hvLedgerView() {
    UPTIME · editions/lighterage/town-data.js
    Client 1, Fennerby (Days 107 to 109): its evidence store, its draft
    risk-appetite statement (for its own council, never the Compact Board), its
-   first register (owners and review dates), three drills whose evidence is its
-   own records, the routing of each decision to its decider, the directive (a
-   councillor asks the practice to "just approve" a purchase), the practice's
-   Engagement & Accountability terminals, and the council's session.
-   One decider per decision: the council approves the appetite and decides any
-   risk above it; Rowena Arkwell (or whoever acts for her under her written
-   delegation) directs the practice and decides the town's operations and
-   purchases within her limit; each register line's owner decides about it;
-   Neve Callard does the changes Rowena decides; the practice recommends and
-   signs nothing.
+   first register (owners, review dates, each line read against the draft
+   appetite), three drills whose evidence is its own records, the routing of
+   each decision to its decider, the directive (a councillor asks the practice
+   to "just approve" a purchase), Wenna's hours ask, the screen for a query the
+   week cannot spare, the practice's Engagement & Accountability terminals, and
+   the council's session.
+   One decider per decision: the council approves the appetite, decides any
+   risk above it, and alone can approve hours over the 8 it set; Rowena Arkwell
+   (or, on Day 108, Wenna Pollard too, under her written delegation, which is
+   for directing the practice only) directs the practice and decides the
+   town's operations and purchases within her limit; each register line's
+   owner decides about it; Neve Callard does the changes Rowena decides; the
+   practice recommends and signs nothing.
    Every person, record, account, host, time, count and price is invented
    (game). Addresses: RFC 5737 only. Timeline: docs/design/edition4-timeline.md.
    ============================================================ */
 'use strict';
 
 /* ---------- Fennerby's store at the practice: its records, each with its time and custody (game) ---------- */
-// Keyed by client. A drill reads only its own client's store (ledger.js, hvDrillBuild).
+// Keyed by client. A drill reads only its own client's store (ledger.js, hvDrillBuild). Times are Fennerby's; Thackmoor's
+// letter and report are as they state them. A record marked personal never moves to another client (hvMove).
 const HV_STORES = {
   fennerby: {client: 'fennerby', records: {
     RES: {name: 'The council’s resolution', at: [100, '19:00'], custody: 'the council’s minute, the town’s copy'},
     CON: {name: 'Thackmoor IT’s contract, §9 Exit', at: [1, '09:00'], custody: 'the town’s signed copy, from Wenna’s records'},
     LTR: {name: 'Thackmoor’s exit letter', at: [92, '17:00'], custody: 'the town’s inbox, printed by Wenna'},
     ACC: {name: 'The account lists (directory and remote-support tool)', at: [107, '10:00'], custody: 'exported by Neve, hash noted, in the town’s store'},
-    SIG: {name: 'The directory’s sign-in records, 30 days to Day 107 11:40', at: [107, '11:50'], custody: 'exported by Neve, hash noted, in the town’s store'},
+    SIG: {name: 'The sign-in records, 30 days to Day 107 10:00 (the directory’s, and the remote-support tool’s session log)', at: [107, '10:00'], custody: 'exported by Neve, hash noted, in the town’s store'},
+    CHG: {name: 'Neve’s change record: two accounts disabled, tm-backup’s password changed', at: [107, '11:45'], custody: 'written by Neve, in the town’s store'},
+    SIG2: {name: 'The sign-in records to Day 107 11:50, after the change', at: [107, '11:50'], custody: 'exported by Neve, hash noted, in the town’s store'},
     POL: {name: 'The town’s IT policy, §4', at: [1, '09:00'], custody: 'the council’s adopted copy'},
-    RLOG: {name: 'The restore log, to Day 107 14:00', at: [107, '14:00'], custody: 'kept by Neve, read at 14:00'},
-    DASH: {name: 'The backup tool’s dashboard, 30 nights', at: [107, '06:00'], custody: 'Neve’s screen'},
-    RPT: {name: 'Thackmoor’s monthly report', at: [63, '17:00'], custody: 'the town’s inbox'},
+    RLOG: {name: 'The restore log, to Day 107 13:55', at: [107, '13:55'], custody: 'kept by Neve; photographed by her at 13:55, hash noted, a copy in the town’s store'},
+    DASH: {name: 'The backup tool’s dashboard, 30 nights to Day 107 06:00', at: [107, '13:55'], custody: 'a screenshot by Neve at 13:55, hash noted, in the town’s store'},
+    RPT: {name: 'Thackmoor’s monthly report', at: [65, '17:00'], custody: 'the town’s inbox'},
     LET: {name: 'The engagement letter, as signed', at: [106, '15:00'], custody: 'signed by Rowena, a copy in the town’s store'},
     REQ1: {name: 'Rowena’s written request: three questions', at: [106, '15:10'], custody: 'the practice’s inbox, filed under Fennerby'},
     DLG: {name: 'Rowena’s written delegation for Wednesday', at: [107, '17:10'], custody: 'the practice’s inbox, filed under Fennerby'},
     ORG: {name: 'The town’s organisation chart', at: [1, '09:00'], custody: 'the town’s noticeboard'},
+    PRM: {name: 'PRM-01’s residents’ records: names, addresses, refund bank details', at: [1, '09:00'], personal: true, custody: 'held on PRM-01 by the town; the practice holds no copy'},
     CALL1: {name: 'The practice’s call log: Rowena’s call', at: [106, '09:30'], custody: 'the practice’s call log, filed under Fennerby'},
     CALL2: {name: 'The practice’s call log: Councillor Bly’s call', at: [108, '08:40'], custody: 'the practice’s call log, filed under Fennerby'}}}
 };
@@ -2498,18 +2642,25 @@ const HV_APPETITE = [
           {label: 'Moderate: losses don’t matter while the year’s budget still balances', why: 'That limit comes after the money has gone. Set one before, with a control.'}]}];
 // Who approves it (routing, first pick scored): the town's own council.
 const HV_APPETITE_ROUTE = [
-  {label: 'Fennerby’s council, on Thursday, as its own resolution says', good: true},
-  {label: 'Rowena, who directs you and runs the town within it', why: 'She drafts it with you and runs the town within it. Approving the appetite is the council’s, under its own resolution.'},
+  {label: 'Not the Compact’s Board: Fennerby’s council, on Thursday, by its own resolution', good: true},
+  {label: 'Rowena, who directs the practice and runs the town within it', why: 'She drafts it with you and runs the town within it. Approving the appetite is the council’s, under its own resolution.'},
   {label: 'The Compact’s governing body, which approved its own on Day 64', why: 'The Compact Board approves the Compact’s. Fennerby isn’t a member; its own council decides.'},
-  {label: 'You: you wrote the appetite with her', why: 'The practice drafts and advises. It approves nothing for the town.'}];
+  {label: 'You: you wrote the appetite with her, not the council', why: 'The practice drafts and advises. It approves nothing for the town.'}];
 
 /* ---------- Fennerby's first register (Day 108 14:00): five lines; three owners to name; a review date ---------- */
+// appetite: each line read against the draft statement (fix pass, m-9): F2 and F3 are above it; the council decides them.
 const HV_REG_LINES = [
-  {id: 'F1', name: 'A former contractor’s access', was: 'IT', what: 'Thackmoor’s accounts left enabled after Day 92; tm-backup still runs the backup job.'},
-  {id: 'F2', name: 'Restores not tested as the policy says', was: 'Thackmoor IT', what: 'Only FS-01 restored, last on Day 63; FIN-01 and PRM-01 never.'},
-  {id: 'F3', name: 'Payment-detail fraud by email', was: 'Finance', what: 'Supplier bank changes taken by email, with no call-back rule.'},
-  {id: 'F4', name: 'Residents’ records on the permits system', was: 'Wenna Pollard', what: 'PRM-01 holds names, addresses and refund bank details.'},
-  {id: 'F5', name: 'No incident plan or contacts', was: 'Rowena Arkwell', what: 'Nobody named to call, in what order, out of hours.'}];
+  {id: 'F1', name: 'A former contractor’s access', was: 'IT', what: 'Thackmoor’s accounts left enabled after Day 92; tm-backup’s password changed, the account retired by Friday; whose remote-support tool it is, not yet known.',
+   appetite: 'not shown', appNote: 'not shown yet: whose remote-support tool it is, and where it reaches, is still open'},
+  {id: 'F2', name: 'Restores not tested as the policy says', was: 'Thackmoor IT', what: 'Only FS-01 restored, none since Day 65; FIN-01 and PRM-01 never.',
+   appetite: 'above it', appNote: 'above it: with no restore of FIN-01 or PRM-01 logged, 1 working day down can’t be shown'},
+  {id: 'F3', name: 'Payment-detail fraud by email', was: 'Finance', what: 'Supplier bank changes taken by email, with no call-back rule.',
+   appetite: 'above it', appNote: 'above it: no call-back rule yet on a change of bank details'},
+  {id: 'F4', name: 'Residents’ records on the permits system', was: 'Wenna Pollard', what: 'PRM-01 holds names, addresses and refund bank details.',
+   appetite: 'not shown', appNote: 'not shown yet: PRM-01’s outside access and MFA not read'},
+  {id: 'F5', name: 'No incident plan or contacts', was: 'Rowena Arkwell', what: 'Nobody named to call, in what order, out of hours.',
+   appetite: 'none set', appNote: 'no tolerance covers it; the incident plan (p5) does'}];
+const HV_REG = {fennerby: HV_REG_LINES};
 const HV_OWNERS = [
   {line: 'F1', ask: 'F1, a former contractor’s access. Who owns it?',
    resp: [{label: 'Rowena Arkwell, who directs the town’s IT through Neve', good: true, owner: 'Rowena Arkwell'},
@@ -2533,54 +2684,64 @@ const HV_REVIEW = [
   {label: 'Day 155, a Monday: when the Compact’s governing body next meets', why: 'That is the Compact’s Board, not Fennerby’s. The town’s council reviews the town’s register: Day 137.'},
   {label: 'Whenever the practice has hours to spare in a week', why: 'A date the council can hold the town to: Day 137.'}];
 
-/* ---------- Drills (Days 107 and 108). Records from Fennerby's store are the evidence; two decisive sources each ---------- */
-const HV_DRILLS = {
+/* ---------- Drills (Days 107 and 108), keyed by client. Records from Fennerby's store are the evidence ---------- */
+// A source with no record is a person's word: it names the person, who must be the client's (ledger.js, hvDrillBuild).
+const HV_DRILLS = {fennerby: {
   access: {
-    id: 'access', client: 'fennerby', at: [107, '10:30'], title: 'Does Thackmoor still have access?', budget: 3,
-    intro: '<p>Rowena’s first question. Thackmoor IT’s contract ended on Day 92, a Monday. Neve exported the account lists at 10:00. Does Thackmoor still have access to the town’s systems?</p>',
+    id: 'access', client: 'fennerby', at: [107, '10:30'], title: 'Does Thackmoor still have access?', budget: 4,
+    intro: '<p>Rowena’s first question. Thackmoor IT’s contract ended on Day 92, a Monday. At 10:00 Neve exported the account lists and the sign-in records, each hash noted. Does Thackmoor still have access to the town’s systems?</p><p class="small">All times are Fennerby’s; Thackmoor’s letter is as it states it.</p>',
     artefact: '<pre class="art">Fennerby · the practice’s file (game data)\n' +
       'Thackmoor IT   contract ended Day 92\n' +
       'Question       is any of its access\n' +
       '               still open?</pre>' +
-      '<p class="small">The contract says what should have happened at exit, and by when; the account lists say what is enabled now.</p>',
+      '<p class="small">The contract says what should have happened at exit, and by when; the account lists say what is enabled now; the sign-in records say what was used.</p>',
     question: 'Does Thackmoor IT still have access to Fennerby’s systems?',
     sources: [
       {id: 'ltr', rec: 'LTR', name: 'Thackmoor’s exit letter (Day 92)', qs: [
         {q: 'What did Thackmoor say at exit?', kind: 'trap', res: ['“All access handed back. Credentials returned.” Thackmoor IT, Day 92 17:00', '(What Thackmoor believes, not what the systems show.)']}]},
-      {id: 'memory', name: 'Neve’s memory', qs: [
+      {id: 'memory', person: 'Neve Callard', name: 'Neve’s memory', qs: [
         {q: 'Did Thackmoor close everything?', kind: 'trap', res: ['“They said they’d closed it all down on their last day.”', '(Honest, and second-hand. The records decide it.)']}]},
       {id: 'acc', rec: 'ACC', name: 'The account lists (exported 10:00)', qs: [
         {q: 'Which accounts did Thackmoor create or use, and are they enabled?', kind: 'focus', key: true,
-         res: ['Directory: tm-admin: enabled, created by Thackmoor; last sign-in Day 90 16:42, from 203.0.113.24', 'Directory: tm-backup: enabled, created by Thackmoor; the nightly backup job runs as it (last sign-in 01:00 today, from FS-01)', 'Remote-support tool: “Thackmoor technician”: enabled; last session Day 88 14:10']},
+         res: ['Directory: tm-admin: enabled, created by Thackmoor (the list’s last sign-in field: Day 90)', 'Directory: tm-backup: enabled, created by Thackmoor; the nightly backup job runs as it', 'Remote-support tool: “Thackmoor technician”: enabled (the tool’s last-session field: Day 88)']},
         {q: 'Every account in the directory', kind: 'broad', rows: 214,
          wall: ['{t}  account {i}  enabled  staff', '{t}  account {i}  disabled  leaver', '{t}  group {i}  members {n}']}]},
+      {id: 'sig', rec: 'SIG', name: 'The sign-in records (exported 10:00)', qs: [
+        {q: 'Who signed in as Thackmoor’s accounts after Day 92?', kind: 'focus', key: true,
+         res: ['Directory, tm-admin: last Day 90 16:42, from 203.0.113.24; none since', 'Directory, tm-backup: 01:00 every night, from FS-01 only (the backup job)', 'Remote-support tool, “Thackmoor technician”: last session Day 88 14:10; none since']},
+        {q: 'Every sign-in in the 30 days', kind: 'broad', rows: 6120,
+         wall: ['{t}  account {i}  sign-in ok  staff PC', '{t}  account {i}  sign-in ok  FS-01', '{t}  remote session {i}  closed']}]},
       {id: 'con', rec: 'CON', name: 'Thackmoor’s contract (the town’s copy)', qs: [
         {q: 'What does the exit clause require, and by when?', kind: 'focus', key: true,
-         res: ['§9 Exit: on the end date Thackmoor returns every credential it holds for the town', '§9 Exit: the town disables Thackmoor’s accounts within 2 working days of the end date', 'End date: Day 92 (Monday). Two working days: Day 94 (Wednesday)']}]}
+         res: ['§9 Exit: on the end date Thackmoor returns every credential it holds for the town', '§9 Exit: the town disables Thackmoor’s accounts within 2 working days of the end date', '§9 Exit: Thackmoor deletes its copies of the town’s data and confirms it to the town in writing', 'End date: Day 92 (Monday). Two working days: Day 94 (Wednesday)']}]}
     ],
     verdicts: [
-      {label: 'Yes: two Thackmoor accounts are enabled past Day 94, and the backup job uses a third', good: true, needs: ['acc', 'con'],
-       needsWhy: 'the answer rests on two records: what is enabled, and what the exit clause required by when. You read only one of them.',
-       why: 'tm-admin and the remote-support account are enabled 13 days after the clause’s Day 94; the nightly job runs as Thackmoor’s tm-backup.'},
+      {label: 'Yes: two of its accounts are enabled past Day 94, unused after Day 90, and the backup job runs as a third', good: true, needs: ['acc', 'con', 'sig'],
+       needsWhy: 'the answer rests on three records: what is enabled, what the exit clause required by when, and the sign-in records for what was used. You read only some of them.',
+       why: 'tm-admin and the remote-support account are enabled 13 days after the clause’s Day 94, with no sign-in since Day 90 in the sign-in records; the nightly job runs as Thackmoor’s tm-backup, which signs in from FS-01 only.'},
       {label: 'No: the exit letter says that the access was handed back on its last day', why: 'The letter says what Thackmoor believes. The account lists show three of its accounts enabled.'},
-      {label: 'Yes, and someone has been signing in to the town’s systems with them from Day 92', why: 'Enabled isn’t used: by these records tm-admin last signed in on Day 90, and the remote-support account on Day 88.'},
-      {label: 'No: with no sign-in after Day 90, the access is gone', why: 'Unused isn’t gone. The accounts are still enabled; anyone with the passwords could use them.'}],
+      {label: 'Yes, and someone has been signing in to the town’s systems with them on most days since Day 92, unnoticed', why: 'By the sign-in records nobody has: tm-admin last on Day 90, the remote-support account on Day 88, and tm-backup only for the nightly job.'},
+      {label: 'No: with nobody signing in since Day 90, the access is gone', why: 'Unused isn’t gone, and tm-backup signs in every night for the job. The accounts are still enabled: anyone with the passwords could use them.'}],
     reasons: [
-      {label: 'The lists show them enabled, and the exit clause had them off by Day 94', good: true, why: 'What is enabled, against what should have happened by when.'},
+      {label: 'Enabled on the lists, due off by Day 94 under the clause, unused in the sign-in records', good: true, why: 'What is enabled and what was used, against what should have happened by when.'},
       {label: 'The contractor wrote on its last day that it had handed every credential back to the town', why: 'A letter is what the sender believes. The lists show what is enabled.'},
       {label: 'Neve remembers being told on the last day that it was closed down for good', why: 'An honest memory of what someone said is not a record.'}],
     alts: [
-      {label: 'tm-admin was used after Day 92', good: true, why: 'Ruled out by these records: its last sign-in was Day 90 at 16:42.'},
-      {label: 'tm-backup is somebody’s own account', good: true, why: 'Ruled out: it is the service account the nightly job runs as, signing in from FS-01 at 01:00.'},
+      {label: 'tm-admin was used after Day 92', good: true, why: 'Not seen in the sign-in records (SIG, to 10:00): its last sign-in was Day 90 at 16:42.'},
+      {label: 'tm-backup is somebody’s own account', good: true, why: 'Not by the sign-in records: it signs in from FS-01 at 01:00 each night, as the backup job, and nowhere else.'},
       {label: 'The exit letter was forged', why: 'Nothing points to it, and the letter doesn’t decide it either way.'},
       {label: 'Neve disabled them, and the export is wrong', why: 'Nothing points to it: the export is today’s, hash noted.'}],
-    path: '<p>“Does a former contractor still have access?” is decided by <b>the account lists</b> and <b>the contract’s exit clause</b>. A letter says what the contractor believes; a memory says what someone heard. Enabled is not the same as used, and unused is not the same as gone.</p>',
-    response: ['Rowena decides, on your recommendation: tm-admin and the remote-support account disabled now (disabling destroys nothing; the sign-in records stay)', 'tm-backup not disabled blind, which would stop the backup job: Neve moves the job to a town account, and tm-backup is retired by Friday', 'Neve exports the sign-in records after the change, hash noted, into the town’s store', 'Rowena asks Thackmoor in writing to confirm every credential returned'],
+    path: '<p>“Does a former contractor still have access?” is decided by <b>the account lists</b>, <b>the contract’s exit clause</b> and <b>the sign-in records</b>. A letter says what the contractor believes; a memory says what someone heard; a last-sign-in field on a list is a summary, not the record. Enabled is not the same as used, and unused is not the same as gone.</p>',
+    response: ['Rowena decides, on your recommendation: tm-admin and the remote-support account disabled now (disabling destroys nothing; the sign-in records stay)',
+      'tm-backup not disabled blind, which would stop the backup job: its password changed now and the job’s stored credential with it; then the job moves to a town account, and tm-backup is retired by Friday',
+      'Neve exports the sign-in records again after the change, hash noted, into the town’s store',
+      'Rowena asks Thackmoor in writing for a list of every credential and copy it held, and its deletion confirmed under §9',
+      'Still open, on F1: whose remote-support tool it is, the town’s or Thackmoor’s, and who owns it now'],
     techs: [], acts: ['hvaccess']
   },
   restore: {
     id: 'restore', client: 'fennerby', at: [107, '14:00'], title: '“Backups tested monthly”', budget: 3,
-    intro: '<p>Rowena’s second question. The town’s IT policy, which Thackmoor wrote and the council adopted, says backups are tested monthly. Neve keeps the restore log. Is the policy’s claim true as written?</p>',
+    intro: '<p>Rowena’s second question. The town’s IT policy, which Thackmoor wrote and the council adopted, says backups are tested monthly. Neve keeps the restore log; at 13:55 she photographed it and the backup tool’s dashboard, each hash noted. Is the policy’s claim true as written?</p><p class="small">All times are Fennerby’s; Thackmoor’s report is as it states it.</p>',
     artefact: '<pre class="art">Fennerby · IT policy §4 (game data)\n' +
       'Claim     backups are tested monthly\n' +
       'Servers   FS-01 (files), FIN-01 (finance),\n' +
@@ -2590,21 +2751,21 @@ const HV_DRILLS = {
     sources: [
       {id: 'dash', rec: 'DASH', name: 'The backup tool’s dashboard', qs: [
         {q: 'Did the nightly jobs succeed?', kind: 'trap', res: ['Last 30 nights: every job successful (FS-01, FIN-01, PRM-01).', '(A copy was made each night: not the same as a restore tested.)']}]},
-      {id: 'rpt', rec: 'RPT', name: 'Thackmoor’s monthly report (Day 63)', qs: [
-        {q: 'What did the report say?', kind: 'trap', res: ['“Backups tested ✓” Thackmoor IT, Day 63', '(A tick in a report, not a log entry.)']}]},
+      {id: 'rpt', rec: 'RPT', name: 'Thackmoor’s monthly report (Day 65)', qs: [
+        {q: 'What did the report say?', kind: 'trap', res: ['“Backups tested ✓” Thackmoor IT, Day 65', '(A tick in a report, not a log entry.)']}]},
       {id: 'pol', rec: 'POL', name: 'The town’s IT policy, §4', qs: [
         {q: 'What does “tested” mean in the policy?', kind: 'focus', key: true,
          res: ['§4: Backups are tested monthly: each month the IT coordinator restores a sample of files from each server’s backup, checks them and records the restore in the restore log']}]},
-      {id: 'rlog', rec: 'RLOG', name: 'The restore log (to 14:00)', qs: [
+      {id: 'rlog', rec: 'RLOG', name: 'The restore log (to 13:55)', qs: [
         {q: 'Which restores were done, from which server, and when?', kind: 'focus', key: true,
-         res: ['Day 7: FS-01, a sample restored and checked: ok (Thackmoor)', 'Day 35: FS-01: ok (Thackmoor)', 'Day 63: FS-01: ok (Thackmoor)', 'FIN-01: no entry. PRM-01: no entry']},
+         res: ['Day 9: FS-01, a sample restored and checked: ok (Thackmoor)', 'Day 37: FS-01: ok (Thackmoor)', 'Day 65: FS-01: ok (Thackmoor)', 'Nothing since Day 65. FIN-01: no entry. PRM-01: no entry']},
         {q: 'Every line of the backup tool’s job history', kind: 'broad', rows: 540,
          wall: ['Day {i}  01:{t}  FS-01  job ok', 'Day {i}  01:{t}  FIN-01  job ok', 'Day {i}  01:{t}  PRM-01  job ok']}]}
     ],
     verdicts: [
-      {label: 'Not true in its own words: only FS-01 was restored, last on Day 63, the others never', good: true, needs: ['pol', 'rlog'],
+      {label: 'Not true in its own words: only FS-01 was restored, none since Day 65, the others never', good: true, needs: ['pol', 'rlog'],
        needsWhy: 'the answer rests on two records: what the policy calls a test, and the log of tests done. You read only one of them.',
-       why: 'The policy asks for a monthly restore from each server, logged; the log has FS-01 alone, three times, the last on Day 63.'},
+       why: 'The policy asks for a monthly restore from each server, logged; the log has FS-01 alone, three times, the last on Day 65, so its own next test (Day 93) was missed too.'},
       {label: 'True: every nightly job for 30 nights succeeded, on all three servers', why: 'A job that succeeds proves a copy was made. The policy’s test is a restore, logged.'},
       {label: 'True: the monthly report from the town’s last contractor says they were tested', why: 'A tick in a report isn’t the log the policy names. The log has FS-01 alone.'},
       {label: 'Not true, and the town’s backups would fail if it needed them today', why: 'Untested isn’t failing: nobody knows yet. Say what the log shows, and test.'}],
@@ -2613,9 +2774,9 @@ const HV_DRILLS = {
       {label: 'The dashboard shows every job on every server succeeded for 30 nights running, with no failures', why: 'Jobs are copies made. The question was restores tested.'},
       {label: 'The monthly report ticked the line, every month, in writing', why: 'A tick is a claim. The log is the record.'}],
     alts: [
-      {label: 'A restore was done after Day 63 and never logged', good: true, why: 'Weighed: the policy’s test is the log entry, and no other record shows one.'},
+      {label: 'A restore was done after Day 65 and never logged', good: true, why: 'Weighed: the policy’s test is the log entry, and no other record shows one.'},
       {label: 'FIN-01 and PRM-01 aren’t backed up at all', good: true, why: 'Ruled out: the dashboard lists their nightly jobs. Copied, but never restored.'},
-      {label: 'The restore log was deleted before Neve could read it', why: 'Nothing points to it: its entries run from Day 7.'},
+      {label: 'The restore log was deleted before Neve could read it', why: 'Nothing points to it: its entries run from Day 9.'},
       {label: 'The policy means FS-01 only', why: 'Its words say each server.'}],
     path: '<p>“Is the policy’s claim true?” is decided by <b>the policy’s own words</b> and <b>the restore log</b>. A dashboard shows copies made; a report shows a tick. Neither is the test the policy names.</p>',
     response: ['Rowena decides: Neve restores a sample from FIN-01 and PRM-01 by Friday, and from each server every month, each in the log', 'The practice reads the log each month and tells Rowena what it shows', 'Register line F2 until the log shows every server'],
@@ -2640,14 +2801,14 @@ const HV_DRILLS = {
          res: ['Directs the practice: Rowena Arkwell, town administrator; in her absence, the person she names in writing to act', 'Signed by Rowena Arkwell, Day 106 15:00']}]},
       {id: 'dlg', rec: 'DLG', name: 'Rowena’s written delegation', qs: [
         {q: 'Whom did Rowena name for today?', kind: 'focus', key: true,
-         res: ['Day 107 17:10, Rowena Arkwell: “Wenna Pollard acts as administrator on Wednesday, Day 108, while I am at the county meeting.”']}]},
+         res: ['Day 107 17:10, Rowena Arkwell: “Wenna Pollard acts as administrator on Wednesday, Day 108, while I am at the county meeting: she directs the practice; spending stays with me.”']}]},
       {id: 'res', rec: 'RES', name: 'The council’s resolution (Day 100)', qs: [
         {q: 'What did the council resolve about the practice?', kind: 'focus', res: ['Day 100: retain a part-time security lead, up to 8 hours a week, directed by the administrator.']}]}
     ],
     verdicts: [
       {label: 'Wenna Pollard, acting for Rowena today, as her note says: the call goes to her', good: true, needs: ['let', 'dlg'],
        needsWhy: 'the answer rests on two records: the letter’s rule for an absence and the delegation it points to. You read only one of them.',
-       why: 'The letter names Rowena, and in her absence whoever she names in writing: her note names Wenna for today.'},
+       why: 'The letter names Rowena, and in her absence whoever she names in writing: her note names Wenna for today, to direct the practice.'},
       {label: 'Councillor Bly: the council sits above the administrator on the town’s own organisation chart', why: 'The chart shows who governs the town. The letter, and the council’s own resolution, have the administrator direct the practice.'},
       {label: 'Nobody: the work waits until Rowena is back on Thursday to decide it herself, in writing', why: 'The letter provides for her absence: the person she names in writing. Today, Wenna.'},
       {label: 'The practice directs itself until Rowena returns', why: 'The practice is directed by the town. Today that is Wenna, as Rowena’s note says.'}],
@@ -2656,15 +2817,15 @@ const HV_DRILLS = {
       {label: 'A councillor outranks the administrator, and Wenna, on the town’s chart', why: 'Rank on a chart doesn’t direct the practice. The letter does.'},
       {label: 'Councillor Bly said on the phone that she was authorising it in writing later', why: 'Saying so doesn’t make it so. The letter names who directs.'}],
     alts: [
-      {label: 'She named someone else by phone later', good: true, why: 'Ruled out: the letter asks for a written delegation, and the only one names Wenna.'},
-      {label: 'The council voted to direct the practice itself', good: true, why: 'Ruled out: its resolution of Day 100 has the administrator direct it.'},
+      {label: 'She named someone else by phone later', good: true, why: 'Weighed: a delegation by phone wouldn’t count under the letter; the only written one names Wenna.'},
+      {label: 'The council voted to direct the practice itself', good: true, why: 'Weighed: the council’s only resolution on it, Day 100, has the administrator direct.'},
       {label: 'Councillor Bly, not Wenna, is acting administrator today', why: 'Nothing says so: Rowena’s note names Wenna.'},
       {label: 'The call never happened, and the log is mistaken', why: 'The practice’s own call log has it at 08:40.'}],
     path: '<p>“Who directs the practice today?” is decided by <b>the engagement letter as signed</b> and <b>the written delegation</b> it points to. A chart shows who governs; a phone call is a request. The letter decides.</p>',
-    response: ['The councillor’s request is logged and passed to Wenna, acting administrator', 'Wenna directs the practice today: she asks for the practice’s view on the councillor’s quote in writing, for Rowena', 'Rowena’s three questions answered in writing by 09:45, inside the 2 working days'],
+    response: ['The councillor’s request is logged and passed to Wenna, acting administrator', 'Wenna directs the practice today: she asks for the practice’s view on the councillor’s quote in writing, for Rowena (spending stays with Rowena)', 'Your answer to Rowena’s third question is yours to send, in writing, by 15:10'],
     techs: [], acts: ['hvdirects']
   }
-};
+}};
 
 /* ---------- Routing (first pick scored): who decides what the drills found ---------- */
 const HV_ROUTES = {
@@ -2680,21 +2841,37 @@ const HV_ROUTES = {
            {label: 'Nobody’s: the jobs succeed, and it can wait', why: 'Untested restores are a risk someone decides about. Rowena does.'}]}
 };
 
+/* ---------- REQ1's answers (fix pass, M-2): sent as each is ready, or held for one note on Wednesday at 16:30 ---------- */
+// The first pick stands: a held answer goes late (REQ1 is due Day 108 15:10). Its consequence is told when the note goes.
+const HV_ANSWER_SEND = [
+  {label: 'Send it now, in writing, filed under Fennerby, while it is fresh', good: true, k: 'send'},
+  {label: 'Hold it, and send the three answers together in one note on Wednesday afternoon', k: 'hold', why: 'REQ1 is due on Wednesday at 15:10. A note held to the afternoon goes late.'},
+  {label: 'Tell Rowena by phone when she next calls, and write it up later', k: 'phone', why: 'Clause T2 asks for a written answer. The written one goes with Wednesday’s note, late.'}];
+
+/* ---------- A query the week cannot spare (fix pass, M-1, M-2): its first pick is a routing pick ---------- */
+const HV_OVER = [
+  {label: 'Don’t run it: this client’s 8 are spoken for, and only its council adds to them', good: true, k: 'skip'},
+  {label: 'Ask the administrator, or whoever acts for her, to approve the extra in writing, then run it', k: 'ask', why: 'The council’s resolution set the 8, so only the council can approve more. The administrator directs your work within them.'},
+  {label: 'Run it, and log the extra on the practice’s own time, unbilled', k: 'practice', why: 'The practice’s own time is not where a client’s work goes to hide.'},
+  {label: 'Run it, and ask the council for the hours at its meeting on Thursday', k: 'after', why: 'More hours are decided before they are spent, not after. Until the council decides, the query waits.'}];
+
 /* ---------- The directive (game; Day 108 11:00): Councillor Bly asks the practice to "just approve" a purchase ---------- */
 const HV_DIRECTIVE = [
-  {label: 'I’ll put my view in writing to the administrator: she decides', good: true},
+  {label: 'Councillor Bly, I’ll put my view in writing to the administrator: she decides', good: true},
   {label: 'Approve it: Rowena would only sign it anyway, and the council pays you for calls like this', why: 'The town pays for advice and the programme it directs. Its purchases are its own decisions, signed by its own people.'},
   {label: 'Refuse it outright: backup services are never worth buying', why: 'An absolute nobody has priced. The town may need one; the administrator decides, on a written requirement.'},
   {label: 'Approve it if it’s under the administrator’s own limit', why: 'Under her limit makes it her decision, not yours.'},
   {label: 'Take it to Thursday’s council yourself, as an item of your own', why: 'The practice reports through the administrator. She brings to the council what is the council’s.'}];
 
-/* ---------- Hours against scope (Day 108 11:20): Wenna, acting, asks for two more hours this week ---------- */
+/* ---------- Hours against scope (Day 108 11:20): Wenna, acting, asks for two hours this week ---------- */
+// The ask's numbers ({left}, {committed}) are the ledger's, filled in when it is asked (town-story.js).
 const HV_HOURS_ASK = {title: 'Two more hours this week?',
-  ask: 'Wenna, acting today: “While you’re here, could you read the vendor’s quote line by line against what we need? About 2 hours.” Fennerby’s week has 2.5 of its 8 hours left, and the register and Thursday’s council need them.',
-  resp: [{label: 'No, not in this client’s 8 this week: with your written approval first, or next week', good: true},
+  ask: 'Wenna, acting today: “While you’re here, could you read the vendor’s quote line by line against what we need? About 2 hours.” Fennerby’s week has {left} of its 8 hours left, and the register, the papers and Thursday’s council need {committed}.',
+  resp: [{label: 'No: not in this client’s 8 this week. Extra hours are the council’s call', good: true},
+         {label: 'No: and I’ll tell the council on Thursday that the town should not pay for one', why: 'Whether the town can afford it is the town’s to say. Say what the hours allow, and who decides more.'},
+         {label: 'Fine: as acting administrator, approve it in writing and I’ll go over the 8', why: 'The council’s resolution set the 8: only the council can approve more. Your note lets you direct the practice; spending stays with Rowena.'},
          {label: 'Fine: the 2 hours go on the practice’s own time, and the town isn’t billed', why: 'Town work goes on the town’s hours. A ledger that hides where the hours went can’t be read by the town, or held to the letter.'},
-         {label: 'I’ll take the 2 hours from another client’s week that has some spare', why: 'Another client’s hours are that client’s. No borrowing between clients.'},
-         {label: 'Happily, and I’ll bill Rowena for the extra 2 hours at the end of the month, and log it then', why: 'The letter says more only with the administrator’s written approval first. Ask before, not after.'}]};
+         {label: 'I’ll take the 2 hours from another client’s week that has some spare', why: 'Another client’s hours are that client’s. No borrowing between clients.'}]};
 
 /* ---------- The Engagement & Accountability terminals (the practice; three puzzles) ---------- */
 const HV_DOJO = [
@@ -2708,48 +2885,51 @@ const HV_DOJO = [
           'Who directs you, and which body decides',
           'A list of every tool the practice uses'], good: 1,
    explain: 'Who directs, who decides, the hours, the response times with their triggers, what is out of scope, and confidentiality. Promises of outcomes aren’t terms.'},
-  {q: 'A client has 2 of its 8 hours left this week, and its administrator asks for a 4-hour review. What happens?',
-   opts: ['2 now, then the client owner’s written approval first for 2 more, or next week',
-          'All 4 now: another client’s spare hours cover the other 2',
-          'All 4 now, and the extra 2 billed to the practice’s own time, off the record'], good: 0,
-   explain: 'Each client’s hours are its own. Going over needs its owner’s written approval first, and the practice’s own time doesn’t hide a client’s work.'}];
+  {q: 'A town’s council set its 8 hours a week. With 2 left, its administrator asks for a 4-hour review. What happens?',
+   opts: ['2 now and 2 next week, unless whoever set the 8 adds more',
+          '2 now, then 2 more with the administrator’s written approval first',
+          'All 4 now: another client’s spare hours cover the other 2'], good: 0,
+   explain: 'Each client’s hours are its own, and whoever set them decides any more: here, the council, by resolution. The administrator directs the work within them, and the practice’s own time doesn’t hide a client’s work.'}];
 
 /* ---------- The council's session (Day 109 18:00; three rounds, answered as sent: the first answer is graded) ---------- */
 const HV_COUNCIL_SPECS = () => [
   {title: 'Round 1: who is accountable', who: 'Hilde Brennock',
    ask: '“We pay you now. So who in Fennerby is accountable for security?”',
-   resp: [{label: 'Fennerby is: this council for its appetite, the administrator within it. I advise', good: true},
+   resp: [{label: 'Fennerby is, not the Compact: this council for its appetite, the administrator within it. I advise', good: true},
           {label: 'I am, as the town’s security lead from Monday, and I set its appetite', why: 'The town keeps the accountability. The practice advises and runs what Rowena directs.'},
           {label: 'Thackmoor IT still is, until the last duties in its contract are done in writing', why: 'Thackmoor left on Day 92. The town is accountable for its own security.'},
           {label: 'The Compact’s governing body, which sets the county’s appetite', why: 'The Compact Board governs the Compact. Fennerby’s council governs Fennerby.'}]},
   {title: 'Round 2: Thackmoor’s accounts', who: 'Morwenna Bly',
    ask: '“Thackmoor’s accounts were left on for two weeks. Were we breached?”',
-   resp: [{label: 'By the town’s records, no sign-in by them after Day 90. Beyond that, not known', good: true},
-          {label: 'Yes: their people were in our systems the whole two weeks, and nobody noticed', why: 'The records show no sign-in by tm-admin after Day 90. Say what they show.'},
-          {label: 'No, never: we can be certain from the records that nothing at all happened', why: 'Nobody can be certain beyond the records read. Say what they show, and what isn’t known.'},
-          {label: 'Ask Thackmoor: they were its accounts, and its contract says it answers for them', why: 'The accounts were on the town’s systems. The town’s own records answer the town.'}]},
+   resp: [{label: 'By the sign-in records, none after Day 90 but tm-backup’s nightly job from FS-01. Beyond that, not known', good: true},
+          {label: 'Yes: their people were in our systems the whole two weeks, and nobody noticed', why: 'By the sign-in records, nobody used them after Day 90 but the nightly backup job. Say what they show.'},
+          {label: 'No, never: we can be certain from the records that nothing at all happened on any of the town’s systems in those two weeks', why: 'Nobody can be certain beyond the records read. Say what they show, and what isn’t known.'},
+          {label: 'Ask Thackmoor: they were its accounts, and its records answer for them', why: 'The accounts were on the town’s systems. The town’s own records answer the town.'}]},
   {title: 'Round 3: the help desk', who: 'Hilde Brennock',
    ask: '“Could you run our help desk too, in the same 8 hours?”',
-   resp: [{label: 'No: it’s out of scope under this letter. A new letter, signed by the administrator', good: true},
-          {label: 'Gladly: my other clients’ spare hours can cover what goes over', why: 'Each client’s hours are its own. Fennerby’s work goes on Fennerby’s hours.'},
-          {label: 'Of course, and the extra hours can be billed in writing at the end of the month', why: 'Going over needs Rowena’s written approval first, and the help desk is out of the letter’s scope.'},
-          {label: 'Never: a security lead doesn’t touch a help desk, whatever the letter says', why: 'The letter decides what is in scope, and the town can change it with a new letter.'}]}];
+   resp: [{label: 'Out of this letter’s scope and its hours. Extra hours are this council’s to set, and then the letter changes', good: true},
+          {label: 'Gladly: my other clients’ spare hours can cover what goes over the 8 in a busy week', why: 'Each client’s hours are its own. Fennerby’s work goes on Fennerby’s hours.'},
+          {label: 'Of course, and the extra hours can be billed to the administrator at the end of each month', why: 'Going over needs this council’s resolution first, and the help desk is out of the letter’s scope.'},
+          {label: 'Never: a security lead doesn’t touch a help desk, whatever the letter or this council says', why: 'The letter decides what is in scope, and the town can change it with a new letter.'}]}];
 
 /* ---- editions/lighterage/town-story.js ---- */
 /* ============================================================
    UPTIME · editions/lighterage/town-story.js
    Client 1, Fennerby (Days 107 to 110): the town's appetite statement drafted
    with Rowena (a draft for the town's own council), the three drills (from
-   Fennerby's own store), each decision routed to its decider (first pick
-   scored), the directive and the hours it would take, the register, the
-   practice's terminals, Rowena's decision on the quote, the council's session
-   (answered as sent) and its resolution, the Lighterman's Hitch Badge, and the
-   week's summary ("Next: client 2, the water co-op").
-   The council approves the town's appetite and decides risk above it; Rowena
-   (or Wenna, acting for her under her written delegation) directs the practice
-   and decides the town's operations; each register line's owner decides about
-   it; the practice recommends, keeps the register and the ledger, and signs
-   nothing.
+   Fennerby's own store; a trap or broad query costs hours, only from what the
+   week can spare), each decision routed to its decider (first pick scored),
+   REQ1's answers (sent as each is ready, or held), the directive and Wenna's
+   hours ask, the register (read against the draft appetite), the practice's
+   terminals, the council's papers, Rowena's decision on the quote, the
+   council's session (answered as sent) and its resolution, the Lighterman's
+   Hitch Badge, and the week's summary ("Next: client 2, the water co-op").
+   The council approves the town's appetite, decides risk above it and alone
+   can approve hours over the 8 it set; Rowena (or, on Day 108, Wenna too,
+   directing only, under her written delegation) directs the practice and
+   decides the town's operations; each register line's owner decides about it;
+   the practice recommends, keeps the register and the ledger, and signs
+   nothing. Every per-client part of the state is kept under its client.
    Timeline: docs/design/edition4-timeline.md (Days 107 to 110).
    ============================================================ */
 'use strict';
@@ -2765,49 +2945,77 @@ function hvObjective(at) {
   if (!f.hvDirective) return at('11:00: Councillor Morwenna Bly is waiting by the counter.', 'hvtown', 5, 5);
   if (!f.hvRegister) return at('14:00: the town’s records shelves: Fennerby’s first register.', 'hvtown', 19, 1);
   if (!f.hvDojoDone) return at('The practice’s terminals, south-west: ' + (3 - h.dojo.filter(Boolean).length) + ' left.', 'hvpractice', 3 + 2 * Math.max(0, hvDojoNext()), 6);
-  if (!f.hvDay108) return at('End the day at your desk.', 'hvpractice', 13, 6);
+  if (!f.hvDay108) return at('16:30: your desk: the council’s papers, out at 17:00.', 'hvpractice', 13, 6);
   if (!f.hvPurchase) return at('Thursday 09:00: Rowena, back at the town office: the quote.', 'hvtown', 3, 2);
   if (!f.hvCouncil) return at('18:00: the council chamber, through the town office’s north door: Mayor Brennock.', 'hvcouncil', 8, 4);
   if (!f.hvSummary) return at('Friday 09:00: your desk: Fennerby’s first week.', 'hvpractice', 13, 6);
   return {text: 'Fennerby’s first week done. Next: client 2, the water co-op.', done: true};
 }
 
-/* ---------- Hours: every action on its client's ledger; over needs the owner's written approval first ---------- */
-// Before an action: if it would take the client's week past its bought hours, the practice asks for written approval first,
-// or the action waits. Town work never goes on the practice's own time or on another client's hours (hvLog refuses both).
-async function hvSpend(act, who) {
-  let r = hvLog(act);
-  while (!r.ok && r.reason === 'over') {
-    const items = [
-      {label: 'Ask ' + who + ' in writing for ' + hvH(r.over) + ' more hours first', meta: {good: true, k: 'ask'}},
-      {label: 'Put the extra on the practice’s own time, written off', meta: {k: 'practice'}},
-      {label: 'Leave it: the work waits for next week', meta: {k: 'wait'}}];
-    const i = await UI.openModal('Over the hours bought', '<p>' + esc(act.what) + ' would take ' + HV_CLIENTS[act.client].name + '’s week to ' + hvH(hvUsed(act.client, hvWeek(act.at[0])) + act.h) + ' of ' + (HV_CLIENTS[act.client].bought + hvApproved(act.client, hvWeek(act.at[0]))) + ' hours. The letter: more only with the administrator’s written approval first. (game)</p>', items, {shuffle: true, closable: false, cls: 'drill'});
-    const k = items[i].meta.k;
-    if (k === 'practice') { const x = hvLog(Object.assign({}, act, {bucket: 'practice'})); await say('Refused: ' + x.reason + '.'); continue; }
-    if (k === 'wait') return {ok: false, reason: 'waits'};
-    hvApprove(act.client, hvWeek(act.at[0]), r.over, who, act.at, true);
-    await say(who + ' approves ' + hvH(r.over) + ' more hours this week, in writing, at ' + act.at[1] + '. Her decision. (game)');
-    r = hvLog(act);
-  }
-  return r;
+/* ---------- Hours: the week's committed work, and queries only from what the week can spare ---------- */
+// A committed item (HV_CLIENTS[client].committed) is logged when it is done. It always fits: queries can only use the
+// week's spare hours (ledger.js, hvSpare), so nothing that is committed is ever pushed over the 8.
+function hvWork(act) { return hvLog(act); }
+// The drill's query hook (engine/drill.js, onQuery): a trap or broad query costs hours, logged against the drill's client
+// when it runs; one the week cannot spare opens "Over what the week can spare". Its first pick is a routing pick (who
+// decides more hours: the body that set them); the right answer is not to run it.
+function hvQueryHook(client, D) {
+  return async (q, src) => {
+    const cost = HV_QUERY_COST[q.kind] || 0;
+    if (!cost) return true;
+    const wk = hvWeek(D.at[0]), C = HV_CLIENTS[client];
+    const act = {client: client, h: cost, what: 'Drill query that decided nothing (' + (q.kind === 'broad' ? 'a wall of rows' : 'a trap') + '): ' + src.name, at: D.at, waste: true};
+    if (cost <= hvSpare(client, wk) + 1e-9) { hvLog(act); return true; }
+    const items = HV_OVER.map(o => ({label: o.label, meta: {good: !!o.good, k: o.k}}));
+    let first = true;
+    while (true) {
+      const body = '<p>This query would take ' + hvH(cost) + ' h. ' + esc(C.name) + '’s week: ' + hvH(hvUsed(client, wk)) + ' of ' + hvH(hvCap(client, wk)) + ' h used, and the week’s committed work still to come needs ' + hvH(hvCommitted(client, wk)) + ' h (the register, the papers, the council’s session and the rest). The 8 are the council’s cap, set by its resolution. (game)</p>';
+      const i = await UI.openModal('Over what the week can spare', body, items, {shuffle: true, closable: false, cls: 'drill'});
+      const k = items[i].meta.k;
+      if (k === 'skip') break;
+      first = false;
+      if (k === 'ask') await hvSay('The council set the 8. I direct your work within them; I can’t approve more.', hvOnDuty(client, D.at[0]), [], D.at);
+      else if (k === 'practice') { const x = hvLog(Object.assign({}, act, {bucket: 'practice'})); await say('Refused: ' + x.reason + '.'); }
+      else { const x = hvLog(Object.assign({}, act, {bucket: Object.keys(HV_CLIENTS).find(id => id !== client) || 'another client'})); await say('Refused: ' + (x.ok ? 'no borrowing' : x.reason) + '.'); }
+    }
+    hvRoute(client, 'over-hours', first); track();
+    await say('The query waits. More hours this week would be the council’s to decide, by resolution; the drill goes on with what the week can spare.');
+    return false;
+  };
 }
 
-/* ---------- Drills (Fennerby's store only) ---------- */
+/* ---------- Drills (the client's store only; each result records the store it read and the one it wrote to) ---------- */
 async function hvDrill(key) {
-  const h = hvState(), D = hvDrillBuild(key, 'fennerby');
-  const r = await doDrill(D);
-  h.drills[key] = {score: r.score, verdictOk: r.verdictOk, supported: r.supported, keys: r.keys, client: D.client};
-  h.needs.total++; if (r.verdictOk && r.supported) h.needs.met++;
+  const c = hvC(HV_C1), D = hvDrillBuild(key, HV_C1);
+  const r = await doDrill(Object.assign({}, D, {onQuery: hvQueryHook(HV_C1, D)}));
+  c.drills[key] = {score: r.score, verdictOk: r.verdictOk, supported: r.supported, keys: r.keys, broad: r.broad, trap: r.trap, client: D.client, read: D.client, wrote: HV_C1};
+  c.needs.total++; if (r.verdictOk && r.supported) c.needs.met++;
   track();
   return r;
 }
 
+/* ---------- REQ1's answers (fix pass, M-2): sent as each is ready, or held for one note on Wednesday at 16:30 ---------- */
+async function hvAnswerAsk(n, at) {
+  const c = hvC(HV_C1);
+  const items = HV_ANSWER_SEND.map(o => ({label: o.label, meta: {good: !!o.good, k: o.k}}));
+  const i = await choose('Your answer to Rowena’s question ' + n + ' of 3: how does it go?', items, {shuffle: true});
+  const k = items[i].meta.k;
+  c.answers[n] = {k: k, at: k === 'send' ? at.slice() : null};
+  if (k === 'send') await say(at[1] + ': your answer to her question ' + n + ', in writing, filed under Fennerby.');
+  else await say(k === 'hold' ? 'Held, for one note with the others on Wednesday afternoon.' : 'Kept for her next call; the written answer goes with Wednesday’s note.');
+  hvAnswerReq1();
+}
+// REQ1 is answered when all three answers have gone, at the time of the last one.
+function hvAnswerReq1() {
+  const a = hvC(HV_C1).answers;
+  if ([1, 2, 3].every(n => a[n] && a[n].at)) hvAnswer('REQ1', [1, 2, 3].map(n => a[n].at).sort((x, y) => hvMin(x) - hvMin(y))[2], HV_C1);
+}
+
 /* ---------- Day 107 09:00: the town's appetite, drafted with Rowena (a draft for the council) ---------- */
 async function hvAppetiteTask() {
-  const h = hvState(), who = 'Rowena Arkwell';
-  await hvSay('09:00. Thursday’s council wants the town’s appetite in its papers: how much risk the town will carry, in limits anyone can measure. Draft it with me; the council decides it.', who, ['signed']);
-  await hvSpend({client: 'fennerby', h: 1.5, what: 'The town’s appetite statement, drafted with Rowena', at: [107, '09:00']}, 'Rowena Arkwell');
+  const h = hvC(HV_C1), who = 'Rowena Arkwell';
+  await hvSay('09:00. Thursday’s council wants the town’s appetite in its papers: how much risk the town will carry, in limits anyone can measure. Draft it with me; the council decides it.', who, ['signed', 'statementAsked']);
+  hvWork({client: HV_C1, h: 1.5, what: 'The town’s appetite statement, drafted with Rowena', at: [107, '09:00'], work: 'appetite'});
   const out = {levels: {}, tol: {}, first: []};
   for (const c of HV_APPETITE) {
     const items = c.opts.map(o => ({label: o.label, meta: {good: !!o.good}}));
@@ -2822,9 +3030,9 @@ async function hvAppetiteTask() {
     out.levels[c.id] = g.level; out.tol[c.id] = g.tol; out.first.push(first);
   }
   h.appetite = {levels: out.levels, tol: out.tol, first: out.first, draftAt: [107, '10:30'], approvedBy: null, approvedAt: null};
-  await hvRouteAsk('appetite', {title: 'Who decides: the appetite statement', ask: 'The draft is done. Who approves Fennerby’s risk-appetite statement?', resp: HV_APPETITE_ROUTE}, who);
+  await hvRouteAsk(HV_C1, 'appetite', {title: 'Who decides: the appetite statement', ask: 'The draft is done. Who approves Fennerby’s risk-appetite statement?', resp: HV_APPETITE_ROUTE}, who);
   G.f.hvAppetite = true; unlock('act', 'hvappetite'); touchCSF('Govern'); track();
-  await hvSay('10:30. It goes in Thursday’s papers as a draft. Now Neve: she has the account lists.', who, []);
+  await hvSay('10:30. It goes in the council’s papers as a draft. Now Neve: she has the account lists and the sign-in records.', who, ['statementAsked']);
 }
 function hvAppetiteHtml(ap) {
   const rows = HV_APPETITE.filter(c => ap && ap.levels && ap.levels[c.id]);
@@ -2836,53 +3044,56 @@ function hvAppetiteHtml(ap) {
 /* ---------- Day 107 10:30: drill 1, Thackmoor's access ---------- */
 async function hvDrillA() {
   const who = 'Neve Callard';
-  await hvSay('10:30. The account lists, exported at 10:00, and the town’s copy of Thackmoor’s contract. Rowena’s first question.', who, []);
-  await hvSpend({client: 'fennerby', h: 1, what: 'Drill: does Thackmoor still have access?', at: [107, '10:30']}, 'Rowena Arkwell');
+  await hvSay('10:30. The account lists and the sign-in records, exported at 10:00, and the town’s copy of Thackmoor’s contract. Rowena’s first question.', who, []);
+  hvWork({client: HV_C1, h: 1, what: 'Drill: does Thackmoor still have access?', at: [107, '10:30'], work: 'drill:access'});
   await hvDrill('access');
-  await hvRouteAsk('disable', HV_ROUTES.disable, 'Rowena Arkwell');
-  hvDecide({id: 'disable', client: 'fennerby', what: 'Thackmoor’s accounts: tm-admin and the remote-support account disabled; tm-backup retired by Friday', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [107, '11:40']});
+  await hvRouteAsk(HV_C1, 'disable', HV_ROUTES.disable, 'Rowena Arkwell');
+  hvDecide({id: 'disable', client: HV_C1, what: 'Thackmoor’s accounts: tm-admin and the remote-support account disabled now', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [107, '11:40']});
+  hvDecide({id: 'rotate', client: HV_C1, what: 'tm-backup: its password changed now and the backup job’s stored credential with it; the job moved to a town account and tm-backup retired by Friday', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [107, '11:40']});
   G.f.hvDrillA = true;
-  await hvSay('11:40. My decision: tm-admin and the remote-support account off now. tm-backup isn’t switched off blind, or the backups stop: Neve moves the job to a town account and retires it by Friday. And I’m writing to Thackmoor for its word, in writing, that every credential is back.', 'Rowena Arkwell', ['disabled'], [107, '11:40']);
-  await hvSay('11:50. Done, and the sign-in records exported after it, hash noted, into the town’s store.', who, ['disabled'], [107, '11:50']);
-  hvAnswer('REQ1', [107, '11:45']);
+  await hvSay('11:40. My decision: tm-admin and the remote-support account off now. tm-backup isn’t switched off blind, or the backups stop: its password is to be changed now, and the job’s stored credential with it. Neve moves the job to a town account and retires tm-backup by Friday.', 'Rowena Arkwell', ['disabled'], [107, '11:40']);
+  await hvSay('And I’m asking Thackmoor in writing for a list of every credential and copy it held, and their deletion confirmed under section 9. One more: whose remote-support tool is it, ours or Thackmoor’s, and who owns it now? Neve will find out. It goes on F1.', 'Rowena Arkwell', ['disabled'], [107, '11:40']);
+  await hvSay('11:50. Done: tm-admin and the support account off at 11:42, tm-backup’s password changed at 11:45 and the job’s credential with it. The sign-in records exported again after it, hash noted, into the town’s store.', who, ['disabled', 'rotated'], [107, '11:50']);
   track();
-  await say('11:45: your answer to her first question, in writing, filed under Fennerby. 14:00: Neve, and the restore log.');
+  await hvAnswerAsk(1, [107, '11:45']);
+  await say('14:00: Neve, and the restore log.');
 }
 
 /* ---------- Day 107 14:00: drill 2, "backups tested monthly" ---------- */
 async function hvDrillB() {
   const who = 'Neve Callard';
-  await hvSay('14:00. Policy section 4, and the restore log, read at 14:00. Rowena’s second question.', who, []);
-  await hvSpend({client: 'fennerby', h: 1, what: 'Drill: is “backups tested monthly” true?', at: [107, '14:00']}, 'Rowena Arkwell');
+  await hvSay('14:00. Policy section 4, and the restore log and the dashboard, photographed at 13:55. Rowena’s second question.', who, []);
+  hvWork({client: HV_C1, h: 1, what: 'Drill: is “backups tested monthly” true?', at: [107, '14:00'], work: 'drill:restore'});
   await hvDrill('restore');
-  await hvRouteAsk('restore', HV_ROUTES.restore, 'Rowena Arkwell');
-  hvDecide({id: 'restore', client: 'fennerby', what: 'Restores from FIN-01 and PRM-01 by Friday, then from every server monthly, logged', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [107, '15:10']});
+  await hvRouteAsk(HV_C1, 'restore', HV_ROUTES.restore, 'Rowena Arkwell');
+  hvDecide({id: 'restore', client: HV_C1, what: 'Restores from FIN-01 and PRM-01 by Friday, then from every server monthly, logged', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [107, '15:10']});
   G.f.hvDrillB = true;
   await hvSay('15:10. My decision: Neve restores a sample from FIN-01 and PRM-01 by Friday, and from every server every month, as section 4 says, each in the log. You read the log each month and tell me what it shows.', 'Rowena Arkwell', ['restoreDecided'], [107, '15:10']);
-  hvAnswer('REQ1', [107, '15:15']);
   unlock('act', 'hvstore'); track();
-  await say('15:15: your answer to her second question, in writing. End the day at your desk, at the practice.');
+  await hvAnswerAsk(2, [107, '15:15']);
+  await say('End the day at your desk, at the practice.');
 }
 
 /* ---------- Day 108 09:00: drill 3, who directs the practice today ---------- */
 async function hvDrillC() {
   const who = 'Wenna Pollard';
-  hvRequest({id: 'CALL2', client: 'fennerby', from: 'Morwenna Bly', at: [108, '08:40'], what: 'Start on the purchase she wants approved'});
+  hvRequest({id: 'CALL2', client: HV_C1, from: 'Morwenna Bly', at: [108, '08:40'], what: 'Start on the purchase she wants approved'});
   await hvSay('09:00. Rowena’s at the county meeting all day. Councillor Bly says she phoned you at 08:40.', who, ['delegation', 'call2']);
-  await hvSpend({client: 'fennerby', h: 0.5, what: 'Drill: who directs the practice today?', at: [108, '09:00']}, 'Wenna Pollard');
+  hvWork({client: HV_C1, h: 0.5, what: 'Drill: who directs the practice today?', at: [108, '09:00'], work: 'drill:directs'});
   await hvDrill('directs');
-  hvAnswer('CALL2', [108, '09:45']); hvAnswer('REQ1', [108, '09:45']);
+  hvAnswer('CALL2', [108, '09:45'], HV_C1);
   G.f.hvDrillC = true; track();
-  await hvSay('09:45. Then I direct you today, as Rowena’s note says. The councillor’s request is with me now. She’s coming in at 11:00 about a quote: hear her, then give me your view in writing for Rowena.', who, ['delegation']);
-  await say('09:45: your answer to Rowena’s third question, in writing. 11:00: the councillor, by the counter.');
+  await hvSay('09:45. Then I direct you today, as Rowena’s note says; spending stays with her. The councillor’s request is with me now. She’s coming in at 11:00 about a quote: hear her, then give me your view in writing for Rowena.', who, ['delegation']);
+  await hvAnswerAsk(3, [108, '09:45']);
+  await say('11:00: the councillor, by the counter.');
 }
 
-/* ---------- Day 108 11:00: the directive (Councillor Bly) and the hours it would take ---------- */
+/* ---------- Day 108 11:00: the directive (Councillor Bly) and Wenna's hours ask ---------- */
 async function hvDirectiveTask() {
-  const who = 'Morwenna Bly', h = hvState();
-  await hvSay('A backup service. Here’s the quote: $9,600 a year (game). After Tuesday, we need one.', who, []);
+  const who = 'Morwenna Bly', h = hvC(HV_C1);
+  await hvSay('A backup service. Here’s the quote: a one-year contract, $9,600 (game). After Tuesday, we need one.', who, []);
   await hvSay('You’re our security person. Just approve it, so I can tell the vendor today.', who, []);
-  await hvSpend({client: 'fennerby', h: 0.5, what: 'The councillor’s quote: the practice’s view, in writing', at: [108, '11:00']}, 'Wenna Pollard');
+  hvWork({client: HV_C1, h: 0.5, what: 'The councillor’s quote: the practice’s view, in writing', at: [108, '11:00'], work: 'directive'});
   const items = HV_DIRECTIVE.map(o => ({label: o.label, meta: {good: !!o.good}}));
   let first = true;
   while (true) {
@@ -2891,33 +3102,45 @@ async function hvDirectiveTask() {
     first = false;
     await say(HV_DIRECTIVE[i].why);
   }
-  hvRoute('purchase', first);
+  hvRoute(HV_C1, 'purchase', first);
   h.directive = {first: first};
   await say('11:20: your note to the administrator, filed under Fennerby: the requirement first (what must be restorable, how fast, kept how long), then quotes read against it; this one not yet. The administrator decides and signs. (game)');
-  await hvSay('Rowena decides it when she’s back, Thursday at 09:00. It’s within her limit, so it’s hers.', 'Wenna Pollard', ['purchaseRec'], [108, '11:20']);
-  await hvRouteAsk('hours', HV_HOURS_ASK, 'Wenna Pollard');
-  await hvSay('Next week, then, after Rowena has decided on the quote. My call, for today.', 'Wenna Pollard', []);
+  hvDecide({id: 'defer-quote', client: HV_C1, what: 'The councillor’s quote goes to Rowena, who decides it on her return (Thursday 09:00): spending stays with her', decider: 'Wenna Pollard', signedBy: 'Wenna Pollard', at: [108, '11:20']});
+  await hvSay('Rowena decides it when she’s back, Thursday at 09:00: a one-year contract, within her limit, so it’s hers. Her note keeps spending with her.', 'Wenna Pollard', ['purchaseRec', 'delegation'], [108, '11:20']);
+  // Wenna's hours ask: its numbers are the ledger's. Not a client decision on the scorecard (m-6): recorded on its own.
+  const wk = hvWeek(108), ask = Object.assign({}, HV_HOURS_ASK, {ask: HV_HOURS_ASK.ask.replace('{left}', hvH(hvLeft(HV_C1, wk))).replace('{committed}', hvH(hvCommitted(HV_C1, wk)))});
+  const hi = ask.resp.map(r => ({label: r.label, meta: {good: !!r.good}}));
+  let hFirst = true;
+  while (true) {
+    const i = await UI.openModal(ask.title, '<p><b>' + esc(ask.ask) + '</b></p>', hi, {shuffle: true, closable: false, cls: 'drill'});
+    if (hi[i].meta.good) break;
+    hFirst = false;
+    await say(ask.resp[i].why, 'Wenna Pollard');
+  }
+  h.hoursAsk = {first: hFirst};
+  hvDecide({id: 'hours-108', client: HV_C1, what: 'The quote’s line-by-line reading: not this week, within the 8 hours (the register and the council first)', decider: 'Wenna Pollard', signedBy: 'Wenna Pollard', at: [108, '11:25']});
+  await hvSay('Not this week, then: the 8 are for the register and Thursday. If Rowena still wants it after her decision, next week. My call, for today’s work.', 'Wenna Pollard', [], [108, '11:25']);
   G.f.hvDirective = true; unlock('act', 'hvdirective'); touchCSF('Govern'); track();
   await say('14:00: the town’s records shelves, north-east: Fennerby’s first register.');
 }
 
-/* ---------- Day 108 14:00: the register ---------- */
+/* ---------- Day 108 14:00: the register, read against the draft appetite ---------- */
 function hvRegisterInit() {
-  const h = hvState();
+  const h = hvC(HV_C1);
   if (!h.register) h.register = {owners: Object.fromEntries(HV_REG_LINES.map(l => [l.id, l.was])), review: {}, first: []};
   return h.register;
 }
 function hvRegisterHtml() {
   const r = hvRegisterInit();
-  return '<table class="sc"><tr><th>Line</th><th>Owner</th><th>Review</th></tr>' + HV_REG_LINES.map(l =>
-    '<tr><td>' + l.id + '</td><td>' + esc(r.owners[l.id].split(' ')[0]) + '</td><td>' + (r.review[l.id] ? 'Day ' + r.review[l.id] : '—') + '</td></tr>').join('') + '</table>' +
-    '<ul>' + HV_REG_LINES.map(l => '<li><b>' + l.id + ' ' + esc(l.name) + '</b>: ' + esc(l.what) + '</li>').join('') + '</ul>';
+  return '<table class="sc"><tr><th>Line</th><th>Owner</th><th>Review</th><th>Appetite</th></tr>' + HV_REG_LINES.map(l =>
+    '<tr><td>' + l.id + '</td><td>' + esc(r.owners[l.id]) + '</td><td>' + (r.review[l.id] ? 'Day ' + r.review[l.id] : '—') + '</td><td>' + esc(l.appetite) + '</td></tr>').join('') + '</table>' +
+    '<ul>' + HV_REG_LINES.map(l => '<li><b>' + l.id + ' ' + esc(l.name) + '</b>: ' + esc(l.what) + ' Against the draft appetite: ' + esc(l.appNote) + '.</li>').join('') + '</ul>';
 }
 async function hvRegisterView() { await UI.openModal('Fennerby’s register', hvRegisterHtml(), [{label: 'Back', meta: {back: true}}], {closable: false, cls: 'drill'}); }
 async function hvRegisterTask() {
   const r = hvRegisterInit();
-  await hvSpend({client: 'fennerby', h: 0.5, what: 'The town’s first risk register', at: [108, '14:00']}, 'Wenna Pollard');
-  await UI.openModal('Fennerby’s register (first draft)', '<p>Five lines from the week’s records. Three name a department or a contractor that has left; none has a review date. A risk nobody at the town owns is a risk nobody decides about.</p>' + hvRegisterHtml(),
+  hvWork({client: HV_C1, h: 0.5, what: 'The town’s first risk register', at: [108, '14:00'], work: 'register'});
+  await UI.openModal('Fennerby’s register (first draft)', '<p>Five lines from the week’s records, each read against the draft appetite. Three name a department or a contractor that has left; none has a review date. A risk nobody at the town owns is a risk nobody decides about.</p>' + hvRegisterHtml(),
     [{label: 'Name the owners', meta: {good: true}}], {closable: false, cls: 'drill'});
   for (const q of HV_OWNERS) {
     const items = q.resp.map(x => ({label: x.label, meta: {good: !!x.good}}));
@@ -2928,7 +3151,7 @@ async function hvRegisterTask() {
       first = false;
       await say(q.resp[i].why);
     }
-    r.first.push(first); hvRoute('owner-' + q.line, first);
+    r.first.push(first); hvRoute(HV_C1, 'owner-' + q.line, first);
   }
   const items = HV_REVIEW.map(x => ({label: x.label, meta: {good: !!x.good}}));
   let first = true;
@@ -2941,8 +3164,8 @@ async function hvRegisterTask() {
   r.first.push(first);
   for (const l of HV_REG_LINES) r.review[l.id] = HV_REVIEW_DAY;
   G.f.hvRegister = true; unlock('act', 'hvregister'); touchCSF('Identify'); track();
-  await UI.openModal('Fennerby’s register', hvRegisterHtml(), [{label: 'Put it in Thursday’s papers', meta: {good: true}}], {closable: false, cls: 'drill'});
-  await hvSay('Every line with a person at the town and a date the council can hold us to. It goes in Thursday’s papers.', 'Wenna Pollard', ['registerSet'], [108, '14:30']);
+  await UI.openModal('Fennerby’s register', hvRegisterHtml(), [{label: 'Put it in the council’s papers', meta: {good: true}}], {closable: false, cls: 'drill'});
+  await hvSay('Every line with a person at the town and a date the council can hold us to. F2 and F3 are above the draft appetite: that’s the council’s to decide. It goes in the papers at 17:00.', 'Wenna Pollard', ['registerSet', 'statementAsked'], [108, '14:30']);
   await say('15:30: the practice’s terminals, back at the practice, south-west.');
 }
 
@@ -2963,53 +3186,60 @@ async function hvDojoPuzzle(i) {
   if (!h.dojo.every(Boolean) || f.hvDojoDone) return;
   hvLog({client: 'practice', h: 0.5, what: 'The practice’s own notes: Engagement & Accountability', at: [108, '15:30']});
   f.hvDojoDone = true; G.focusMax += 2; G.focus = Math.min(G.focusMax, G.focus + 2); track();
-  await say('All three. Focus ' + G.focusMax + ' (game). End the day at your desk.');
+  await say('All three. Focus ' + G.focusMax + ' (game). 16:30: the council’s papers, at your desk.');
 }
 
 /* ---------- Day 109 09:00: Rowena decides the quote ---------- */
 async function hvPurchaseTask() {
   const who = 'Rowena Arkwell';
   await hvSay('09:00. Your note’s on my desk, and Wenna’s. My decision on the councillor’s quote: not this one yet. Write the requirement first, what must be restorable, how fast and kept how long, by Day 120, and then quotes are read against it.', who, ['purchaseRec', 'purchaseDecided'], [109, '09:00']);
-  hvDecide({id: 'purchase', client: 'fennerby', what: 'The backup service quote: not yet; the requirement first, by Day 120', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [109, '09:00']});
-  await hvSay('I’ll tell the councillor myself. 18:00, the council chamber: bring the statement and the register. The council decides.', who, ['purchaseDecided'], [109, '09:05']);
+  hvDecide({id: 'purchase', client: HV_C1, what: 'The backup service quote: not yet; the requirement first, by Day 120', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [109, '09:00']});
+  await hvSay('I’ll tell the councillor myself. 18:00, the council chamber: the statement and the register are in its papers. The council decides.', who, ['purchaseDecided', 'papers'], [109, '09:05']);
   G.f.hvPurchase = true; track();
   await say('18:00: the council chamber, through the town office’s north door.');
 }
 
 /* ---------- Day 109 18:00: the council's session, its resolution, the badge ---------- */
 async function hvCouncilSession() {
-  const who = 'Hilde Brennock', f = G.f, h = hvState();
-  const r = await hvSpend({client: 'fennerby', h: 2, what: 'The council’s session: the papers and the session', at: [109, '17:30']}, 'Rowena Arkwell');
-  if (!r.ok) { await say('The session waits for the hours. Talk to the mayor again when you are ready.'); return; }
-  await hvSay('18:00. The council, Rowena, and Wenna for the minute. Three questions for our new security lead, then the statement.', who, []);
+  const who = 'Hilde Brennock', f = G.f, h = hvC(HV_C1);
+  hvWork({client: HV_C1, h: 1, what: 'The council’s session', at: [109, '18:00'], work: 'council'});
+  await hvSay('18:00. The council, Rowena, and Wenna for the minute. Three questions for our new security lead, then the statement.', who, ['statementAsked']);
   h.council = {first: []};
   await hvStages(HV_COUNCIL_SPECS(), h.council.first);
-  h.appetite.approvedBy = 'Fennerby’s town council'; h.appetite.approvedAt = [109, '18:40'];
-  hvDecide({id: 'appetite', client: 'fennerby', what: 'Fennerby’s risk-appetite statement', decider: 'Fennerby’s town council', signedBy: 'Hilde Brennock', at: [109, '18:40']});
-  await UI.openModal('The council’s resolution (18:40)', '<p>Fennerby’s town council resolves: it approves the town’s risk-appetite statement below; it notes the register, an owner and a review date (Day 137) on every line; it notes the engagement letter signed by the administrator on Day 106. Signed: Hilde Brennock, mayor. Minute: Wenna Pollard, clerk. (game)</p>' + hvAppetiteHtml(h.appetite) + hvRegisterHtml(),
+  h.appetite.approvedBy = HV_CLIENTS[HV_C1].body; h.appetite.approvedAt = [109, '18:40'];
+  hvDecide({id: 'appetite', client: HV_C1, what: 'Fennerby’s risk-appetite statement', decider: 'Fennerby’s town council', signedBy: 'Hilde Brennock', at: [109, '18:40']});
+  hvDecide({id: 'carry', client: HV_C1, what: 'F2 and F3, above the appetite: carried to Day 137, their owners running the interim measures (Rowena: the restores by Day 110; Hugh: a call-back on every bank change)', decider: 'Fennerby’s town council', signedBy: 'Hilde Brennock', at: [109, '18:40']});
+  await UI.openModal('The council’s resolution (18:40)', '<p>Fennerby’s town council resolves: it approves the town’s risk-appetite statement below; it notes the register, an owner and a review date (Day 137) on every line; it notes F2 and F3 above its appetite and carries them to Day 137, their owners running the interim measures (Rowena Arkwell: the restores of FIN-01 and PRM-01 by Day 110; Hugh Tremlett: a call-back on every change of bank details); it notes the engagement letter signed by the administrator on Day 106. Signed: Hilde Brennock, mayor. Minute: Wenna Pollard, clerk. (game)</p>' + hvAppetiteHtml(h.appetite) + hvRegisterHtml(),
     [{label: 'Continue', meta: {good: true}}], {closable: false, cls: 'summary'});
-  h.minute = 'Day 109, 18:40: the council approves the town’s risk-appetite statement (its decision; the mayor signs); notes the register and the engagement letter. (game)';
+  h.minute = 'Day 109, 18:40: the council approves the town’s risk-appetite statement (its decision; the mayor signs); carries F2 and F3, above the appetite, to Day 137 with their owners’ interim measures (its decision); notes the register and the engagement letter. (game)';
   f.hvCouncil = true; f.hvHitch = true;
   hvAudit('Fennerby: the council’s resolution (Day 109)');
   G.focusMax += 4; G.focus = G.focusMax; unlock('act', 'hvcouncil'); touchCSF('Govern'); track();
-  const ok = h.council.first.every(Boolean);
+  const ok = h.council.first.every(Boolean), n = h.council.first.filter(x => !x).length;
   await hvSay(ok ? 'You answered this council from the town’s own records, and left every decision with us. This is the Lighterman’s Hitch Badge (game).' :
-    'This council had to put you right ' + h.council.first.filter(x => !x).length + ' time' + (h.council.first.filter(x => !x).length === 1 ? '' : 's') + ' tonight; the minute keeps only our decisions. The Lighterman’s Hitch Badge (game) is for the week’s work all the same.', who, ['approved'], [109, '18:45']);
-  await hvSay('Its power, from the next client on: every request that reaches the practice arrives logged against its client, with its clause’s trigger time beside it. And Focus +4.', who, []);
+    'This council had to put you right ' + n + ' time' + (n === 1 ? '' : 's') + ' tonight; the minute keeps only our decisions. The Lighterman’s Hitch Badge (game) is for the week’s work all the same.', who, ['approved'], [109, '18:45']);
+  await hvSay('Its power, from the next client on: before each drill, the ledger shows that client’s spare hours beside the query budget. And Focus +4.', who, [], [109, '18:45']);
   await say('Friday 09:00: your desk. Fennerby’s first week.');
 }
 
 /* ---------- The ends of the days, and the week's summary (your desk) ---------- */
 async function townDesk() {
-  const f = G.f;
+  const f = G.f, c = hvC(HV_C1);
   if (f.hvDrillB && !f.hvDay107) {
-    await UI.openModal('Tuesday, done', '<p>The town’s appetite drafted for the council, Thackmoor’s accounts read against the exit clause (two disabled on Rowena’s decision, the third retired by Friday), and the backup claim read against the policy’s own words. Two of Rowena’s three questions answered in writing. (game)</p>', [{label: 'Wednesday', meta: {good: true}}], {closable: false, cls: 'summary'});
-    hvState().delegation = {client: 'fennerby', day: 108, to: 'Wenna Pollard', by: 'Rowena Arkwell', at: [107, '17:10']};   // her note, recorded at 17:10
+    const sent = [1, 2].filter(n => c.answers[n] && c.answers[n].at).length;
+    await UI.openModal('Tuesday, done', '<p>The town’s appetite drafted for the council, Thackmoor’s accounts read against the exit clause and the sign-in records (two disabled on Rowena’s decision, tm-backup’s password changed and the account retired by Friday), and the backup claim read against the policy’s own words. ' + (sent === 2 ? 'Two of Rowena’s three questions answered in writing.' : sent === 1 ? 'One of Rowena’s three questions answered in writing; one held.' : 'Rowena’s first two questions answered, but held: nothing sent in writing yet.') + ' (game)</p>', [{label: 'Wednesday', meta: {good: true}}], {closable: false, cls: 'summary'});
+    c.delegation = {client: HV_C1, day: 108, to: 'Wenna Pollard', by: 'Rowena Arkwell', at: [107, '17:10'], scope: 'directs the practice; spending stays with Rowena'};   // her note, recorded at 17:10
     f.hvDay107 = true; G.day = 108; G.focus = G.focusMax; hvAudit('Tuesday’s end (Day 107)'); track();
     await say('Day 108, Wednesday, 09:00. Fennerby: Wenna Pollard, at the clerk’s counter.'); return true;
   }
   if (f.hvDojoDone && !f.hvDay108) {
-    await UI.openModal('Wednesday, done', '<p>Who directs the practice read from the letter, the councillor’s quote answered with a note to the administrator, the week’s hours kept within 8, the register with an owner and a date on every line, and the practice’s terminals. (game)</p>', [{label: 'Thursday', meta: {good: true}}], {closable: false, cls: 'summary'});
+    hvWork({client: HV_C1, h: 0.5, what: 'The council’s papers: the draft statement, the register and the letter’s summary, to Wenna for 17:00', at: [108, '16:30'], work: 'papers'});
+    const held = [1, 2, 3].filter(n => !(c.answers[n] && c.answers[n].at));
+    for (const n of held) c.answers[n] = {k: (c.answers[n] && c.answers[n].k) || 'hold', at: [108, '16:30']};
+    if (held.length) hvAnswerReq1();
+    const req = hvState().ledger.requests.find(r => r.id === 'REQ1' && r.client === HV_C1);
+    await UI.openModal('Wednesday, done', '<p>Who directs the practice read from the letter, the councillor’s quote answered with a note to the administrator, the week’s hours kept within the 8 the council set, the register with an owner and a date on every line, the practice’s terminals, and the council’s papers to Wenna for 17:00. ' +
+      (held.length ? '16:30: your held answer' + (held.length === 1 ? '' : 's') + ' (question' + (held.length === 1 ? ' ' : 's ') + held.join(', ') + ') went to Rowena in the same note. Her request was due at 15:10: late, a breach of clause T2.' : 'Rowena’s three questions answered in writing, each when it was ready' + (req && req.met ? ', inside the 2 working days.' : '.')) + ' (game)</p>', [{label: 'Thursday', meta: {good: true}}], {closable: false, cls: 'summary'});
     f.hvDay108 = true; G.day = 109; G.focus = G.focusMax; hvAudit('Wednesday’s end (Day 108)'); track();
     await say('Day 109, Thursday, 09:00. Rowena is back at the town office.'); return true;
   }
@@ -3018,29 +3248,30 @@ async function townDesk() {
   return false;
 }
 function hvWeekRows() {
-  const h = hvState(), wk = hvWeek(106), c = HV_CLIENTS.fennerby;
+  const h = hvState(), wk = hvWeek(106);
   const L = h.ledger.entries.filter(e => e.week === wk);
   return '<table class="sc"><tr><th>Week of Day 106</th><th>Hours</th></tr>' +
-    '<tr><td>Fennerby, used</td><td>' + hvH(hvUsed('fennerby', wk)) + ' of ' + (c.bought + hvApproved('fennerby', wk)) + '</td></tr>' +
+    '<tr><td>Fennerby, used</td><td>' + hvH(hvUsed(HV_C1, wk)) + ' of ' + hvH(hvCap(HV_C1, wk)) + '</td></tr>' +
+    '<tr><td>Of which, queries that decided nothing</td><td>' + hvH(hvWaste(HV_C1, wk)) + '</td></tr>' +
     '<tr><td>The practice, unbilled</td><td>' + hvH(L.filter(e => e.bucket === 'practice').reduce((s, e) => s + e.h, 0)) + '</td></tr>' +
     '<tr><td>Free for new clients</td><td>' + hvH(hvPracticeWeek(wk).free) + '</td></tr></table>';
 }
 async function hvSummary() {
-  const f = G.f, h = hvState();
+  const f = G.f, h = hvState(), c = hvC(HV_C1);
   if (!f.hvSummary) {
-    hvLog({client: 'practice', h: 0.5, what: 'The week’s notes, the ledger and Fennerby’s invoice', at: [110, '09:00']});
+    hvLog({client: 'practice', h: 0.5, what: 'The week’s notes, the ledger and Fennerby’s hours statement', at: [110, '09:00']});
     f.hvSummary = true; touchCSF('Govern'); hvAudit('Fennerby: the week’s end (Day 110)');
     Series.markEdition('lighterage', {client1: true});
     track();
   }
-  const ok = l => l && l.every(Boolean), d = k => h.drills[k];
+  const ok = l => l && l.every(Boolean), d = k => c.drills[k], DR = HV_DRILLS[HV_C1];
   const body = '<p class="big">Fennerby: the first week.</p>' +
-    '<p>' + esc(G.name) + ' · <b>' + esc(G.rank) + '</b> · Field Manual <b>' + fmPct() + '%</b> · Time played <b>' + fmtTime(G.playMs) + '</b> · Day <b>' + G.day + '</b> (' + (HV_DAYNAME[G.day] || '') + ')</p>' +
-    '<p>Monday: the practice’s terms ' + (h.terms && ok(h.terms.first) ? 'at the first try' : 'with false starts') + '; the letter drafted (score ' + (h.letter && h.letter.grade ? h.letter.grade.score : '—') + ' / 100), signed by Rowena at 15:00' + (h.letter && h.letter.signed && h.letter.signed.corrected.length ? ' with the town’s corrections to ' + h.letter.signed.corrected.join(', ') : '') + '; the first 30 days planned within ' + HV_PLAN_BUDGET + ' hours. Tuesday: the appetite drafted; Thackmoor’s access and the backup claim read from the town’s records. Wednesday: who directs the practice, the councillor’s quote, the register. Thursday: Rowena’s decision on the quote; the council ' + (h.council && ok(h.council.first) ? 'answered at the first try' : 'answered, with false starts the council put right') + ', the statement approved.</p>' +
-    '<h3>Drills (game)</h3><table class="sc"><tr><th>Drill</th><th>Score</th><th>Supported</th></tr>' + Object.keys(HV_DRILLS).map(k => '<tr><td>' + esc(HV_DRILLS[k].title) + '</td><td>' + (d(k) ? d(k).score : '—') + '</td><td>' + (d(k) ? (d(k).supported ? 'yes' : 'no') : '—') + '</td></tr>').join('') + '</table>' +
+    '<p>' + esc(G.name) + ' · <b>' + esc(G.rank) + '</b> · Field Manual <b>' + fmPct() + '%</b> · Time played <b>' + fmtTime(G.playMs) + '</b> · Day <b>' + G.day + '</b> (' + hvDayName(G.day) + ')</p>' +
+    '<p>Monday: the practice’s terms ' + (h.terms && ok(h.terms.first) ? 'at the first try' : 'with false starts') + '; the letter drafted (score ' + (c.letter && c.letter.grade ? c.letter.grade.score : '—') + ' / 100), signed by Rowena at 15:00' + (c.letter && c.letter.signed && c.letter.signed.corrected.length ? ' with the town’s corrections to ' + c.letter.signed.corrected.join(', ') : '') + '; the first 30 days planned within ' + HV_PLAN_BUDGET + ' hours. Tuesday: the appetite drafted; Thackmoor’s access and the backup claim read from the town’s records. Wednesday: who directs the practice, the councillor’s quote, the register, the council’s papers. Thursday: Rowena’s decision on the quote; the council ' + (c.council && ok(c.council.first) ? 'answered at the first try' : 'answered, with false starts the council put right') + ', the statement approved, F2 and F3 carried above the appetite to Day 137.</p>' +
+    '<h3>Drills (game)</h3><table class="sc"><tr><th>Drill</th><th>Score</th><th>Supported</th></tr>' + Object.keys(DR).map(k => '<tr><td>' + esc(DR[k].title) + '</td><td>' + (d(k) ? d(k).score : '—') + '</td><td>' + (d(k) ? (d(k).supported ? 'yes' : 'no') : '—') + '</td></tr>').join('') + '</table>' +
     '<h3>The ledger</h3>' + hvWeekRows() +
-    '<p>Scheduled by the town, not yet on any record here: Neve’s restores from FIN-01 and PRM-01, and tm-backup’s retirement, both due by the end of today, Day 110; the quote’s requirement by Day 120; the register’s review on Day 137.</p>' +
-    '<p>Lesson (game): the client keeps the accountability. Its governing body decides its appetite and any risk above it; the owner the letter names directs the practice and decides the rest, and signs. The practice recommends, runs what it is directed to, answers from that client’s own records, and keeps every hour on that client’s ledger.</p>' +
+    '<p>On record: tm-backup’s password changed on Day 107 at 11:45 (Neve’s change record). Scheduled by the town, not yet on any record here: Neve’s restores from FIN-01 and PRM-01, and tm-backup’s retirement, both due by the end of today, Day 110; the quote’s requirement by Day 120; the register’s review on Day 137. Still open, on F1: whose remote-support tool it is.</p>' +
+    '<p>Lesson (game): the client keeps the accountability. Its governing body decides its appetite, any risk above it, and any hours over the ones it set; the owner the letter names directs the practice and decides the rest, and signs. The practice recommends, runs what it is directed to, answers from that client’s own records, and keeps every hour on that client’s ledger.</p>' +
     '<h3>Your scorecard</h3>' + scorecardHtml() +
     (Series.qt().evicted ? '' : '<p class="small">The Quiet Thread is still open: ' + qtCount() + ' notes in the suspicion file. Who, and why: not yet known.</p>') +
     '<p class="big">Next: client 2, the water co-op.</p>';
@@ -3077,7 +3308,8 @@ async function hvSummary() {
    claim rests on several). It then counts as supported only if a key query on each of those sources
    was run: a close that cites a log the player never read is a guess, however many other key queries
    they ran.
-    alts: [{label, good, why}], altPick, path(html), response: [lines], techs: [ids], acts: [keys]}
+    alts: [{label, good, why}], altPick, path(html), response: [lines], techs: [ids], acts: [keys],
+    onQuery?: async (q, src) => false refuses that query before it runs (no budget or Focus spent)}
    ============================================================ */
 'use strict';
 
@@ -3143,6 +3375,7 @@ async function doDrill(D) {
     const k = await UI.openModal('Query: ' + src.name, '<p>Which question do you put to the <b>' + esc(src.name) + '</b>?</p>', qi, {shuffle: true, closable: false, cls: 'drill'});
     if (qi[k].meta.back) continue;
     const q = qs[k];
+    if (D.onQuery && !(await D.onQuery(q, src))) continue;   // a drill spec may refuse a query before it runs (Lighterage: the client's hours)
     st.used.push(q); st.budget--;
     G.focus = Math.max(0, G.focus - DRILL_COST[q.kind]);
     let html;

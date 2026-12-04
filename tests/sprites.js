@@ -423,6 +423,7 @@ function check(name, ok, info) { results.push(ok ? { name, ok: true } : { name, 
     check('Lighterage (f): no NPC faces into an adjacent solid tile; every NPC uses a four-facing character sprite', hf.length >= 8 && hf.every(f => !f.solid && f.chars), hf.filter(f => f.solid || !f.chars));
     const arr = await cp.evaluate(async () => {
       const out = [];
+      G.f.hvSigned = true;   // the practice's east door opens once Fennerby's letter is signed (fix pass, M-6)
       for (const m in MAPS) for (const k in MAPS[m].doors || {}) {
         const d = MAPS[m].doors[k]; if (!d.to || d.locked) continue;
         G.dir = {up: 'down', down: 'up', left: 'right', right: 'left'}[d.dir];
@@ -430,7 +431,7 @@ function check(name, ok, info) { results.push(ok ? { name, ok: true } : { name, 
       }
       return out;
     });
-    check('Lighterage (c): every door’s warp turns the player to face away from it (all four links)', arr.length === 4 && arr.every(a => a.got === a.want && a.map), arr);
+    check('Lighterage (c): every door’s warp turns the player to face away from it (all four links, the east door once the letter is signed)', arr.length === 4 && arr.every(a => a.got === a.want && a.map), arr);
     const turn = await cp.evaluate(async () => {
       G.map = 'hvtown'; G.x = 15; G.y = 2; G.dir = 'right';
       interact(); await new Promise(r => setTimeout(r, 120));

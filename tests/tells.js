@@ -767,6 +767,24 @@ if (hvPrSrc) {
   hvEditorRefs = /refs/.test((sj.split('async function hvLetterEdit')[1] || '').split('\nfunction ')[0]);
 }
 const hvRowLists = hvGraded.filter(L => L.top === 'HV_LETTER_ROWS' && /prologue-data\.js$/.test(L.file));
+// Two-sided rank avoidance (since the Lighterage slice-1 review, M-5): the one-ended checks above cannot see a population
+// whose right answers sit at neither extreme, never the longest and never the shortest, which "rule out the longest and the
+// shortest" beats. In every single-answer list of three or more options the right answer is at a length extreme (the
+// longest or the shortest) with chance 2/n; across a population the count must be at least chance - 2 sd. Enforced for
+// Lighterage (each district, overall, and the letter's rows); measured for the earlier editions in --report only, after
+// every earlier line, so their tables are unchanged (anything it flags there goes to BACKLOG.md, not into their content).
+function rankAvoid(Ls) {
+  const o = {n: 0, hit: 0, exp: 0, v: 0};
+  for (const L of Ls) {
+    const items = L.items || L; if (items.filter(x => x.good).length !== 1 || items.length < 3) continue;
+    const len = items.map(x => x.label.length), i = items.findIndex(x => x.good), p = 2 / items.length;
+    o.n++; o.exp += p; o.v += p * (1 - p); if (len[i] === Math.max(...len) || len[i] === Math.min(...len)) o.hit++;
+  }
+  o.sd = Math.sqrt(o.v); o.floor = o.exp - 2 * o.sd; o.ok = !o.n || o.hit >= o.floor;
+  return o;
+}
+const raFmt = (s, o) => s.padEnd(16) + 'lists ' + String(o.n).padStart(3) + '  right at an extreme ' + String(o.hit).padStart(3) + '  chance ' + o.exp.toFixed(1) + ' (sd ' + o.sd.toFixed(1) + ', floor ' + o.floor.toFixed(1) + ')' + (o.ok ? '' : '  AVOIDS BOTH ENDS');
+const hvAvoid = HV_DISTRICTS.concat(['hv-all']).map(s => Object.assign({s}, rankAvoid(hvListsIn(s)))).concat([Object.assign({s: 'hv-letter-rows'}, rankAvoid(hvRows.map(r => r.variants.map(v => ({label: v.label, good: !!v.good})))))]);
 if (report && hvOpts.length) {
   console.log('\nLighterage (' + hvGraded.length + ' graded lists, ' + hvOpts.length + ' options)\n' + 'word'.padEnd(18) + HV_DISTRICTS.concat(['hv-all']).map(s => s.padEnd(19)).join(''));
   for (const [name, re] of CR_WORDS.concat(HV_GROUPS)) console.log(name.padEnd(18) + HV_DISTRICTS.concat(['hv-all']).map(s => fmt(stat(hvScope(s), re)).padEnd(19)).join(''));
@@ -779,6 +797,17 @@ if (report && hvOpts.length) {
   if (hvFails.length) console.log('Lighterage tells:\n  ' + hvFails.join('\n  '));
   if (hvWarns.length) console.log('Lighterage warnings:\n  ' + hvWarns.join('\n  '));
   const hb = hvBand.filter(x => !x.ok); if (hb.length) console.log('Lighterage band:\n  ' + hb.map(x => x.n + ' ' + fmt(x.st)).join('\n  '));
+  console.log('\nLighterage rank avoidance, both ends (enforced)');
+  for (const x of hvAvoid) console.log(raFmt(x.s, x));
+}
+if (report) {
+  // The earlier editions' rank avoidance: measured, never enforced (their content is not changed by this check).
+  const thIn = s => s === 'all' ? graded : graded.filter(L => district(L.file) === s), crIn = s => s === 'cr-all' ? crGraded : crGraded.filter(L => district(L.file) === s), chIn = s => s === 'ch-all' ? chGraded : chGraded.filter(L => district(L.file) === s);
+  console.log('\nRank avoidance, both ends, earlier editions (report only, since the Lighterage slice-1 review)');
+  for (const s of DISTRICTS.concat(['all'])) console.log(raFmt(s, rankAvoid(thIn(s))));
+  for (const s of CR_DISTRICTS.concat(['cr-all'])) console.log(raFmt(s, rankAvoid(crIn(s))));
+  for (const s of CH_DISTRICTS.concat(['ch-all'])) console.log(raFmt(s, rankAvoid(chIn(s))));
+  if (chFinRows.length) console.log(raFmt('ch-packet-rows', rankAvoid(chFinRows.map(r => r.variants.map(v => ({label: v.label, good: !!v.good}))))));
 }
 if (report) process.exit(0);  // --report prints every population's tables and never fails
 const checks = [
@@ -822,6 +851,7 @@ if (hvFiles.length) checks.push(
   ['Lighterage: no length tell at either end — in each district and overall, the right answer is the longest in no more lists than chance (rounded up) and the shortest in no more than chance + 1, and neither so seldom that ruling it out wins (within 2 sd + 1 of chance) (' + hvLen.map(x => x.s + ' longest ' + x.lg + ' (' + x.exp.toFixed(1) + '), shortest ' + x.sh + ' (' + x.expSh.toFixed(1) + ')').join('; ') + ')', hvLen.every(x => x.ok)],
   ['Lighterage: the engagement letter’s rows (HV_LETTER_ROWS, the lines the scorecard grades) are scanned: ' + hvRowLists.length + ' lists, of ' + hvRows.length + ' rows in the source, each with exactly one sound wording; no wording cites a record and the editor shows none', hvRows.length > 0 && hvRowLists.length === hvRows.length && hvRowLists.every(L => L.items.filter(x => x.good).length === 1) && !hvRowRefs.length && !hvEditorRefs],
   ['Lighterage: no length tell in the letter’s rows — the sound wording is the longest or second-longest in ' + hvRank.top2 + ' of ' + hvRank.n + ' rows (chance ' + hvRank.exp.toFixed(1) + '), and the shortest or third-longest or lower in ' + hvRank.low + ' (at least a third)', hvRank.n > 0 && hvRank.top2 <= Math.ceil(hvRank.exp) && hvRank.low * 3 >= hvRank.n],
+  ['Lighterage: no two-sided rank avoidance — in each district, overall and in the letter’s rows, the right answer sits at a length extreme (the longest or the shortest) in at least chance - 2 sd of its single-answer lists (' + hvAvoid.map(x => x.s + ' ' + x.hit + ' of ' + x.n + ' (chance ' + x.exp.toFixed(1) + ', floor ' + x.floor.toFixed(1) + ')').join('; ') + ')', hvAvoid.every(x => x.ok)],
   ['Lighterage: no lone-feature tell (the same rule as Crossroads and Charter); strongest leans: ' + hvLf.map(x => x.s + ' ' + lfTop(x.rows, 3).map(lfFmt).join(', ')).join('; '), !hvLfFails.length]);
 if (warns.length) console.log('WARN thin margin (outside ' + Math.round((1 - WARN) * 100) + '–' + WARN * 100 + '%, not a failure):\n  ' + warns.join('\n  '));
 for (const [n, ok] of checks) console.log((ok ? 'PASS ' : 'FAIL ') + n);

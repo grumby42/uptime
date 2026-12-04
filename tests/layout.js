@@ -767,14 +767,16 @@ const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.
     const shot = n => p.screenshot({ path: OUT + '/layout-lighterage-' + name + '-' + n + '.png' });
     // The state after Monday: the letter sent with every line sound, signed, the plan sent; then the week filled in.
     await p.evaluate(() => {
-      const h = hvState(), f = G.f, picks = Object.fromEntries(HV_LETTER_ROWS.map(r => [r.id, hvLetterRec(r)]));
+      const h = hvC('fennerby'), f = G.f, picks = Object.fromEntries(HV_LETTER_ROWS.map(r => [r.id, hvLetterRec(r)]));
       hvLetterPicks(); h.letter.picks = Object.assign({}, picks); h.letter.sent = { picks, at: [106, '12:00'] }; h.letter.grade = hvLetterGrade(picks); h.letter.signed = hvLetterSigned(picks);
       f.hvTerms = f.hvCall = f.hvLetterSent = f.hvSigned = f.hvLetterSigned = true;
       hvLog({ client: 'practice', h: 2, what: 'Fennerby’s engagement letter, drafted (before signature)', at: [106, '10:00'] });
       hvRequest({ id: 'REQ1', client: 'fennerby', from: 'Rowena Arkwell', clause: 'T2', inWriting: true, at: [106, '15:10'], what: 'Three questions' });
       hvRequest({ id: 'REQ2', client: 'fennerby', from: 'Morwenna Bly', clause: 'T2', inWriting: true, at: [108, '11:00'], what: 'A quote' });
-      hvAnswer('REQ1', [108, '15:10']); hvAnswer('REQ2', [108, '12:00']);
-      [[106, '15:30', 1, 'The first-30-days plan'], [107, '09:00', 1.5, 'The town’s appetite statement, drafted with Rowena'], [107, '10:30', 1.5, 'Thackmoor’s access, from the town’s records'], [107, '14:00', 1, 'The backup claim, from the town’s records'], [108, '09:00', 1, 'Who directs the practice'], [108, '14:00', 0.5, 'The town’s first risk register'], [109, '17:30', 1.5, 'The council’s session: the papers and the session']].forEach(([d, t, hh, w]) => hvLog({ client: 'fennerby', h: hh, what: w, at: [d, t] }));
+      hvAnswer('REQ1', [108, '15:10'], 'fennerby'); hvAnswer('REQ2', [108, '12:00'], 'fennerby');
+      h.plan = { sel: {}, sent: { sel: {}, hours: 27, out: ['q3'], missing: [] } }; h.register = { owners: {}, review: {}, first: [false, true, true, true] }; h.council = { first: [true, false, true] }; h.routes = [{ client: 'fennerby', key: 'disable', first: true }];
+      hvLog({ client: 'fennerby', h: 0.5, what: 'Drill query that decided nothing (a wall of rows): the account lists', at: [107, '10:30'], waste: true });
+      [[106, '15:30', 1, 'The first-30-days plan'], [107, '09:00', 1.5, 'The town’s appetite statement, drafted with Rowena'], [107, '10:30', 1.5, 'Thackmoor’s access, from the town’s records'], [107, '14:00', 1, 'The backup claim, from the town’s records'], [108, '09:00', 1, 'Who directs the practice'], [108, '14:00', 0.5, 'The town’s first risk register'], [108, '16:30', 0.5, 'The council’s papers'], [109, '18:00', 1, 'The council’s session']].forEach(([d, t, hh, w]) => hvLog({ client: 'fennerby', h: hh, what: w, at: [d, t] }));
       G.day = 109; track();
     });
     await p.evaluate(() => { UI.openModal('Scorecard', scorecardHtml(), [{ label: 'Back' }]); }); await sleep(250);
@@ -789,7 +791,7 @@ const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.
     const le = await modalFit();
     check('Lighterage ' + name + ': the letter editor (every line, the card, Read, Send) fits above the controls, no overflow', fits(le) && /engagement letter/i.test(le.title), le);
     await shot('letter'); await drop();
-    await p.evaluate(() => { UI.openModal('The letter as it stands', hvLetterHtml(hvState().letter.picks), [{ label: 'Back to the letter', meta: { back: true } }], { closable: false, cls: 'summary' }); }); await sleep(250);
+    await p.evaluate(() => { UI.openModal('The letter as it stands', hvLetterHtml(hvC('fennerby').letter.picks), [{ label: 'Back to the letter', meta: { back: true } }], { closable: false, cls: 'summary' }); }); await sleep(250);
     const ls = await modalFit();
     check('Lighterage ' + name + ': the letter as it stands (every line) fits above the controls, no sideways overflow', fits(ls), ls);
     await drop();
@@ -806,7 +808,7 @@ const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.
     await p.evaluate(() => {
       const ap = { levels: {}, tol: {} }; for (const c of HV_APPETITE) { const g = c.opts.find(o => o.good); ap.levels[c.id] = g.level; ap.tol[c.id] = g.tol; }
       const c = HV_APPETITE.slice().sort((a, b) => (b.intro + b.ask + b.opts.map(o => o.label).join('')).length - (a.intro + a.ask + a.opts.map(o => o.label).join('')).length)[0];
-      hvState().appetite = Object.assign(ap, { first: [], approvedBy: 'Fennerby’s town council', approvedAt: [109, '18:40'] });
+      hvC('fennerby').appetite = Object.assign(ap, { first: [], approvedBy: 'Fennerby’s town council', approvedAt: [109, '18:40'] });
       UI.openModal('Fennerby’s appetite · ' + c.name, '<p>' + esc(c.intro) + '</p><p><b>' + esc(c.ask) + '</b></p>' + hvAppetiteHtml(ap), c.opts.map(o => ({ label: o.label, meta: { good: !!o.good } })), { closable: false, cls: 'drill' }); }); await sleep(250);
     const ap = await modalFit();
     check('Lighterage ' + name + ': the appetite (its longest category, the whole draft) fits above the controls, table cells on one line', fits(ap) && !ap.wrapped.length, ap);
@@ -815,15 +817,20 @@ const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.
     const rg = await modalFit();
     check('Lighterage ' + name + ': the register (every line, its owner and review date) fits above the controls, table cells on one line', fits(rg) && !rg.wrapped.length, rg);
     await shot('register'); await drop();
+    // The screen for a query the week cannot spare (fix pass, M-1, M-2): the bot's recommended path never meets it.
+    await p.evaluate(() => { UI.openModal('Over what the week can spare', '<p>This query would take 0.5 h. Fennerby’s week: 4.0 of 8.0 h used, and the week’s committed work still to come needs 4.0 h (the register, the papers, the council’s session and the rest). The 8 are the council’s cap, set by its resolution. (game)</p>', HV_OVER.map(o => ({ label: o.label, meta: { good: !!o.good } })), { closable: false, cls: 'drill' }); }); await sleep(250);
+    const ov = await modalFit();
+    check('Lighterage ' + name + ': the over-hours screen (every option) fits above the controls, no overflow', fits(ov) && /Over what the week can spare/.test(ov.title), ov);
+    await shot('over-hours'); await drop();
     await p.evaluate(() => { run(hvLedgerView); }); await sleep(300);
     const lg = await modalFit();
     check('Lighterage ' + name + ': the hours ledger (a full week, the requests and their clocks) fits above the controls, table cells on one line', fits(lg) && !lg.wrapped.length && /hours ledger/.test(lg.title), lg);
     await shot('ledger'); await drop();
-    await p.evaluate(() => { const h = hvState(); UI.openModal('The council’s resolution (18:40)', '<p>Fennerby’s town council resolves: it approves the town’s risk-appetite statement below; it notes the register, an owner and a review date (Day 137) on every line; it notes the engagement letter signed by the administrator on Day 106. Signed: Hilde Brennock, mayor. Minute: Wenna Pollard, clerk. (game)</p>' + hvAppetiteHtml(h.appetite) + hvRegisterHtml(), [{ label: 'Continue', meta: { good: true } }], { closable: false, cls: 'summary' }); }); await sleep(250);
+    await p.evaluate(() => { const h = hvC('fennerby'); UI.openModal('The council’s resolution (18:40)', '<p>Fennerby’s town council resolves: it approves the town’s risk-appetite statement below; it notes the register, an owner and a review date (Day 137) on every line; it notes F2 and F3 above its appetite and carries them to Day 137, their owners running the interim measures (Rowena Arkwell: the restores of FIN-01 and PRM-01 by Day 110; Hugh Tremlett: a call-back on every change of bank details); it notes the engagement letter signed by the administrator on Day 106. Signed: Hilde Brennock, mayor. Minute: Wenna Pollard, clerk. (game)</p>' + hvAppetiteHtml(h.appetite) + hvRegisterHtml(), [{ label: 'Continue', meta: { good: true } }], { closable: false, cls: 'summary' }); }); await sleep(250);
     const rs = await modalFit();
     check('Lighterage ' + name + ': the council’s resolution (the statement and the register) fits above the controls, table cells on one line', fits(rs) && !rs.wrapped.length, rs);
     await shot('resolution'); await drop();
-    await p.evaluate(() => { const h = hvState(); h.terms = { first: [true, true, true, true] }; h.council = { first: [true, true, true] }; G.f.hvCouncil = true; G.f.hvPurchase = true; G.day = 110; run(hvSummary); }); await sleep(400);
+    await p.evaluate(() => { const h = hvState(); h.terms = { first: [true, true, true, true] }; hvC('fennerby').council = { first: [true, true, true] }; G.f.hvCouncil = true; G.f.hvPurchase = true; G.day = 110; run(hvSummary); }); await sleep(400);
     const su = await modalFit();
     check('Lighterage ' + name + ': the week’s summary (the drills, the ledger, the scorecard) fits above the controls, table cells on one line', fits(su) && !su.wrapped.length && /first week/.test(su.title), su);
     await shot('summary'); await drop();

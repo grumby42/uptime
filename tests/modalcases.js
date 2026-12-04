@@ -33,7 +33,10 @@ function gen(N) {
   const byLen = (arr, f, dir) => arr.slice().sort((a, b) => dir * (f(b).length - f(a).length));
   for (const n of N.drills) {
     const set = T[n]; if (!set) { errors.push('no drill set ' + n); continue; }
-    for (const [id, D] of Object.entries(set)) {
+    // A set keyed by client (Lighterage since its slice-1 fix pass: HV_DRILLS[client][key]) is read one level down; flat
+    // sets (every earlier edition) are read as before.
+    const entries = Object.entries(set).flatMap(([id, D]) => D && !D.sources && typeof D === 'object' && Object.values(D).some(x => x && x.sources) ? Object.entries(D).map(([k, x]) => [id + '.' + k, x]) : [[id, D]]);
+    for (const [id, D] of entries) {
       if (!D || !D.sources || !D.verdicts) continue;
       const all = [];
       for (const s of D.sources) for (const q of s.qs) all.push({ head: s.name + ': ' + q.q, html: q.kind === 'broad' ? drillWall(q) : drillPre(q.res) });

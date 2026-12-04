@@ -21,7 +21,8 @@
    claim rests on several). It then counts as supported only if a key query on each of those sources
    was run: a close that cites a log the player never read is a guess, however many other key queries
    they ran.
-    alts: [{label, good, why}], altPick, path(html), response: [lines], techs: [ids], acts: [keys]}
+    alts: [{label, good, why}], altPick, path(html), response: [lines], techs: [ids], acts: [keys],
+    onQuery?: async (q, src) => false refuses that query before it runs (no budget or Focus spent)}
    ============================================================ */
 'use strict';
 
@@ -87,6 +88,7 @@ async function doDrill(D) {
     const k = await UI.openModal('Query: ' + src.name, '<p>Which question do you put to the <b>' + esc(src.name) + '</b>?</p>', qi, {shuffle: true, closable: false, cls: 'drill'});
     if (qi[k].meta.back) continue;
     const q = qs[k];
+    if (D.onQuery && !(await D.onQuery(q, src))) continue;   // a drill spec may refuse a query before it runs (Lighterage: the client's hours)
     st.used.push(q); st.budget--;
     G.focus = Math.max(0, G.focus - DRILL_COST[q.kind]);
     let html;
