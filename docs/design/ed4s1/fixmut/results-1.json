@@ -1,0 +1,204 @@
+[
+ [
+  "hours: no refusal before signature",
+  2,
+  [
+   "ledger: before the letter’s signature a client’s work is refused (the practice’s own time); the prac",
+   "ledger: the week’s committed work (7.5 h of the 8) and what it can spare (0.5 h); the plan logged le"
+  ]
+ ],
+ [
+  "hours: practice week not capped",
+  1,
+  [
+   "ledger: the practice’s own week is limited too (40 h; each client’s bought hours, and any approved o"
+  ]
+ ],
+ [
+  "approval: verbal approval accepted",
+  2,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only b",
+   "ledger: the practice’s own week is limited too (40 h; each client’s bought hours, and any approved o"
+  ]
+ ],
+ [
+  "clauses: T1 window 4h",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 "
+  ]
+ ],
+ [
+  "clauses: anyone starts a T2 clock",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 "
+  ]
+ ],
+ [
+  "wall: record outside store accepted",
+  1,
+  [
+   "the evidence store’s walls (M-8): every Fennerby drill builds from its store; a stub second client’s"
+  ]
+ ],
+ [
+  "letter: weak lines cost nothing",
+  2,
+  [
+   "letter grading as sent: the required rows are D, B, H, T1, T2, X and C, the optional R, E and A (m-1",
+   "played: Fennerby’s door locked on Monday before the letter is signed; the draft as sent graded (scor"
+  ]
+ ],
+ [
+  "letter: weak optional rows kept",
+  2,
+  [
+   "the letter as the town signs it: every required row in its sound wording (B and T2 put right at sign",
+   "played: Fennerby’s door locked on Monday before the letter is signed; the draft as sent graded (scor"
+  ]
+ ],
+ [
+  "invariant: over-hours not checked",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s ho"
+  ]
+ ],
+ [
+  "invariant: decision timing not checked",
+  1,
+  [
+   "decisions: the invariant catches a decision decided or signed by the practice, one recorded before i"
+  ]
+ ],
+ [
+  "invariant: lines' timing not checked",
+  1,
+  [
+   "outcome timing (M-6): at every step the narrative clock only moves forward; walking to every person "
+  ]
+ ],
+ [
+  "plan: over budget accepted",
+  1,
+  [
+   "CRASH : Error: follow: condition never met\n    at Object.follow (/tmp/claude-0/-home-claude/421336b5"
+  ]
+ ],
+ [
+  "council: practice signs the appetite",
+  2,
+  [
+   "played: one decider per decision, a Fennerby person or its council each time, never the practice (We",
+   "recommended run: the series record (started, client 1), the objective done (“Next: client 2, the wat"
+  ]
+ ],
+ [
+  "M-1 approval: whoever directs that day may approve",
+  3,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only b",
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s ho",
+   "ledger: the practice’s own week is limited too (40 h; each client’s bought hours, and any approved o"
+  ]
+ ],
+ [
+  "M-1 letter: the administrator's approval is the sound H",
+  2,
+  [
+   "letter grading as sent: the required rows are D, B, H, T1, T2, X and C, the optional R, E and A (m-1",
+   "played: Fennerby’s door locked on Monday before the letter is signed; the draft as sent graded (scor"
+  ]
+ ],
+ [
+  "M-2 queries cost nothing",
+  3,
+  [
+   "played (M-1, M-2): drill 1’s two traps cost 0.25 h each against the week’s spare; the broad query me",
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the",
+   "scorecard earned from play (M-2): every one of the 8 figures is a number on both played paths and no"
+  ]
+ ],
+ [
+  "M-2 waste not counted",
+  4,
+  [
+   "ledger: the week’s committed work (7.5 h of the 8) and what it can spare (0.5 h); the plan logged le",
+   "played (M-1, M-2): drill 1’s two traps cost 0.25 h each against the week’s spare; the broad query me",
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the",
+   "scorecard earned from play (M-2): every one of the 8 figures is a number on both played paths and no"
+  ]
+ ],
+ [
+  "M-2 out-of-scope metric fixed at 0",
+  2,
+  [
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the",
+   "scorecard earned from play (M-2): every one of the 8 figures is a number on both played paths and no"
+  ]
+ ],
+ [
+  "M-2 the over-hours pick not recorded",
+  2,
+  [
+   "played (M-1, M-2): drill 1’s two traps cost 0.25 h each against the week’s spare; the broad query me",
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the"
+  ]
+ ],
+ [
+  "M-7 T1 director not told",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 "
+  ]
+ ],
+ [
+  "M-8 invariant: read/wrote stores not compared",
+  1,
+  [
+   "per-client state (M-8): a stub second client with the same drill and route names as Fennerby: its dr"
+  ]
+ ],
+ [
+  "M-8 a personal record may move",
+  1,
+  [
+   "moving a fact between clients (M-8): refused for a personal record (PRM-01’s residents’ records) eve"
+  ]
+ ],
+ [
+  "M-8 save not migrated",
+  1,
+  [
+   "CRASH ding 'letter')\n    at eval (eval at evaluate (:311:30), <anonymous>:187:58)\n    at UtilityScri"
+  ]
+ ],
+ [
+  "M-6 Rowena's first line knows the letter",
+  0,
+  []
+ ],
+ [
+  "M-3 the council told no sign-in at all",
+  1,
+  [
+   "DFIR (M-3, M-4): the sign-in records (SIG, exported 10:00) are a key source drill 1 needs, and show "
+  ]
+ ],
+ [
+  "M-4 tm-backup's password left to Friday",
+  1,
+  [
+   "DFIR (M-3, M-4): the sign-in records (SIG, exported 10:00) are a key source drill 1 needs, and show "
+  ]
+ ],
+ [
+  "N-1 straight quote marks back",
+  1,
+  [
+   "the comparison card quotes 16 CFR 314.4(a) as fetched (its opening with the defined term in curly ma"
+  ]
+ ]
+]

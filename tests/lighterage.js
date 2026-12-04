@@ -321,6 +321,9 @@ async function session(ctx, seed) {
       out.auditRead = hvAuditNow().filter(x => /wall: drill coop:access read fennerby’s store/.test(x)).length; G.hv.c.coop.drills.access.read = 'coop';
       G.hv.c.fennerby.drills.walltest = {client: 'coop', read: 'coop', wrote: 'fennerby'};
       out.auditWrote = hvAuditNow().filter(x => /wall: drill walltest recorded under fennerby is not fennerby’s/.test(x)).length; delete G.hv.c.fennerby.drills.walltest;
+      // A drill set under one client that is really another's (its own client field says so) is caught too.
+      HV_DRILLS.coop.stolen = HV_DRILLS.fennerby.access; G.hv.c.coop.drills.stolen = {client: 'fennerby', read: 'coop', wrote: 'coop'};
+      out.auditStolen = hvAuditNow().filter(x => /wall: drill stolen recorded under coop is not coop’s/.test(x)).length; delete G.hv.c.coop.drills.stolen; delete HV_DRILLS.coop.stolen;
       // Moving a fact between clients: both owners' written consent; a personal record never.
       out.movePersonal = hvMove({rec: 'PRM', from: 'fennerby', to: 'coop', consents: {'Rowena Arkwell': 'written', 'Test Owner': 'written'}, at: [108, '10:00']});
       out.moveOne = hvMove({rec: 'ACC', from: 'fennerby', to: 'coop', consents: {'Rowena Arkwell': 'written'}, at: [108, '10:00']});
@@ -368,8 +371,10 @@ async function session(ctx, seed) {
         const maps = new Set(['hvpractice']), q = ['hvpractice'];
         while (q.length) { const m = q.shift(); for (const d of Object.values(MAPS[m].doors || {})) if (d.to && !d.locked && !maps.has(d.to)) { maps.add(d.to); q.push(d.to); } }
         reach.push(k + ':' + [...maps].sort().join('+'));
+        // Every person present at that step is checked, whether the player can reach the map yet or not (a line behind a
+        // locked door must know nothing early either).
         for (const n of NPCS) {
-          if (!maps.has(n.map) || (n.cond && !n.cond(G))) continue;
+          if (n.cond && !n.cond(G)) continue;
           const [t, kn] = hvIdle(n.id);
           if (!t) bad.push(k + ' ' + n.id + ' says nothing');
           for (const o of new Set(kn.concat(hvSigns(t)))) if (!hvKnown(o, now)) bad.push(k + ' ' + n.id + ' knows ' + o + ': ' + t);
@@ -419,7 +424,7 @@ async function session(ctx, seed) {
     check('the evidence store’s walls (M-8): every Fennerby drill builds from its store; a stub second client’s drill builds from its own store and its own person; refused: a record from another client’s store, a source with no record and no person of the client’s (“what you remember from Fennerby”), another client’s person, a drill built for the wrong client, a record dated after the drill',
       r.build === true && r.coopBuild === 'built' && /wall: record ACC is not in coop’s store/.test(r.wall) && /wall: source m is neither a record in coop’s store nor one of coop’s people/.test(r.wallMemory) && /wall: source p is neither/.test(r.wallPerson) && /wall: drill stolen is fennerby’s, not coop’s/.test(r.wrongClient) && /dated after the drill/.test(r.late), r);
     check('per-client state (M-8): a stub second client with the same drill and route names as Fennerby: its drill result, routes, needs and signed % stay its own, Fennerby’s are untouched, no routing is dropped (coop disable and restore kept beside Fennerby’s disable), the invariant clean; a drill result that read another client’s store, or one recorded under the wrong client, is caught',
-      r.stub.fScore === 80 && r.stub.cScore === 20 && r.stub.fRoutes === 'disable:true' && r.stub.cRoutes === 'disable:false,restore:true' && r.stub.fSigned === 100 && r.stub.cSigned === 50 && r.stub.fNeeds === '1/1' && r.stub.cNeeds === '0/1' && !r.stub.audit.length && r.auditRead === 1 && r.auditWrote === 1, r.stub);
+      r.stub.fScore === 80 && r.stub.cScore === 20 && r.stub.fRoutes === 'disable:true' && r.stub.cRoutes === 'disable:false,restore:true' && r.stub.fSigned === 100 && r.stub.cSigned === 50 && r.stub.fNeeds === '1/1' && r.stub.cNeeds === '0/1' && !r.stub.audit.length && r.auditRead === 1 && r.auditWrote === 1 && r.auditStolen === 1, r.stub);
     check('moving a fact between clients (M-8): refused for a personal record (PRM-01’s residents’ records) even with both consents, refused with one owner’s consent or one by phone, allowed with both owners’ written consent; the invariant catches a personal record moved',
       !r.movePersonal.ok && /personal records never move/.test(r.movePersonal.reason) && !r.moveOne.ok && /Test Owner/.test(r.moveOne.reason) && !r.movePhone.ok && r.moveOk.ok && r.auditMoveOk === 0 && r.auditMovePersonal === 1, r);
     check('drills: three, each right verdict with `needs` on at least two sources (drill 1 three: the account lists, the exit clause and the sign-in records), each a key query on a record in Fennerby’s store, and at least one trap each', r.needs.length === 3 && r.needs.every(x => x.n >= 2 && x.keys && x.traps >= 1) && r.needs[0].n === 3, r.needs);
