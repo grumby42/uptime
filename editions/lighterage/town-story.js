@@ -366,7 +366,7 @@ async function hvSummary() {
     '<p class="big">Next: client 2, the water co-op.</p>';
   while (true) {
     // Slice 2: the first choice opens the week of Day 113 (client 2, the water co-op).
-    const i = await UI.openModal('End of Fennerby’s first week', body, [{label: 'On to Day 113: the water co-op', meta: {good: true}}, {label: 'Credits'}, {label: 'Title screen'}], {nav: 'district-end', closable: false, cls: 'summary'});
+    const i = await UI.openModal('End of Fennerby’s first week', body, [{label: 'Keep exploring the next week', meta: {good: true}}, {label: 'Credits'}, {label: 'Title screen'}], {nav: 'district-end', closable: false, cls: 'summary'});
     if (i === 1) { await UI.openModal('Credits', creditsHtml(), [{label: 'Back'}]); continue; }
     if (i === 0 && !f.cpStart) { f.cpStart = true; G.day = 113; G.focus = G.focusMax; track(); }
     storeSet(encodeSave(G));

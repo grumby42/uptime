@@ -176,6 +176,9 @@ const HV_EXTRA = [
   ['G:practice', /\b(practice|practice’s)\b/i],
   ['G:writing', /\b(writing|written)\b/i],
   ['G:town', /\b(town|town’s|Fennerby|Fennerby’s)\b/i],
+  // Slice 2 (4 Dec 2026): the co-op's words and the walls' word.
+  ['G:coop', /\b(co-op|co-op’s|Tarnwick|plant|plant’s|board|board’s)\b/i],
+  ['G:consent', /\b(consent|consents|consented|both owners)\b/i],
   // LESSONS 14: a Yes/No opener must not mark the right or the wrong answer.
   ['G:open-yesno', /^(Yes|No)\b/],
 ];
@@ -243,7 +246,7 @@ const crFiles = fs.existsSync(root + '/editions/crossroads') ? fs.readdirSync(ro
 const chFiles = fs.existsSync(root + '/editions/charter') ? fs.readdirSync(root + '/editions/charter').filter(f => f.endsWith('.js')).map(f => 'editions/charter/' + f) : [];
 const hvFiles = fs.existsSync(root + '/editions/lighterage') ? fs.readdirSync(root + '/editions/lighterage').filter(f => f.endsWith('.js')).map(f => 'editions/lighterage/' + f) : [];
 const DISTRICTS = ['frontdesk', 'mailroom', 'clerks', 'market', 'records', 'basement', 'server', 'water', 'council'];
-const district = f => { const b = path.basename(f); if (f.startsWith('editions/lighterage/')) return /^town-/.test(b) ? 'hv-town' : 'hv-prologue'; if (f.startsWith('editions/charter/')) return /^budget-/.test(b) ? 'ch-budget' : /^suppliers-/.test(b) ? 'ch-suppliers' : /^policy-/.test(b) ? 'ch-policy' : /^report-/.test(b) ? 'ch-report' : /^finale-/.test(b) ? 'ch-finale' : 'ch-prologue'; if (f.startsWith('editions/crossroads/')) return /^library-/.test(b) ? 'cr-library' : /^school-/.test(b) ? 'cr-school' : /^clinic-/.test(b) ? 'cr-clinic' : /^dispatch-/.test(b) ? 'cr-dispatch' : /^airport-/.test(b) ? 'cr-airport' : /^finale-/.test(b) ? 'cr-finale' : 'cr-prologue'; if (/^(data|story|quiet)\.js$/.test(b) || f.startsWith('engine')) return 'frontdesk'; return b.split('-')[0]; };
+const district = f => { const b = path.basename(f); if (f.startsWith('editions/lighterage/')) return /^town-/.test(b) ? 'hv-town' : /^coop-/.test(b) ? 'hv-coop' : 'hv-prologue'; if (f.startsWith('editions/charter/')) return /^budget-/.test(b) ? 'ch-budget' : /^suppliers-/.test(b) ? 'ch-suppliers' : /^policy-/.test(b) ? 'ch-policy' : /^report-/.test(b) ? 'ch-report' : /^finale-/.test(b) ? 'ch-finale' : 'ch-prologue'; if (f.startsWith('editions/crossroads/')) return /^library-/.test(b) ? 'cr-library' : /^school-/.test(b) ? 'cr-school' : /^clinic-/.test(b) ? 'cr-clinic' : /^dispatch-/.test(b) ? 'cr-dispatch' : /^airport-/.test(b) ? 'cr-airport' : /^finale-/.test(b) ? 'cr-finale' : 'cr-prologue'; if (/^(data|story|quiet)\.js$/.test(b) || f.startsWith('engine')) return 'frontdesk'; return b.split('-')[0]; };
 function strOf(n) {
   if (!n) return null;
   if (n.type === 'Literal' && typeof n.value === 'string') return n.value;
@@ -703,7 +706,10 @@ if (report && chOpts.length) {
   const bb = chBand.filter(x => !x.ok); if (bb.length) console.log('Charter band:\n  ' + bb.map(x => x.n + ' ' + fmt(x.st)).join('\n  '));
 }
 // ---- Lighterage (edition 4): a fourth population, held to Charter's rules from its first build ----
-// Its districts are the prologue (data, ledger, prologue-data, story) and client 1, Fennerby (town-*.js). Every stem-matched
+// Its districts are the prologue (data, ledger, prologue-data, story), client 1, Fennerby (town-*.js), and since slice 2
+// client 2, the Tarnwick co-op (coop-*.js, with Fennerby's light week of that slice), held to the same rules from its first
+// build (its names, its deciders together, its vendor, the product both clients use and its record IDs as lone marks; the
+// co-op's letter rows read with Fennerby's in the rank checks; its own groups G:coop and G:consent). Every stem-matched
 // word at 70% and the 35-65% band; every Crossroads, Charter and Lighterage group in the band from n >= 3; punctuation
 // (the lone mark and the lone absence) and names (every named character, each of Fennerby's people, the deciders together,
 // Thackmoor, and the record IDs, so a list cannot be beaten by the option citing a record); lone features; and the length
@@ -711,7 +717,7 @@ if (report && chOpts.length) {
 // shortest in no more than chance + 1, per district and overall. The engagement letter's rows (HV_LETTER_ROWS, the lines the
 // scorecard grades) are checked to be in the scan, one sound wording each, cite no record (and the editor shows none), and
 // the sound wording is the longest or second-longest in no more rows than chance and the shortest-or-third in at least a third.
-const HV_DISTRICTS = ['hv-prologue', 'hv-town'];
+const HV_DISTRICTS = ['hv-prologue', 'hv-town', 'hv-coop'];
 const hvScope = s => s === 'hv-all' ? hvOpts : TYPES.includes(s) ? hvOpts.filter(x => x.t === s) : hvOpts.filter(x => x.d === s);
 const hvListsIn = s => s === 'hv-all' ? hvGraded : hvGraded.filter(L => district(L.file) === s);
 const hvFails = [], hvWarns = [];
@@ -731,7 +737,12 @@ const HV_NAMES = [
   ['N:Bly', /\b(Morwenna|Bly)\b/], ['N:Brennock', /\b(Hilde|Brennock|mayor)\b/i],
   ['N:hv-deciders', /\b(Rowena|Arkwell|Wenna|Pollard|Hugh|Tremlett|council|Brennock)\b/i],
   ['N:Thackmoor', /\bThackmoor\b/], ['N:Compact', /\bCompact\b/],
-  ['N:records', /\b(RES|CON|LTR|ACC|SIG|POL|RLOG|DASH|RPT|LET|REQ1|DLG|ORG|CALL\d)\b/]];
+  ['N:records', /\b(RES|CON|LTR|ACC|SIG|POL|RLOG|DASH|RPT|LET|REQ1|DLG|ORG|CALL\d)\b/],
+  // Slice 2: the co-op's people, its deciders together, its vendor, the product both clients use, and its records.
+  ['N:coop-named', /\b(Ottilie|Grisdale|Emrys|Hollin|Rhian|Tavener|Dunstan|Elcombe)\b/], ['N:Ottilie', /\b(Ottilie|Grisdale)\b/], ['N:Emrys', /\b(Emrys|Hollin)\b/],
+  ['N:Rhian', /\b(Rhian|Tavener)\b/], ['N:Dunstan', /\b(Dunstan|Elcombe|president)\b/i], ['N:cp-deciders', /\b(Ottilie|Grisdale|Rhian|Tavener|board|Elcombe)\b/i],
+  ['N:Rillmark', /\bRillmark\b/], ['N:Quaywick', /\bQuaywick\b/],
+  ['N:cp-records', /\b(BRD|DEL|VCT|TKT|VGL|VGA|NET|VBR|VST|CMP|CHGC\d|APD|QRA|LETC|TRM|REQC\d|REQ2|CNS[TF]|CALLC\d|MBR|G-2|TK-\d+|§6)\b/]];
 const hvPunct = [], hvNameRows = [];
 for (const [name, re] of PUNCT) for (const s of HV_DISTRICTS.concat(['hv-all'])) { const st = pstat(hvScope(s), re), ln = lone(hvListsIn(s), re), la = loneAbsent(hvListsIn(s), re); hvPunct.push({n: name + '@' + s, st, ln, la, ok: pOk(st) && ln.ok && la.ok}); }
 for (const [name, re] of HV_NAMES) for (const s of HV_DISTRICTS.concat(['hv-all'])) { const st = pstat(hvScope(s), re), ln = lone(hvListsIn(s), re); hvNameRows.push({n: name + '@' + s, st, ln, ok: pOk(st) && ln.ok}); }
@@ -753,11 +764,14 @@ function lenEnds(Ls) {
 const hvLen = HV_DISTRICTS.concat(['hv-all']).map(s => Object.assign({s}, lenEnds(hvListsIn(s))));
 // The letter's rows (HV_LETTER_ROWS): in the scan, one sound wording each, no records cited, the editor showing none, and the rank check.
 const hvPrSrc = fs.existsSync(root + '/editions/lighterage/prologue-data.js') ? fs.readFileSync(root + '/editions/lighterage/prologue-data.js', 'utf8') : '';
+// Slice 2: the co-op's letter rows (HVC_LETTER_ROWS, coop-data.js), read in a context that stubs the shared tables it extends.
+const hvCpSrc = fs.existsSync(root + '/editions/lighterage/coop-data.js') ? fs.readFileSync(root + '/editions/lighterage/coop-data.js', 'utf8') : '';
 let hvRows = [], hvRank = {top2: 0, exp: 0, low: 0, n: 0}, hvRowRefs = [], hvEditorRefs = false;
 if (hvPrSrc) {
   const vm = require('vm'), ctx = {}; vm.createContext(ctx);
   try { vm.runInContext(hvPrSrc + '\n;this.__rows = HV_LETTER_ROWS;', ctx); } catch (e) { ctx.__rows = []; }
   hvRows = ctx.__rows || [];
+  if (hvCpSrc) { const c2 = {HV_STORES: {fennerby: {records: {}}}, HV_DRILLS: {}, HV_REG: {}, HV_CLIENTS: {}, esc: s => s}; vm.createContext(c2); try { vm.runInContext(hvCpSrc + '\n;this.__rows = HVC_LETTER_ROWS;', c2); } catch (e) { c2.__rows = []; } hvRows = hvRows.concat(c2.__rows || []); }
   for (const r of hvRows) {
     if (r.variants.some(v => v.refs && v.refs.length)) hvRowRefs.push(r.id);
     const len = r.variants.map(v => v.label.length), g = r.variants.findIndex(v => v.good), rank = len.filter(x => x > len[g]).length + 1;
@@ -766,7 +780,7 @@ if (hvPrSrc) {
   const sj = fs.existsSync(root + '/editions/lighterage/story.js') ? fs.readFileSync(root + '/editions/lighterage/story.js', 'utf8') : '';
   hvEditorRefs = /refs/.test((sj.split('async function hvLetterEdit')[1] || '').split('\nfunction ')[0]);
 }
-const hvRowLists = hvGraded.filter(L => L.top === 'HV_LETTER_ROWS' && /prologue-data\.js$/.test(L.file));
+const hvRowLists = hvGraded.filter(L => (L.top === 'HV_LETTER_ROWS' && /prologue-data\.js$/.test(L.file)) || (L.top === 'HVC_LETTER_ROWS' && /coop-data\.js$/.test(L.file)));
 // Two-sided rank avoidance (since the Lighterage slice-1 review, M-5): the one-ended checks above cannot see a population
 // whose right answers sit at neither extreme, never the longest and never the shortest, which "rule out the longest and the
 // shortest" beats. In every single-answer list of three or more options the right answer is at a length extreme (the
@@ -849,7 +863,7 @@ if (hvFiles.length) checks.push(
   ['Lighterage: no punctuation tell (; : dash parentheses), the lone-mark and lone-absence picks no better than chance (' + hvPunct.map(x => x.n + ' ' + pFmt(x.st) + ' lone ' + loneFmt(x.ln) + ' absent ' + loneFmt(x.la)).join(', ') + ')', hvPunct.every(x => x.ok)],
   ['Lighterage: no name or record tell — any named character, Rowena, Wenna, Hugh, Neve, Councillor Bly, the mayor, the deciders together, Thackmoor, the Compact, and the record IDs, each also as the lone mark (' + hvNameRows.map(x => x.n + ' ' + pFmt(x.st) + ' lone ' + loneFmt(x.ln)).join(', ') + ')', hvNameRows.every(x => x.ok)],
   ['Lighterage: no length tell at either end — in each district and overall, the right answer is the longest in no more lists than chance (rounded up) and the shortest in no more than chance + 1, and neither so seldom that ruling it out wins (within 2 sd + 1 of chance) (' + hvLen.map(x => x.s + ' longest ' + x.lg + ' (' + x.exp.toFixed(1) + '), shortest ' + x.sh + ' (' + x.expSh.toFixed(1) + ')').join('; ') + ')', hvLen.every(x => x.ok)],
-  ['Lighterage: the engagement letter’s rows (HV_LETTER_ROWS, the lines the scorecard grades) are scanned: ' + hvRowLists.length + ' lists, of ' + hvRows.length + ' rows in the source, each with exactly one sound wording; no wording cites a record and the editor shows none', hvRows.length > 0 && hvRowLists.length === hvRows.length && hvRowLists.every(L => L.items.filter(x => x.good).length === 1) && !hvRowRefs.length && !hvEditorRefs],
+  ['Lighterage: the engagement letters’ rows (HV_LETTER_ROWS and, since slice 2, the co-op’s HVC_LETTER_ROWS: the lines the scorecards grade) are scanned: ' + hvRowLists.length + ' lists, of ' + hvRows.length + ' rows in the source, each with exactly one sound wording; no wording cites a record and the editor shows none', hvRows.length > 0 && hvRowLists.length === hvRows.length && hvRowLists.every(L => L.items.filter(x => x.good).length === 1) && !hvRowRefs.length && !hvEditorRefs],
   ['Lighterage: no length tell in the letter’s rows — the sound wording is the longest or second-longest in ' + hvRank.top2 + ' of ' + hvRank.n + ' rows (chance ' + hvRank.exp.toFixed(1) + '), and the shortest or third-longest or lower in ' + hvRank.low + ' (at least a third)', hvRank.n > 0 && hvRank.top2 <= Math.ceil(hvRank.exp) && hvRank.low * 3 >= hvRank.n],
   ['Lighterage: no two-sided rank avoidance — in each district, overall and in the letter’s rows, the right answer sits at a length extreme (the longest or the shortest) in at least chance - 2 sd of its single-answer lists (' + hvAvoid.map(x => x.s + ' ' + x.hit + ' of ' + x.n + ' (chance ' + x.exp.toFixed(1) + ', floor ' + x.floor.toFixed(1) + ')').join('; ') + ')', hvAvoid.every(x => x.ok)],
   ['Lighterage: no lone-feature tell (the same rule as Crossroads and Charter); strongest leans: ' + hvLf.map(x => x.s + ' ' + lfTop(x.rows, 3).map(lfFmt).join(', ')).join('; '), !hvLfFails.length]);
