@@ -520,9 +520,9 @@ async function session(ctx, seed) {
     check('Monday’s end: Day 107 (Tuesday); 2 h of the practice’s own time (the letter), 1 h of Fennerby’s (the plan); REQ1 on its clock, due Day 108 15:10',
       mon.day === 107 && mon.ledger.entries.length === 2 && mon.ledger.entries[0].bucket === 'practice' && mon.ledger.entries[1].bucket === 'fennerby' && mon.req[0].due.join() === '108,15:10' && mon.now.join() === '107,09:00', mon);
     await S.follow(p => p.f.hvDrillC, []);
-    const wed = await P.evaluate(() => ({ req: G.hv.ledger.requests, dl: G.hv.c.fennerby.delegation, arkwell: NPCS.find(n => n.id === 'arkwell').cond(G), answers: G.hv.c.fennerby.answers }));
-    check('Wednesday: Rowena away (not at the town office), Wenna acting under the 17:10 delegation (directing only: spending stays with Rowena); REQ1’s answers sent at 11:45, 15:15 and 09:45 (met), the councillor’s call passed to Wenna with no clock',
-      wed.dl.to === 'Wenna Pollard' && /spending stays with Rowena/.test(wed.dl.scope) && !wed.arkwell && wed.req.find(r => r.id === 'REQ1').met === true && wed.req.find(r => r.id === 'REQ1').answered.join() === '108,09:45' &&
+    const wed = await P.evaluate(() => ({ req: G.hv.ledger.requests, dl: G.hv.c.fennerby.delegation, arkwell: NPCS.find(n => n.id === 'arkwell').cond(G), answers: G.hv.c.fennerby.answers, chamber: NPCS.filter(n => n.map === 'hvcouncil' && (!n.cond || n.cond(G))).map(n => n.id) }));
+    check('Wednesday: Rowena away (not at the town office), Wenna acting under the 17:10 delegation (directing only: spending stays with Rowena); REQ1’s answers sent at 11:45, 15:15 and 09:45 (met), the councillor’s call passed to Wenna with no clock; the council chamber empty (N-3: the mayor sits there only on Thursday evening)',
+      !wed.chamber.length && wed.dl.to === 'Wenna Pollard' && /spending stays with Rowena/.test(wed.dl.scope) && !wed.arkwell && wed.req.find(r => r.id === 'REQ1').met === true && wed.req.find(r => r.id === 'REQ1').answered.join() === '108,09:45' &&
       [1, 2, 3].map(n => wed.answers[n].at.join(' ')).join() === '107 11:45,107 15:15,108 09:45' && wed.req.find(r => r.id === 'CALL2').clock === false && wed.req.find(r => r.id === 'CALL2').passedTo === 'Wenna Pollard', wed);
     await S.follow(p => p.f.hvPurchase, []);
     const thu = await P.evaluate(() => ({ npcs: NPCS.filter(n => !n.cond || n.cond(G)).map(n => n.id + '@' + n.map).sort(), papers: G.hv.ledger.entries.find(e => e.work === 'papers') }));
