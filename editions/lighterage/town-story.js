@@ -51,23 +51,24 @@ function hvQueryHook(client, D) {
     if (!cost) return true;
     // The practice's own drills (slice 2 fix pass, m-4): a query that decides nothing costs the practice's own time.
     if (client === 'practice') { const x = hvLog({client: 'practice', h: cost, what: 'The practice’s own drill: a query that decided nothing (' + (q.kind === 'broad' ? 'a wall of rows' : 'a trap') + '): ' + src.name, at: D.at, waste: true}); return true; }
-    const wk = hvWeek(D.at[0]), C = HV_CLIENTS[client], OVER = client === 'tarnwick' ? HVC_OVER : HV_OVER;
+    const wk = hvWeek(D.at[0]), C = HV_CLIENTS[client], OVER = client === 'tarnwick' ? HVC_OVER : client === 'brindlecote' ? BC_OVER : HV_OVER;
+    const bodyOf = client === 'tarnwick' ? 'board’s' : client === 'brindlecote' ? 'partners’' : client === 'compact' ? 'Compact Board’s' : 'council’s';
     const act = {client: client, h: cost, what: 'Drill query that decided nothing (' + (q.kind === 'broad' ? 'a wall of rows' : 'a trap') + '): ' + src.name, at: D.at, waste: true};
     if (cost <= hvSpare(client, wk) + 1e-9) { hvLog(act); return true; }
     const items = OVER.map(o => ({label: o.label, meta: {good: !!o.good, k: o.k}}));
     let first = true;
     while (true) {
-      const body = '<p>This query would take ' + hvH(cost) + ' h. ' + esc(C.name) + '’s week: ' + hvH(hvUsed(client, wk)) + ' of ' + hvH(hvCap(client, wk)) + ' h used, and the week’s committed work still to come needs ' + hvH(hvCommitted(client, wk)) + ' h (the register, the papers, the ' + (client === 'tarnwick' ? 'board’s' : 'council’s') + ' session and the rest). ' + C.capNote + ' (game)</p>';
+      const body = '<p>This query would take ' + hvH(cost) + ' h. ' + esc(C.name) + '’s week: ' + hvH(hvUsed(client, wk)) + ' of ' + hvH(hvCap(client, wk)) + ' h used, and the week’s committed work still to come needs ' + hvH(hvCommitted(client, wk)) + ' h (the register, the papers, the ' + bodyOf + ' session and the rest). ' + C.capNote + ' (game)</p>';
       const i = await UI.openModal('Over what the week can spare', body, items, {shuffle: true, closable: false, cls: 'drill'});
       const k = items[i].meta.k;
       if (k === 'skip') break;
       first = false;
-      if (k === 'ask') await hvSay(client === 'tarnwick' ? 'The board set the 6. I direct your work within them; I can’t approve more.' : 'The council set the 8. I direct your work within them; I can’t approve more.', hvOnDuty(client, D.at[0]), [], D.at);
+      if (k === 'ask') await hvSay(client === 'tarnwick' ? 'The board set the 6. I direct your work within them; I can’t approve more.' : client === 'brindlecote' ? 'The partners set the 5. I direct your work within them; I can’t approve more.' : 'The council set the 8. I direct your work within them; I can’t approve more.', hvOnDuty(client, D.at[0]), [], D.at);
       else if (k === 'practice') { const x = hvLog(Object.assign({}, act, {bucket: 'practice'})); await say('Refused: ' + x.reason + '.'); }
       else { const x = hvLog(Object.assign({}, act, {bucket: Object.keys(HV_CLIENTS).find(id => id !== client) || 'another client'})); await say('Refused: ' + (x.ok ? 'no borrowing' : x.reason) + '.'); }
     }
     hvRoute(client, 'over-hours', first); track();
-    await say('The query waits. More hours this week would be the ' + (client === 'tarnwick' ? 'board’s' : 'council’s') + ' to decide, by resolution; the drill goes on with what the week can spare.');
+    await say('The query waits. More hours this week would be the ' + bodyOf + ' to decide, by resolution; the drill goes on with what the week can spare.');
     return false;
   };
 }
@@ -263,6 +264,7 @@ async function hvRegisterTask() {
 async function hvDojoPuzzle(i) {
   const f = G.f, h = hvState();
   if (i < 0) return;
+  if (f.pxReading) return pxDojoPuzzle(i);   // slice 3: Triage & Directing Owners
   if (f.cpRegister) return cpDojoPuzzle(i);   // slice 2: Walls & Conflicts
   if (!f.hvRegister) { await say('A training terminal: “Engagement & Accountability”. Your own notes, for a quiet hour.'); return; }
   const p = HV_DOJO[i];

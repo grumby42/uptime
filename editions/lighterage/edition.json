@@ -1,9 +1,9 @@
 {
   "id": "lighterage",
   "name": "Lighterage",
-  "district": "Prologue (the practice: the engagement letter and the hours ledger), client 1, Fennerby (a neighbouring town: onboarding, three drills, the council), and client 2, the Tarnwick co-op (a rural water co-operative: the confidentiality walls, the first conflict of interest, the plant vendor's remote path, the board)",
-  "slice": 2,
-  "blurb": "After Charter, the Compact Board moves its CISO role to a fractional retainer from the next quarter, and you set up a small practice of your own. Your first client is a neighbouring town; your second, a rural water co-op whose members elect its board. Draft each one's engagement letter, keep every hour on its own ledger, keep each client's records behind its own wall (disclose a conflict, never carry one client's facts to another), and answer each governing body from its own records. You recommend; the client decides and signs. Next: client 3 and the Compact retainer.",
+  "district": "Prologue (the practice: the engagement letter and the hours ledger), client 1, Fennerby (a neighbouring town), client 2, the Tarnwick co-op (a rural water co-operative: the confidentiality walls and the first conflict of interest), and the week of Day 155: client 3, the Brindlecote clinics (a small private clinic group), the Compact retainer (Edda Thornquist directs; Audra Finch's competing request), and the triage week",
+  "slice": 3,
+  "blurb": "After Charter, the Compact Board moves its CISO role to a fractional retainer from the next quarter, and you set up a small practice of your own. Your first client is a neighbouring town; your second, a rural water co-op; your third, a small group of clinics; and from Day 155 the Compact itself, on retainer, directed by Edda Thornquist. Draft each one's engagement letter, keep every hour on its own ledger, keep each client's records behind its own wall, take direction only from each client's named owner, and when four clocks run at once, put harm first and tell a client early. You recommend; the client decides and signs. Next: reports and renewals.",
   "files": [
     "data.js",
     "ledger.js",
@@ -12,7 +12,11 @@
     "town-data.js",
     "town-story.js",
     "coop-data.js",
-    "coop-story.js"
+    "coop-story.js",
+    "clinic-data.js",
+    "clinic-story.js",
+    "compact-data.js",
+    "compact-story.js"
   ],
   "edition": 4
 }

@@ -40,7 +40,16 @@ Object.assign(PAL, {
   grisdale: ['#1a1a2e', '#2a2a4a', '#e0b090', '#6e2a4a'],
   hollin: ['#1a1a2e', '#3b2418', '#c98a54', '#1f6f78'],
   tavener: ['#1a1a2e', '#7a4a20', '#f0c8a0', '#4a6e2a'],
-  elcombe: ['#1a1a2e', '#8c8c8c', '#e0b090', '#3a3a6e']
+  elcombe: ['#1a1a2e', '#8c8c8c', '#e0b090', '#3a3a6e'],
+  // Slice 3: the clinics' office, the Compact's offices, and their people.
+  hvClinicDesk: ['#1b2233', '#2a3a5a', '#6a8ac0', '#e0ecf7'],
+  hvPartners: ['#1b2233', '#3a2a3a', '#8a6a8a', '#f2e2f0'],
+  marchbank: ['#1a1a2e', '#5b3a26', '#e0b090', '#2a4a6e'],
+  quayle: ['#1a1a2e', '#7a4a20', '#f0c8a0', '#6e2a2a'],
+  kettlewell: ['#1a1a2e', '#2a2a2a', '#c98a54', '#4a6e2a'],
+  rookwood: ['#1a1a2e', '#8c8c8c', '#f0c8a0', '#2a2a4a'],
+  thornquist: ['#1a1a2e', '#3b2418', '#e0b090', '#1f6f78'],
+  finch: ['#1a1a2e', '#1a1a2e', '#e0b090', '#5a2a6e']
 });
 
 /* ---------- Tiles (single UTF-16 units, so map rows keep their lengths) ---------- */
@@ -57,7 +66,14 @@ Object.assign(TILES, {
   'Ʃ': {spr: 'pc', pal: 'hvHmi', solid: true, under: ','},          // the plant's HMI consoles
   'Ʋ': {spr: 'K', pal: 'hvCab', solid: true},                       // EWS-01 and the controller cabinets
   'Ɯ': {spr: 'pc', pal: 'hvGate', solid: true, under: ','},         // VG-01, the plant vendor's gateway
-  'Ƭ': {spr: 'counter', pal: 'hvBoard', solid: true, under: ','}    // the co-op's board table
+  'Ƭ': {spr: 'counter', pal: 'hvBoard', solid: true, under: ','},   // the co-op's board table
+  // Slice 3.
+  'ƍ': {spr: 'counter', pal: 'hvClinicDesk', solid: true, under: ','}, // desks in the clinics' office
+  'Ɩ': {spr: 'K', pal: 'hvCab', solid: true},                       // the clinics' server cupboard
+  'Ɣ': {spr: 'counter', pal: 'hvPartners', solid: true, under: ','}, // the partners' table
+  'Ɗ': {spr: 'counter', pal: 'hvDesk', solid: true, under: ','},    // desks in the Compact's offices
+  'Ǝ': {spr: 'K', pal: 'hvFile', solid: true},                      // the Compact's registers cabinet
+  'ǂ': {spr: 'counter', pal: 'hvTable', solid: true, under: ','}    // the Compact Board's table
 });
 
 /* ---------- Maps: the practice's office, Fennerby's town office, Fennerby's council chamber ---------- */
@@ -72,7 +88,7 @@ const MAPS = {
   hvpractice: {
     name: 'The practice',
     rows: [
-      "wwwwwwwwwwwwwwww",
+      "wwwwwwwDwwwwwwww",
       "w,ĦĦ,,,,,,,,ŧŧ,w",
       "w,,,,,,,,,,,,,,w",
       "w,,,,,,,,,,,,,,w",
@@ -80,14 +96,50 @@ const MAPS = {
       "w,,,,,,,,,,,,,,w",
       "w,,¤,¤,¤,,,,,Y,w",
       "w,,,,,,,,,,,,,,w",
-      "wwwwwwwwwwwwwwww"
+      "wwwwwwwDwwwwwwww"
     ],
     // Locked until the letter is signed (fix pass, M-6): nobody in Fennerby can be met before the town is a client.
     doors: {'15,4': {to: 'hvtown', x: 1, y: 4, dir: 'right',
       get locked() { const f = (typeof G !== 'undefined' && G && G.f) || {}; return f.hvSigned ? undefined : f.hvCall ? 'Fennerby’s office: not your client until the letter is signed.' : 'The east door: the drive out. No client to visit yet.'; }},
       // Slice 2: locked until the co-op's letter is signed, as Fennerby's was (M-6).
       '0,4': {to: 'hvcoop', x: 20, y: 4, dir: 'left',
-      get locked() { const f = (typeof G !== 'undefined' && G && G.f) || {}; return f.cpSigned ? undefined : f.cpCall ? 'The co-op’s office: not your client until the letter is signed.' : 'The west door: the valley road. No second client yet.'; }}}
+      get locked() { const f = (typeof G !== 'undefined' && G && G.f) || {}; return f.cpSigned ? undefined : f.cpCall ? 'The co-op’s office: not your client until the letter is signed.' : 'The west door: the valley road. No second client yet.'; }},
+      // Slice 3: the south door to the clinics and the north door to the Compact's offices, each locked until its letter is signed.
+      '7,8': {to: 'hvclinic', x: 10, y: 1, dir: 'down',
+      get locked() { const f = (typeof G !== 'undefined' && G && G.f) || {}; return f.bcSigned ? undefined : f.bcCall ? 'The clinics’ office: not your client until the letter is signed.' : 'The south door: the county road. No third client yet.'; }},
+      '7,0': {to: 'hvcompact', x: 10, y: 7, dir: 'up',
+      get locked() { const f = (typeof G !== 'undefined' && G && G.f) || {}; return f.pxSigned ? undefined : f.pxMinute ? 'The Compact’s offices: not your client until the retainer letter is signed.' : 'The north door: the road into Riverbend. The Compact has not retained you.'; }}}
+  },
+  hvclinic: {
+    name: 'The Brindlecote clinics’ office',
+    rows: [
+      "wwwwwwwwwwDwwwwwwwwwww",
+      "w,ƍƍ,,ƍƍ,,,,,ŦŦ,,ƖƖ,,w",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "w,,ƔƔƔƔƔƔ,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "wwwwwwwwwwwwwwwwwwwwww"
+    ],
+    doors: {'10,0': {to: 'hvpractice', x: 7, y: 7, dir: 'up'}}
+  },
+  hvcompact: {
+    name: 'The Compact’s offices',
+    rows: [
+      "wwwwwwwwwwwwwwwwwwwwww",
+      "w,ƊƊ,,,,,,ƊƊ,,ƎƎ,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "w,,ǂǂǂǂǂǂǂǂ,,,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "wwwwwwwwwwDwwwwwwwwwww"
+    ],
+    doors: {'10,8': {to: 'hvpractice', x: 7, y: 1, dir: 'down'}}
   },
   hvcoop: {
     name: 'The Tarnwick co-op',
@@ -137,7 +189,7 @@ const MAPS = {
     doors: {'8,8': {to: 'hvtown', x: 10, y: 1, dir: 'down'}}
   }
 };
-const HV_MAPS = ['hvpractice', 'hvtown', 'hvcouncil', 'hvcoop'];
+const HV_MAPS = ['hvpractice', 'hvtown', 'hvcouncil', 'hvcoop', 'hvclinic', 'hvcompact'];
 const GROUPS = {};          // no building groups: no baseline-hardening metric
 const ACCOUNTS_TOTAL = 1;   // unused (no MFA metric here)
 
@@ -163,7 +215,18 @@ const NPCS = [
   {id: 'hollin', name: 'Emrys Hollin', role: 'chief operator, the co-op’s treatment plant', map: 'hvcoop', x: 15, y: 2, dir: 'down', pal: 'hollin'},
   {id: 'elcombe', name: 'Dunstan Elcombe', role: 'president of the co-op’s board', map: 'hvcoop', x: 5, y: 7, dir: 'down', pal: 'elcombe', cond: G => !!G.f.cpEvening && !G.f.cpBoard},
   {id: 'grisdalec', name: 'Ottilie Grisdale', role: 'general manager, the Tarnwick co-op (directs the practice)', map: 'hvcoop', x: 3, y: 7, dir: 'down', pal: 'grisdale', cond: G => !!G.f.cpEvening && !G.f.cpBoard},
-  {id: 'tavenerc', name: 'Rhian Tavener', role: 'the board’s secretary (the minute)', map: 'hvcoop', x: 8, y: 7, dir: 'down', pal: 'tavener', cond: G => !!G.f.cpEvening && !G.f.cpBoard}
+  {id: 'tavenerc', name: 'Rhian Tavener', role: 'the board’s secretary (the minute)', map: 'hvcoop', x: 8, y: 7, dir: 'down', pal: 'tavener', cond: G => !!G.f.cpEvening && !G.f.cpBoard},
+  // Slice 3: the Brindlecote clinics. Delphine and Hesper at their desks, except at the partners' table on Thursday evening;
+  // Ambrose at the server cupboard; the managing partner at the table only on Thursday evening (from the pxThursday step).
+  {id: 'marchbank', name: 'Delphine Marchbank', role: 'practice manager, the Brindlecote clinics (directs the practice; their security official)', map: 'hvclinic', x: 3, y: 2, dir: 'down', pal: 'marchbank', cond: G => !(G.f.pxThursday && !G.f.bcPartners)},
+  {id: 'quayle', name: 'Hesper Quayle', role: 'privacy officer and the partners’ secretary, the Brindlecote clinics', map: 'hvclinic', x: 7, y: 2, dir: 'down', pal: 'quayle', cond: G => !(G.f.pxThursday && !G.f.bcPartners)},
+  {id: 'kettlewell', name: 'Ambrose Kettlewell', role: 'IT and facilities lead, the Brindlecote clinics (the clinics’ own staff)', map: 'hvclinic', x: 17, y: 2, dir: 'down', pal: 'kettlewell'},
+  {id: 'rookwood', name: 'Anselm Rookwood', role: 'managing partner, chair of the partners’ board', map: 'hvclinic', x: 5, y: 7, dir: 'down', pal: 'rookwood', cond: G => !!G.f.pxThursday && !G.f.bcPartners},
+  {id: 'marchbankc', name: 'Delphine Marchbank', role: 'practice manager, the Brindlecote clinics (directs the practice; their security official)', map: 'hvclinic', x: 3, y: 7, dir: 'down', pal: 'marchbank', cond: G => !!G.f.pxThursday && !G.f.bcPartners},
+  {id: 'quaylec', name: 'Hesper Quayle', role: 'the partners’ secretary (the minute)', map: 'hvclinic', x: 8, y: 7, dir: 'down', pal: 'quayle', cond: G => !!G.f.pxThursday && !G.f.bcPartners},
+  // The Compact's offices: Edda at her desk; Audra Finch, the town's CIO, there from Wednesday's call to the week's end.
+  {id: 'thornquist', name: 'Edda Thornquist', role: 'shared-services director, the Compact (directs the retainer)', map: 'hvcompact', x: 3, y: 2, dir: 'down', pal: 'thornquist'},
+  {id: 'finch', name: 'Audra Finch', role: 'chief information officer, the town (a member of the Compact)', map: 'hvcompact', x: 12, y: 3, dir: 'left', pal: 'finch', cond: G => !!G.f.pxTriage}
 ];
 
 /* ---------- No ATT&CK technique and no wild alerts (the engine's alert tables stay empty) ---------- */
@@ -196,11 +259,20 @@ const EXTRA_ACTIONS = {
   hvconflict: {name: 'A conflict of interest: decline, or consent first', desc: 'Asked to assess a supplier another client uses: say there is a conflict without describing it. Then decline (an independent assessor can do it), or ask the other client’s owner for written consent before saying anything more; consent is a decision, and may be refused. Never quietly use what the other client’s records showed, never name it, never say “another client” where that names it, and never refuse without saying why. A commercial tie to the supplier, such as reselling it, is a conflict of interest in its own sense: say there is none, or decline.'},
   hvdecides: {name: 'Who accepts a risk?', desc: 'The appetite says whether a risk is above what the client will carry; the delegation says who decides above it. Above the appetite, the governing body decides and its minute records the acceptance; the owner signs for running the interim measures. The person who runs the plant, and the vendor’s needs, are reasons to ask, not decisions.'},
   hvvendorpath: {name: 'A plant vendor’s remote path', desc: 'Town Hall’s Water Plant lesson, recalled: on demand under a ticket and a window, MFA, the session recorded, the operators told, the vendor reaching the engineering workstation, never a controller directly, and an emergency path through the operator on call that the business owns in writing. A gap until a replacement arrives is a risk above the appetite: the governing body decides it, and its interim measures (supervised sessions under a ticket, the operators told) go in its minute.'},
-  hvclocks: {name: 'One practice, two clocks', desc: 'Each client’s response clauses run from their own triggers in the same days: a written request’s working days for one, an incident call’s hour for another. Each answer goes on its own client’s hours; none waits for another client’s.'}
+  hvclocks: {name: 'One practice, two clocks', desc: 'Each client’s response clauses run from their own triggers in the same days: a written request’s working days for one, an incident call’s hour for another. Each answer goes on its own client’s hours; none waits for another client’s.'},
+  // Slice 3.
+  bcofficial: {name: 'Who is the security official?', desc: 'Read the governing body’s minute for whom it named, and the policy for what the role runs. A job title in a signature is not a designation, and the practice’s letter says who directs the practice, not whom the client named. The client names its own; the practice advises.'},
+  bcaccess: {name: 'Who can open the records?', desc: 'Read the user list for what is enabled, the leavers’ list for who should not be, and the sign-in log for what was used. A product’s brochure says what it can do, not how the client set it up. A shared login means the log can’t name the person. Disabling a leaver’s account destroys nothing.'},
+  bcmisdirect: {name: 'A misdirected letter: who decides?', desc: 'The client’s policy says who decides whether anyone must be told (here, the privacy officer with counsel); the letter keeps legal questions and notice out of the practice’s scope. The practice gives the facts: what went, to whom, when, and what was done.'},
+  pxdirects: {name: 'One directing owner per engagement', desc: 'Under each letter one named owner directs the practice. A request from anyone else, however senior, and however close to the client (a member’s officer, a board member), is logged and passed to that owner in writing; she decides, or the governing body where the appetite says so. The practice never takes direction from anyone else, and never prioritises silently.'},
+  pxtriage: {name: 'Honest triage: one practice, four clocks', desc: 'Each clause runs from its own trigger, on its own client’s hours. The practice orders its own time, harm first; each client decides its own priorities. When a clause will be missed, tell its client before it is due, say why without naming anyone else, offer a named alternative (a new time, the part that is ready, the cover the letter names), and let the client choose. Never quietly downgrade a client. Going over a client’s hours needs the body that set them; another client’s spare is not yours.'},
+  pxmailbox: {name: 'What happened in a mailbox?', desc: 'Export the audit log and the sign-ins first, then remove the rule, reset the password and sign out every session: none of it destroys anything once exported. The audit log says what changed, in which session; the sign-ins say where that session came from. What was read is not in a change log: say so. An email’s own sender line proves nothing about the mailbox.'},
+  pxvg02: {name: 'Was every vendor session as decided?', desc: 'Session by session: the gateway’s log for what came through and under what sign-in, the ticket book for what was approved, the recordings index for what was recorded. Where the governing body decided an interim measure, read the sessions against it. A vendor’s promise is not a record.'}
 };
 const FACTS = {
   hv3144a: {name: 'How a US rule frames a contracted security lead (comparison only)', desc: 'A comparison only: 16 CFR 314 applies to financial institutions as 16 CFR 314.2 defines them, by what a business does (“engaging in an activity that is financial in nature”); Lighterage makes no claim about what applies to Fennerby or the co-op. 16 CFR 314.4(a): “Designate a qualified individual responsible for overseeing and implementing your information security program and enforcing your information security program (for purposes of this part, “Qualified Individual”).” “The Qualified Individual may be employed by you, an affiliate, or a service provider.” “To the extent the requirement in this paragraph (a) is met using a service provider or an affiliate, you shall: (1) Retain responsibility for compliance with this part; (2) Designate a senior member of your personnel responsible for direction and oversight of the Qualified Individual; and (3) Require the service provider or affiliate to maintain an information security program that protects you in accordance with the requirements of this part.”', src: '16 CFR 314.4(a) and 314.2(h)(1), Legal Information Institute (Cornell Law School), and the Code of Federal Regulations, 2022 edition, title 16, volume 1 (govinfo)'},
   hvgvrr: {name: 'Roles and authorities in CSF 2.0 Govern', desc: 'GV.RR-02: “Roles, responsibilities, and authorities related to cybersecurity risk management are established, communicated, understood, and enforced”, with NIST’s example “Document who is responsible and accountable for cybersecurity risk management activities and how those teams and individuals are to be consulted and informed”. The subcategory as the CSF 2.0 Core words it (NIST CSWP 29), the example from the Implementation Examples.', src: 'NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0 (26 February 2024), and NIST, CSF 2.0 Implementation Examples (26 February 2024)'},
+  bchealth: {name: 'How a US health-privacy rule frames who is responsible (context only)', desc: 'Context only: whether these rules apply to a clinic turns on facts like those in the definition; Lighterage makes no claim either way about the Brindlecote clinics, which is for their privacy officer and their own counsel. 45 CFR 160.103: “Covered entity means:” … “(3) A health care provider who transmits any health information in electronic form in connection with a transaction covered by this subchapter.” 45 CFR 164.308(a)(2): “Standard: Assigned security responsibility. Identify the security official who is responsible for the development and implementation of the policies and procedures required by this subpart for the covered entity or business associate.” 45 CFR 164.530(a)(1)(i): “A covered entity must designate a privacy official who is responsible for the development and implementation of the policies and procedures of the entity.”', src: '45 CFR 160.103, 164.308 and 164.530, Legal Information Institute (Cornell Law School), fetched 4 December 2026'},
   hvnice: {name: 'A fractional CISO in the NICE Framework', desc: '“vCISO” and “fractional CISO” are job titles, not NICE work roles. NIST: “A single job may be responsible for one or more Work Role or for only a portion of a role.” The closest work is Executive Cybersecurity Leadership (OG-WRL-007), done for several organisations; its tasks include T1060, “Advise senior management on organizational cybersecurity efforts”, and T1779, “Coordinate strategic planning efforts with internal and external partners”.', src: 'NIST NICE Framework Resource Center, “Occupations, Jobs, and Work Roles”; CISA NICCS, Executive Cybersecurity Leadership work role page (it shows NICE Framework version 2.0.0) and task page T1060'}
 };
 const GAME_NOTES = [
@@ -219,5 +291,10 @@ const GAME_NOTES = [
   'The co-op’s comparison card is a comparison only, as Fennerby’s is. Lighterage makes no claim about what applies to the co-op: that is for its own lawyer. (game)',
   // Slice 2 fix pass (review_lighterage2.md).
   'The co-op’s policy book (G-1: its president decides for the board between meetings what cannot wait; G-2: the general manager’s delegation; G-3: her purchase limit), its 90-day gateway log, its alarm log and historian, the backup after TK-311, the emergency path and every interim decision are invented. (game)',
-  'Declining is a right answer: a conflict cited without describing it. With one other client, “another client, unnamed” names it. A breach is contained, not only told: the owner told and the client it reached asked to disregard and delete it, the same day, as each letter’s confidentiality line says. (game)'
+  'Declining is a right answer: a conflict cited without describing it. With one other client, “another client, unnamed” names it. A breach is contained, not only told: the owner told and the client it reached asked to disregard and delete it, the same day, as each letter’s confidentiality line says. (game)',
+  // Slice 3.
+  'The Brindlecote Family Clinics, their partners’ board, their people (Delphine Marchbank, Dr Anselm Rookwood, Hesper Quayle, Ambrose Kettlewell), their records, accounts and times, the Compact Board’s minute of Day 155, the retainer’s terms, Edda’s requests and decisions, Audra Finch’s call, and every record of Days 118 to 159 are invented. The clinics are not the Compact’s Community Clinic, and not a member of the Compact. (game)',
+  'The health-privacy card is context only. Lighterage makes no claim about whether any of the quoted rules applies to the clinics: that is for their privacy officer and their own counsel. No notice rule is quoted or applied. (game)',
+  'The clinics’ 5 hours and the Compact’s 10, their clauses, letters, appetite, register, the partners’ session, the triage as played (the practice’s own order, the note to a client whose clause will be late, the routing of a member’s request, a client’s week after an incident) and the Buntline Hitch Badge’s effects (from the next week on, when a clause is at risk the ledger shows its due time beside the latest time to tell its client early; Focus +4) are invented. (game)',
+  'The weeks between Day 117 and Day 155 are told, not played: each outcome reaches the player as a record with its decider and its date, in Monday’s post. One of the week’s clauses is missed on every path (an incident came in during the only free hours for it); telling the client early is the lesson. (game)'
 ];

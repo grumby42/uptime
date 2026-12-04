@@ -75,6 +75,7 @@ function cpObjective(at) {
 /* ---------- The co-op's people: idle lines (each knows only what has happened by now; nothing of Fennerby) ---------- */
 function cpIdle(id) {
   const f = G.f, c = hvC(HV_C2), cf = c.conflict, now = hvNow();
+  if (f.pxStart) { const w = pxWeek3Idle(id); if (w) return w; }
   switch (id) {
     case 'grisdale': case 'grisdalec':
       if (f.cpBoard) return ['The board approved the statement and accepted the gap to Day 130, its decision. I sign for running it, the emergency path with it.', ['boardApproved', 'emergencyPath']];
@@ -564,7 +565,7 @@ async function coopDesk() {
   }
   if (f.cpNight && !f.cpEvening) { await cpEveningTask(); return true; }
   if (f.cpBoard && !f.cpSummary) { G.day = 117; await cpSummary(); return true; }
-  if (f.cpSummary) { await cpSummary(); return true; }
+  if (f.cpSummary && !f.pxStart) { await cpSummary(); return true; }
   return false;
 }
 // 23:10: the co-op's incident line. Clause T1 (a call back within 1 hour) starts at the call; Ottilie is told. The call back's
@@ -628,10 +629,13 @@ async function cpSummary() {
     '<h3>Your scorecards</h3>' + scorecardHtml() +
     '<p class="big">Next: client 3 and the Compact retainer.</p>';
   while (true) {
-    const i = await UI.openModal('End of the week of Day 113', body, [{label: 'Keep exploring the practice', meta: {good: true}}, {label: 'Credits'}, {label: 'Title screen'}], {nav: 'district-end', closable: false, cls: 'summary'});
+    // Slice 3: the first choice opens the week of Day 155 (client 3 and the Compact retainer).
+    const i = await UI.openModal('End of the week of Day 113', body, [{label: 'Keep exploring the next week', meta: {good: true}}, {label: 'Credits'}, {label: 'Title screen'}], {nav: 'district-end', closable: false, cls: 'summary'});
     if (i === 1) { await UI.openModal('Credits', creditsHtml(), [{label: 'Back'}]); continue; }
+    if (i === 0 && !f.pxStart) { f.pxStart = true; G.day = 155; G.focus = G.focusMax; track(); }
     storeSet(encodeSave(G));
     if (i === 2) { started = false; titleScreen(); }
+    else await say('Day 155, Monday, 08:30. The practice: the post, and a new week.');
     break;
   }
 }
