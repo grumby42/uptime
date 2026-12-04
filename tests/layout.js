@@ -879,6 +879,61 @@ const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.
     const su2 = await modalFit();
     check('Lighterage ' + name + ': the week of Day 113’s summary (drills, both ledgers, the walls, both scorecards) fits above the controls, table cells on one line', fits(su2) && !su2.wrapped.length && /Day 113/.test(su2.title), su2);
     await shot('summary-two'); await drop();
+    // Slice 3: the clinics' and the Compact's screens, and the triage week, with four clients engaged in the week of Day 155.
+    await p.evaluate(() => {
+      const f = G.f; Object.assign(f, {cpSummary: true, pxStart: true, pxPost: true, bcCall: true, bcLetterSent: true, pxMinute: true, pxLetterSent: true, bcSigned: true, pxSigned: true, pxDay155: true, bcAppetite: true, bcDrillA: true, bcDrillB: true, pxEdda: true, bcRegister: true, pxDay156: true, pxTriage: true});
+      G.day = 157;
+      for (const [id, rows, at] of [['brindlecote', BC_LETTER_ROWS, [155, '11:30']], ['compact', PX_LETTER_ROWS, [155, '14:00']]]) { const c = hvC(id), picks = Object.fromEntries(rows.map(r => [r.id, hvLetterRec(r)]));
+        hvLetterPicks(id); c.letter.picks = Object.assign({}, picks); c.letter.sent = { picks, at }; c.letter.grade = hvLetterGrade(picks, rows); c.letter.signed = hvLetterSigned(picks, id); }
+      const b = hvC('brindlecote'), r = bcRegisterInit(); for (const q of BC_OWNERS) r.owners[q.line] = q.resp.find(x => x.good).owner; for (const l of BC_REG_LINES) r.review[l.id] = BC_REVIEW_DAY; r.first = [true, true, true, true];
+      const ap = { levels: {}, tol: {}, first: [] }; for (const a of BC_APPETITE) { const g = a.opts.find(o => o.good); ap.levels[a.id] = g.level; ap.tol[a.id] = g.tol; } b.appetite = ap;
+      b.quiet = { what: 'scan-svc: the scanning service’s account signed in to the file server at 03:12 on Day 147, a Sunday, when no scan job runs; no owner in any clinic record. Not explained.', at: [156, '11:50'], linked: null };
+      hvRequest({ id: 'REQC5', client: 'tarnwick', from: 'Ottilie Grisdale', clause: 'T2', inWriting: true, at: [152, '10:00'], what: 'The reading of VG-02’s first four weeks, for the board’s papers' });
+      hvRequest({ id: 'REQH0', client: 'brindlecote', from: 'Delphine Marchbank', clause: 'T2', inWriting: true, at: [155, '15:10'], what: 'Two questions' });
+      hvRequest({ id: 'REQP1', client: 'compact', from: 'Edda Thornquist', clause: 'T2', inWriting: true, at: [155, '16:10'], what: 'The first reading of the registers' });
+      hvRequest({ id: 'CALL157', client: 'fennerby', from: 'Hugh Tremlett', clause: 'T1', at: [157, '08:40'], what: 'The incident line: a forwarding rule in his mailbox, and a bank-change email before the 11:00 run' });
+      hvLog({ client: 'practice', h: 2, what: 'The clinics’ engagement letter, drafted (before signature)', at: [155, '09:30'] }); hvLog({ client: 'practice', h: 2, what: 'The Compact’s retainer letter, drafted (before signature)', at: [155, '12:00'] });
+      [[156, '09:00', 'brindlecote', 1, 'The clinics’ appetite statement, drafted with Delphine'], [156, '10:00', 'brindlecote', 0.5, 'Drill: who is the clinics’ security official?'], [156, '10:45', 'brindlecote', 0.75, 'Drill: can anyone outside the clinics’ staff open patient records?'],
+        [156, '13:00', 'compact', 1, 'Edda’s reading (REQP1): the registers, handed over at her desk'], [156, '14:30', 'brindlecote', 0.5, 'The clinics’ first risk register'], [157, '08:50', 'fennerby', 0.25, 'The incident line: a call back to Hugh']].forEach(([d, t, c, h, w]) => hvLog({ client: c, h, what: w, at: [d, t] }));
+      hvState().triage = { first: 'hugh', ok: true, at: [157, '08:45'], picks: [true, true, true, true] }; hvC('tarnwick').reqC5 = { first: 'tell', ok: true, toldAt: [157, '08:55'] }; hvC('compact').audra = { first: 'edda', route: 'edda', at: [157, '09:00'] };
+      track();
+    });
+    for (const id of ['brindlecote', 'compact']) {
+      await p.evaluate(id => { run(() => hvLetterEdit(id)); }, id); await sleep(300);
+      const m = await modalFit();
+      check('Lighterage ' + name + ': the ' + id + ' letter editor (every line, Read, Send) fits above the controls, no overflow', fits(m) && /letter/i.test(m.title), m);
+      await shot(id + '-letter'); await drop();
+    }
+    for (const [n, html, opts] of [['health-card', 'BC_HEALTH_HTML', null], ['px-recall', 'PX_RECALL_HTML()', null], ['m155', "'<p>' + esc(PX_M155) + '</p>'", null], ['post', 'pxPostHtml()', null],
+      ['clocks', "pxClocksHtml([157, '08:45'])", 'PX_TRIAGE'], ['note', "'<p><b>Her reading (REQC5) is due at 10:00. What goes to her now?</b></p>'", 'PX_NOTE'], ['audra', "'<p><b>09:00: your answer to Audra:</b></p>'", 'PX_AUDRA'],
+      ['fweek', "'<p>Fennerby’s week: 2.0 of 8 h used; Rowena’s planned work still to come needs 6.5 h (the quotes on Thursday, the tabletop on Friday, the note). Over by 0.5 h. The 8 are the council’s cap, set by its resolution. (game)</p>'", 'PX_FWEEK'],
+      ['reading', "'<p>The minute asks for a first written reading of every open line against the Board’s tolerances, through Edda. (game)</p>'", 'PX_READING'], ['bc-answer', "'<p><b>Your answer to Delphine’s question 1 of 2: how does it go?</b></p>'", 'BC_ANSWER_SEND'],
+      ['bc-over', "'<p>This query would take 0.5 h. The clinics’ week: 2.5 of 5.0 h used, and the week’s committed work still to come needs 2.5 h. The 5 are the partners’ cap, set by their resolution. (game)</p>'", 'BC_OVER'],
+      ['bc-appetite', "'<p><b>' + esc(BC_APPETITE[0].ask) + '</b></p>'", 'BC_APPETITE[0].opts'], ['bc-route', "'<p><b>The draft is done. Who approves the clinics’ risk-appetite statement?</b></p>'", 'BC_APPETITE_ROUTE'],
+      ['bc-partners3', "'<p><b>' + esc(BC_PARTNERS_SPECS()[2].ask) + '</b></p>'", 'BC_PARTNERS_SPECS()[2].resp'], ['bc-scan', "'<p><b>' + esc(BC_ROUTES.scan.ask) + '</b></p>'", 'BC_ROUTES.scan.resp'],
+      ['dojo3', "'<p><b>' + esc(PX_DOJO[2].q) + '</b></p>'", 'PX_DOJO[2].opts.map(o => ({label: o}))']]) {
+      await p.evaluate(([html, opts]) => { const body = eval(html), items = opts ? eval(opts).map(o => ({ label: o.label, meta: { good: !!o.good } })) : [{ label: 'Continue', meta: { good: true } }]; UI.openModal('Slice 3 · layout', body, items, { closable: false, cls: opts ? 'drill' : 'summary' }); }, [html, opts]); await sleep(250);
+      const m = await modalFit();
+      check('Lighterage ' + name + ': the slice-3 ' + n + ' screen (every option) fits above the controls, no sideways overflow', fits(m) && !m.wrapped.length, m);
+      await shot(n); await drop();
+    }
+    await p.evaluate(() => { run(bcRegisterView); }); await sleep(300);
+    const brg = await modalFit();
+    check('Lighterage ' + name + ': the clinics’ register (every line, its owner, review date and appetite) fits above the controls, table cells on one line', fits(brg) && !brg.wrapped.length, brg);
+    await shot('clinic-register'); await drop();
+    await p.evaluate(() => { UI.openModal('The partners’ resolution (18:40)', bcResolutionHtml(hvC('brindlecote')), [{ label: 'Continue', meta: { good: true } }], { closable: false, cls: 'summary' }); }); await sleep(250);
+    const prs = await modalFit();
+    check('Lighterage ' + name + ': the partners’ resolution (the statement and the register) fits above the controls, table cells on one line', fits(prs) && !prs.wrapped.length, prs);
+    await shot('partners-resolution'); await drop();
+    await p.evaluate(() => { run(hvLedgerView); }); await sleep(300);
+    const lg4 = await modalFit();
+    check('Lighterage ' + name + ': the hours ledger with four clients (every week, every clock, soonest first) fits above the controls, table cells on one line', fits(lg4) && !lg4.wrapped.length && /hours ledger/.test(lg4.title), lg4);
+    await shot('ledger-four'); await drop();
+    await p.evaluate(() => { G.f.pxIncident = G.f.pxReqC5 = G.f.pxReading = G.f.pxDojoDone = G.f.pxDay157 = G.f.bcDrillC = G.f.pxThursday = G.f.bcPartners = true; const b = hvC('brindlecote'); b.council = { first: [true, true, true] }; b.answers = { 1: { k: 'send', at: [156, '10:30'] }, 2: { k: 'send', at: [156, '11:50'] } };
+      hvC('compact').advice = [true]; hvC('compact').reading = { first: 'read', sentAt: [157, '15:00'] }; G.day = 159; run(pxSummary); }); await sleep(400);
+    const su3 = await modalFit();
+    check('Lighterage ' + name + ': the week of Day 155’s summary (the clocks, four ledgers, the walls, four scorecards and the practice’s) fits above the controls, table cells on one line', fits(su3) && !su3.wrapped.length && /Day 155/.test(su3.title), su3);
+    await shot('summary-three'); await drop();
     check('Lighterage ' + name + ': no console errors or network requests', !errs.length, errs);
     await c.close();
   }

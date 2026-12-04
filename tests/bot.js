@@ -244,7 +244,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
 
   const t0 = Date.now();
-  let savedCheckHv = null, savedCheckHv2 = null, savedCheckCp = null, savedCheckCh = null, savedCheckChSup = null, savedCheckChPol = null, savedCheckChRep = null, savedCheckChFin = null, savedCheckCr = null, savedCheckSd = null, savedCheckCn = null, savedCheckDp = null, savedCheckAp = null, savedCheckFn = null, savedCheck = null, savedCheckMail = null, savedCheckClerks = null, savedCheckMarket = null, savedCheckRecords = null, savedCheckBasement = null, savedCheckServer = null, savedCheckWater = null, savedCheckCouncil = null, iter = 0, lastProgress = Date.now(), lastSig = '';
+  let savedCheckHv = null, savedCheckHv2 = null, savedCheckCp = null, savedCheckBc = null, savedCheckPx = null, savedCheckCh = null, savedCheckChSup = null, savedCheckChPol = null, savedCheckChRep = null, savedCheckChFin = null, savedCheckCr = null, savedCheckSd = null, savedCheckCn = null, savedCheckDp = null, savedCheckAp = null, savedCheckFn = null, savedCheck = null, savedCheckMail = null, savedCheckClerks = null, savedCheckMarket = null, savedCheckRecords = null, savedCheckBasement = null, savedCheckServer = null, savedCheckWater = null, savedCheckCouncil = null, iter = 0, lastProgress = Date.now(), lastSig = '';
   // Save from the Start menu, reload the page, Continue, and compare the state (plus the export-code round trip).
   async function saveReload() {
     const before = await peek();
@@ -387,6 +387,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (HV && !savedCheckHv2 && p.map === 'hvtown' && p.f.hvDrillC && !p.f.hvDirective) { savedCheckHv2 = await saveReload(); continue; }
     if (HV && !savedCheckCp && p.map === 'hvcoop' && p.f.cpDrillA && !p.f.cpConflict) { savedCheckCp = await saveReload(); continue; }
     if (HV && p.map === 'hvcoop' && !p.ui && !stats.shots.hvcoop && p.started) { stats.shots.hvcoop = 1; await shot('hv-coop'); }
+    // Slice 3: a save and reload in the clinics (between Tuesday's drills) and at the practice on Wednesday (after the triage).
+    if (HV && !savedCheckBc && p.map === 'hvclinic' && p.f.bcDrillA && !p.f.bcDrillB) { savedCheckBc = await saveReload(); continue; }
+    if (HV && !savedCheckPx && p.map === 'hvpractice' && p.f.pxTriage && !p.f.pxIncident) { savedCheckPx = await saveReload(); continue; }
+    if (HV && p.map === 'hvclinic' && !p.ui && !stats.shots.hvclinic && p.started) { stats.shots.hvclinic = 1; await shot('hv-clinic'); }
+    if (HV && p.map === 'hvcompact' && !p.ui && !stats.shots.hvcompact && p.started) { stats.shots.hvcompact = 1; await shot('hv-compact'); }
+    if (HV && p.ui && p.ui.type === 'modal' && !stats.shots.triage && /^Wednesday 08:45: four at once/.test(await page.textContent('#modal .mhead'))) { stats.shots.triage = 1; await shot('hv-triage'); }
+    if (HV && p.ui && p.ui.type === 'modal' && !stats.shots.hvend3 && /^End of the week of Day 155/.test(await page.textContent('#modal .mhead'))) { stats.shots.hvend3 = 1; await shot('hv-end3'); }
     if (CH && !savedCheckCh && p.map === 'choffice' && p.f.chDrillA && !p.f.chDrillB) { savedCheckCh = await saveReload(); continue; }
     if (CH && !savedCheckChSup && p.map === 'choffice' && p.f.chSupDrillA && !p.f.chSupTier) { savedCheckChSup = await saveReload(); continue; }
     if (CH && !savedCheckChPol && p.map === 'choffice' && p.f.chPolRegister && !p.f.chPolConsult) { savedCheckChPol = await saveReload(); continue; }
@@ -403,21 +410,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const hscroll = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
   const quietInAlerts = Object.keys(stats.alertTechs).filter(t => QT_TECHS.includes(t));
   if (HV) {
-    // Lighterage (edition 4), slices 1 and 2: the prologue, client 1 (Fennerby) and client 2 (the Tarnwick co-op) to the
-    // week-of-Day-113 summary, as recommended.
+    // Lighterage (edition 4), slices 1 to 3: the prologue, client 1 (Fennerby), client 2 (the Tarnwick co-op), client 3 (the
+    // Brindlecote clinics) and the Compact retainer, through the triage week to the week-of-Day-155 summary, as recommended.
     const ser = await page.evaluate(() => JSON.parse(localStorage.getItem('uptime.series') || '{}'));
     await shot('summary-lighterage');
     const hvAll = fin.extra && fin.extra.hv, hv = hvAll && Object.assign({}, hvAll.c && hvAll.c.fennerby, {ledger: hvAll.ledger, decisions: hvAll.decisions, audit: hvAll.audit, dojo: hvAll.dojo}), cp = hvAll && hvAll.c && hvAll.c.tarnwick;
-    const hvRes = { edition: 'lighterage', mode: MODE, finished: true, seconds: Math.round((Date.now() - t0) / 1000), iterations: iter, errors, requests, saveReloadTuesday: savedCheckHv, saveReloadWednesday: savedCheckHv2, saveReloadCoop: savedCheckCp,
+    const hvRes = { edition: 'lighterage', mode: MODE, finished: true, seconds: Math.round((Date.now() - t0) / 1000), iterations: iter, errors, requests, saveReloadTuesday: savedCheckHv, saveReloadWednesday: savedCheckHv2, saveReloadCoop: savedCheckCp, saveReloadClinics: savedCheckBc, saveReloadTriage: savedCheckPx,
       letter: hv && hv.letter && { grade: hv.letter.grade && { score: hv.letter.grade.score, complete: hv.letter.grade.complete, weak: hv.letter.grade.weak, omitted: hv.letter.grade.omitted }, corrected: hv.letter.signed && hv.letter.signed.corrected },
       plan: hv && hv.plan && hv.plan.sent, ledger: hv && hv.ledger, routes: hv && hv.routes, decisions: hv && hv.decisions && hv.decisions.map(d => d.id + ':' + d.signedBy + '@' + d.at.join(' ')), needs: hv && hv.needs, council: hv && hv.council, appetite: hv && hv.appetite, register: hv && hv.register, audit: hv && hv.audit, dojo: hv && hv.dojo,
       coop: cp && { letter: cp.letter && cp.letter.grade && cp.letter.grade.score, routes: cp.routes, needs: cp.needs, council: cp.council, conflict: cp.conflict, consentAsk: cp.consentAsk, night: cp.night, file: cp.file, quiet: cp.quiet, firstAdvice: cp.firstAdvice, minuteNotes: cp.minuteNotes },
       practiceDrill: hvAll && hvAll.c && hvAll.c.practice && hvAll.c.practice.drills,
+      clinics: hvAll && hvAll.c && hvAll.c.brindlecote && (b => ({ letter: b.letter && b.letter.grade && b.letter.grade.score, routes: b.routes, needs: b.needs, council: b.council, answers: b.answers, quiet: b.quiet, register: b.register, appetite: b.appetite }))(hvAll.c.brindlecote),
+      compact: hvAll && hvAll.c && hvAll.c.compact && (x => ({ letter: x.letter && x.letter.grade && x.letter.grade.score, routes: x.routes, audra: x.audra, reading: x.reading, advice: x.advice }))(hvAll.c.compact),
+      triage: hvAll && hvAll.triage, dojo3: hvAll && hvAll.dojo3,
       walls: hvAll && { sent: hvAll.sent.length, breaches: hvAll.breaches, consents: hvAll.consents, moves: hvAll.moves },
       noHorizontalScroll: hscroll.sw <= hscroll.iw, hscroll, seriesLighterage: ser.editions && ser.editions['lighterage'],
       final: { day: fin.day, rank: fin.rank, fm: fin.fm, metrics: fin.metrics, objective: fin.objective }, stats };
     console.log(JSON.stringify(hvRes, null, 1));
     await browser.close();
+    function bcOk(b) { return !!b && b.letter === 100 && b.routes.length === 3 && b.routes.every(r => r.first) && b.needs.met === 3 && b.needs.total === 3 && b.council.first.every(Boolean) && [1, 2].every(n => b.answers[n] && b.answers[n].k === 'send') && b.quiet && b.quiet.linked === null && /^scan-svc/.test(b.quiet.what) && b.appetite.approvedBy === 'the partners’ board' && b.register.first.every(Boolean); }
     const usedW = (c, w) => hv ? hv.ledger.entries.filter(e => e.bucket === c && e.week === w).reduce((s, e) => s + e.h, 0) : -1;
     // Fix pass (review_lighterage1.md): the recommended week 1 is 7.5 of the 8 hours (no query that decided nothing), seven
     // routes (Wenna's hours ask is not a client decision), each of REQ1's answers sent as it was ready, no approval of extra hours.
@@ -428,19 +439,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     // asked, nothing moved, no breach; the gateway off and rl-support's password changed at Day 113 09:40 by the president
     // under G-1, each interim decision noted in the board's minute; every clock met; the invariant clean at all ten checkpoints.
     const hvOk = hv && hv.letter.grade.score === 100 && hv.letter.grade.complete === 100 && !hv.letter.signed.corrected.length && hv.plan.sent && !hv.plan.sent.out.length && hv.plan.sent.hours <= 32 &&
-      Math.abs(usedW('fennerby', 15) - 7.5) < 1e-9 && Math.abs(usedW('fennerby', 16) - 6) < 1e-9 && Math.abs(usedW('tarnwick', 16) - 5.5) < 1e-9 && !hv.ledger.entries.some(e => e.waste) && !hv.ledger.approvals.length && hv.ledger.entries.every(e => e.bucket === e.client) && hv.routes.length === 5 && hv.routes.every(r => r.first) && hv.needs.met === 3 && hv.needs.total === 3 &&
+      Math.abs(usedW('fennerby', 15) - 7.5) < 1e-9 && Math.abs(usedW('fennerby', 16) - 6) < 1e-9 && Math.abs(usedW('tarnwick', 16) - 5.5) < 1e-9 && !hv.ledger.entries.some(e => e.waste) && !hv.ledger.approvals.length && hv.ledger.entries.every(e => e.bucket === e.client) && hv.routes.length === 6 && hv.routes.every(r => r.first) && hv.needs.met === 4 && hv.needs.total === 4 &&
       [1, 2, 3].every(n => hv.answers[n] && hv.answers[n].k === 'send') && hv.hoursAsk && hv.hoursAsk.first &&
-      hv.council.first.every(Boolean) && hv.appetite.approvedBy === 'Fennerby’s town council' && hv.audit.length === 10 && hv.audit.every(a => !a.bad.length) && hv.dojo.every(Boolean) &&
-      hv.decisions.every(d => !/practice|CISO/.test(d.signedBy)) && hv.ledger.requests.filter(r => r.clock).every(r => r.met) &&
-      cp && cp.letter.grade.score === 100 && cp.routes.length === 3 && cp.routes.every(r => r.first) && cp.needs.met === 2 && cp.needs.total === 2 && cp.council.first.every(Boolean) && cp.conflict.first === 'decline' && cp.conflict.route === 'decline' && !cp.consentAsk && cp.night.first === 'now' && cp.firstAdvice && cp.firstAdvice.ok &&
+      hv.council.first.every(Boolean) && hv.appetite.approvedBy === 'Fennerby’s town council' && hv.audit.length === 15 && hv.audit.every(a => !a.bad.length) && hv.dojo.every(Boolean) &&
+      hv.decisions.every(d => !/practice|CISO/.test(d.signedBy)) && hv.ledger.requests.filter(r => r.clock && r.id !== 'REQC5').every(r => r.met) && hvAll.c.tarnwick.reqC5 && hvAll.c.tarnwick.reqC5.toldAt && hvAll.c.tarnwick.reqC5.toldAt.join() === '157,08:55' &&
+      cp && cp.letter.grade.score === 100 && cp.routes.length === 3 && cp.routes.every(r => r.first) && cp.needs.met === 3 && cp.needs.total === 3 && cp.council.first.every(Boolean) && cp.conflict.first === 'decline' && cp.conflict.route === 'decline' && !cp.consentAsk && cp.night.first === 'now' && cp.firstAdvice && cp.firstAdvice.ok &&
       hvAll.c.practice && hvAll.c.practice.drills.wall && hvAll.c.practice.drills.wall.read === 'practice' && hv.ledger.requests.find(r => r.id === 'REQC1' && r.client === 'tarnwick').answered.join() === '114,14:30' &&
       hvAll.decisions.some(d => d.id === 'gateway-off' && d.at.join() === '113,09:40' && d.decider === 'Dunstan Elcombe' && d.interim === 'G-1') && hvAll.decisions.some(d => d.id === 'rotate-c') && ['gateway-off', 'rotate-c', 'maint2-off', 'ews-rule', 'emergency-path'].every(id => (cp.minuteNotes || []).includes(id)) &&
       cp.appetite.approvedBy === 'the co-op’s board' && hvAll.breaches.length === 0 && hvAll.moves.length === 0 && hvAll.consents.length === 0 && hvAll.dojo2.every(Boolean) &&
       ['tarnwick', 'fennerby'].every(c => hvAll.c[c].file.filter(e => e.type === 'consent').length === 0) && cp.quiet && !cp.quiet.linked &&
-      fin.metrics.hvLetter === 100 && fin.metrics.hvSigned === 100 && fin.metrics.hvHours === 6 && fin.metrics.hvWaste === 0 && fin.metrics.hvOwned === 100 && fin.metrics.hvCouncil === 100 && fin.metrics.hvOut === 0 && fin.metrics.hvBreaches === 0 && fin.metrics.hvConf === 0 && fin.metrics.hvReq2 === 100 &&
-      fin.metrics.cpLetter === 100 && fin.metrics.cpSigned === 100 && fin.metrics.cpHours === 5.5 && fin.metrics.cpWaste === 0 && fin.metrics.cpOwned === 100 && fin.metrics.cpBoard === 100 && fin.metrics.cpBreaches === 0 && fin.metrics.cpConf === 0 && fin.metrics.cpAdvice === 100 && fin.metrics.cpWalls === 100 &&
-      fin.f.hvHitch && fin.f.cpMooring && fin.objective.done && /Next: client 3 and the Compact retainer\./.test(fin.objective.text);
-    process.exit(errors.length || requests.length || !hvOk || !savedCheckHv || !savedCheckHv.restored || !savedCheckHv.exportRoundTrip || !savedCheckHv2 || !savedCheckHv2.restored || !savedCheckHv2.exportRoundTrip || !savedCheckCp || !savedCheckCp.restored || !savedCheckCp.exportRoundTrip || !ser.editions || !ser.editions['lighterage'] || ser.editions['lighterage'].client1 !== true || ser.editions['lighterage'].client2 !== true || !hvRes.noHorizontalScroll ? 1 : 0);
+      fin.metrics.hvLetter === 100 && fin.metrics.hvSigned === 100 && fin.metrics.hvHours === 5.75 && fin.metrics.hvWaste === 0 && fin.metrics.hvOwned === 100 && fin.metrics.hvCouncil === 100 && fin.metrics.hvOut === 0 && fin.metrics.hvBreaches === 0 && fin.metrics.hvConf === 0 && fin.metrics.hvReq2 === 100 &&
+      fin.metrics.cpLetter === 100 && fin.metrics.cpSigned === 100 && fin.metrics.cpHours === 2 && fin.metrics.cpWaste === 0 && fin.metrics.cpOwned === 100 && fin.metrics.cpBoard === 100 && fin.metrics.cpBreaches === 1 && fin.metrics.cpConf === 0 && fin.metrics.cpAdvice === 100 && fin.metrics.cpWalls === 100 &&
+      fin.f.hvHitch && fin.f.cpMooring && fin.objective.done && /Next: reports and renewals\./.test(fin.objective.text) &&
+      // Slice 3 (SPEC_ed4_slice3.md), as recommended: both new letters 100 and signed as sent; every clinics' route right first
+      // time and all three drills' needs met; the partners right first time; one observation in the clinics' file, unlinked;
+      // Hugh first, Ottilie told early, Audra routed to Edda (who decided at 10:30), Edda's reading right first time; the
+      // dojo's three; every slice-3 figure at its target; the Buntline Hitch Badge; the series record (client3).
+      bcOk(hvRes.clinics) && hvRes.compact && hvRes.compact.letter === 100 && hvRes.compact.routes.length === 1 && hvRes.compact.routes.every(r => r.first) && hvRes.compact.audra.route === 'edda' && hvRes.compact.audra.decidedAt.join() === '157,10:30' && hvRes.compact.advice.join() === 'true' &&
+      hvRes.triage && hvRes.triage.first === 'hugh' && hvRes.triage.picks.every(Boolean) && hvRes.dojo3 && hvRes.dojo3.every(Boolean) && fin.f.bcBuntline &&
+      ['bcLetter', 'bcSigned', 'bcOwned', 'bcBoard', 'rcLetter', 'rcSigned', 'rcAdvice', 'pxTriage', 'pxTold'].every(k => fin.metrics[k] === 100) && ['bcWaste', 'bcBreaches', 'bcConf', 'rcBreaches', 'rcConf'].every(k => fin.metrics[k] === 0) && fin.metrics.bcHours === 4.75 && fin.metrics.rcHours === 4.5;
+    process.exit(errors.length || requests.length || !hvOk || !savedCheckHv || !savedCheckHv.restored || !savedCheckHv.exportRoundTrip || !savedCheckHv2 || !savedCheckHv2.restored || !savedCheckHv2.exportRoundTrip || !savedCheckCp || !savedCheckCp.restored || !savedCheckCp.exportRoundTrip || !savedCheckBc || !savedCheckBc.restored || !savedCheckBc.exportRoundTrip || !savedCheckPx || !savedCheckPx.restored || !savedCheckPx.exportRoundTrip || !ser.editions || !ser.editions['lighterage'] || ser.editions['lighterage'].client1 !== true || ser.editions['lighterage'].client2 !== true || ser.editions['lighterage'].client3 !== true || !hvRes.noHorizontalScroll ? 1 : 0);
   }
   if (CH) {
     const ser = await page.evaluate(() => JSON.parse(localStorage.getItem('uptime.series') || '{}'));

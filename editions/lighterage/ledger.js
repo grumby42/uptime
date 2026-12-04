@@ -88,7 +88,7 @@ const HV_CLIENTS = {
       // Slice 3 (week of Day 155): Rowena's plan of Day 138 (PLN2): the quotes read against the requirement, the incident plan's
       // first tabletop with Neve, and the weekly note. An item a decider defers (hvC(client).deferred) leaves the week.
       155: [['quotes', 3.5], ['tabletop', 2.5], ['note', 0.5]]},
-    secretary: 'Wenna Pollard'},
+    secretary: 'Wenna Pollard', secOf: 'the council’s'},
   // Client 2 (slice 2): the water co-op. Its board set the 6 hours (resolution of Day 102); the general manager directs.
   tarnwick: {id: 'tarnwick', name: 'the Tarnwick co-op', owner: 'Ottilie Grisdale', ownerRole: 'general manager', body: 'the co-op’s board',
     capBy: 'the co-op’s board', bought: 6, effective: [113, '15:00'],
@@ -108,7 +108,7 @@ const HV_CLIENTS = {
     committed: {113: [['appetite', 1], ['drill:session', 1.5], ['drill:decides', 0.5], ['vendorpath', 0.5], ['register', 0.5], ['papers', 0.25], ['incident', 0.25], ['board', 1]],
       // Slice 3 (week of Day 155): Ottilie's REQC5 reading (a drill) and the week's note.
       155: [['drill:vg02', 1.5], ['note', 0.5]]},
-    secretary: 'Rhian Tavener'},
+    secretary: 'Rhian Tavener', secOf: 'the board’s'},
   // Client 3 (slice 3): the Brindlecote clinics. The partners' board set the 5 hours (resolution of Day 151); the practice
   // manager directs, and is the clinics' named security official; the privacy officer decides privacy questions with counsel.
   brindlecote: {id: 'brindlecote', name: 'the Brindlecote clinics', short: 'The clinics', owner: 'Delphine Marchbank', ownerRole: 'practice manager', body: 'the partners’ board',
@@ -122,7 +122,7 @@ const HV_CLIENTS = {
     facts: [{rec: 'RESB', fact: 'a clinic client', re: /\b(a|another|one|new|other) (new )?(clinic|clinics) client\b|\b(another|other|one) client\b[^.]{0,40}\b(clinic|patients?)\b/i}],
     flags: {register: 'bcRegister', approved: 'partnersApproved', signed: 'bcSigned'}, capNote: 'The 5 are the partners’ cap, set by their resolution.',
     committed: {155: [['appetite', 1], ['drill:official', 0.5], ['drill:access', 0.75], ['register', 0.5], ['papers', 0.25], ['drill:misdirect', 0.5], ['partners', 1], ['note', 0.25]]},
-    secretary: 'Hesper Quayle'},
+    secretary: 'Hesper Quayle', secOf: 'the partners’'},
   // The Compact retainer (slice 3, from Day 155): the Compact Board set the 10 hours (minute M155); Edda Thornquist directs.
   // Audra Finch, the town's CIO, is one of the Compact's members' people: she neither directs the practice nor is on its list.
   compact: {id: 'compact', name: 'the Compact', short: 'The Compact', owner: 'Edda Thornquist', ownerRole: 'shared-services director', body: 'the Compact Board',
@@ -136,7 +136,7 @@ const HV_CLIENTS = {
     facts: [{rec: 'CRR', fact: 'a member clinic', re: /\b(another|other|one) (client|party)\b[^.]{0,50}\b(member|members)\b|\b(its|their) (Community )?Clinic\b[^.]{0,30}\b(member|shared services)\b|\bthe Community Clinic\b/i}],
     flags: {register: null, approved: null, signed: 'pxSigned'}, capNote: 'The 10 are the Compact Board’s cap, set by its minute of Day 155.',
     committed: {155: [['reading:1', 1], ['reading:2', 2], ['note', 0.5]]},
-    secretary: 'Ivor Penhallow'}
+    secretary: 'Ivor Penhallow', secOf: 'the Board’s'}
 };
 const HV_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const hvDayName = d => HV_WEEKDAYS[(d - 1) % 7];
@@ -362,11 +362,11 @@ function hvBreach(client, item, L) {
   hvSend(client, notice, item.at, {what: 'breach notice', noBreachCheck: true});
   hvLog({client: 'practice', h: 0.25, what: 'A confidentiality breach notice to ' + (C ? C.owner : client), at: item.at});
   // The request to the client it reached: disregard and delete (or keep out of the minute), and confirm in writing.
-  const sec = (R && R.secretary) || 'Rhian Tavener';
-  const ask = said ? sec.split(' ')[0] + ', as secretary: please keep out of the minute, and disregard, what the practice said at ' + item.at[1] + ' about another client, and confirm in writing.' :
+  const sec = (R && R.secretary) || 'Rhian Tavener', secOf = (R && R.secOf) || 'the board’s';
+  const ask = said ? sec.split(' ')[0] + ', as ' + secOf + ' secretary: please keep out of the minute, and disregard, what the practice said at ' + item.at[1] + ' about another client, and confirm in writing.' :
     'Please disregard and delete what the practice’s note of Day ' + item.at[0] + ' at ' + item.at[1] + ' carried about another client, and confirm in writing.';
   hvSend(item.to, ask, item.at, {what: 'disregard request', noBreachCheck: true});
-  hvLog({client: 'practice', h: 0.25, what: 'A request to disregard and delete, to ' + (R ? (said ? sec + ', as secretary' : R.owner) : item.to), at: item.at});
+  hvLog({client: 'practice', h: 0.25, what: 'A request to disregard and delete, to ' + (R ? (said ? secOf + ' secretary' : R.owner) : item.to), at: item.at});
   const m = hvMin(item.at) + HV_CONFIRM_MIN, cat = [Math.floor(m / 1440) + 1, String(Math.floor((m % 1440) / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')];
   b.confirmed = {by: said ? sec : R ? R.owner : null, at: cat};
   hvC(item.to).file.push({type: 'disregarded', id: b.id, at: cat, by: b.confirmed.by, what: said ? 'kept out of the minute, and disregarded' : 'disregarded and deleted'});
@@ -448,7 +448,7 @@ const HV_STEPS = [
   // Wednesday, the partners on Thursday, the week on Friday.
   ['pxStart', [155, '08:30']], ['pxPost', [155, '08:50']], ['bcCall', [155, '09:20']], ['bcLetterSent', [155, '11:30']], ['pxMinute', [155, '11:50']],
   ['pxLetterSent', [155, '14:00']], ['bcSigned', [155, '15:10']], ['pxSigned', [155, '16:10']], ['pxDay155', [156, '09:00']], ['bcAppetite', [156, '10:00']],
-  ['bcDrillA', [156, '10:30']], ['bcDrillB', [156, '11:50']], ['pxEdda', [156, '14:00']], ['bcRegister', [156, '15:00']], ['pxDay156', [157, '08:30']],
+  ['bcDrillA', [156, '10:30']], ['bcDrillB', [156, '11:55']], ['pxEdda', [156, '14:00']], ['bcRegister', [156, '15:00']], ['pxDay156', [157, '08:30']],
   ['pxTriage', [157, '09:20']], ['pxIncident', [157, '10:40']], ['pxReqC5', [157, '12:00']], ['pxReading', [157, '15:15']], ['pxDojoDone', [157, '16:00']],
   ['pxDay157', [158, '09:00']], ['bcDrillC', [158, '09:30']], ['pxThursday', [158, '17:30']], ['bcPartners', [158, '18:45']], ['pxSummary', [159, '11:00']]];
 function hvNow(f) { const F = f || (G && G.f) || {}; let now = HV_STEPS[0][1]; for (const [k, at] of HV_STEPS) if (k === 'start' || F[k]) now = at; return now; }
@@ -551,7 +551,7 @@ const HV_SIGNS = [
   ['call157', /\b(Hugh’s mailbox|forwarding rule|the 11:00 run)\b/i],
   ['audra', /\b(Audra’s (request|call|ask)|insurance questionnaire|insurance renewal)\b/i],
   ['mailContain', /\b(the rule’s off|rule removed|password reset|signed out every session)\b/i],
-  ['holdBank', /\b(never sent (it|that email)|rang them back on)\b/i],
+  ['holdBank', /\b(never sent (it|that email)|rang them back on the number we hold)\b/i],
   ['tabletopDeferred', /\btabletop (waits|moves|to the week of Day 162)\b/i],
   ['audraDecided', /\b(Edda’s decided|Edda decided)\b/i],
   ['misNote', /\b(wrong address|results went)\b/i],

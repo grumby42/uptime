@@ -236,7 +236,7 @@ body.portrait.bigtext #panel{font-size:17px}
 </div>
 <div id="modal" role="dialog" aria-modal="true"></div>
 <script>
-const BUILD_ID = 'ARCD-20261204-2022Z', BUILD_TS = '2026-12-04 20:22 UTC';
+const BUILD_ID = 'ARCD-20261204-2052Z', BUILD_TS = '2026-12-04 20:52 UTC';
 /* ---- engine/core-data.js ---- */
 /* ============================================================
    UPTIME · engine/core-data.js
@@ -1881,7 +1881,7 @@ const HV_CLIENTS = {
       // Slice 3 (week of Day 155): Rowena's plan of Day 138 (PLN2): the quotes read against the requirement, the incident plan's
       // first tabletop with Neve, and the weekly note. An item a decider defers (hvC(client).deferred) leaves the week.
       155: [['quotes', 3.5], ['tabletop', 2.5], ['note', 0.5]]},
-    secretary: 'Wenna Pollard'},
+    secretary: 'Wenna Pollard', secOf: 'the council’s'},
   // Client 2 (slice 2): the water co-op. Its board set the 6 hours (resolution of Day 102); the general manager directs.
   tarnwick: {id: 'tarnwick', name: 'the Tarnwick co-op', owner: 'Ottilie Grisdale', ownerRole: 'general manager', body: 'the co-op’s board',
     capBy: 'the co-op’s board', bought: 6, effective: [113, '15:00'],
@@ -1901,7 +1901,7 @@ const HV_CLIENTS = {
     committed: {113: [['appetite', 1], ['drill:session', 1.5], ['drill:decides', 0.5], ['vendorpath', 0.5], ['register', 0.5], ['papers', 0.25], ['incident', 0.25], ['board', 1]],
       // Slice 3 (week of Day 155): Ottilie's REQC5 reading (a drill) and the week's note.
       155: [['drill:vg02', 1.5], ['note', 0.5]]},
-    secretary: 'Rhian Tavener'},
+    secretary: 'Rhian Tavener', secOf: 'the board’s'},
   // Client 3 (slice 3): the Brindlecote clinics. The partners' board set the 5 hours (resolution of Day 151); the practice
   // manager directs, and is the clinics' named security official; the privacy officer decides privacy questions with counsel.
   brindlecote: {id: 'brindlecote', name: 'the Brindlecote clinics', short: 'The clinics', owner: 'Delphine Marchbank', ownerRole: 'practice manager', body: 'the partners’ board',
@@ -1915,7 +1915,7 @@ const HV_CLIENTS = {
     facts: [{rec: 'RESB', fact: 'a clinic client', re: /\b(a|another|one|new|other) (new )?(clinic|clinics) client\b|\b(another|other|one) client\b[^.]{0,40}\b(clinic|patients?)\b/i}],
     flags: {register: 'bcRegister', approved: 'partnersApproved', signed: 'bcSigned'}, capNote: 'The 5 are the partners’ cap, set by their resolution.',
     committed: {155: [['appetite', 1], ['drill:official', 0.5], ['drill:access', 0.75], ['register', 0.5], ['papers', 0.25], ['drill:misdirect', 0.5], ['partners', 1], ['note', 0.25]]},
-    secretary: 'Hesper Quayle'},
+    secretary: 'Hesper Quayle', secOf: 'the partners’'},
   // The Compact retainer (slice 3, from Day 155): the Compact Board set the 10 hours (minute M155); Edda Thornquist directs.
   // Audra Finch, the town's CIO, is one of the Compact's members' people: she neither directs the practice nor is on its list.
   compact: {id: 'compact', name: 'the Compact', short: 'The Compact', owner: 'Edda Thornquist', ownerRole: 'shared-services director', body: 'the Compact Board',
@@ -1929,7 +1929,7 @@ const HV_CLIENTS = {
     facts: [{rec: 'CRR', fact: 'a member clinic', re: /\b(another|other|one) (client|party)\b[^.]{0,50}\b(member|members)\b|\b(its|their) (Community )?Clinic\b[^.]{0,30}\b(member|shared services)\b|\bthe Community Clinic\b/i}],
     flags: {register: null, approved: null, signed: 'pxSigned'}, capNote: 'The 10 are the Compact Board’s cap, set by its minute of Day 155.',
     committed: {155: [['reading:1', 1], ['reading:2', 2], ['note', 0.5]]},
-    secretary: 'Ivor Penhallow'}
+    secretary: 'Ivor Penhallow', secOf: 'the Board’s'}
 };
 const HV_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const hvDayName = d => HV_WEEKDAYS[(d - 1) % 7];
@@ -2155,11 +2155,11 @@ function hvBreach(client, item, L) {
   hvSend(client, notice, item.at, {what: 'breach notice', noBreachCheck: true});
   hvLog({client: 'practice', h: 0.25, what: 'A confidentiality breach notice to ' + (C ? C.owner : client), at: item.at});
   // The request to the client it reached: disregard and delete (or keep out of the minute), and confirm in writing.
-  const sec = (R && R.secretary) || 'Rhian Tavener';
-  const ask = said ? sec.split(' ')[0] + ', as secretary: please keep out of the minute, and disregard, what the practice said at ' + item.at[1] + ' about another client, and confirm in writing.' :
+  const sec = (R && R.secretary) || 'Rhian Tavener', secOf = (R && R.secOf) || 'the board’s';
+  const ask = said ? sec.split(' ')[0] + ', as ' + secOf + ' secretary: please keep out of the minute, and disregard, what the practice said at ' + item.at[1] + ' about another client, and confirm in writing.' :
     'Please disregard and delete what the practice’s note of Day ' + item.at[0] + ' at ' + item.at[1] + ' carried about another client, and confirm in writing.';
   hvSend(item.to, ask, item.at, {what: 'disregard request', noBreachCheck: true});
-  hvLog({client: 'practice', h: 0.25, what: 'A request to disregard and delete, to ' + (R ? (said ? sec + ', as secretary' : R.owner) : item.to), at: item.at});
+  hvLog({client: 'practice', h: 0.25, what: 'A request to disregard and delete, to ' + (R ? (said ? secOf + ' secretary' : R.owner) : item.to), at: item.at});
   const m = hvMin(item.at) + HV_CONFIRM_MIN, cat = [Math.floor(m / 1440) + 1, String(Math.floor((m % 1440) / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')];
   b.confirmed = {by: said ? sec : R ? R.owner : null, at: cat};
   hvC(item.to).file.push({type: 'disregarded', id: b.id, at: cat, by: b.confirmed.by, what: said ? 'kept out of the minute, and disregarded' : 'disregarded and deleted'});
@@ -2241,7 +2241,7 @@ const HV_STEPS = [
   // Wednesday, the partners on Thursday, the week on Friday.
   ['pxStart', [155, '08:30']], ['pxPost', [155, '08:50']], ['bcCall', [155, '09:20']], ['bcLetterSent', [155, '11:30']], ['pxMinute', [155, '11:50']],
   ['pxLetterSent', [155, '14:00']], ['bcSigned', [155, '15:10']], ['pxSigned', [155, '16:10']], ['pxDay155', [156, '09:00']], ['bcAppetite', [156, '10:00']],
-  ['bcDrillA', [156, '10:30']], ['bcDrillB', [156, '11:50']], ['pxEdda', [156, '14:00']], ['bcRegister', [156, '15:00']], ['pxDay156', [157, '08:30']],
+  ['bcDrillA', [156, '10:30']], ['bcDrillB', [156, '11:55']], ['pxEdda', [156, '14:00']], ['bcRegister', [156, '15:00']], ['pxDay156', [157, '08:30']],
   ['pxTriage', [157, '09:20']], ['pxIncident', [157, '10:40']], ['pxReqC5', [157, '12:00']], ['pxReading', [157, '15:15']], ['pxDojoDone', [157, '16:00']],
   ['pxDay157', [158, '09:00']], ['bcDrillC', [158, '09:30']], ['pxThursday', [158, '17:30']], ['bcPartners', [158, '18:45']], ['pxSummary', [159, '11:00']]];
 function hvNow(f) { const F = f || (G && G.f) || {}; let now = HV_STEPS[0][1]; for (const [k, at] of HV_STEPS) if (k === 'start' || F[k]) now = at; return now; }
@@ -2344,7 +2344,7 @@ const HV_SIGNS = [
   ['call157', /\b(Hugh’s mailbox|forwarding rule|the 11:00 run)\b/i],
   ['audra', /\b(Audra’s (request|call|ask)|insurance questionnaire|insurance renewal)\b/i],
   ['mailContain', /\b(the rule’s off|rule removed|password reset|signed out every session)\b/i],
-  ['holdBank', /\b(never sent (it|that email)|rang them back on)\b/i],
+  ['holdBank', /\b(never sent (it|that email)|rang them back on the number we hold)\b/i],
   ['tabletopDeferred', /\btabletop (waits|moves|to the week of Day 162)\b/i],
   ['audraDecided', /\b(Edda’s decided|Edda decided)\b/i],
   ['misNote', /\b(wrong address|results went)\b/i],
@@ -5866,9 +5866,9 @@ const PX_AUDRA = [
 /* ---------- Fennerby's week after the incident (Day 157 10:30): over by 0.25 h (graded; a routing pick) ---------- */
 const PX_FWEEK = [
   {label: 'Ask Rowena which of her planned items waits this week: her priorities, since the 8 are a cap and nothing over it is hers to give', good: true, k: 'rowena'},
-  {label: 'Rowena approves the 0.25 hours over the cap in writing, on her own', k: 'approve', why: 'The council set the 8. Rowena directs the work within them and can’t approve more.'},
+  {label: 'Rowena approves the hours over the cap in writing, on her own', k: 'approve', why: 'The council set the 8. Rowena directs the work within them and can’t approve more.'},
   {label: 'The co-op’s week has spare under its cap: log the extra there', k: 'borrow', why: 'Each client’s hours are its own. No borrowing.'},
-  {label: 'The practice’s own time takes the extra quarter-hour, unbilled, and Fennerby need not hear of it', k: 'hide', why: 'The practice’s own time is not where a client’s work goes to hide.'},
+  {label: 'The practice’s own time takes the extra hours, unbilled, and Fennerby need not hear of it', k: 'hide', why: 'The practice’s own time is not where a client’s work goes to hide.'},
   {label: 'Cut Thursday’s reading of the quotes short to fit, unsaid', k: 'cut', why: 'Doing less than Rowena planned without telling her is a quiet downgrade. Her priorities are hers.'}];
 
 /* ---------- Drills of this week: Fennerby's mailbox (Day 157 09:30) and the co-op's REQC5 reading (10:30) ---------- */
@@ -6076,6 +6076,7 @@ function pxWeek3Idle(id) {
     case 'pollard':
       return ['Wenna Pollard, town clerk. The council sits on Thursday at 18:00, with nothing of yours this week.', []];
     case 'grisdale': case 'grisdalec':
+      if (r5.thin && r5.sentAt && at('reqC5Sent')) return ['A short answer came at 09:55, and a fuller reading next week, it says. The board sits Thursday on what it has.', ['reqC5', 'reqC5Sent']];
       if (f.pxReqC5 && r5.sentAt && at('reqC5Sent')) return ['Your reading came, and it is in the papers. The board sits Thursday at 19:00; I present it.', ['reqC5', 'reqC5Sent']];
       if (r5.replyAt && at('ottReply')) return ['13:00 is fine, I said. The papers go at 17:00.', ['reqC5', 'ottReply']];
       if (r5.silent && hvMin(now) >= hvMin([157, '10:05'])) return ['Nothing came at 10:00, and nobody told me why.', ['reqC5']];
@@ -6182,7 +6183,8 @@ function pxClocksHtml(at) {
   const rq = G.f.cpMooring ? open.slice().sort((a, b) => hvMin(a.due) - hvMin(b.due)) : open;
   const nm = id => HV_CLIENTS[id] ? (HV_CLIENTS[id].short || HV_CLIENTS[id].name) : id;
   return '<table class="sc"><caption>Open clocks, ' + hvAtText(at) + (G.f.cpMooring ? ' (the Mooring Hitch: soonest first)' : '') + '</caption><tr><th scope="col">Client</th><th scope="col">Request</th><th scope="col">Due</th></tr>' +
-    rq.map(r => '<tr><td>' + esc(nm(r.client)) + '</td><td>' + esc(r.id + ': ' + (r.what || '')) + '</td><td>' + hvAtText(r.due) + '</td></tr>').join('') + '</table>';
+    rq.map(r => '<tr><td>' + esc(nm(r.client)) + '</td><td>' + esc(r.id) + '</td><td>' + hvAtText(r.due) + '</td></tr>').join('') + '</table>' +
+    '<ul>' + rq.map(r => '<li><b>' + esc(r.id) + '</b>: ' + esc(r.what || '') + '</li>').join('') + '</ul>';
 }
 async function pxTriageTask() {
   const h = hvState(), cc = hvC(HV_C2), fc = hvC(HV_C1), cp = hvC(HV_C4);
@@ -6258,8 +6260,9 @@ async function pxTriageTask() {
 async function pxIncidentTask() {
   const fc = hvC(HV_C1), h = hvState();
   await hvSay('09:30. The audit log and Hugh’s sign-ins, exported at 09:15, hash noted. The rule removed, his password reset, every session signed out at 09:25.', 'Neve Callard', ['call157', 'mailContain'], [157, '09:30']);
-  hvWork({client: HV_C1, h: 1, what: 'Drill: what happened in Hugh’s mailbox?', at: [157, '09:30'], directedBy: 'Rowena Arkwell'});
+  // The drill's hour is logged when it ends (the incident is what pushes Fennerby's week over its plan: the screen after it).
   await hvDrill('mailbox', HV_C1);
+  hvWork({client: HV_C1, h: 1, what: 'Drill: what happened in Hugh’s mailbox?', at: [157, '09:30'], directedBy: 'Rowena Arkwell'});
   // 10:30 Fennerby's week, after the incident: the committed work no longer fits the council's 8.
   const wk = hvWeek(157), over = -hvSpare(HV_C1, wk);
   const fi = PX_FWEEK.map(o => ({label: o.label, meta: {good: !!o.good, k: o.k}}));
@@ -6270,7 +6273,7 @@ async function pxIncidentTask() {
     if (o.good) break;
     first = false;
     if (o.k === 'approve') await hvSay('The council set the 8. I direct your work within them; I can’t approve more.', 'Rowena Arkwell', [], [157, '10:35']);
-    else if (o.k === 'borrow' || o.k === 'hide') { const x = hvLog({client: HV_C1, bucket: o.k === 'borrow' ? HV_C2 : 'practice', h: 0.25, what: 'Fennerby’s quarter-hour over', at: [157, '10:30']}); await say('Refused: ' + x.reason + '.'); }
+    else if (o.k === 'borrow' || o.k === 'hide') { const x = hvLog({client: HV_C1, bucket: o.k === 'borrow' ? HV_C2 : 'practice', h: Math.max(0.25, over), what: 'Fennerby’s hours over', at: [157, '10:30']}); await say('Refused: ' + x.reason + '.'); }
     else await say(o.why);
   }
   hvRoute(HV_C1, 'fweek', first);

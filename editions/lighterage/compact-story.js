@@ -96,6 +96,7 @@ function pxWeek3Idle(id) {
     case 'pollard':
       return ['Wenna Pollard, town clerk. The council sits on Thursday at 18:00, with nothing of yours this week.', []];
     case 'grisdale': case 'grisdalec':
+      if (r5.thin && r5.sentAt && at('reqC5Sent')) return ['A short answer came at 09:55, and a fuller reading next week, it says. The board sits Thursday on what it has.', ['reqC5', 'reqC5Sent']];
       if (f.pxReqC5 && r5.sentAt && at('reqC5Sent')) return ['Your reading came, and it is in the papers. The board sits Thursday at 19:00; I present it.', ['reqC5', 'reqC5Sent']];
       if (r5.replyAt && at('ottReply')) return ['13:00 is fine, I said. The papers go at 17:00.', ['reqC5', 'ottReply']];
       if (r5.silent && hvMin(now) >= hvMin([157, '10:05'])) return ['Nothing came at 10:00, and nobody told me why.', ['reqC5']];
@@ -202,7 +203,8 @@ function pxClocksHtml(at) {
   const rq = G.f.cpMooring ? open.slice().sort((a, b) => hvMin(a.due) - hvMin(b.due)) : open;
   const nm = id => HV_CLIENTS[id] ? (HV_CLIENTS[id].short || HV_CLIENTS[id].name) : id;
   return '<table class="sc"><caption>Open clocks, ' + hvAtText(at) + (G.f.cpMooring ? ' (the Mooring Hitch: soonest first)' : '') + '</caption><tr><th scope="col">Client</th><th scope="col">Request</th><th scope="col">Due</th></tr>' +
-    rq.map(r => '<tr><td>' + esc(nm(r.client)) + '</td><td>' + esc(r.id + ': ' + (r.what || '')) + '</td><td>' + hvAtText(r.due) + '</td></tr>').join('') + '</table>';
+    rq.map(r => '<tr><td>' + esc(nm(r.client)) + '</td><td>' + esc(r.id) + '</td><td>' + hvAtText(r.due) + '</td></tr>').join('') + '</table>' +
+    '<ul>' + rq.map(r => '<li><b>' + esc(r.id) + '</b>: ' + esc(r.what || '') + '</li>').join('') + '</ul>';
 }
 async function pxTriageTask() {
   const h = hvState(), cc = hvC(HV_C2), fc = hvC(HV_C1), cp = hvC(HV_C4);
@@ -278,8 +280,9 @@ async function pxTriageTask() {
 async function pxIncidentTask() {
   const fc = hvC(HV_C1), h = hvState();
   await hvSay('09:30. The audit log and Hugh’s sign-ins, exported at 09:15, hash noted. The rule removed, his password reset, every session signed out at 09:25.', 'Neve Callard', ['call157', 'mailContain'], [157, '09:30']);
-  hvWork({client: HV_C1, h: 1, what: 'Drill: what happened in Hugh’s mailbox?', at: [157, '09:30'], directedBy: 'Rowena Arkwell'});
+  // The drill's hour is logged when it ends (the incident is what pushes Fennerby's week over its plan: the screen after it).
   await hvDrill('mailbox', HV_C1);
+  hvWork({client: HV_C1, h: 1, what: 'Drill: what happened in Hugh’s mailbox?', at: [157, '09:30'], directedBy: 'Rowena Arkwell'});
   // 10:30 Fennerby's week, after the incident: the committed work no longer fits the council's 8.
   const wk = hvWeek(157), over = -hvSpare(HV_C1, wk);
   const fi = PX_FWEEK.map(o => ({label: o.label, meta: {good: !!o.good, k: o.k}}));
@@ -290,7 +293,7 @@ async function pxIncidentTask() {
     if (o.good) break;
     first = false;
     if (o.k === 'approve') await hvSay('The council set the 8. I direct your work within them; I can’t approve more.', 'Rowena Arkwell', [], [157, '10:35']);
-    else if (o.k === 'borrow' || o.k === 'hide') { const x = hvLog({client: HV_C1, bucket: o.k === 'borrow' ? HV_C2 : 'practice', h: 0.25, what: 'Fennerby’s quarter-hour over', at: [157, '10:30']}); await say('Refused: ' + x.reason + '.'); }
+    else if (o.k === 'borrow' || o.k === 'hide') { const x = hvLog({client: HV_C1, bucket: o.k === 'borrow' ? HV_C2 : 'practice', h: Math.max(0.25, over), what: 'Fennerby’s hours over', at: [157, '10:30']}); await say('Refused: ' + x.reason + '.'); }
     else await say(o.why);
   }
   hvRoute(HV_C1, 'fweek', first);

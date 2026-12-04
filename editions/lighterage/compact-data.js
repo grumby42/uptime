@@ -187,9 +187,9 @@ const PX_AUDRA = [
 /* ---------- Fennerby's week after the incident (Day 157 10:30): over by 0.25 h (graded; a routing pick) ---------- */
 const PX_FWEEK = [
   {label: 'Ask Rowena which of her planned items waits this week: her priorities, since the 8 are a cap and nothing over it is hers to give', good: true, k: 'rowena'},
-  {label: 'Rowena approves the 0.25 hours over the cap in writing, on her own', k: 'approve', why: 'The council set the 8. Rowena directs the work within them and can’t approve more.'},
+  {label: 'Rowena approves the hours over the cap in writing, on her own', k: 'approve', why: 'The council set the 8. Rowena directs the work within them and can’t approve more.'},
   {label: 'The co-op’s week has spare under its cap: log the extra there', k: 'borrow', why: 'Each client’s hours are its own. No borrowing.'},
-  {label: 'The practice’s own time takes the extra quarter-hour, unbilled, and Fennerby need not hear of it', k: 'hide', why: 'The practice’s own time is not where a client’s work goes to hide.'},
+  {label: 'The practice’s own time takes the extra hours, unbilled, and Fennerby need not hear of it', k: 'hide', why: 'The practice’s own time is not where a client’s work goes to hide.'},
   {label: 'Cut Thursday’s reading of the quotes short to fit, unsaid', k: 'cut', why: 'Doing less than Rowena planned without telling her is a quiet downgrade. Her priorities are hers.'}];
 
 /* ---------- Drills of this week: Fennerby's mailbox (Day 157 09:30) and the co-op's REQC5 reading (10:30) ---------- */

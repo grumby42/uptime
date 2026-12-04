@@ -539,7 +539,7 @@ const FAKE_AUDIO = () => {
     await p.evaluate(() => Settings.set({ palette: 'contrast', textSize: 'large' }));
     await p.goto('file://' + require('path').resolve(__dirname, '../editions/lighterage/index.html')); await p.waitForFunction(() => window.__UPTIME && window.__UPTIME.peek().ui);
     const r = await p.evaluate(() => ({ pal: Settings.v.palette, text: Settings.v.textSize, swapped: JSON.stringify(Settings.palColours('hvLedgerOk')) !== JSON.stringify(PAL.hvLedgerOk),
-      tick: stateBadge('hvLedgerOk') === 'ok' && stateBadge('hvGateOk') === 'ok', plain: ['hvLedger', 'hvDesk', 'hvDojo', 'hvFile', 'hvCounter', 'hvTable', 'hvMinutes', 'hvCoopDesk', 'hvHmi', 'hvCab', 'hvGate', 'hvBoard'].every(k => !stateBadge(k)), key: EDITION.saveKey }));
+      tick: stateBadge('hvLedgerOk') === 'ok' && stateBadge('hvGateOk') === 'ok', plain: ['hvLedger', 'hvDesk', 'hvDojo', 'hvFile', 'hvCounter', 'hvTable', 'hvMinutes', 'hvCoopDesk', 'hvHmi', 'hvCab', 'hvGate', 'hvBoard', 'hvClinicDesk', 'hvPartners'].every(k => !stateBadge(k)) && ['hvClinicDesk', 'hvPartners'].every(k => !!PAL[k]), key: EDITION.saveKey }));
     check('Lighterage reads the shared settings (palette, text size), swaps its own palettes, and ticks the ledger once the letter is signed and the co-op’s gateway once it is off between approved windows (not colour alone)', r.pal === 'contrast' && r.text === 'large' && r.swapped && r.tick && r.plain && r.key === 'uptime.lighterage.save', r);
     await p.evaluate(() => Settings.set({ palette: 'classic', textSize: 'normal' }));
     check('Lighterage settings run: no console errors or requests', !errs.length, errs);
