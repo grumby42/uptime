@@ -1,0 +1,9 @@
+ARCD-20261204-0753Z  2026-12-04 07:53 UTC  1301187 bytes -> editions/town-hall/index.html
+ARCD-20261204-0753Z  2026-12-04 07:53 UTC  1119478 bytes -> editions/crossroads/index.html
+ARCD-20261204-0753Z  2026-12-04 07:53 UTC  729056 bytes -> editions/charter/index.html
+ARCD-20261204-0753Z  2026-12-04 07:53 UTC  348969 bytes -> editions/lighterage/index.html
+ARCD-20261204-0753Z  2026-12-04 07:53 UTC  series menu -> index.html
+cmp ok: /home/claude/lighterage.html = editions/lighterage/index.html
+cmp ok: /home/claude/charter.html = editions/charter/index.html
+cmp ok: /home/claude/crossroads.html = editions/crossroads/index.html
+cmp ok: /home/claude/uptime.html = editions/town-hall/index.html
