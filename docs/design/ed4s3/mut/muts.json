@@ -2837,13 +2837,13 @@
   "suite": "lighterage"
  },
  {
-  "name": "s3 timing: Edda’s decision on Audra known at 09:00",
+  "name": "s3 timing: Edda’s decision on Audra recorded after she speaks of it",
   "group": "s3",
   "edits": [
    [
-    "editions/lighterage/ledger.js",
-    "    case 'audraDecided': { const x = c('compact') && c('compact').audra; return x && x.decidedAt || null; }",
-    "    case 'audraDecided': { const x = c('compact') && c('compact').audra; return x ? [157, '09:00'] : null; }"
+    "editions/lighterage/compact-story.js",
+    "    cp.audra.decidedAt = [157, '10:30'];",
+    "    cp.audra.decidedAt = [157, '11:30'];"
    ]
   ],
   "suite": "lighterage"
@@ -3149,13 +3149,23 @@
   "suite": "lighterage"
  },
  {
-  "name": "s3 tells: a semicolon in one right answer",
+  "name": "s3 tells: semicolons in three right answers",
   "group": "s3",
   "edits": [
    [
     "editions/lighterage/compact-data.js",
     "'Hugh first, to contain before the 11:00 run. Tell Ottilie",
     "'Hugh first; to contain before the 11:00 run. Tell Ottilie"
+   ],
+   [
+    "editions/lighterage/compact-data.js",
+    "'Ask Rowena which of her planned items waits this week:",
+    "'Ask Rowena which of her planned items waits this week;"
+   ],
+   [
+    "editions/lighterage/compact-data.js",
+    "'Edda directs me under the Compact’s letter:",
+    "'Edda directs me under the Compact’s letter;"
    ]
   ],
   "suite": "tells"

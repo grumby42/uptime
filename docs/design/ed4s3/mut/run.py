@@ -8,9 +8,11 @@ if os.path.exists(W): shutil.rmtree(W)
 shutil.copytree('/home/claude/uptime', W, ignore=shutil.ignore_patterns('.git', 'out', 'docs'))
 # Slice 3: the suite reads docs/design/facts_ed4.md (the health card's quotes against the facts file); copy it alone.
 os.makedirs(W + '/docs/design', exist_ok=True); shutil.copy('/home/claude/uptime/docs/design/facts_ed4.md', W + '/docs/design/facts_ed4.md')
-res = []
+# Resume (a worker stopped at the 2-hour limit of a background task is started again): results already written are kept.
+res = json.load(open(M + '/results-%d.json' % w)) if os.path.exists(M + '/results-%d.json' % w) else []
+done = {r[0] for r in res}
 for i, m in enumerate(muts):
-    if i % N != w: continue
+    if i % N != w or m['name'] in done: continue
     name, edits, suite = m['name'], m['edits'], m.get('suite', 'lighterage')
     origs = {}; ok = True
     for f, a, b in edits:
