@@ -1,5 +1,5 @@
 # Lighterage (edition 4) slice 2 fix pass (review_lighterage2.md)
-Fix agent, 2026-12-04 13:44 to @@END@@ UTC (`date -u`). Reviewed build ARCD-20261204-1322Z at 93ef52c; review committed at e96ce54. Timeline first: b0c6db7 (13:53 UTC; edition4-timeline.md, "Slice 2 as fixed", and every superseded slice-2 line marked), before any game change. Facts: 436a686 (13:53). The game, the suites and the scanner: b36203d (14:30). Every finding below: finding → change → file → test. Working files and logs: docs/design/ed4s2/fixlogs/ (the sequence) and docs/design/ed4s2/fixmut/ (the mutation check).
+Fix agent, 2026-12-04 13:44 to 19:30 UTC (`date -u`). Reviewed build ARCD-20261204-1322Z at 93ef52c; review committed at e96ce54. Timeline first: b0c6db7 (13:53 UTC; edition4-timeline.md, "Slice 2 as fixed", and every superseded slice-2 line marked), before any game change. Facts: 436a686 (13:53). The game, the suites and the scanner: b36203d (14:30). Every finding below: finding → change → file → test. Working files and logs: docs/design/ed4s2/fixlogs/ (the sequence) and docs/design/ed4s2/fixmut/ (the mutation check).
 
 The main session's decisions were followed as given (M-1 to M-10, decisions 2 and 12). Where a finding had more than one fix, the choice and the LESSONS class behind it are given with the finding, and gathered at the end.
 
@@ -89,4 +89,55 @@ The main session's decisions were followed as given (M-1 to M-10, decisions 2 an
 - Two more Town Hall strings recalled, each grepped and checked by the suite.
 - No new invented name (new record IDs and policy numbers are generic). No pay data. The only address is still 198.51.100.40 (RFC 5737). Defender side only.
 
-@@RESULTS@@
+## Results
+Final build **ARCD-20261204-1929Z** (2026-12-04 19:29 UTC; it differs from the tested build ARCD-20261204-1430Z only in its stamp). Logs: docs/design/ed4s2/fixlogs/ (suites/, desktop/, phone/, build-final.log; scripts suites.sh, desktop.sh, phone.sh) and docs/design/ed4s2/fixmut/ (muts.py, muts.json, run.py, results-0/1.json; the first run in run1/).
+
+### Stages 1 and 2: suites, lentell and tells2 (14:30 to 15:19 UTC)
+- Every suite exits 0: frontdesk, mailroom, clerks, market, records, basement, server, water, council, quiet; crossroads; charter (171 of 171); **lighterage (76 of 76)**; layout, modalfit, highlight, doors, sprites, settings, **tells (no FAIL)**; highlight for Charter and Lighterage; doors for Crossroads, Charter and Lighterage.
+- Byte-identical to docs/design/ed4s2/base (cmp): `tests/tells.js --report` lines 1-585 (Town Hall, Crossroads, Charter) and the earlier editions' rank-avoidance block; tools/lentell.js lines 1-22; tools/tells2.js lines 1-23.
+- After the mutation check's first run, one assertion was added to tests/lighterage.js (below), and the Lighterage suite was rerun alone on the final tests at 16:44: 76 of 76, exit 0. No other suite reads that file.
+- The new Lighterage report rows (lentell): hv-prologue longest 5 (chance 4.3), shortest 5; hv-town longest 7 (8.5), shortest 5 (7.0); hv-coop longest 12 (12.7), shortest 11 (10.8). Lone openers: no list's right answer is its only Yes/No/Nothing opener.
+
+### Stage 3: the mutation check (docs/design/ed4s2/fixmut)
+- 201 mutations, each run in a copy of the repo on two workers: tests/lighterage.js (with UPTIME_FAILFAST=1, which stops at the first failing check) after a Lighterage build, or tests/tells.js for the scanner's seven.
+  - Slice 1's 80, eight rebased: the review's five ("M-2 council metric fixed at 100", "M-2 out-of-scope metric fixed at 0", "M-2 register metric fixed at 100", "invariant: register owners not checked", "clock: council outcome at 18:00"), plus "approval: verbal approval accepted" (its anchor occurred twice, so it could not be applied either), "invariant: lines' timing not checked" and "B-1 the categorical claim back" (both moved by this pass).
+  - Slice 2's 53, fourteen rebased onto the moved code (the conflict loop, the consents, the board, maint2, the timing cases, the notice, moves, facts).
+  - 68 new: one or more for every major (M-1 to M-10), the minors and nits that carry a rule, the co-op's equivalents of slice 1's metric and timing mutations, and one per M-8 timing case; seven plant a word tell back for the scanner.
+- **First run (15:19 to 16:41): 200 of 201 caught.** The survivor, "conflict: the reply carries no record" (a reply sent without its fact tag), was still recorded as a breach, because the walls now find the fact in its words; the test now also checks that the reply as sent carries its tag. Kept in run1/.
+- **Rerun whole on the final tests (16:44 to 18:05): 201 of 201 caught** (10 by a crash: a played run stalls or a page error). By group: slice 1 72 + 8 rebased; slice 2 39 + 14 rebased; fix pass 61 + 7 (scanner).
+
+### Stages 4 and 5: desktop bots and GAMER=1 (18:05 to 18:24 UTC; all exit 0, errors [] and requests [])
+| Bot | Time |
+|---|---|
+| Town Hall | 276 s |
+| Crossroads manager, with New Game+ | 198 s |
+| Crossroads DFIR, with New Game+ | 165 s |
+| Charter | 147 s |
+| Charter, CHSEND=late | 146 s |
+| Charter, CHSEND=via | 146 s |
+| Lighterage, through client 2 (the decline path) | 67 s |
+| GAMER=1 | 11 s |
+
+### Stage 6: phone bots, last and alone (18:25 to 19:29 UTC; no other bot running before; cap 45 minutes)
+| Bot | Time |
+|---|---|
+| Town Hall | 1569 s |
+| Crossroads manager | 765 s |
+| Crossroads DFIR | 733 s |
+| Charter | 548 s |
+| Lighterage | 244 s |
+
+All exit 0, with errors [], requests [] and no horizontal scroll. No container restart interrupted any stage.
+
+### Builds and copies
+`python3 tools/build.py` → ARCD-20261204-1929Z. Copied to /home/claude/lighterage.html, /home/claude/charter.html, /home/claude/crossroads.html and /home/claude/uptime.html (the Town Hall build); each cmp-identical to its editions/*/index.html (build-final.log). Town Hall, Crossroads and Charter: no source file changed; their builds differ from 93ef52c's only in the stamp.
+
+## For Ted to decide
+- **M-5:** the co-op's policy book now has G-1 (its president decides for the board between meetings what cannot wait, reported at the next meeting) and G-3 (the GM's $15k purchase limit), dated Day 46. All five plant decisions before Thursday's appetite are Dunstan's interim decisions; Ottilie decides nothing G-2 reserves. The alternative, an emergency power for the GM, was not taken.
+- **M-1:** the practice gives its first advice on Monday's 09:00 call, before the letter is signed, on its own time. That is earlier than the review suggested (15:10), on the main session's "as soon as it is seen".
+- **M-6 / m-5:** both right replies are taught; the bots take the decline path and the suite the ask path. On the ask path with Rowena's consent, one fact moves (that another client uses Quaywick Remote), with both written consents; she refuses after any breach of her confidence that week.
+- **M-7:** each letter's row C now carries the notice duty; Fennerby's slice-1 letter wording changed with it (its sound row C is new text).
+- **M-10:** the scanner enforces any-word leans and lone openers for Lighterage only. In the earlier editions the same checks flag words in most districts and a few lone right openers (report only, BACKLOG.md); fixing them would change those editions' content.
+- **N-7:** the register's owner picks no longer count in routing, for Fennerby too, so slice 1's poor path now reads 20% routing (was 38%). A finished slice-1 game re-scores on load, as decision 7 already did; no changelog is shown to players.
+- **m-12:** the key-person risk is stated on the co-op's scorecard; no named cover (it would need a new name).
+
