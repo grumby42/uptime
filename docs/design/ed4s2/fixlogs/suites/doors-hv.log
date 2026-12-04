@@ -1,0 +1,35 @@
+{
+ "suite": "doors",
+ "passed": 5,
+ "failed": 0,
+ "results": [
+  {
+   "name": "Lighterage: an old save on the practice’s hours ledger (2,1) loads onto the nearest walkable floor tile",
+   "ok": true
+  },
+  {
+   "name": "every door pair: exit wall matches the arrival side, facing away from the door",
+   "ok": true
+  },
+  {
+   "name": "every exit tile is a working door",
+   "ok": true
+  },
+  {
+   "name": "checked all Lighterage doors (the practice, Fennerby’s town office and its council chamber, and since slice 2 the Tarnwick co-op: 6 one-way links, each with its matching door back)",
+   "ok": true
+  },
+  {
+   "name": "no console errors or network requests",
+   "ok": true
+  }
+ ],
+ "doors": [
+  "hvpractice 15,4 -> hvtown 1,4 right (exit right)",
+  "hvpractice 0,4 -> hvcoop 20,4 left (exit left)",
+  "hvcoop 21,4 -> hvpractice 1,4 right (exit right)",
+  "hvtown 0,4 -> hvpractice 14,4 left (exit left)",
+  "hvtown 10,0 -> hvcouncil 8,7 up (exit up)",
+  "hvcouncil 8,8 -> hvtown 10,1 down (exit down)"
+ ]
+}
