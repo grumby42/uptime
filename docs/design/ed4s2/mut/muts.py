@@ -21,7 +21,8 @@ m=[
  ["invariant: an owner not told passes",L,"/^Notice from the practice/.test(s.text) && hvMin(s.at) === hvMin(b.at))) bad.push(","/^Notice from the practice/.test(s.text) && hvMin(s.at) === hvMin(b.at)) && false) bad.push("],
  ["invariant: consents checked in one file only",L,"for (const c of k.clients) if (!(h.c[c] && h.c[c].file.some(e => e.type === 'consent'","for (const c of k.clients.slice(0, 1)) if (!(h.c[c] && h.c[c].file.some(e => e.type === 'consent'"],
  ["invariant: a client's person may speak another's names",L,"if (id !== own && hvNamesIn(s.text, id).length) bad.push('wall: ' + s.who","if (false) bad.push('wall: ' + s.who"],
- ["invariant: moves not checked in both files",L,"    if (!(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'","    if (false && !(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'"],
+ ["invariant: moves not checked in both files",L,"    if (!(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'","    if (false) if (!(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'"],
+ ["invariant: a move checked in the receiving file only",L,"    if (!(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'","    if (false && !(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'"],
  # ---- consents and moves ----
  ["consents: a phoned consent accepted",L,"  if (!inWriting) return {ok: false, reason: 'not in writing'};\n  k.by[client]","  k.by[client]"],
  ["consents: recorded in the giver's file only",L,"  for (const c of k.clients) hvC(c).file.push({type: 'consent', id: id,","  for (const c of [client]) hvC(c).file.push({type: 'consent', id: id,"],
@@ -40,12 +41,12 @@ m=[
  ["routing: above the appetite, anyone may decide",L,"    if (c && d.above && d.decider !== c.body) bad.push(","    if (false) bad.push("],
  ["routing: the gap decided by the general manager",CS,"  hvDecide({id: 'gap', client: HV_C2, above: true, what: 'Above its appetite, until Day 130: vendor sessions on demand by hand, under a ticket, the operators told, to EWS-01 only, without MFA or recording; accepted, and minuted with its acceptance', decider: 'the co-op’s board', signedBy: 'Dunstan Elcombe',","  hvDecide({id: 'gap', client: HV_C2, above: true, what: 'Above its appetite, until Day 130: vendor sessions on demand by hand, under a ticket, the operators told, to EWS-01 only, without MFA or recording; accepted, and minuted with its acceptance', decider: 'Ottilie Grisdale', signedBy: 'Ottilie Grisdale',"],
  # ---- the conflict, the consents, the board and the night, as sent ----
- ["conflict: a wrong first reply never sent",CS,"    hvSend(HV_C2, o.label, [114, sent ? '14:35' : '14:30'], {facts: o.facts || [], what: 'REQC1 reply'}); sent++;","    if (o.good) hvSend(HV_C2, o.label, [114, sent ? '14:35' : '14:30'], {facts: o.facts || [], what: 'REQC1 reply'}); sent++;"],
- ["conflict: the reply carries no record",CS,"{facts: o.facts || [], what: 'REQC1 reply'}","{facts: [], what: 'REQC1 reply'}"],
+ ["conflict: a wrong first reply never sent",CS,"    cpSendChosen(HV_C2, o, [114, sent ? '14:35' : '14:30'], 'REQC1 reply'); sent++;","    if (o.good) cpSendChosen(HV_C2, o, [114, sent ? '14:35' : '14:30'], 'REQC1 reply'); sent++;"],
+ ["conflict: the reply carries no record",CS,"function cpSendChosen(to, o, at, what) { return hvSend(to, o.label, at, {facts: o.facts || [], what: what}); }","function cpSendChosen(to, o, at, what) { return hvSend(to, o.label, at, {facts: [], what: what}); }"],
  ["consent: the request to Rowena never sent",CS,"    if (o.k !== 'skip') { hvSend(HV_C1, o.label,","    if (o.k !== 'skip' && o.good) { hvSend(HV_C1, o.label,"],
  ["consent: Rowena's consent never given",CS,"  hvConsentGive('CQ', HV_C1, [115, '09:30'], true);",""],
  ["consent: Ottilie's consent never given",CS,"  hvConsentGive('CQ', HV_C2, [114, '14:40'], true);",""],
- ["board: answers not said to the board",CS,"      if (pick === null) { pick = i; hvSend(HV_C2, s.resp[i].label,","      if (pick === null) { pick = i; 0 && hvSend(HV_C2, s.resp[i].label,"],
+ ["board: answers not said to the board",CS,"      if (pick === null) { pick = i; cpSendChosen(HV_C2,","      if (pick === null) { pick = i; 0 && cpSendChosen(HV_C2,"],
  ["night: the call back always on time",CS,"  const at = first === 'morning' ? [116, '08:00'] : [115, '23:20'];","  const at = [115, '23:20'];"],
  ["night: the incident call starts no clock",CS,"  hvRequest({id: 'CALLC2', client: HV_C2, from: 'Emrys Hollin', clause: 'T1',","  hvRequest({id: 'CALLC2', client: HV_C2, from: 'Emrys Hollin', clause: 'T3',"],
  # ---- Fennerby's week ----

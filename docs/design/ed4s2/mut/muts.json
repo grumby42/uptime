@@ -81,6 +81,12 @@
   "invariant: moves not checked in both files",
   "editions/lighterage/ledger.js",
   "    if (!(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'",
+  "    if (false) if (!(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'"
+ ],
+ [
+  "invariant: a move checked in the receiving file only",
+  "editions/lighterage/ledger.js",
+  "    if (!(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'",
   "    if (false && !(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'"
  ],
  [
@@ -170,14 +176,14 @@
  [
   "conflict: a wrong first reply never sent",
   "editions/lighterage/coop-story.js",
-  "    hvSend(HV_C2, o.label, [114, sent ? '14:35' : '14:30'], {facts: o.facts || [], what: 'REQC1 reply'}); sent++;",
-  "    if (o.good) hvSend(HV_C2, o.label, [114, sent ? '14:35' : '14:30'], {facts: o.facts || [], what: 'REQC1 reply'}); sent++;"
+  "    cpSendChosen(HV_C2, o, [114, sent ? '14:35' : '14:30'], 'REQC1 reply'); sent++;",
+  "    if (o.good) cpSendChosen(HV_C2, o, [114, sent ? '14:35' : '14:30'], 'REQC1 reply'); sent++;"
  ],
  [
   "conflict: the reply carries no record",
   "editions/lighterage/coop-story.js",
-  "{facts: o.facts || [], what: 'REQC1 reply'}",
-  "{facts: [], what: 'REQC1 reply'}"
+  "function cpSendChosen(to, o, at, what) { return hvSend(to, o.label, at, {facts: o.facts || [], what: what}); }",
+  "function cpSendChosen(to, o, at, what) { return hvSend(to, o.label, at, {facts: [], what: what}); }"
  ],
  [
   "consent: the request to Rowena never sent",
@@ -200,8 +206,8 @@
  [
   "board: answers not said to the board",
   "editions/lighterage/coop-story.js",
-  "      if (pick === null) { pick = i; hvSend(HV_C2, s.resp[i].label,",
-  "      if (pick === null) { pick = i; 0 && hvSend(HV_C2, s.resp[i].label,"
+  "      if (pick === null) { pick = i; cpSendChosen(HV_C2,",
+  "      if (pick === null) { pick = i; 0 && cpSendChosen(HV_C2,"
  ],
  [
   "night: the call back always on time",

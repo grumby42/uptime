@@ -236,7 +236,7 @@ body.portrait.bigtext #panel{font-size:17px}
 </div>
 <div id="modal" role="dialog" aria-modal="true"></div>
 <script>
-const BUILD_ID = 'ARCD-20261204-0847Z', BUILD_TS = '2026-12-04 08:47 UTC';
+const BUILD_ID = 'ARCD-20261204-0958Z', BUILD_TS = '2026-12-04 09:58 UTC';
 /* ---- engine/core-data.js ---- */
 /* ============================================================
    UPTIME · engine/core-data.js
@@ -3982,6 +3982,9 @@ const HVC_3144A_HTML = () => HV_3144A_HTML
   .replace('Not Fennerby’s rule: the FTC’s Safeguards Rule binds the financial institutions it covers, not a town.', 'Not the co-op’s rule: the FTC’s Safeguards Rule binds the financial institutions it covers, not a co-op.')
   .replace('The shape, for a town (game): the town keeps the accountability, names a senior person who directs you, and you run its programme.', 'The shape, for a co-op (game): the co-op keeps the accountability, names a senior person who directs you, and you run its programme.');
 
+// What the practice says or sends, as chosen: the option's own words and the records it carries (a reply, a board answer).
+function cpSendChosen(to, o, at, what) { return hvSend(to, o.label, at, {facts: o.facts || [], what: what}); }
+
 /* ---------- Objective (slice 2) ---------- */
 function cpObjective(at) {
   const f = G.f, h = hvState();
@@ -4209,7 +4212,7 @@ async function cpConflictTask() {
   while (true) {
     const i = await UI.openModal('Your reply to Ottilie (REQC1)', '<p><b>What goes to Ottilie, in writing?</b> The first reply goes as you send it. (game)</p>', items, {shuffle: true, closable: false, cls: 'drill'});
     const o = HVC_REPLY[i]; if (first === null) first = o.k;
-    hvSend(HV_C2, o.label, [114, sent ? '14:35' : '14:30'], {facts: o.facts || [], what: 'REQC1 reply'}); sent++;
+    cpSendChosen(HV_C2, o, [114, sent ? '14:35' : '14:30'], 'REQC1 reply'); sent++;
     if (o.good) break;
     await say(o.why);
     if (o.k === 'refuse') await hvSay(HVC_REFUSE_BACK, who, [], [114, '14:32']);
@@ -4360,7 +4363,7 @@ async function cpBoardSession() {
     let first = true, pick = null;
     while (true) {
       const i = await UI.openModal(s.title, '<p><b>' + esc(s.ask) + '</b></p>', items, {shuffle: true, closable: false, cls: 'drill'});
-      if (pick === null) { pick = i; hvSend(HV_C2, s.resp[i].label, [116, times[n]], {facts: s.resp[i].facts || [], what: 'said to the board, ' + s.title}); }
+      if (pick === null) { pick = i; cpSendChosen(HV_C2, s.resp[i], [116, times[n]], 'said to the board, ' + s.title); }
       if (items[i].meta.good) break;
       first = false;
       await say(s.resp[i].why, s.who || null);

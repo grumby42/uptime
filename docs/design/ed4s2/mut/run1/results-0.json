@@ -1,0 +1,211 @@
+[
+ [
+  "walls: names never detected",
+  7,
+  [
+   "the walls (slice 2), a leak in each direction re-created and caught by the invariant: a note to the ",
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach ",
+   "the conflict prompt’s grading (slice 2): the reply that discloses (another client, unnamed) breaks n",
+   "played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence",
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due D",
+   "played, slice 2: the scorecards as sent: Fennerby (routing 33%, hours 4.0 of 8 this week, 2.0 that d",
+   "scorecards earned from play (slice 2): at the week of Day 113’s summary every one of the 17 figures,"
+  ]
+ ],
+ [
+  "walls: a leak sent is not recorded as a breach",
+  1,
+  [
+   "CRASH reading 'file')\n    at eval (eval at evaluate (:311:30), <anonymous>:16:135)\n    at UtilityScr"
+  ]
+ ],
+ [
+  "walls: the affected owner not told",
+  4,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach ",
+   "the conflict prompt’s grading (slice 2): the reply that discloses (another client, unnamed) breaks n",
+   "played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence",
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due D"
+  ]
+ ],
+ [
+  "walls: the breach notice costs no practice time",
+  1,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach "
+  ]
+ ],
+ [
+  "invariant: a personal record sent passes",
+  1,
+  [
+   "the walls (slice 2), a leak in each direction re-created and caught by the invariant: a note to the "
+  ]
+ ],
+ [
+  "invariant: an owner not told passes",
+  1,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach "
+  ]
+ ],
+ [
+  "invariant: a client's person may speak another's names",
+  1,
+  [
+   "the walls (slice 2), a leak in each direction re-created and caught by the invariant: a note to the "
+  ]
+ ],
+ [
+  "consents: a phoned consent accepted",
+  1,
+  [
+   "consents (slice 2): one given by phone is refused; each owner’s written consent is recorded in BOTH "
+  ]
+ ],
+ [
+  "moves: recorded in the source's file only",
+  1,
+  [
+   "CRASH (reading 'file')\n    at eval (eval at evaluate (:311:30), <anonymous>:39:98)\n    at UtilityScr"
+  ]
+ ],
+ [
+  "co-op: T1 is 2 hours",
+  2,
+  [
+   "two clients’ clocks and ledgers in the same days (slice 2): REQ2 (Fennerby’s T2, 2 working days) due",
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due D"
+  ]
+ ],
+ [
+  "clocks: every client on Fennerby's clauses",
+  3,
+  [
+   "two clients’ clocks and ledgers in the same days (slice 2): REQ2 (Fennerby’s T2, 2 working days) due",
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due D",
+   "recommended run, slice 2 (Tuesday): both clients’ clocks run in the same days, each from its own tri"
+  ]
+ ],
+ [
+  "co-op: 8 hours bought",
+  4,
+  [
+   "two clients’ clocks and ledgers in the same days (slice 2): REQ2 (Fennerby’s T2, 2 working days) due",
+   "played, slice 2 (the co-op’s hours): two trap queries take the week’s 0.5 spare; the broad query mee",
+   "played, slice 2: the scorecards as sent: Fennerby (routing 33%, hours 4.0 of 8 this week, 2.0 that d",
+   "recommended run, slice 2 (Tuesday): both clients’ clocks run in the same days, each from its own tri"
+  ]
+ ],
+ [
+  "co-op: the chief operator may own a risk",
+  1,
+  [
+   "decider routing (slice 2): the invariant catches a co-op decision by its chief operator (not the dec"
+  ]
+ ],
+ [
+  "routing: above the appetite, anyone may decide",
+  1,
+  [
+   "decider routing (slice 2): the invariant catches a co-op decision by its chief operator (not the dec"
+  ]
+ ],
+ [
+  "conflict: a wrong first reply never sent",
+  3,
+  [
+   "played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence",
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due D",
+   "played, slice 2: the scorecards as sent: Fennerby (routing 33%, hours 4.0 of 8 this week, 2.0 that d"
+  ]
+ ],
+ [
+  "consent: the request to Rowena never sent",
+  4,
+  [
+   "played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence",
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due D",
+   "played, slice 2: the scorecards as sent: Fennerby (routing 33%, hours 4.0 of 8 this week, 2.0 that d",
+   "scorecards earned from play (slice 2): at the week of Day 113’s summary every one of the 17 figures,"
+  ]
+ ],
+ [
+  "consent: Ottilie's consent never given",
+  2,
+  [
+   "played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence",
+   "recommended run, slice 2 (Tuesday): both clients’ clocks run in the same days, each from its own tri"
+  ]
+ ],
+ [
+  "night: the call back always on time",
+  3,
+  [
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due D",
+   "played, slice 2: the scorecards as sent: Fennerby (routing 33%, hours 4.0 of 8 this week, 2.0 that d",
+   "scorecards earned from play (slice 2): at the week of Day 113’s summary every one of the 17 figures,"
+  ]
+ ],
+ [
+  "requirement: held, it still goes at 17:00 on Monday",
+  2,
+  [
+   "played, slice 2: the co-op’s west door locked until its letter is signed; Fennerby’s requirement hel",
+   "played, slice 2: the scorecards as sent: Fennerby (routing 33%, hours 4.0 of 8 this week, 2.0 that d"
+  ]
+ ],
+ [
+  "requirement: decided in this slice by the practice",
+  1,
+  [
+   "recommended run, slice 2: decider routing: the co-op’s letter, the gateway, the conflict route, the "
+  ]
+ ],
+ [
+  "recall: the card leaves one out",
+  1,
+  [
+   "the recalled Town Hall strings (slice 2): each of the 5 quotations on the vendor-path card (on deman"
+  ]
+ ],
+ [
+  "observation: not kept in the co-op's file",
+  1,
+  [
+   "recommended run, slice 2 (Tuesday): both clients’ clocks run in the same days, each from its own tri"
+  ]
+ ],
+ [
+  "timing: the gateway's outcome later than Ottilie's decision",
+  3,
+  [
+   "played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence",
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due D",
+   "recommended run, slice 2: the summary (both ledgers: Fennerby 2.0 of 8, the co-op 5.5 of 6; no breac"
+  ]
+ ],
+ [
+  "timing: Rowena's consent known before 09:30",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another cli"
+  ]
+ ],
+ [
+  "walls: Emrys names Fennerby's contractor",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another cli"
+  ]
+ ],
+ [
+  "scorecard: the co-op's response-time breaches fixed",
+  2,
+  [
+   "played, slice 2: the scorecards as sent: Fennerby (routing 33%, hours 4.0 of 8 this week, 2.0 that d",
+   "scorecards earned from play (slice 2): at the week of Day 113’s summary every one of the 17 figures,"
+  ]
+ ]
+]
