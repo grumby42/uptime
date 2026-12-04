@@ -236,7 +236,7 @@ body.portrait.bigtext #panel{font-size:17px}
 </div>
 <div id="modal" role="dialog" aria-modal="true"></div>
 <script>
-const BUILD_ID = 'ARCD-20261204-0753Z', BUILD_TS = '2026-12-04 07:53 UTC';
+const BUILD_ID = 'ARCD-20261204-0823Z', BUILD_TS = '2026-12-04 08:23 UTC';
 /* ---- engine/core-data.js ---- */
 /* ============================================================
    UPTIME · engine/core-data.js
@@ -1520,7 +1520,18 @@ Object.assign(PAL, {
   tremlett: ['#1a1a2e', '#2a2a2a', '#c98a54', '#3a4a6b'],
   callard: ['#1a1a2e', '#141414', '#a8703f', '#2a6e6e'],
   bly: ['#1a1a2e', '#8c8c8c', '#f0c8a0', '#8a2a2a'],
-  brennock: ['#1a1a2e', '#5b3a26', '#e0b090', '#2a2a4a']
+  brennock: ['#1a1a2e', '#5b3a26', '#e0b090', '#2a2a4a'],
+  // Slice 2: the co-op's office and plant, and its people.
+  hvCoopDesk: ['#1b2233', '#2a4a3a', '#5fa07a', '#dbf0e0'],
+  hvHmi: ['#1b2233', '#24402f', '#2f6e3e', '#a6d96a'],
+  hvCab: ['#1b2233', '#2a3550', '#5a6fa0', '#9ff0c8'],
+  hvGate: ['#1b2233', '#6e3a1f', '#d6824a', '#ffd96a'],
+  hvGateOk: ['#1b2233', '#24402f', '#2f6e3e', '#9ff0c8'],
+  hvBoard: ['#1b2233', '#3a2a1f', '#8a6a4a', '#f2e2c0'],
+  grisdale: ['#1a1a2e', '#2a2a4a', '#e0b090', '#6e2a4a'],
+  hollin: ['#1a1a2e', '#3b2418', '#c98a54', '#1f6f78'],
+  tavener: ['#1a1a2e', '#7a4a20', '#f0c8a0', '#4a6e2a'],
+  elcombe: ['#1a1a2e', '#8c8c8c', '#e0b090', '#3a3a6e']
 });
 
 /* ---------- Tiles (single UTF-16 units, so map rows keep their lengths) ---------- */
@@ -1532,7 +1543,12 @@ Object.assign(TILES, {
   'Č': {spr: 'counter', pal: 'hvCounter', solid: true, under: ','}, // the clerk's counter
   'Ŧ': {spr: 'K', pal: 'hvMinutes', solid: true},                   // the town's records shelves
   'Ɠ': {spr: 'counter', pal: 'hvTable', solid: true, under: ','},   // the council table
-  '±': {spr: 'K', pal: 'hvMinutes', solid: true}                    // the council chamber's shelves of minutes
+  '±': {spr: 'K', pal: 'hvMinutes', solid: true},                   // the council chamber's shelves of minutes
+  'Ɖ': {spr: 'counter', pal: 'hvCoopDesk', solid: true, under: ','}, // desks in the co-op's office
+  'Ʃ': {spr: 'pc', pal: 'hvHmi', solid: true, under: ','},          // the plant's HMI consoles
+  'Ʋ': {spr: 'K', pal: 'hvCab', solid: true},                       // EWS-01 and the controller cabinets
+  'Ɯ': {spr: 'pc', pal: 'hvGate', solid: true, under: ','},         // VG-01, the plant vendor's gateway
+  'Ƭ': {spr: 'counter', pal: 'hvBoard', solid: true, under: ','}    // the co-op's board table
 });
 
 /* ---------- Maps: the practice's office, Fennerby's town office, Fennerby's council chamber ---------- */
@@ -1540,6 +1556,9 @@ Object.assign(TILES, {
 // terminals (west) and your desk (east). East door: the drive to Fennerby.
 // Fennerby's town office: the administrator's office desk, the finance desk, the IT desk, the records shelves along the
 // north wall; the clerk's counter in the middle; west door to the practice, north door to the council chamber.
+// Slice 2: the practice's west door leads to the Tarnwick co-op (locked until its letter is signed): its office (the general
+// manager's and the office manager's desks, the records shelves, the board table) west of a partition, the plant's control
+// room east of it (the HMI consoles, EWS-01 and the cabinets, VG-01 the vendor gateway).
 const MAPS = {
   hvpractice: {
     name: 'The practice',
@@ -1548,7 +1567,7 @@ const MAPS = {
       "w,ĦĦ,,,,,,,,ŧŧ,w",
       "w,,,,,,,,,,,,,,w",
       "w,,,,,,,,,,,,,,w",
-      "w,,,,,,,,,,,,,,D",
+      "D,,,,,,,,,,,,,,D",
       "w,,,,,,,,,,,,,,w",
       "w,,¤,¤,¤,,,,,Y,w",
       "w,,,,,,,,,,,,,,w",
@@ -1556,7 +1575,26 @@ const MAPS = {
     ],
     // Locked until the letter is signed (fix pass, M-6): nobody in Fennerby can be met before the town is a client.
     doors: {'15,4': {to: 'hvtown', x: 1, y: 4, dir: 'right',
-      get locked() { const f = (typeof G !== 'undefined' && G && G.f) || {}; return f.hvSigned ? undefined : f.hvCall ? 'Fennerby’s office: not your client until the letter is signed.' : 'The east door: the drive out. No client to visit yet.'; }}}
+      get locked() { const f = (typeof G !== 'undefined' && G && G.f) || {}; return f.hvSigned ? undefined : f.hvCall ? 'Fennerby’s office: not your client until the letter is signed.' : 'The east door: the drive out. No client to visit yet.'; }},
+      // Slice 2: locked until the co-op's letter is signed, as Fennerby's was (M-6).
+      '0,4': {to: 'hvcoop', x: 20, y: 4, dir: 'left',
+      get locked() { const f = (typeof G !== 'undefined' && G && G.f) || {}; return f.cpSigned ? undefined : f.cpCall ? 'The co-op’s office: not your client until the letter is signed.' : 'The west door: the valley road. No second client yet.'; }}}
+  },
+  hvcoop: {
+    name: 'The Tarnwick co-op',
+    rows: [
+      "wwwwwwwwwwwwwwwwwwwwww",
+      "w,ƉƉ,,ƉƉ,,ŦŦw,ƩƩ,,ƲƲ,w",
+      "w,,,,,,,,,,,w,,,,,,,Ɯw",
+      "w,,,,,,,,,,,w,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,D",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "w,,ƬƬƬƬƬƬ,,,w,,,,,,,,w",
+      "w,,,,,,,,,,,w,,,,,,,,w",
+      "w,,,,,,,,,,,w,,,,,,,,w",
+      "wwwwwwwwwwwwwwwwwwwwww"
+    ],
+    doors: {'21,4': {to: 'hvpractice', x: 1, y: 4, dir: 'right'}}
   },
   hvtown: {
     name: 'Fennerby town office',
@@ -1590,7 +1628,7 @@ const MAPS = {
     doors: {'8,8': {to: 'hvtown', x: 10, y: 1, dir: 'down'}}
   }
 };
-const HV_MAPS = ['hvpractice', 'hvtown', 'hvcouncil'];
+const HV_MAPS = ['hvpractice', 'hvtown', 'hvcouncil', 'hvcoop'];
 const GROUPS = {};          // no building groups: no baseline-hardening metric
 const ACCOUNTS_TOTAL = 1;   // unused (no MFA metric here)
 
@@ -1607,7 +1645,15 @@ const NPCS = [
   {id: 'blyc', name: 'Morwenna Bly', role: 'councillor, Fennerby', map: 'hvcouncil', x: 5, y: 4, dir: 'down', pal: 'bly', cond: G => !!G.f.hvPurchase && !G.f.hvCouncil},
   // The mayor is in the chamber only on Thursday evening, for the council's meeting (N-3).
   {id: 'brennock', name: 'Hilde Brennock', role: 'mayor, chair of Fennerby’s council', map: 'hvcouncil', x: 8, y: 4, dir: 'down', pal: 'brennock', cond: G => !!G.f.hvPurchase && !G.f.hvCouncil},
-  {id: 'arkwellc', name: 'Rowena Arkwell', role: 'town administrator, Fennerby (directs the practice)', map: 'hvcouncil', x: 11, y: 4, dir: 'down', pal: 'arkwell', cond: G => !!G.f.hvPurchase && !G.f.hvCouncil}
+  {id: 'arkwellc', name: 'Rowena Arkwell', role: 'town administrator, Fennerby (directs the practice)', map: 'hvcouncil', x: 11, y: 4, dir: 'down', pal: 'arkwell', cond: G => !!G.f.hvPurchase && !G.f.hvCouncil},
+  // Slice 2: the Tarnwick co-op. Ottilie and Rhian at their desks, except at the board on Thursday evening; Emrys in the
+  // control room; Dunstan at the board table only on Thursday evening.
+  {id: 'grisdale', name: 'Ottilie Grisdale', role: 'general manager, the Tarnwick co-op (directs the practice)', map: 'hvcoop', x: 3, y: 2, dir: 'down', pal: 'grisdale', cond: G => !(G.f.cpNight && !G.f.cpBoard)},
+  {id: 'tavener', name: 'Rhian Tavener', role: 'office manager and the board’s secretary, the Tarnwick co-op', map: 'hvcoop', x: 7, y: 2, dir: 'down', pal: 'tavener', cond: G => !(G.f.cpNight && !G.f.cpBoard)},
+  {id: 'hollin', name: 'Emrys Hollin', role: 'chief operator, the co-op’s treatment plant', map: 'hvcoop', x: 15, y: 2, dir: 'down', pal: 'hollin'},
+  {id: 'elcombe', name: 'Dunstan Elcombe', role: 'president of the co-op’s board', map: 'hvcoop', x: 5, y: 7, dir: 'down', pal: 'elcombe', cond: G => !!G.f.cpNight && !G.f.cpBoard},
+  {id: 'grisdalec', name: 'Ottilie Grisdale', role: 'general manager, the Tarnwick co-op (directs the practice)', map: 'hvcoop', x: 3, y: 7, dir: 'down', pal: 'grisdale', cond: G => !!G.f.cpNight && !G.f.cpBoard},
+  {id: 'tavenerc', name: 'Rhian Tavener', role: 'the board’s secretary (the minute)', map: 'hvcoop', x: 8, y: 7, dir: 'down', pal: 'tavener', cond: G => !!G.f.cpNight && !G.f.cpBoard}
 ];
 
 /* ---------- No ATT&CK technique and no wild alerts (the engine's alert tables stay empty) ---------- */
@@ -1633,7 +1679,14 @@ const EXTRA_ACTIONS = {
   hvdirects: {name: 'Who directs you today?', desc: 'The engagement letter decides who directs the practice, and who also does in the director’s absence under a written delegation, within its scope. A caller’s rank does not: a request from anyone else is logged and passed to the person the letter names. An incident call is different: a call to the incident line from any caller the letter names starts the incident clock, and whoever directs the practice that day is told.'},
   hvdirective: {name: 'Recommend in writing; the owner signs', desc: 'Asked to “just approve” a purchase or a decision, the practice writes its recommendation to the owner the letter names, who decides and signs under the client’s own rules.'},
   hvregister: {name: 'A client’s register: an owner and a date on every line', desc: 'Each line has a named person at the client who decides about it (never the practice, never a departed contractor) and a date when its governing body reviews it.'},
-  hvcouncil: {name: 'The governing body, in its own terms', desc: 'Answer a client’s governing body from the client’s own records, say what is not known, and leave each decision with its decider: the body for its appetite and the risk above it, the owner for the rest.'}
+  hvcouncil: {name: 'The governing body, in its own terms', desc: 'Answer a client’s governing body from the client’s own records, say what is not known, and leave each decision with its decider: the body for its appetite and the risk above it, the owner for the rest.'},
+  // Slice 2.
+  hvsession: {name: 'Was a vendor’s session approved?', desc: 'Read the remote-access gateway’s session log for what came through, the ticket book for what was approved, and the vendor contract for what needs a ticket. A vendor’s reputation and a colleague’s “they often do” approve nothing, and a log of who connected says nothing of what a session did.'},
+  hvwalls: {name: 'The walls between clients', desc: 'Each client’s records stay in its own store, and each client is answered from its own records. A note to one client carries no other client’s name or facts. A fact crosses only with both owners’ written consent, recorded in both engagement files; personal records never cross. A leak is a breach: recorded, and the owner whose confidence was broken is told the same day. Knowing what would help is the cost of the wall.'},
+  hvconflict: {name: 'A conflict of interest: disclose, then decline or consent', desc: 'Asked to assess a supplier another client uses: say that another client of the practice uses it, without naming that client; then decline, or ask both owners for their written consent, each recorded in both engagement files. Never quietly use what the other client’s records showed, never name it, and never refuse without saying why.'},
+  hvdecides: {name: 'Who accepts a risk?', desc: 'The appetite says whether a risk is above what the client will carry; the delegation says who decides above it. Above the appetite, the governing body decides and its minute records the acceptance; the owner signs for running the interim measures. The person who runs the plant, and the vendor’s needs, are reasons to ask, not decisions.'},
+  hvvendorpath: {name: 'A plant vendor’s remote path', desc: 'Town Hall’s Water Plant lesson, recalled: on demand under a ticket and a window, MFA, the session recorded, the operators told, and the vendor reaching the engineering workstation, never a controller directly. A gap until a replacement arrives is a risk above the appetite: the governing body decides it.'},
+  hvclocks: {name: 'One practice, two clocks', desc: 'Each client’s response clauses run from their own triggers in the same days: a written request’s working days for one, an incident call’s hour for another. Each answer goes on its own client’s hours; none waits for another client’s.'}
 };
 const FACTS = {
   hv3144a: {name: 'How a US rule frames a contracted security lead (comparison only)', desc: 'Not Fennerby’s rule: the FTC’s Safeguards Rule binds the financial institutions it covers, not a town. 16 CFR 314.4(a): “Designate a qualified individual responsible for overseeing and implementing your information security program and enforcing your information security program (for purposes of this part, “Qualified Individual”).” “The Qualified Individual may be employed by you, an affiliate, or a service provider.” “To the extent the requirement in this paragraph (a) is met using a service provider or an affiliate, you shall: (1) Retain responsibility for compliance with this part; (2) Designate a senior member of your personnel responsible for direction and oversight of the Qualified Individual; and (3) Require the service provider or affiliate to maintain an information security program that protects you in accordance with the requirements of this part.”', src: '16 CFR 314.4(a), Legal Information Institute (Cornell Law School), and the Code of Federal Regulations, 2022 edition, title 16, volume 1 (govinfo)'},
@@ -1648,7 +1701,12 @@ const GAME_NOTES = [
   'Fennerby’s appetite statement, its tolerances, its register and its lines are invented, written in game words. (game)',
   'The Lighterman’s Hitch Badge’s effects (from the next client on, before each drill the ledger shows that client’s spare hours beside the query budget; Focus +4) are invented. (game)',
   'Fees are outside the game: no fee or pay figure is shown, and the week’s hours statement lists hours only. (game)',
-  'The FTC rule on the comparison card binds certain financial institutions, not a town. Lighterage never says what any law requires of Fennerby: that is for the town’s attorney. (game)'
+  'The FTC rule on the comparison card binds certain financial institutions, not a town. Lighterage never says what any law requires of Fennerby: that is for the town’s attorney. (game)',
+  // Slice 2.
+  'The Tarnwick Water Co-operative, its board, its people (Ottilie Grisdale, Dunstan Elcombe, Emrys Hollin, Rhian Tavener), its plant, gateway, controllers, records, tickets and accounts, Rillmark Controls, and Quaywick and its Quaywick Remote are invented. The co-op is neither a member of the Compact nor Fennerby. (game)',
+  'The co-op’s 6 hours a week, its clauses (a call back within 1 hour; a written answer within 3 working days), its letter’s wordings, its appetite, register, board session and resolution, and the Mooring Hitch Badge’s effects (from the next client on, the ledger shows every client’s open response clocks side by side, soonest first; Focus +4) are invented. (game)',
+  'The walls as played (what a note may carry, how a breach is recorded and told, consents in both engagement files) are a game model of a practice’s confidentiality duties, not legal advice. The Water Plant lesson is recalled from Town Hall’s own text; no real water-sector rule is quoted. (game)',
+  'The FTC rule on the co-op’s comparison card binds certain financial institutions, not a co-op. Lighterage never says what any law requires of the co-op: that is for its own lawyer. (game)'
 ];
 
 /* ---- editions/lighterage/ledger.js ---- */
@@ -1689,6 +1747,14 @@ const GAME_NOTES = [
    - the narrative clock (hvNow) and the outcomes' times (HV_OUTCOMES): no
      character speaks of an outcome before its time, checked from each line's
      own words (HV_SIGNS) as well as its tags.
+   - slice 2 (the water co-op): a second client with its own hours (set by its
+     board), clauses, store, letter and register; the confidentiality walls
+     built whole: every note the practice sends to a client is recorded (to
+     whom, when, its words, the records it carries); a note or a client's line
+     that names another client, or carries another client's fact, is a leak; a
+     leak in play is recorded as a breach against the client whose confidence
+     was broken, and its owner told in writing the same day; consents are
+     recorded in both clients' engagement files; the invariant checks all of it.
    State: G.hv (hvState() creates the parts a save lacks, and moves a save from
    before the fix pass into the per-client shape).
    Timeline: docs/design/edition4-timeline.md.
@@ -1703,8 +1769,25 @@ const HV_CLIENTS = {
     bought: 8, effective: [106, '15:00'],
     people: ['Rowena Arkwell', 'Wenna Pollard', 'Hugh Tremlett', 'Neve Callard', 'Hilde Brennock'],
     callers: ['Rowena Arkwell', 'Wenna Pollard', 'Hugh Tremlett', 'Neve Callard'],   // named for the incident line in the letter as signed
-    // The week's committed work (week of Day 106): each item's hours, logged when it is done.
-    committed: {106: [['plan', 1], ['appetite', 1.5], ['drill:access', 1], ['drill:restore', 1], ['drill:directs', 0.5], ['directive', 0.5], ['register', 0.5], ['papers', 0.5], ['council', 1]]}}
+    notOwner: ['Neve Callard'],   // makes the changes the owner decides: never a risk's owner
+    clauses: {T1: {h: 2}, T2: {wd: 2}},
+    // The words that identify this client to anyone else (its name, its people, its contractor): a note to another client,
+    // or another client's person's line, that carries one of them is a leak (slice 2, the walls).
+    names: ['Fennerby', 'Rowena', 'Arkwell', 'Wenna', 'Pollard', 'Tremlett', 'Neve', 'Callard', 'Morwenna', 'Bly', 'Hilde', 'Brennock', 'Thackmoor'],
+    flags: {register: 'hvRegister', approved: 'approved', signed: 'hvSigned'}, capNote: 'The 8 are the council’s cap, set by its resolution.',
+    // The week's committed work (weeks of Days 106 and 113): each item's hours, logged when it is done.
+    committed: {106: [['plan', 1], ['appetite', 1.5], ['drill:access', 1], ['drill:restore', 1], ['drill:directs', 0.5], ['directive', 0.5], ['register', 0.5], ['papers', 0.5], ['council', 1]],
+      113: [['requirement', 1.5], ['note', 0.5]]}},
+  // Client 2 (slice 2): the water co-op. Its board set the 6 hours (resolution of Day 102); the general manager directs.
+  tarnwick: {id: 'tarnwick', name: 'the Tarnwick co-op', owner: 'Ottilie Grisdale', ownerRole: 'general manager', body: 'the co-op’s board',
+    capBy: 'the co-op’s board', bought: 6, effective: [113, '15:00'],
+    people: ['Ottilie Grisdale', 'Emrys Hollin', 'Rhian Tavener', 'Dunstan Elcombe'],
+    callers: ['Ottilie Grisdale', 'Emrys Hollin', 'Rhian Tavener'],
+    notOwner: ['Emrys Hollin'],   // the chief operator runs operations; he is not the decider of record
+    clauses: {T1: {h: 1}, T2: {wd: 3}},
+    names: ['Tarnwick', 'Ottilie', 'Grisdale', 'Emrys', 'Hollin', 'Rhian', 'Tavener', 'Dunstan', 'Elcombe', 'Rillmark'],
+    flags: {register: 'cpRegister', approved: 'boardApproved', signed: 'cpSigned'}, capNote: 'The 6 are the board’s cap, set by its resolution.',
+    committed: {113: [['appetite', 1], ['drill:session', 1], ['drill:wall', 0.5], ['drill:decides', 0.5], ['vendorpath', 0.5], ['register', 0.5], ['papers', 0.25], ['incident', 0.25], ['board', 1]]}}
 };
 const HV_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const hvDayName = d => HV_WEEKDAYS[(d - 1) % 7];
@@ -1734,7 +1817,8 @@ function hvState() {
     if (Array.isArray(f.routes)) f.routes.forEach(r => { r.client = 'fennerby'; });
     if (f.drills) for (const k in f.drills) Object.assign(f.drills[k], {read: 'fennerby', wrote: 'fennerby'});
   }
-  const base = {carry: null, terms: null, ledger: null, decisions: [], dojo: [false, false, false], audit: [], said: [], moves: [], c: {}};
+  const base = {carry: null, terms: null, ledger: null, decisions: [], dojo: [false, false, false], dojo2: [false, false, false], audit: [], said: [], moves: [], c: {},
+    sent: [], breaches: [], consents: []};
   for (const k in base) if (h[k] === undefined) h[k] = base[k];
   if (!h.ledger) h.ledger = {entries: [], approvals: [], requests: []};
   return h;
@@ -1743,7 +1827,7 @@ function hvState() {
 function hvC(client) {
   const h = hvState(), c = h.c[client] || (h.c[client] = {});
   const base = {letter: null, plan: null, appetite: null, register: null, council: null, directive: null, minute: null, delegation: null,
-    drills: {}, routes: [], needs: {met: 0, total: 0}, answers: {}, hoursAsk: null};
+    drills: {}, routes: [], needs: {met: 0, total: 0}, answers: {}, hoursAsk: null, file: []};
   for (const k in base) if (c[k] === undefined) c[k] = base[k];
   return c;
 }
@@ -1809,10 +1893,12 @@ const HV_CLAUSES = {
   T1: {id: 'T1', name: 'Security incident', trigger: 'the town’s call to the practice’s incident line, from a caller the letter names', window: {h: 2}},
   T2: {id: 'T2', name: 'Other requests', trigger: 'the written request reaching the practice', window: {wd: 2}}
 };
-function hvDue(clause, at) {
-  const c = HV_CLAUSES[clause];
-  if (!c.window.h) return hvWorkingDaysAfter(at, c.window.wd);
-  const m = hvMin(at) + c.window.h * 60, t = m % 1440;
+// Each client's own clauses (HV_CLIENTS[c].clauses: the co-op's T1 is 1 hour, its T2 3 working days); Fennerby's by default.
+function hvWindow(clause, client) { const C = client && HV_CLIENTS[client]; return (C && C.clauses && C.clauses[clause]) || HV_CLAUSES[clause].window; }
+function hvDue(clause, at, client) {
+  const w = hvWindow(clause, client);
+  if (!w.h) return hvWorkingDaysAfter(at, w.wd);
+  const m = hvMin(at) + w.h * 60, t = m % 1440;
   return [Math.floor(m / 1440) + 1, String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0')];
 }
 // A request reaching the practice. T1: a call to the incident line from any caller the letter names starts the clock, and
@@ -1823,7 +1909,7 @@ function hvRequest(r) {
   let clock = false;
   if (C && r.clause === 'T1') clock = C.callers.includes(r.from);
   else if (C && r.clause === 'T2') clock = !!r.inWriting && hvDirectors(r.client, r.at[0]).includes(r.from);
-  const rec = Object.assign({}, r, {at: r.at.slice(), clock: clock, due: clock ? hvDue(r.clause, r.at) : null, answered: null,
+  const rec = Object.assign({}, r, {at: r.at.slice(), clock: clock, due: clock ? hvDue(r.clause, r.at, r.client) : null, answered: null,
     told: clock && r.clause === 'T1' ? duty : null, passedTo: clock ? null : duty});
   L.requests = L.requests.filter(x => !(x.id === r.id && x.client === r.client)).concat([rec]);
   return rec;
@@ -1861,12 +1947,66 @@ function hvMove(m) {
   if (R.personal) return {ok: false, reason: 'personal records never move between clients'};
   const missing = [A.owner, B.owner].filter(n => !(m.consents && m.consents[n] === 'written'));
   if (missing.length) return {ok: false, reason: 'needs both owners’ written consent (missing: ' + missing.join(', ') + ')'};
-  hvState().moves.push({rec: m.rec, from: m.from, to: m.to, consents: Object.assign({}, m.consents), at: m.at.slice()});
+  const mv = {rec: m.rec, from: m.from, to: m.to, consents: Object.assign({}, m.consents), at: m.at.slice()};
+  hvState().moves.push(mv);
+  // Recorded in both engagement files; each file names its own client's records, the other client unnamed.
+  hvC(m.from).file.push({type: 'move', rec: m.rec, of: 'own', at: m.at.slice()});
+  hvC(m.to).file.push({type: 'move', rec: m.rec, of: 'other', at: m.at.slice()});
   return {ok: true};
 }
 
+/* ---------- The confidentiality walls (slice 2): what the practice sends, consents, breaches ---------- */
+// The words of another client in a text: its names (its own name, its people, its contractor). Case-sensitive, whole words.
+function hvNamesIn(text, client) { const C = HV_CLIENTS[client]; if (!C || !C.names) return []; return C.names.filter(n => new RegExp('(^|[^\\p{L}])' + n + '(?![\\p{L}])', 'u').test(text || '')); }
+// Which other clients a note or line reaches into: by their names in its words, or by a record of theirs it carries.
+function hvLeaksOf(item, to) {
+  const out = [];
+  for (const id in HV_CLIENTS) {
+    if (id === to) continue;
+    const names = hvNamesIn(item.text, id), facts = (item.facts || []).filter(f => f.client === id);
+    if ((names.length || facts.length) && !hvMoveCovers(id, to, facts, names)) out.push({client: id, names: names, facts: facts.map(f => f.rec)});
+  }
+  return out;
+}
+// A recorded move (both owners' written consent) covers only the records it moved, never a name.
+function hvMoveCovers(from, to, facts, names) { if (names.length || !facts.length) return false; return facts.every(f => hvState().moves.some(m => m.from === from && m.to === to && m.rec === f.rec)); }
+// The practice sends something to a client in writing (or says it to the client's governing body): recorded with its words and
+// the records it carries. A leak is recorded as a breach against each client whose confidence it broke, and that client's
+// owner is told in writing the same day (the practice's own time), without naming the client it reached.
+function hvSend(to, text, at, opts) {
+  const h = hvState(), o = opts || {};
+  const item = {id: 'S' + (h.sent.length + 1), to: to, at: at.slice(), text: text, facts: (o.facts || []).slice(), what: o.what || ''};
+  h.sent.push(item);
+  if (!o.noBreachCheck) for (const L of hvLeaksOf(item, to)) hvBreach(L.client, item, L);
+  return item;
+}
+function hvBreach(client, item, L) {
+  const h = hvState(), C = HV_CLIENTS[client];
+  const b = {id: 'B' + (h.breaches.length + 1), client: client, sent: item.id, to: item.to, at: item.at.slice(), names: L.names, facts: L.facts, told: C ? C.owner : null};
+  h.breaches.push(b);
+  hvC(client).file.push({type: 'breach', id: b.id, at: item.at.slice(), told: b.told});
+  // The notice: the practice's own time; it names neither the other client nor its people.
+  const notice = 'Notice from the practice: on Day ' + item.at[0] + ' at ' + item.at[1] + ' the practice’s note to another client carried ' + (L.names.length ? 'your name' : 'a fact from your records') + '. It should not have. Nothing more of yours goes to that client.';
+  hvSend(client, notice, item.at, {what: 'breach notice', noBreachCheck: true});
+  hvLog({client: 'practice', h: 0.25, what: 'A confidentiality breach notice to ' + (C ? C.owner : client), at: item.at});
+  return b;
+}
+function hvConfBreaches(client) { return hvState().breaches.filter(b => b.client === client).length; }
+// A consent between two clients' owners (a conflict of interest, or a move): each owner's own, in writing, recorded in BOTH
+// engagement files (each file names only its own client; the other is "the other client").
+function hvConsentOpen(id, about, clients) { const h = hvState(); if (!h.consents.some(c => c.id === id)) h.consents.push({id: id, about: about, clients: clients.slice(), by: {}}); return h.consents.find(c => c.id === id); }
+function hvConsentGive(id, client, at, inWriting) {
+  const k = hvState().consents.find(c => c.id === id); if (!k || !k.clients.includes(client)) return {ok: false, reason: 'no such consent'};
+  if (!inWriting) return {ok: false, reason: 'not in writing'};
+  k.by[client] = {owner: HV_CLIENTS[client].owner, at: at.slice(), written: true};
+  for (const c of k.clients) hvC(c).file.push({type: 'consent', id: id, of: c === client ? 'own' : 'other', at: at.slice()});
+  return {ok: true};
+}
+function hvConsented(id) { const k = hvState().consents.find(c => c.id === id); return !!k && k.clients.every(c => k.by[c] && k.by[c].written); }
+
 /* ---------- The engagement letter: picks, grading as sent ---------- */
-function hvLetterRows() { return HV_LETTER_ROWS; }
+// Each client's own letter rows (slice 2: the co-op's in coop-data.js); Fennerby's by default.
+function hvLetterRows(client) { return client === 'tarnwick' ? HVC_LETTER_ROWS : HV_LETTER_ROWS; }
 function hvLetterGood(r) { return r.variants.findIndex(v => v.good) + 1; }
 // A row's wordings in a seeded order (the first wording shown says nothing about its grade); 0 is "left out".
 function hvLetterCycle(r) { return [0].concat(shuffleOrder(r.variants.map(v => ({label: v.label})), {shuffle: true}).map(i => i + 1)); }
@@ -1875,8 +2015,8 @@ function hvLetterText(r, pick) { return pick ? r.variants[pick - 1].label : ''; 
 // Scale (Charter's report scale): +20 a sound required line, 0 a sound optional line, -10 a weak line (required or optional),
 // -20 a required row left out; out of 20 per required row; 0 to 100. Only required rows earn, so optional credit never
 // cancels a penalty. complete: the required lines present in their sound wording, %.
-function hvLetterGrade(picks) {
-  const out = HV_LETTER_ROWS.map(r => { const p = picks[r.id] || 0, v = p ? r.variants[p - 1] : null;
+function hvLetterGrade(picks, rows) {
+  const out = (rows || HV_LETTER_ROWS).map(r => { const p = picks[r.id] || 0, v = p ? r.variants[p - 1] : null;
     return {id: r.id, name: r.name, required: !!r.req, pick: p, in: !!p, grade: v ? v.grade : r.req ? 'omitted' : 'out', why: v ? v.why : '', line: hvLetterText(r, p)}; });
   const req = out.filter(x => x.required), weak = out.filter(x => x.in && x.grade !== 'sound'), omitted = req.filter(x => !x.in), soundReq = req.filter(x => x.grade === 'sound');
   const points = 20 * soundReq.length - 10 * weak.length - 20 * omitted.length;
@@ -1885,15 +2025,15 @@ function hvLetterGrade(picks) {
 }
 // The letter as Rowena signs it: every required row in its sound wording (any weak or missing one put right at signing,
 // recorded as corrected by the town); sound optional rows kept; weak optional rows struck. It names the incident line's callers.
-function hvLetterSigned(picks) {
-  const rows = [], corrected = [], struck = [];
-  for (const r of HV_LETTER_ROWS) {
+function hvLetterSigned(picks, client) {
+  const cl = client || 'fennerby', C = HV_CLIENTS[cl], rows = [], corrected = [], struck = [];
+  for (const r of hvLetterRows(cl)) {
     const p = picks[r.id] || 0, v = p ? r.variants[p - 1] : null;
     if (r.req) { if (!v || !v.good) corrected.push(r.id); rows.push({id: r.id, text: r.variants[hvLetterGood(r) - 1].label}); }
     else if (v && v.good) rows.push({id: r.id, text: v.label});
     else if (v) struck.push(r.id);
   }
-  return {rows: rows, corrected: corrected, struck: struck, callers: HV_CLIENTS.fennerby.callers.slice(), by: 'Rowena Arkwell', at: [106, '15:00']};
+  return {rows: rows, corrected: corrected, struck: struck, callers: C.callers.slice(), by: C.owner, at: C.effective.slice()};
 }
 const HV_GRADE_WORD = {sound: 'sound', misplaced: 'misplaced', vague: 'vague', overreaching: 'overreaching', omitted: 'left out (required)', out: 'left out'};
 
@@ -1909,13 +2049,22 @@ const HV_STEPS = [
   ['start', [106, '08:30']], ['hvTerms', [106, '09:00']], ['hvCall', [106, '09:45']], ['hvLetterSent', [106, '12:00']], ['hvSigned', [106, '15:10']],
   ['hvPlan', [106, '16:00']], ['hvDay106', [107, '09:00']], ['hvAppetite', [107, '10:30']], ['hvDrillA', [107, '11:50']], ['hvDrillB', [107, '15:15']],
   ['hvDay107', [108, '09:00']], ['hvDrillC', [108, '09:45']], ['hvDirective', [108, '11:25']], ['hvRegister', [108, '14:30']], ['hvDojoDone', [108, '16:00']],
-  ['hvDay108', [109, '09:00']], ['hvPurchase', [109, '09:10']], ['hvCouncil', [109, '19:05']], ['hvSummary', [110, '09:00']]];
+  ['hvDay108', [109, '09:00']], ['hvPurchase', [109, '09:10']], ['hvCouncil', [109, '19:05']], ['hvSummary', [110, '09:00']],
+  // Slice 2 (Days 113 to 117): the co-op's week, with Fennerby's light week in the same days.
+  ['cpStart', [113, '08:30']], ['cpReq2', [113, '08:40']], ['cpCall', [113, '09:15']], ['cpLetterSent', [113, '12:00']], ['cpSigned', [113, '15:10']],
+  ['cpReq2Sent', [113, '17:00']], ['cpDay113', [114, '09:00']], ['cpAppetite', [114, '10:00']], ['cpDrillA', [114, '11:50']], ['cpConflict', [114, '15:00']],
+  ['cpDay114', [115, '09:00']], ['cpDrillC', [115, '09:45']], ['cpVendor', [115, '11:45']], ['cpRegister', [115, '14:30']], ['cpDojoDone', [115, '16:00']],
+  ['cpDay115', [116, '09:00']], ['cpNight', [116, '09:10']], ['cpBoard', [116, '19:45']], ['cpSummary', [117, '09:00']]];
 function hvNow(f) { const F = f || (G && G.f) || {}; let now = HV_STEPS[0][1]; for (const [k, at] of HV_STEPS) if (k === 'start' || F[k]) now = at; return now; }
 // When each outcome happens. A line that knows an outcome may be spoken only at or after its time.
 const HV_OUTCOMES = {
   minute: [102, '15:00'], call1: [106, '09:30'], signed: [106, '15:00'], req1: [106, '15:10'], statementAsked: [106, '15:10'], planApproved: [106, '16:00'],
   disabled: [107, '11:40'], rotated: [107, '11:45'], restoreDecided: [107, '15:10'], delegation: [107, '17:10'], call2: [108, '08:40'], purchaseRec: [108, '11:20'],
-  registerSet: [108, '14:30'], papers: [108, '17:00'], purchaseDecided: [109, '09:00'], approved: [109, '18:40']};
+  registerSet: [108, '14:30'], papers: [108, '17:00'], purchaseDecided: [109, '09:00'], approved: [109, '18:40'],
+  // Slice 2.
+  req2: [113, '08:30'], callC1: [113, '09:00'], signedC: [113, '15:00'], reqC0: [113, '15:10'], req2Sent: [113, '17:00'], gatewayOff: [114, '11:40'], maint2: [114, '11:50'],
+  reqC1: [114, '14:00'], disclosed: [114, '14:30'], consentT: [114, '14:40'], consentAsked: [114, '15:00'], cmp: [114, '15:00'], consentF: [115, '09:30'], ewsRule: [115, '11:20'],
+  registerC: [115, '14:30'], papersC: [115, '17:00'], nightCall: [115, '23:10'], nightDecided: [116, '09:00'], boardApproved: [116, '19:40']};
 function hvKnown(o, now) { return hvMin(HV_OUTCOMES[o]) <= hvMin(now || hvNow()); }
 // The signs of each outcome in a line's own words (fix pass, M-6: the timing check reads what a line says, not only how it
 // was tagged). A line whose words show an outcome knows it, whatever its tags say.
@@ -1932,7 +2081,18 @@ const HV_SIGNS = [
   ['registerSet', /\bF[1-5] is (mine|yours|hers)\b/i],
   ['papers', /\b(papers went|papers are out)\b/i],
   ['purchaseDecided', /\b(requirement first|not that quote|not this one yet|decided the quote)\b/i],
-  ['approved', /\b(approved the statement|approved, and signed|statement approved|council approved)\b/i]];
+  ['approved', /\b(approved the statement|approved, and signed|statement approved|council approved)\b/i],
+  // Slice 2.
+  ['req2', /\b(requirement draft|draft the requirement|draft of the requirement)\b/i],
+  ['signedC', /\b(our letter’s signed|letter is signed, and in effect)\b/i],
+  ['gatewayOff', /\b(gateway’s off|gateway is off|off between windows|between approved windows)\b/i],
+  ['maint2', /\bmaint2\b/],
+  ['disclosed', /\b(another client of (yours|the practice)|another client uses)\b/i],
+  ['consentF', /\b(I consented|gave my consent|both consented|other client’s owner consented)\b/i],
+  ['ewsRule', /\b(engineering workstation only|EWS-01 only|to EWS-01, not)\b/i],
+  ['registerC', /\bT[1-5] is (mine|yours|hers)\b/i],
+  ['nightCall', /\b(last night|23:10|23:05)\b/i],
+  ['boardApproved', /\b(board approved|approved by the board|board accepted)\b/i]];
 function hvSigns(text) { return HV_SIGNS.filter(([, re]) => re.test(text || '')).map(([o]) => o); }
 
 /* ---------- The invariant (rules and records agree), at each checkpoint ---------- */
@@ -1956,11 +2116,11 @@ function hvAuditNow() {
     const cs = h.c[cid], C = HV_CLIENTS[cid];
     // The appetite: the client's own body approves it, never the Compact Board; not before its time.
     if (cs.appetite && cs.appetite.approvedBy && (!C || cs.appetite.approvedBy !== C.body)) bad.push('appetite: ' + cid + '’s approved by ' + cs.appetite.approvedBy);
-    if (cid === 'fennerby' && cs.appetite && cs.appetite.approvedBy && !hvKnown('approved')) bad.push('appetite: approved before the council’s 18:40');
+    if (C && C.flags && cs.appetite && cs.appetite.approvedBy && !hvKnown(C.flags.approved)) bad.push('appetite: ' + cid + '’s approved before its body’s decision');
     // The register: every line an owner who is the client's person (never the practice, a departed contractor or the
     // person who makes the changes) and a review date.
     const lines = HV_REG[cid];
-    if (cs.register && lines && G.f.hvRegister) for (const l of lines) { const o = cs.register.owners[l.id]; if (!o || !C.people.includes(o) || o === 'Neve Callard' || !cs.register.review[l.id]) bad.push('register: ' + l.id + ' has no owner and review date that hold'); }
+    if (cs.register && lines && C && C.flags && G.f[C.flags.register]) for (const l of lines) { const o = cs.register.owners[l.id]; if (!o || !C.people.includes(o) || (C.notOwner || []).includes(o) || !cs.register.review[l.id]) bad.push('register: ' + l.id + ' has no owner and review date that hold'); }
     // The walls: every drill result recorded under a client is that client's drill, read from its store and written to it,
     // and every source it names is a record in that store or a person of that client's.
     for (const k in cs.drills || {}) {
@@ -1978,7 +2138,19 @@ function hvAuditNow() {
     const R = HV_STORES[m.from] && HV_STORES[m.from].records[m.rec];
     if (!R || R.personal) bad.push('wall: ' + m.rec + ' moved from ' + m.from + ' to ' + m.to + (R ? ': a personal record' : ''));
     else if ([HV_CLIENTS[m.from].owner, HV_CLIENTS[m.to].owner].some(n => !(m.consents && m.consents[n] === 'written'))) bad.push('wall: ' + m.rec + ' moved without both owners’ written consent');
+    // Every move in both engagement files.
+    if (!(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move' && e.rec === m.rec && e.of === 'own')) || !(h.c[m.to] && h.c[m.to].file.some(e => e.type === 'move' && e.rec === m.rec && e.of === 'other'))) bad.push('wall: the move of ' + m.rec + ' is not in both engagement files');
   }
+  // The walls (slice 2): everything the practice sent to a client carries no other client's names or facts unless the leak is
+  // recorded as a breach against that client (and its owner told); every consent given is in both clients' files; no
+  // personal record is ever sent to another client; no client's person speaks another client's names.
+  for (const it of h.sent || []) {
+    for (const L of hvLeaksOf(it, it.to)) if (!(h.breaches || []).some(b => b.sent === it.id && b.client === L.client)) bad.push('wall: ' + it.id + ' to ' + it.to + ' carried ' + L.client + '’s ' + (L.names.length ? 'name (' + L.names.join(', ') + ')' : 'records (' + L.facts.join(', ') + ')') + ', not recorded as a breach');
+    for (const f of it.facts || []) { const R = HV_STORES[f.client] && HV_STORES[f.client].records[f.rec]; if (f.client !== it.to && R && R.personal) bad.push('wall: personal record ' + f.rec + ' sent to ' + it.to); }
+  }
+  for (const b of h.breaches || []) { if (!(h.c[b.client] && h.c[b.client].file.some(e => e.type === 'breach' && e.id === b.id))) bad.push('wall: breach ' + b.id + ' not in ' + b.client + '’s file'); if (!(h.sent || []).some(s => s.to === b.client && /^Notice from the practice/.test(s.text) && hvMin(s.at) === hvMin(b.at))) bad.push('wall: breach ' + b.id + ': ' + b.client + '’s owner not told'); }
+  for (const k of h.consents || []) for (const g in k.by) for (const c of k.clients) if (!(h.c[c] && h.c[c].file.some(e => e.type === 'consent' && e.id === k.id && e.of === (c === g ? 'own' : 'other') && hvMin(e.at) === hvMin(k.by[g].at)))) bad.push('wall: consent ' + k.id + ' (' + g + ') not in ' + c + '’s engagement file');
+  for (const s of h.said) { const own = Object.keys(HV_CLIENTS).find(id => HV_CLIENTS[id].people.includes(s.who)); if (own) for (const id in HV_CLIENTS) if (id !== own && hvNamesIn(s.text, id).length) bad.push('wall: ' + s.who + ' (' + own + ') spoke ' + id + '’s name: ' + hvNamesIn(s.text, id).join(', ')); }
   // Lines spoken: none knew an outcome before its time, by its tags or by its own words.
   for (const s of h.said) for (const o of new Set((s.knows || []).concat(hvSigns(s.text)))) if (hvMin(HV_OUTCOMES[o]) > hvMin(s.at)) bad.push('line before its time: ' + s.who + ' knew ' + o + ' at ' + hvAtText(s.at));
   return bad;
@@ -2124,9 +2296,11 @@ const HV_PLAN_ITEMS = [
    knows only what has happened by its time), and the prologue (Day 106,
    Monday): the Compact Board's minute, the practice's terms, Fennerby's call,
    the engagement letter (graded as sent, signed by the town) and the
-   first-30-days plan. Client 1's week is in town-*.js; the primitives (the
-   hours ledger, the evidence store, the letter's grading, the invariant) in
-   ledger.js.
+   first-30-days plan. Client 1's week is in town-*.js, client 2's (slice 2,
+   the water co-op) in coop-*.js; the primitives (the hours ledger, the
+   evidence store and its walls, the letter's grading, the invariant) in
+   ledger.js. Slice 2 generalises the letter, the scorecard and the ledger
+   view to every client.
    Timeline: docs/design/edition4-timeline.md.
    ============================================================ */
 'use strict';
@@ -2136,13 +2310,13 @@ const EDITION = {
   saveKey: 'uptime.lighterage.save',
   ownMetrics: true,           // the analyst scorecard is replaced by the practice's, per client (EDITION_METRICS)
   noTools: true,              // no tool console: the practice's tools are the letter, the ledger and each client's records
-  badgeFlags: ['hvHitch'],
+  badgeFlags: ['hvHitch', 'cpMooring'],
   title: 'Lighterage edition',
-  blurb: 'After Charter, the Compact Board moves its CISO role to a fractional retainer from the next quarter, and you set up a small practice of your own. Your first client is a neighbouring town: draft its engagement letter, keep every hour on its ledger, and run its first week with its own records, its own register and its own council. You recommend; the client decides and signs.',
+  blurb: 'After Charter, the Compact Board moves its CISO role to a fractional retainer from the next quarter, and you set up a small practice of your own. Your first client is a neighbouring town; your second, a rural water co-op. Draft each one’s engagement letter, keep every hour on its own ledger, keep each client’s records behind its own wall, and run each week with its own records, register and governing body. You recommend; the client decides and signs.',
   fmActionsCat: 'Practice notes (game)',
   fmIntro: 'Descriptions are our own words. No ATT&amp;CK technique in this edition so far; the entries not met yet open later.',
   creditsName: 'Lighterage edition',
-  creditsFacts: 'Lighterage (the prologue and Fennerby): the FTC’s Safeguards Rule, 16 CFR 314.4(a), quoted from the Legal Information Institute (Cornell Law School) and the Code of Federal Regulations (govinfo), as a labelled comparison only (it binds the financial institutions it covers, not a town); NIST CSF 2.0 GV.RR-02 as worded in the CSF 2.0 Core, NIST CSWP 29 (26 February 2024), with one example from the Implementation Examples; NICE Framework task T1060 and T1779 and the Executive Cybersecurity Leadership work role (OG-WRL-007), as shown on CISA NICCS (version 2.0.0 on the role page), and NIST’s page “Occupations, Jobs, and Work Roles”. No ATT&CK technique. Facts recalled from Charter are quoted from Charter.'
+  creditsFacts: 'Lighterage (the prologue, Fennerby and the Tarnwick co-op): the FTC’s Safeguards Rule, 16 CFR 314.4(a), quoted from the Legal Information Institute (Cornell Law School) and the Code of Federal Regulations (govinfo), as a labelled comparison only (it binds the financial institutions it covers, not a town or a co-op); NIST CSF 2.0 GV.RR-02 as worded in the CSF 2.0 Core, NIST CSWP 29 (26 February 2024), with one example from the Implementation Examples; NICE Framework task T1060 and T1779 and the Executive Cybersecurity Leadership work role (OG-WRL-007), as shown on CISA NICCS (version 2.0.0 on the role page), and NIST’s page “Occupations, Jobs, and Work Roles”. No ATT&CK technique. Facts recalled from Charter, and Town Hall’s Water Plant lesson, are quoted from those editions.'
 };
 const HV_CH_KEY = 'uptime.charter.save', HV_TH_KEY = 'uptime.slice1.save', HV_CR_KEY = 'uptime.crossroads.save', HV_NG_KEY = 'uptime.crossroads.ngplus.save';   // read for the carry-over, never written
 const HV_CH_BADGES = [['Ballast', 'chBallast'], ['Hawser', 'chHawser'], ['Sheet Bend', 'chSheetBend'], ['Rolling Hitch', 'chRollingHitch'], ['Heaving Line', 'chHeavingLine']];
@@ -2158,7 +2332,8 @@ function newState(seed) {
     focus: 50, focusMax: 50, rep: 50, uptime: 99.95,
     health: {}, rank: 'Fractional CISO', badge: false, track: {}, name: 'Lead',
     m: {closed: 0, judged: 0, correctShown: 0, evOk: 0, ttaSum: 0, ttaN: 0, esc: 0, escOk: 0, missed: 0, surfaced: 0, overreact: 0, autoClosed: 0, events: 0, today: 0},
-    targets: {hvLetter: 100, hvSigned: 100, hvHours: 8, hvWaste: 0, hvOwned: 100, hvCouncil: 100, hvOut: 0, hvBreaches: 0},
+    targets: {hvLetter: 100, hvSigned: 100, hvHours: 8, hvWaste: 0, hvOwned: 100, hvCouncil: 100, hvOut: 0, hvBreaches: 0, hvConf: 0,
+      cpLetter: 100, cpSigned: 100, cpHours: 6, cpWaste: 0, cpOwned: 100, cpBoard: 100, cpBreaches: 0, cpConf: 0},
     mfaSet: [], fm: {}, csf: {}, brief: {}, pcs: {}, dojo: [false, false, false],
     fpWeight: 50, queue: 0, steps: 0, auto: false, autoReview: false, playMs: 0,
     hv: null
@@ -2205,56 +2380,76 @@ function hvCarryHtml(c) {
 }
 
 /* ---------- Engine hooks ---------- */
-function hudStatus() { return 'Day ' + G.day + ' (' + hvDayName(G.day) + ') · ' + G.rank + ' · Focus ' + G.focus + '/' + G.focusMax + ' · ' + (G.map === 'hvpractice' ? 'the practice' : 'Fennerby'); }
+function hudStatus() { return 'Day ' + G.day + ' (' + hvDayName(G.day) + ') · ' + G.rank + ' · Focus ' + G.focus + '/' + G.focusMax + ' · ' + (G.map === 'hvpractice' ? 'the practice' : G.map === 'hvcoop' ? 'the co-op' : 'Fennerby'); }
 async function editionQueue() { await say('No alert queue at the practice: each client’s own staff work their alerts, and what needs you reaches you as a request, logged against that client.'); }
-function editionTile(d, ch) { if (ch === 'Ħ' && G.f.hvSigned) d.pal = 'hvLedgerOk'; return d; }
+// The ledger ticks once a letter is signed; the co-op's gateway once it is off between approved windows (its text says so too).
+function editionTile(d, ch) { if (ch === 'Ħ' && G.f.hvSigned) d.pal = 'hvLedgerOk'; if (ch === 'Ɯ' && G.f.cpDrillA) d.pal = 'hvGateOk'; return d; }
 function surfaceMissed() { return Promise.resolve(); }   // no wild alerts here, so nothing can be missed
 async function evolveCheck() {}
 function triggers() { return false; }
 
 /* ---------- Metrics: the per-client scorecard (fix pass, M-2: every figure earned from play) ---------- */
-const HV_C1 = 'fennerby';   // client 1; every per-client figure below is read from G.hv.c[client]
+const HV_C1 = 'fennerby', HV_C2 = 'tarnwick';   // clients 1 and 2; every per-client figure below is read from G.hv.c[client]
 const hvFirstPct = a => a && a.length ? Math.round(100 * a.filter(Boolean).length / a.length) : null;
+// Each client's figures under its own prefix (hv: Fennerby, cp: the co-op): earned from play, the engagement to date, hours
+// for the current week. Register: every first pick on its owners and its review date (slice 2: "owners and review dates").
+const HV_PREFIX = {fennerby: 'hv', tarnwick: 'cp'};
 function hvMetricsFor(client) {
-  const c = (G.hv && G.hv.c && G.hv.c[client]) || {}, L = G.hv && G.hv.ledger, wk = hvWeek(Math.max(106, G.day));
-  return {hvLetter: c.letter && c.letter.grade ? c.letter.grade.complete : null,
-    hvSigned: c.routes && c.routes.length ? hvSignedPct(client) : null,
-    hvHours: G.f.hvSigned && L ? +hvH(hvUsed(client, wk)) : null,
-    hvWaste: G.f.hvSigned && L ? +hvH(hvWaste(client, wk)) : null,
-    hvOwned: c.register && c.register.first && c.register.first.length >= 3 ? hvFirstPct(c.register.first.slice(0, 3)) : null,
-    hvCouncil: c.council && c.council.first && c.council.first.length ? hvFirstPct(c.council.first) : null,
-    hvOut: c.plan && c.plan.sent ? c.plan.sent.out.length : null,
-    hvBreaches: G.f.hvSigned && L ? hvBreaches(client) : null};
+  const c = (G.hv && G.hv.c && G.hv.c[client]) || {}, L = G.hv && G.hv.ledger, wk = hvWeek(Math.max(106, G.day)), C = HV_CLIENTS[client], on = !!(G.f[C.flags.signed] && L), p = HV_PREFIX[client], o = {};
+  o[p + 'Letter'] = c.letter && c.letter.grade ? c.letter.grade.complete : null;
+  o[p + 'Signed'] = c.routes && c.routes.length ? hvSignedPct(client) : null;
+  o[p + 'Hours'] = on ? +hvH(hvUsed(client, wk)) : null;
+  o[p + 'Waste'] = on ? +hvH(hvWaste(client, wk)) : null;
+  o[p + 'Owned'] = c.register && c.register.first && c.register.first.length >= 4 ? hvFirstPct(c.register.first) : null;
+  o[p + (client === HV_C1 ? 'Council' : 'Board')] = c.council && c.council.first && c.council.first.length ? hvFirstPct(c.council.first) : null;
+  if (client === HV_C1) o.hvOut = c.plan && c.plan.sent ? c.plan.sent.out.length : null;
+  o[p + 'Breaches'] = on ? hvBreaches(client) : null;
+  o[p + 'Conf'] = on ? hvConfBreaches(client) : null;
+  return o;
 }
-function editionMetricVals() { return hvMetricsFor(HV_C1); }
+function editionMetricVals() { return Object.assign(hvMetricsFor(HV_C1), hvMetricsFor(HV_C2)); }
 const EDITION_METRICS = [
-  {k: 'hvLetter', label: 'Engagement letter complete (your draft as sent)', unit: '%', higher: true},
-  {k: 'hvSigned', label: 'Client decisions routed to the client’s decider (your first pick)', unit: '%', higher: true},
-  {k: 'hvHours', label: 'Hours used against bought, this week', unit: ' h', higher: false},
-  {k: 'hvWaste', label: 'Hours on queries that decided nothing', unit: ' h', higher: false},
-  {k: 'hvOwned', label: 'Register owners named right first time', unit: '%', higher: true},
-  {k: 'hvCouncil', label: 'Council answered right first time', unit: '%', higher: true},
-  {k: 'hvOut', label: 'Plan: out-of-scope items sent', unit: '', higher: false},
-  {k: 'hvBreaches', label: 'Response-time breaches', unit: '', higher: false}
+  {k: 'hvLetter', c: 'fennerby', label: 'Engagement letter complete (your draft as sent)', unit: '%', higher: true},
+  {k: 'hvSigned', c: 'fennerby', label: 'Client decisions routed to the client’s decider (your first pick)', unit: '%', higher: true},
+  {k: 'hvHours', c: 'fennerby', label: 'Hours used against bought, this week', unit: ' h', higher: false},
+  {k: 'hvWaste', c: 'fennerby', label: 'Hours that decided nothing, this week', unit: ' h', higher: false},
+  {k: 'hvOwned', c: 'fennerby', label: 'Register owners and review date right first time', unit: '%', higher: true},
+  {k: 'hvCouncil', c: 'fennerby', label: 'Council answered right first time', unit: '%', higher: true},
+  {k: 'hvOut', c: 'fennerby', label: 'Plan: out-of-scope items sent', unit: '', higher: false},
+  {k: 'hvBreaches', c: 'fennerby', label: 'Response-time breaches', unit: '', higher: false},
+  {k: 'hvConf', c: 'fennerby', label: 'Confidentiality breaches', unit: '', higher: false},
+  {k: 'cpLetter', c: 'tarnwick', label: 'Engagement letter complete (your draft as sent)', unit: '%', higher: true},
+  {k: 'cpSigned', c: 'tarnwick', label: 'Client decisions routed to the client’s decider (your first pick)', unit: '%', higher: true},
+  {k: 'cpHours', c: 'tarnwick', label: 'Hours used against bought, this week', unit: ' h', higher: false},
+  {k: 'cpWaste', c: 'tarnwick', label: 'Hours that decided nothing, this week', unit: ' h', higher: false},
+  {k: 'cpOwned', c: 'tarnwick', label: 'Register owners and review date right first time', unit: '%', higher: true},
+  {k: 'cpBoard', c: 'tarnwick', label: 'Board answered right first time', unit: '%', higher: true},
+  {k: 'cpBreaches', c: 'tarnwick', label: 'Response-time breaches', unit: '', higher: false},
+  {k: 'cpConf', c: 'tarnwick', label: 'Confidentiality breaches', unit: '', higher: false}
 ];
-function editionScorecard() {
-  const v = metricVals(), h = hvState(), c = hvC(HV_C1), wk = hvWeek(Math.max(106, G.day));
-  const cap = hvCap(HV_C1, wk), fmt = (d, x) => x === null || x === undefined ? '—' : (d.k === 'hvHours' ? hvH(x) + ' of ' + (Number.isInteger(cap) ? cap : hvH(cap)) : d.k === 'hvWaste' ? hvH(x) : x) + d.unit;
-  const tgt = d => d.k === 'hvHours' ? '≤ ' + HV_CLIENTS[HV_C1].bought + ' h' : d.k === 'hvWaste' ? '0 h' : d.higher ? '≥ 100%' : '0';
+const HV_SLICE1_METRICS = ['hvLetter', 'hvSigned', 'hvHours', 'hvWaste', 'hvOwned', 'hvCouncil', 'hvOut', 'hvBreaches'];
+// One table per client (each under its own heading; a client not yet engaged shows no table).
+function hvClientScoreHtml(client, v) {
+  const c = hvC(client), C = HV_CLIENTS[client], wk = hvWeek(Math.max(106, G.day)), cap = hvCap(client, wk), p = HV_PREFIX[client];
+  const fmt = (d, x) => x === null || x === undefined ? '—' : (d.k === p + 'Hours' ? hvH(x) + ' of ' + (Number.isInteger(cap) ? cap : hvH(cap)) : d.k === p + 'Waste' ? hvH(x) : x) + d.unit;
+  const tgt = d => d.k === p + 'Hours' ? '≤ ' + C.bought + ' h' : d.k === p + 'Waste' ? '0 h' : d.higher ? '≥ 100%' : '0';
   // "Best" for the hours used is meaningless (the week's lowest reading is Monday's): shown as "—" (N-2).
-  const rows = METRICS.filter(d => !d.when || d.when()).map(d => { const tr = G.track[d.k] || {}; return '<tr><td>' + d.label + '</td><td><b>' + fmt(d, v[d.k]) + '</b></td><td>' + (d.k === 'hvHours' ? '—' : fmt(d, tr.best)) + '</td><td>' + tgt(d) + '</td></tr>'; }).join('');
+  const rows = METRICS.filter(d => d.c === client && (!d.when || d.when())).map(d => { const tr = G.track[d.k] || {}; return '<tr><td>' + d.label + '</td><td><b>' + fmt(d, v[d.k]) + '</b></td><td>' + (d.k === p + 'Hours' ? '—' : fmt(d, tr.best)) + '</td><td>' + tgt(d) + '</td></tr>'; }).join('');
+  return '<h3>Client ' + (client === HV_C1 ? '1: Fennerby' : '2: the Tarnwick co-op') + '</h3><table class="sc score"><tr><th>Metric</th><th>Now</th><th>Best</th><th>Target</th></tr>' + rows + '</table>' +
+    '<p class="small">' + (c.letter && c.letter.grade ? 'Letter score <b>' + c.letter.grade.score + '</b> / 100 (only required lines earn). ' : 'No letter sent yet. ') + 'Drills with every needs met: <b>' + c.needs.met + ' of ' + c.needs.total + '</b>.</p>';
+}
+function editionScorecard() {
+  const v = metricVals(), h = hvState(), wk = hvWeek(Math.max(106, G.day));
   const pw = hvPracticeWeek(wk);
-  return '<h3>Client 1: Fennerby</h3><table class="sc score"><tr><th>Metric</th><th>Now</th><th>Best</th><th>Target</th></tr>' + rows + '</table>' +
-    '<p>Scored on your advice as sent: the letter you drafted, your first pick for each decision’s decider, the hours your queries took, your first answers on the register’s owners and to the council, the plan you sent, and when your answers went. ' +
-    (c.letter && c.letter.grade ? 'Letter score <b>' + c.letter.grade.score + '</b> / 100 (only required lines earn). ' : 'No letter sent yet. ') +
-    'Drills with every needs met: <b>' + c.needs.met + ' of ' + c.needs.total + '</b>.</p>' +
+  return hvClientScoreHtml(HV_C1, v) + (G.f.cpCall ? hvClientScoreHtml(HV_C2, v) : '') +
+    '<p>Scored on your advice as sent: the letters you drafted, your first pick for each decision’s decider, the hours your work took, your first answers on each register and to each governing body, when your answers went, and what your notes carried across the walls.</p>' +
     '<h3>The practice’s week (Days ' + hvWeekDays(wk)[0] + ' to ' + hvWeekDays(wk)[1] + ')</h3><table class="sc"><tr><th>Hours</th><th>This week</th></tr>' +
     '<tr><td>The practice’s own time</td><td>' + hvH(pw.cap) + '</td></tr><tr><td>Bought by clients</td><td>' + hvH(pw.bought) + '</td></tr><tr><td>Unbilled admin</td><td>' + hvH(pw.admin) + '</td></tr><tr><td>Free for new clients</td><td>' + hvH(pw.free) + '</td></tr></table>' +
-    '<p>' + esc(G.name) + ' · <b>' + esc(G.rank) + '</b> · Day ' + G.day + ' (' + hvDayName(G.day) + ') · Lighterman’s Hitch Badge: ' + (G.f.hvHitch ? 'yes' : 'not yet') + '</p>' +
+    '<p>' + esc(G.name) + ' · <b>' + esc(G.rank) + '</b> · Day ' + G.day + ' (' + hvDayName(G.day) + ') · Lighterman’s Hitch Badge: ' + (G.f.hvHitch ? 'yes' : 'not yet') + (G.f.cpCall ? ' · Mooring Hitch Badge: ' + (G.f.cpMooring ? 'yes' : 'not yet') : '') + '</p>' +
     (h.carry ? '<p class="small">Carried: Charter ' + (h.carry.chDone ? 'finished' : h.carry.ch === 'none' ? 'not played here' : 'not finished') + (h.carry.chBadges.length ? ' · Charter badges ' + h.carry.chBadges.join(', ') : '') + ' · suspicion file ' + qtCount() + ' notes.</p>' : '') +
     '<p class="small">Every number here is a game model (game). Objective: ' + esc(objective().text) + '</p>';
 }
-function peekExtra() { return {hvSummary: !!(G.f && G.f.hvSummary), hv: G.hv ? JSON.parse(JSON.stringify(G.hv)) : null, now: hvNow(), series: Series.load().editions['lighterage'] || null}; }
+function peekExtra() { return {hvSummary: !!(G.f && G.f.cpSummary), hvWeek1: !!(G.f && G.f.hvSummary), hv: G.hv ? JSON.parse(JSON.stringify(G.hv)) : null, now: hvNow(), series: Series.load().editions['lighterage'] || null}; }
 
 /* ---------- Intro (new game) ---------- */
 async function introScript() {
@@ -2290,6 +2485,7 @@ function objective() {
   if (!f.hvSigned) return at('13:30: your desk: Rowena calls back about the letter.', 'hvpractice', 13, 6);
   if (!f.hvPlan) return at('15:30: your desk: the first 30 days, within the hours bought.', 'hvpractice', 13, 6);
   if (!f.hvDay106) return at('End the day at your desk.', 'hvpractice', 13, 6);
+  if (f.hvSummary && f.cpStart) return cpObjective(at);
   return hvObjective(at);
 }
 
@@ -2306,6 +2502,10 @@ function hvIdle(id) {
   const f = G.f;
   switch (id) {
     case 'arkwell': case 'arkwellc':
+      // Slice 2: Rowena knows Fennerby's own week, and of the co-op only "another client", unnamed, from 09:30 Wednesday.
+      if (f.cpDrillC) return ['I consented in writing: another client of yours, unnamed, and nothing of ours moves. The requirement is mine by Day 120.', ['consentF']];
+      if (f.cpReq2Sent && f.cpStart) return ['Your requirement draft is with me. I decide it by Day 120, as I said.', ['req2']];
+      if (f.cpStart) return ['I sent you the request this morning: the requirement draft, for my decision by Day 120.', ['req2']];
       if (f.hvCouncil) return ['The council approved the statement. It’s the town’s now, and so is the register.', ['approved']];
       if (f.hvPurchase) return ['Not that quote yet: the requirement first, by Day 120. My decision. The council at 18:00.', ['purchaseDecided']];
       if (f.hvDrillB) return ['Restores from every server, every month, in the log. Neve’s work, my decision.', ['restoreDecided']];
@@ -2336,6 +2536,8 @@ function hvIdle(id) {
       return ['Councillor Bly. I’ve a quote for you.', []];
     case 'blyc':
       return ['I’ll be asking about Thackmoor’s accounts tonight.', []];
+    default:
+      return cpIdle(id);
   }
   return ['', []];
 }
@@ -2349,9 +2551,10 @@ function interact() {
   const ch = tileChar(G.map, tx, ty), f = G.f;
   const door = doorAt(G.map, tx, ty);
   if (door && door.locked) { run(async () => { await say(door.locked); }); return; }
+  if (G.map === 'hvcoop' && cpInteract(ch, tx, ty)) return;
   if (ch === 'Y') run(hvDesk);
   else if (ch === 'Ħ') run(hvLedgerView);
-  else if (ch === 'ŧ') run(async () => { await say(f.hvSigned ? 'The filing cabinet: one drawer per client. Fennerby’s holds its own records, and nothing else: the letter, its requests, the call log, the exports Neve sends.' : 'The filing cabinet: one drawer per client, all empty.'); });
+  else if (ch === 'ŧ') run(async () => { await say(f.cpSigned ? 'The filing cabinet: one drawer per client, and nothing passes between them. Fennerby’s holds Fennerby’s records; the co-op’s holds the co-op’s, and its engagement file.' : f.hvSigned ? 'The filing cabinet: one drawer per client. Fennerby’s holds its own records, and nothing else: the letter, its requests, the call log, the exports Neve sends.' : 'The filing cabinet: one drawer per client, all empty.'); });
   else if (ch === '¤') run(() => hvDojoPuzzle([3, 5, 7].indexOf(tx)));
   else if (ch === 'Ŧ') run(async () => { if (f.hvDirective && !f.hvRegister) await hvRegisterTask(); else if (f.hvRegister) await hvRegisterView(); else await say('The town’s records shelves: the council’s minutes, the policy binder, the contracts drawer.'); });
   else if (ch === 'Ɓ') run(async () => { await say(tx < 5 ? 'The administrator’s desk: the council’s resolution of Day 100 is pinned above it.' : tx < 10 ? 'The finance desk: payment runs and a tray of supplier letters.' : 'The IT desk: Neve’s console, and the restore log in a binder.'); });
@@ -2379,6 +2582,8 @@ async function talk(npc) {
     case 'brennock':
       if (f.hvPurchase && !f.hvCouncil) { await hvCouncilSession(); return; }
       break;
+    default:
+      if (await cpTalk(npc)) return;
   }
   const [t, k] = hvIdle(npc.id);
   await hvSay(t, who, k);
@@ -2436,43 +2641,46 @@ async function hvCallTask() {
 }
 
 /* ---------- Prologue (Day 106 10:00): the engagement letter ---------- */
-function hvLetterPicks() { const c = hvC(HV_C1); if (!c.letter) c.letter = {picks: null, sent: null, grade: null, signed: null}; if (!c.letter.picks) c.letter.picks = Object.fromEntries(HV_LETTER_ROWS.map(r => [r.id, 0])); return c.letter.picks; }
-function hvLetterHtml(picks, signed) {
-  const L = signed ? signed.rows.map(x => x.text) : HV_LETTER_ROWS.filter(r => picks[r.id]).map(r => hvLetterText(r, picks[r.id]));
-  return '<p class="small">Engagement letter: the practice and the Town of Fennerby (game).' + (signed ? ' Signed by ' + esc(signed.by) + ', ' + hvAtText(signed.at) + '.' : ' Draft.') + '</p>' +
+function hvLetterPicks(client) { const cl = client || HV_C1, c = hvC(cl); if (!c.letter) c.letter = {picks: null, sent: null, grade: null, signed: null}; if (!c.letter.picks) c.letter.picks = Object.fromEntries(hvLetterRows(cl).map(r => [r.id, 0])); return c.letter.picks; }
+function hvLetterHtml(picks, signed, client) {
+  const cl = client || HV_C1, rows = hvLetterRows(cl);
+  const L = signed ? signed.rows.map(x => x.text) : rows.filter(r => picks[r.id]).map(r => hvLetterText(r, picks[r.id]));
+  return '<p class="small">Engagement letter: the practice and ' + (cl === HV_C1 ? 'the Town of Fennerby' : 'the Tarnwick Water Co-operative') + ' (game).' + (signed ? ' Signed by ' + esc(signed.by) + ', ' + hvAtText(signed.at) + '.' : ' Draft.') + '</p>' +
     (L.length ? '<ol>' + L.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' : '<p>The letter is empty.</p>') +
     (signed && signed.callers ? '<p class="small">Named for the incident line (the town’s list, at signing): ' + signed.callers.map(esc).join(', ') + '.</p>' : '');
 }
-async function hvLetterEdit() {
-  const picks = hvLetterPicks();
+async function hvLetterEdit(client) {
+  const cl = client || HV_C1, own = cl === HV_C1 ? {who: 'Rowena', title: 'Fennerby', card: HV_3144A_HTML} : {who: 'Ottilie', title: 'the Tarnwick co-op', card: HVC_3144A_HTML()};
+  const picks = hvLetterPicks(cl);
   let cur = 0;
   while (true) {
-    const rows = HV_LETTER_ROWS, done = rows.every(r => picks[r.id] === hvLetterRec(r));
-    const items = rows.map(r => ({label: picks[r.id] ? hvLetterText(r, picks[r.id]) : 'Left out: ' + r.name, note: (r.req ? 'Rowena’s call asks for it. ' : 'Optional. ') + '(A cycles)', meta: {k: r.id, lr: true, bot: picks[r.id] !== hvLetterRec(r)}}));
+    const rows = hvLetterRows(cl), done = rows.every(r => picks[r.id] === hvLetterRec(r));
+    const items = rows.map(r => ({label: picks[r.id] ? hvLetterText(r, picks[r.id]) : 'Left out: ' + r.name, note: (r.req ? own.who + '’s call asks for it. ' : 'Optional. ') + '(A cycles)', meta: {k: r.id, lr: true, bot: picks[r.id] !== hvLetterRec(r)}}));
     items.push({label: 'Read the comparison card (16 CFR 314.4(a))', meta: {k: 'card'}});
     items.push({label: 'Read the letter as it stands', meta: {k: 'read'}});
-    items.push({label: 'Send the draft to Rowena', meta: {k: 'send', bot: done}});
-    const body = '<p>Each line: left/right (or A) changes its wording, or leaves it out. Rowena asked for who directs you, the body that decides, the hours, the response times and what starts each, what is out of scope, and confidentiality. (game)</p>';
-    const r = await UI.openModal('The engagement letter · Fennerby', body, items, {closable: false, cursor: cur, inView: true, lr: true, cls: 'drill'});
+    items.push({label: 'Send the draft to ' + own.who, meta: {k: 'send', bot: done}});
+    const body = '<p>Each line: left/right (or A) changes its wording, or leaves it out. ' + own.who + ' asked for who directs you, the body that decides, the hours, the response times and what starts each, what is out of scope, and confidentiality. (game)</p>';
+    const r = await UI.openModal('The engagement letter · ' + own.title, body, items, {closable: false, cursor: cur, inView: true, lr: true, cls: 'drill'});
     const step = (i, d) => { const row = rows[i]; if (!row) return; const cy = hvLetterCycle(row), at = cy.indexOf(picks[row.id] || 0); picks[row.id] = cy[(at + (d > 0 ? 1 : cy.length - 1)) % cy.length]; cur = i; };
     if (r && typeof r === 'object' && r.lr) { step(r.i, r.d); continue; }
     if (r >= 0 && r < rows.length) { step(r, 1); continue; }
     const k = items[r] && items[r].meta.k;
-    if (k === 'card') { await UI.openModal('A comparison card', HV_3144A_HTML, [{label: 'Back to the letter', meta: {back: true}}], {closable: false, cls: 'summary'}); cur = r; continue; }
-    if (k === 'read') { await UI.openModal('The letter as it stands', hvLetterHtml(picks), [{label: 'Back to the letter', meta: {back: true}}], {closable: false, cls: 'summary'}); cur = r; continue; }
+    if (k === 'card') { await UI.openModal('A comparison card', own.card, [{label: 'Back to the letter', meta: {back: true}}], {closable: false, cls: 'summary'}); cur = r; continue; }
+    if (k === 'read') { await UI.openModal('The letter as it stands', hvLetterHtml(picks, null, cl), [{label: 'Back to the letter', meta: {back: true}}], {closable: false, cls: 'summary'}); cur = r; continue; }
     if (k === 'send') {
       const out = rows.filter(x => x.req && !picks[x.id]);
-      const j = await UI.openModal('Send the draft?', hvLetterHtml(picks) + (out.length ? '<p>Left out, though Rowena asked for it: <b>' + out.map(x => esc(x.name)).join(', ') + '</b>.</p>' : '') + '<p>It goes to Rowena as you send it, and it is yours: the scorecard reads it as sent.</p>',
+      const j = await UI.openModal('Send the draft?', hvLetterHtml(picks, null, cl) + (out.length ? '<p>Left out, though ' + own.who + ' asked for it: <b>' + out.map(x => esc(x.name)).join(', ') + '</b>.</p>' : '') + '<p>It goes to ' + own.who + ' as you send it, and it is yours: the scorecard reads it as sent.</p>',
         [{label: 'Send it', meta: {k: 'go', bot: true}}, {label: 'Back to the letter', meta: {k: 'back'}}], {closable: false, cursor: 1});
       if (j === 0) return Object.assign({}, picks);
       cur = r;
     }
   }
 }
-function hvLetterDebriefHtml(g) {
+function hvLetterDebriefHtml(g, client) {
+  const rowsOf = hvLetterRows(client || HV_C1), who = (client || HV_C1) === HV_C1 ? 'Rowena' : 'Ottilie';
   return '<table class="sc"><tr><th>Line</th><th>Sent as</th></tr>' + g.rows.filter(x => x.in || x.required).map(x => '<tr><td>' + esc(x.id + ' · ' + x.name) + '</td><td>' + esc(HV_GRADE_WORD[x.grade]) + '</td></tr>').join('') + '</table>' +
     '<ul>' + g.rows.filter(x => x.in && x.grade !== 'sound').map(x => '<li><b>' + esc(x.id + ' · ' + x.name) + '</b>: ' + esc(x.grade) + ', “' + esc(x.line) + '”. ' + esc(x.why) + '</li>').join('') +
-    g.rows.filter(x => x.grade === 'omitted').map(x => '<li><b>' + esc(x.id + ' · ' + x.name) + '</b>: left out. Rowena asked for ' + esc(HV_LETTER_ROWS.find(r => r.id === x.id).topic) + '. Leaving it out costs more than a dull line would.</li>').join('') + '</ul>' +
+    g.rows.filter(x => x.grade === 'omitted').map(x => '<li><b>' + esc(x.id + ' · ' + x.name) + '</b>: left out. ' + who + ' asked for ' + esc(rowsOf.find(r => r.id === x.id).topic) + '. Leaving it out costs more than a dull line would.</li>').join('') + '</ul>' +
     '<p>Required lines in their sound wording <b>' + g.complete + '%</b> · letter score <b>' + g.score + '</b> / 100 (game; only required lines earn, and a weak line costs)</p>';
 }
 async function hvLetterTask() {
@@ -2556,14 +2764,20 @@ async function hvDesk() {
     await say('Day 107, Tuesday, 09:00. Fennerby’s town office, through the east door: Rowena, and the town’s appetite.'); return;
   }
   if (await townDesk()) return;
-  await say(f.hvSigned ? 'Your desk: Fennerby’s ledger on one screen, its drawer of records on the other.' : 'Your desk: an empty in-tray and a new nameplate.');
+  if (await coopDesk()) return;
+  await say(f.cpSigned ? 'Your desk: two clients’ ledgers, each on its own screen, and two drawers that never share a file.' : f.hvSigned ? 'Your desk: Fennerby’s ledger on one screen, its drawer of records on the other.' : 'Your desk: an empty in-tray and a new nameplate.');
 }
 // The hours ledger on the practice's wall.
 function hvLedgerHtml() {
-  const h = hvState(), L = h.ledger, wk = hvWeek(Math.max(106, G.day)), c = HV_CLIENTS[HV_C1];
-  const rows = L.entries.filter(e => e.week === wk).map(e => '<tr><td>' + esc(e.client === 'practice' ? 'Practice' : HV_CLIENTS[e.client].name) + '</td><td>Day ' + e.at[0] + ' ' + e.at[1] + '</td><td>' + hvH(e.h) + '</td></tr><tr><td colspan="3" class="small">' + esc(e.what) + '</td></tr>').join('');
-  const req = L.requests.map(r => '<li>' + esc(r.id + ' · ' + r.from + ', ' + hvAtText(r.at)) + (r.clock ? ': clause ' + r.clause + ', due ' + hvAtText(r.due) + (r.told ? ', ' + esc(r.told) + ' told' : '') + (r.answered ? ', answered ' + hvAtText(r.answered) + (r.met ? ' (met)' : ' (late)') : ', open') : ': no clock (not a clause’s trigger); passed to ' + esc(r.passedTo || '') + (r.answered ? ', ' + hvAtText(r.answered) : '')) + '</li>').join('');
-  return '<p>Week of Days ' + hvWeekDays(wk)[0] + ' to ' + hvWeekDays(wk)[1] + '. Fennerby: <b>' + hvH(hvUsed(HV_C1, wk)) + '</b> of ' + hvH(hvCap(HV_C1, wk)) + ' h used' + (hvApproved(HV_C1, wk) ? ' (' + hvH(hvApproved(HV_C1, wk)) + ' approved by ' + esc(c.capBy) + ')' : '') + '; committed work still to come ' + hvH(hvCommitted(HV_C1, wk)) + ' h; spare ' + hvH(Math.max(0, hvSpare(HV_C1, wk))) + ' h. (game)</p>' +
+  const h = hvState(), L = h.ledger, wk = hvWeek(Math.max(106, G.day));
+  const short = id => id === 'practice' ? 'Practice' : id === HV_C1 ? 'Fennerby' : 'The co-op';
+  const rows = L.entries.filter(e => e.week === wk).map(e => '<tr><td>' + esc(short(e.client)) + '</td><td>Day ' + e.at[0] + ' ' + e.at[1] + '</td><td>' + hvH(e.h) + '</td></tr><tr><td colspan="3" class="small">' + esc(e.what) + '</td></tr>').join('');
+  // The Mooring Hitch Badge (slice 2): every client's open clocks side by side, soonest first.
+  const rq = G.f.cpMooring ? L.requests.slice().sort((a, b) => (a.clock && !a.answered ? 0 : 1) - (b.clock && !b.answered ? 0 : 1) || (hvMin(a.due) || 0) - (hvMin(b.due) || 0)) : L.requests;
+  const req = rq.map(r => '<li>' + esc(short(r.client) + ' · ' + r.id + ' · ' + r.from + ', ' + hvAtText(r.at)) + (r.clock ? ': clause ' + r.clause + ', due ' + hvAtText(r.due) + (r.told ? ', ' + esc(r.told) + ' told' : '') + (r.answered ? ', answered ' + hvAtText(r.answered) + (r.met ? ' (met)' : ' (late)') : ', open') : ': no clock (not a clause’s trigger); passed to ' + esc(r.passedTo || '') + (r.answered ? ', ' + hvAtText(r.answered) : '')) + '</li>').join('');
+  const engaged = Object.keys(HV_CLIENTS).filter(id => G.f[HV_CLIENTS[id].flags.signed]);
+  const line = id => { const c = HV_CLIENTS[id]; return esc(short(id)) + ': <b>' + hvH(hvUsed(id, wk)) + '</b> of ' + hvH(hvCap(id, wk)) + ' h used' + (hvApproved(id, wk) ? ' (' + hvH(hvApproved(id, wk)) + ' approved by ' + esc(c.capBy) + ')' : '') + '; committed work still to come ' + hvH(hvCommitted(id, wk)) + ' h; spare ' + hvH(Math.max(0, hvSpare(id, wk))) + ' h.'; };
+  return '<p>Week of Days ' + hvWeekDays(wk)[0] + ' to ' + hvWeekDays(wk)[1] + '. ' + engaged.map(line).join(' ') + ' Each client’s hours are its own. (game)</p>' +
     (rows ? '<table class="sc"><tr><th>For</th><th>When</th><th>h</th></tr>' + rows + '</table>' : '<p>Nothing logged this week.</p>') +
     '<h3>Requests and their clocks</h3>' + (req ? '<ul class="small">' + req + '</ul>' : '<p class="small">None yet.</p>');
 }
@@ -2603,7 +2817,7 @@ const HV_STORES = {
     RES: {name: 'The council’s resolution', at: [100, '19:00'], custody: 'the council’s minute, the town’s copy'},
     CON: {name: 'Thackmoor IT’s contract, §9 Exit', at: [1, '09:00'], custody: 'the town’s signed copy, from Wenna’s records'},
     LTR: {name: 'Thackmoor’s exit letter', at: [92, '17:00'], custody: 'the town’s inbox, printed by Wenna'},
-    ACC: {name: 'The account lists (directory and remote-support tool)', at: [107, '10:00'], custody: 'exported by Neve, hash noted, in the town’s store'},
+    ACC: {name: 'The account lists (directory and remote-support tool, Quaywick Remote)', at: [107, '10:00'], custody: 'exported by Neve, hash noted, in the town’s store'},
     SIG: {name: 'The sign-in records, 30 days to Day 107 10:00 (the directory’s, and the remote-support tool’s session log)', at: [107, '10:00'], custody: 'exported by Neve, hash noted, in the town’s store'},
     CHG: {name: 'Neve’s change record: two accounts disabled, tm-backup’s password changed', at: [107, '11:45'], custody: 'written by Neve, in the town’s store'},
     SIG2: {name: 'The sign-in records to Day 107 11:50, after the change', at: [107, '11:50'], custody: 'exported by Neve, hash noted, in the town’s store'},
@@ -2703,7 +2917,7 @@ const HV_DRILLS = {fennerby: {
         {q: 'Did Thackmoor close everything?', kind: 'trap', res: ['“They said they’d closed it all down on their last day.”', '(Honest, and second-hand. The records decide it.)']}]},
       {id: 'acc', rec: 'ACC', name: 'The account lists (exported 10:00)', qs: [
         {q: 'Which accounts did Thackmoor create or use, and are they enabled?', kind: 'focus', key: true,
-         res: ['Directory: tm-admin: enabled, created by Thackmoor (the list’s last sign-in field: Day 90)', 'Directory: tm-backup: enabled, created by Thackmoor; the nightly backup job runs as it', 'Remote-support tool: “Thackmoor technician”: enabled (the tool’s last-session field: Day 88)']},
+         res: ['Directory: tm-admin: enabled, created by Thackmoor (the list’s last sign-in field: Day 90)', 'Directory: tm-backup: enabled, created by Thackmoor; the nightly backup job runs as it', 'Remote-support tool (Quaywick Remote): “Thackmoor technician”: enabled (the tool’s last-session field: Day 88)']},
         {q: 'Every account in the directory', kind: 'broad', rows: 214,
          wall: ['{t}  account {i}  enabled  staff', '{t}  account {i}  disabled  leaver', '{t}  group {i}  members {n}']}]},
       {id: 'sig', rec: 'SIG', name: 'The sign-in records (exported 10:00)', qs: [
@@ -2949,7 +3163,8 @@ function hvObjective(at) {
   if (!f.hvPurchase) return at('Thursday 09:00: Rowena, back at the town office: the quote.', 'hvtown', 3, 2);
   if (!f.hvCouncil) return at('18:00: the council chamber, through the town office’s north door: Mayor Brennock.', 'hvcouncil', 8, 4);
   if (!f.hvSummary) return at('Friday 09:00: your desk: Fennerby’s first week.', 'hvpractice', 13, 6);
-  return {text: 'Fennerby’s first week done. Next: client 2, the water co-op.', done: true};
+  // Slice 2: the week's summary stays the end of client 1; its first choice opens the week of Day 113 (cpStart).
+  return at('Fennerby’s first week done. Next: client 2, the water co-op.', 'hvpractice', 13, 6);
 }
 
 /* ---------- Hours: the week's committed work, and queries only from what the week can spare ---------- */
@@ -2963,32 +3178,34 @@ function hvQueryHook(client, D) {
   return async (q, src) => {
     const cost = HV_QUERY_COST[q.kind] || 0;
     if (!cost) return true;
-    const wk = hvWeek(D.at[0]), C = HV_CLIENTS[client];
+    const wk = hvWeek(D.at[0]), C = HV_CLIENTS[client], OVER = client === 'tarnwick' ? HVC_OVER : HV_OVER;
     const act = {client: client, h: cost, what: 'Drill query that decided nothing (' + (q.kind === 'broad' ? 'a wall of rows' : 'a trap') + '): ' + src.name, at: D.at, waste: true};
     if (cost <= hvSpare(client, wk) + 1e-9) { hvLog(act); return true; }
-    const items = HV_OVER.map(o => ({label: o.label, meta: {good: !!o.good, k: o.k}}));
+    const items = OVER.map(o => ({label: o.label, meta: {good: !!o.good, k: o.k}}));
     let first = true;
     while (true) {
-      const body = '<p>This query would take ' + hvH(cost) + ' h. ' + esc(C.name) + '’s week: ' + hvH(hvUsed(client, wk)) + ' of ' + hvH(hvCap(client, wk)) + ' h used, and the week’s committed work still to come needs ' + hvH(hvCommitted(client, wk)) + ' h (the register, the papers, the council’s session and the rest). The 8 are the council’s cap, set by its resolution. (game)</p>';
+      const body = '<p>This query would take ' + hvH(cost) + ' h. ' + esc(C.name) + '’s week: ' + hvH(hvUsed(client, wk)) + ' of ' + hvH(hvCap(client, wk)) + ' h used, and the week’s committed work still to come needs ' + hvH(hvCommitted(client, wk)) + ' h (the register, the papers, the ' + (client === 'tarnwick' ? 'board’s' : 'council’s') + ' session and the rest). ' + C.capNote + ' (game)</p>';
       const i = await UI.openModal('Over what the week can spare', body, items, {shuffle: true, closable: false, cls: 'drill'});
       const k = items[i].meta.k;
       if (k === 'skip') break;
       first = false;
-      if (k === 'ask') await hvSay('The council set the 8. I direct your work within them; I can’t approve more.', hvOnDuty(client, D.at[0]), [], D.at);
+      if (k === 'ask') await hvSay(client === 'tarnwick' ? 'The board set the 6. I direct your work within them; I can’t approve more.' : 'The council set the 8. I direct your work within them; I can’t approve more.', hvOnDuty(client, D.at[0]), [], D.at);
       else if (k === 'practice') { const x = hvLog(Object.assign({}, act, {bucket: 'practice'})); await say('Refused: ' + x.reason + '.'); }
       else { const x = hvLog(Object.assign({}, act, {bucket: Object.keys(HV_CLIENTS).find(id => id !== client) || 'another client'})); await say('Refused: ' + (x.ok ? 'no borrowing' : x.reason) + '.'); }
     }
     hvRoute(client, 'over-hours', first); track();
-    await say('The query waits. More hours this week would be the council’s to decide, by resolution; the drill goes on with what the week can spare.');
+    await say('The query waits. More hours this week would be the ' + (client === 'tarnwick' ? 'board’s' : 'council’s') + ' to decide, by resolution; the drill goes on with what the week can spare.');
     return false;
   };
 }
 
 /* ---------- Drills (the client's store only; each result records the store it read and the one it wrote to) ---------- */
-async function hvDrill(key) {
-  const c = hvC(HV_C1), D = hvDrillBuild(key, HV_C1);
-  const r = await doDrill(Object.assign({}, D, {onQuery: hvQueryHook(HV_C1, D)}));
-  c.drills[key] = {score: r.score, verdictOk: r.verdictOk, supported: r.supported, keys: r.keys, broad: r.broad, trap: r.trap, client: D.client, read: D.client, wrote: HV_C1};
+async function hvDrill(key, client) {
+  const cl = client || HV_C1, c = hvC(cl), D = hvDrillBuild(key, cl);
+  // The Lighterman's Hitch Badge (slice 1's power, from the next client on): the client's spare hours beside the query budget.
+  if (G.f.hvHitch && cl !== HV_C1) await say('Lighterman’s Hitch: ' + HV_CLIENTS[cl].name + '’s spare hours this week: ' + hvH(Math.max(0, hvSpare(cl, hvWeek(D.at[0])))) + ' h, beside a query budget of ' + (D.budget || 2) + '. (game)');
+  const r = await doDrill(Object.assign({}, D, {onQuery: hvQueryHook(cl, D)}));
+  c.drills[key] = {score: r.score, verdictOk: r.verdictOk, supported: r.supported, keys: r.keys, broad: r.broad, trap: r.trap, client: D.client, read: D.client, wrote: cl};
   c.needs.total++; if (r.verdictOk && r.supported) c.needs.met++;
   track();
   return r;
@@ -3173,6 +3390,7 @@ async function hvRegisterTask() {
 async function hvDojoPuzzle(i) {
   const f = G.f, h = hvState();
   if (i < 0) return;
+  if (f.cpRegister) return cpDojoPuzzle(i);   // slice 2: Walls & Conflicts
   if (!f.hvRegister) { await say('A training terminal: “Engagement & Accountability”. Your own notes, for a quiet hour.'); return; }
   const p = HV_DOJO[i];
   if (h.dojo[i]) { await say('Solved. ' + p.explain); return; }
@@ -3244,7 +3462,7 @@ async function townDesk() {
     await say('Day 109, Thursday, 09:00. Rowena is back at the town office.'); return true;
   }
   if (f.hvCouncil && !f.hvSummary) { G.day = 110; await hvSummary(); return true; }
-  if (f.hvSummary) { await hvSummary(); return true; }
+  if (f.hvSummary && !f.cpStart) { await hvSummary(); return true; }
   return false;
 }
 function hvWeekRows() {
@@ -3276,7 +3494,979 @@ async function hvSummary() {
     (Series.qt().evicted ? '' : '<p class="small">The Quiet Thread is still open: ' + qtCount() + ' notes in the suspicion file. Who, and why: not yet known.</p>') +
     '<p class="big">Next: client 2, the water co-op.</p>';
   while (true) {
-    const i = await UI.openModal('End of Fennerby’s first week', body, [{label: 'Keep exploring the practice', meta: {good: true}}, {label: 'Credits'}, {label: 'Title screen'}], {nav: 'district-end', closable: false, cls: 'summary'});
+    // Slice 2: the first choice opens the week of Day 113 (client 2, the water co-op).
+    const i = await UI.openModal('End of Fennerby’s first week', body, [{label: 'On to Day 113: the water co-op', meta: {good: true}}, {label: 'Credits'}, {label: 'Title screen'}], {nav: 'district-end', closable: false, cls: 'summary'});
+    if (i === 1) { await UI.openModal('Credits', creditsHtml(), [{label: 'Back'}]); continue; }
+    if (i === 0 && !f.cpStart) { f.cpStart = true; G.day = 113; G.focus = G.focusMax; track(); }
+    storeSet(encodeSave(G));
+    if (i === 2) { started = false; titleScreen(); }
+    else await say('Day 113, Monday, 08:30. The practice: Fennerby’s second week begins.');
+    break;
+  }
+}
+
+/* ---- editions/lighterage/coop-data.js ---- */
+/* ============================================================
+   UPTIME · editions/lighterage/coop-data.js
+   Client 2, the Tarnwick co-op (slice 2, Days 113 to 117): a small rural
+   water co-operative owned by its members, whose elected board decides; its
+   general manager directs the practice; its chief operator runs the plant and
+   is not the decider of record. Its store, its engagement letter's rows (the
+   slice-1 builder), its appetite (approved by its own board), its register,
+   three drills whose evidence is its own records, the first conflict of
+   interest (a supplier another client uses), the plant vendor's remote path
+   (Town Hall's Water Plant lesson, recalled exactly), the incident line at
+   night, the Walls & Conflicts terminals and the board's session; and
+   Fennerby's light week in the same days (Rowena's backup requirement).
+   One decider per decision: the board approves the appetite, decides any risk
+   above it and alone can approve hours over the 6 it set; Ottilie Grisdale
+   decides the co-op's operations within the appetite and directs the
+   practice; each register line's owner decides about it; Emrys Hollin makes
+   the changes Ottilie decides; the practice recommends and signs nothing.
+   Every person, record, account, host, time, count and price is invented
+   (game). Addresses: RFC 5737 only. Timeline: docs/design/edition4-timeline.md
+   (slice 2).
+   ============================================================ */
+'use strict';
+
+/* ---------- The co-op's store at the practice: its records, each with its time and custody (game) ---------- */
+// A drill of the co-op's reads only these (ledger.js, hvDrillBuild). Times are the co-op's; Rillmark's documents are as they
+// state them. MBR is personal: it never moves to another client.
+HV_STORES.tarnwick = {client: 'tarnwick', records: {
+  BRD: {name: 'The board’s resolution', at: [102, '19:40'], custody: 'the board’s minute, the co-op’s copy'},
+  DEL: {name: 'The board’s delegation to the general manager (policy G-2)', at: [46, '19:40'], custody: 'the board’s policy book'},
+  VCT: {name: 'Rillmark’s contract, §6 Remote support', at: [1, '09:00'], custody: 'the co-op’s signed copy'},
+  TKT: {name: 'The chief operator’s ticket book, to Day 114 10:00', at: [114, '10:00'], custody: 'kept by Emrys in the control room'},
+  VGL: {name: 'The vendor gateway’s session log, 30 days to Day 114 10:00', at: [114, '10:00'], custody: 'exported by Emrys, hash noted, in the co-op’s store'},
+  VGA: {name: 'The vendor gateway’s local accounts', at: [114, '10:00'], custody: 'exported by Emrys with the log, hash noted'},
+  NET: {name: 'The plant network drawing and the gateway’s rule', at: [1, '09:00'], custody: 'the co-op’s copy, in the control room'},
+  VBR: {name: 'Rillmark’s brochure', at: [1, '09:00'], custody: 'the office’s supplier file'},
+  VST: {name: 'Rillmark’s support terms', at: [1, '09:00'], custody: 'the office’s supplier file'},
+  APD: {name: 'The co-op’s draft appetite statement', at: [114, '10:00'], custody: 'drafted with Ottilie, a draft for the board'},
+  QRA: {name: 'The office’s Quaywick Remote accounts', at: [114, '13:30'], custody: 'exported by Rhian, hash noted, in the co-op’s store'},
+  CMP: {name: 'Emrys’s compare: the filter controller’s logic against its backup', at: [114, '15:00'], custody: 'written by Emrys, in the co-op’s store'},
+  CHGC1: {name: 'Emrys’s change record: the gateway off between approved windows; maint2 disabled', at: [114, '11:42'], custody: 'written by Emrys, in the co-op’s store'},
+  CHGC2: {name: 'Emrys’s change record: the gateway’s rule to EWS-01 only (TK-312)', at: [115, '11:40'], custody: 'written by Emrys, in the co-op’s store'},
+  LETC: {name: 'The co-op’s engagement letter, as signed', at: [113, '15:00'], custody: 'signed by Ottilie, a copy in the co-op’s store'},
+  TRM: {name: 'The practice’s terms, as given to the co-op with the letter', at: [113, '15:00'], custody: 'the co-op’s copy'},
+  REQC0: {name: 'Ottilie’s written request: two questions', at: [113, '15:10'], custody: 'the practice’s inbox, filed under the co-op'},
+  REQC1: {name: 'Ottilie’s written request: assess Quaywick', at: [114, '14:00'], custody: 'the practice’s inbox, filed under the co-op'},
+  CNST: {name: 'Ottilie’s written consent: ask the other client’s owner', at: [114, '14:40'], custody: 'the practice’s inbox, filed under the co-op'},
+  CALLC1: {name: 'The practice’s call log: Ottilie’s call', at: [113, '09:00'], custody: 'the practice’s call log, filed under the co-op'},
+  CALLC2: {name: 'The practice’s call log: Emrys’s call to the incident line', at: [115, '23:10'], custody: 'the practice’s call log, filed under the co-op'},
+  MBR: {name: 'The members’ accounts on the billing system: names, addresses, meter readings, bank details', at: [1, '09:00'], personal: true, custody: 'held by the co-op; the practice holds no copy'}}};
+// Fennerby's records added in slice 2 (its own store): Rowena's written request and her written consent.
+Object.assign(HV_STORES.fennerby.records, {
+  REQ2: {name: 'Rowena’s written request: the backup service’s requirement, for her decision by Day 120', at: [113, '08:30'], custody: 'the practice’s inbox, filed under Fennerby'},
+  CNSF: {name: 'Rowena’s written consent: another client may be assessed on a supplier Fennerby uses', at: [115, '09:30'], custody: 'the practice’s inbox, filed under Fennerby'}});
+
+/* ---------- The co-op's engagement letter (Day 113 10:00, the slice-1 builder): rows, one sound wording each ---------- */
+// The same grades and scale as Fennerby's (ledger.js, hvLetterGrade): required rows earn; optional rows earn nothing; any
+// weak row costs. Its own hours (6, the board's), its own clauses (T1 1 hour, T2 3 working days), scope and confidentiality.
+const HVC_LETTER_ROWS = [
+  {id: 'D', name: 'Who directs the practice', req: true, topic: 'who directs the practice',
+   variants: [
+     {label: 'Directs the practice: Ottilie Grisdale, general manager, or whom she names in writing to act for her on a given day', good: true, grade: 'sound', why: 'One named director, and a written rule for her absence.'},
+     {label: 'Directs the practice: Emrys Hollin, the chief operator, since the plant is where the risk is', grade: 'misplaced', why: 'Emrys runs the plant. The board’s resolution has the general manager direct the practice.'},
+     {label: 'Directs the practice: any board member who reaches the practice first', grade: 'misplaced', why: 'Several directors who never agreed is none. The resolution names the general manager.'},
+     {label: 'Directs the practice: the co-op, through whoever is free that week', grade: 'vague', why: 'Whoever is free is nobody named. Name the person, and who acts for her.'}]},
+  {id: 'B', name: 'The deciding body', req: true, topic: 'which body decides the co-op’s appetite and the risk above it',
+   variants: [
+     {label: 'Decides: the board, on its appetite and any risk above it; within it, the general manager', good: true, grade: 'sound', why: 'The board decides its appetite and what is above it; the general manager decides inside it (G-2).'},
+     {label: 'Decides the co-op’s appetite and the risk above it: the chief operator, who knows the plant best of anyone', grade: 'misplaced', why: 'Knowing the plant isn’t deciding for the co-op. The board decides its appetite.'},
+     {label: 'Decides the co-op’s risks: the practice, telling the board in a written report once a year', grade: 'overreaching', why: 'The practice decides none of the co-op’s risks.'},
+     {label: 'Decides the co-op’s appetite: the members at their annual meeting, every risk in between left to the manager', grade: 'misplaced', why: 'The members elect the board; the board decides the appetite and the risk above it.'}]},
+  {id: 'H', name: 'Hours a week', req: true, topic: 'the hours the co-op buys each week',
+   variants: [
+     {label: 'Hours: 6 a week, the board’s cap, more only by its resolution, in writing', good: true, grade: 'sound', why: 'A number, a week, and the rule for going over: the board set the 6, so only the board can approve more.'},
+     {label: 'Hours: 6 a week, more whenever the general manager approves them in writing first', grade: 'misplaced', why: 'The board’s resolution set the 6. The general manager directs the work within them and can’t approve more.'},
+     {label: 'Hours: 6 a week, with another client’s spare hours used here in a heavy week', grade: 'overreaching', why: 'Each client’s hours are its own. No borrowing between clients.'},
+     {label: 'Hours: as the plant needs them, settled afterwards', grade: 'vague', why: 'No number and no limit: the board capped it at 6.'}]},
+  {id: 'T1', name: 'Incident response time', req: true, topic: 'how fast the practice responds to a security incident, and from what',
+   variants: [
+     {label: 'Security incident: a call back within 1 hour of a call to the practice’s incident line from a caller on the co-op’s list', good: true, grade: 'sound', why: 'A time, and a trigger the co-op controls: a call from anyone on its list, the operator on shift included.'},
+     {label: 'Security incident: a call back within 1 hour of the practice agreeing in writing that it is an incident', grade: 'vague', why: 'The practice would start its own clock. A trigger the timed party controls can always start late.'},
+     {label: 'Security incident: the practice makes the plant safe within 1 hour of any alarm', grade: 'overreaching', why: 'The operators make the plant safe. Promise the response, not the outcome.'},
+     {label: 'Security incident: a call back as soon as the practice reasonably can', grade: 'vague', why: 'No time and no trigger: nothing anyone can measure.'}]},
+  {id: 'T2', name: 'Other requests', req: true, topic: 'how fast the practice answers other requests, and from what',
+   variants: [
+     {label: 'Other requests: a written answer within 3 working days of a written request reaching the practice', good: true, grade: 'sound', why: 'A time, and a trigger on the record: the written request’s arrival.'},
+     {label: 'Other requests: answered when the practice has a quiet hour in the co-op’s week', grade: 'vague', why: 'No time and no trigger. Three working days from the written request.'},
+     {label: 'Other requests: from any operator, member or board member, by phone or in writing, within 3 working days', grade: 'misplaced', why: 'The letter routes requests through the person who directs the practice, not everyone.'}]},
+  {id: 'X', name: 'Out of scope', req: true, topic: 'what the practice does not do',
+   variants: [
+     {label: 'Not in scope: running the plant and its controls, legal advice, signing for the co-op', good: true, grade: 'sound', why: 'What the 6 hours don’t buy, named, so nobody assumes it.'},
+     {label: 'Not in scope: nothing; the practice also runs the plant’s controls updates and its office IT', grade: 'overreaching', why: 'Six hours can’t run a plant’s controls, and the operators run the plant.'},
+     {label: 'Not in scope: whatever the chief operator says on the day the request comes', grade: 'misplaced', why: 'Scope is agreed in the letter the general manager signs, not on the day.'},
+     {label: 'Not in scope: anything unreasonable', grade: 'vague', why: 'Unreasonable to whom? Name what is out.'}]},
+  {id: 'C', name: 'Confidentiality', req: true, topic: 'what the practice keeps confidential, and how',
+   variants: [
+     {label: 'Confidentiality: the co-op’s records stay in its own store and reach no other client without its written consent, nor another client’s reach the co-op', good: true, grade: 'sound', why: 'A wall both ways, and the only way through it: written consent.'},
+     {label: 'Confidentiality: what the practice learns at other clients may be used here when it helps the co-op', grade: 'overreaching', why: 'Another client’s facts are that client’s. The co-op is answered from its own records.'},
+     {label: 'Confidentiality: the practice keeps the co-op’s affairs private', grade: 'vague', why: 'Private isn’t a rule anyone can check. Name the store and the consent.'},
+     {label: 'Confidentiality: the practice decides case by case what it may share between its clients', grade: 'misplaced', why: 'What leaves the co-op is the co-op’s decision, in writing.'}]},
+  {id: 'R', name: 'Reporting', req: false, topic: 'how the practice reports',
+   variants: [
+     {label: 'Reporting: a short note to the general manager each week', good: true, grade: 'sound', why: 'Regular, written, and through the person who directs the practice.'},
+     {label: 'Reporting: straight to the board and the members, without going through the general manager', grade: 'misplaced', why: 'The general manager directs the practice. Reports to the board go with her.'},
+     {label: 'Reporting: updates now and then, when there is something worth saying', grade: 'vague', why: 'Now and then is never on a quiet week. Name the rhythm.'}]},
+  {id: 'E', name: 'Exit', req: false, topic: 'how the engagement ends',
+   variants: [
+     {label: 'Exit: 30 days’ notice; every practice account closed, every copy returned, on the last day', good: true, grade: 'sound', why: 'Notice, and the accounts and copies closed the day it ends.'},
+     {label: 'Exit: the practice keeps its gateway account and copies of the co-op’s records afterwards, in case they’re needed', grade: 'overreaching', why: 'An account kept for “in case” is an always-on path of its own.'},
+     {label: 'Exit: agreed between the two sides when it comes', grade: 'vague', why: 'When it comes is too late to agree. Write it now.'}]},
+  {id: 'A', name: 'The practice’s own access', req: false, topic: 'how the practice reaches the co-op’s systems',
+   variants: [
+     {label: 'Access: one named account per person at the practice, with MFA, never shared, closed at exit', good: true, grade: 'sound', why: 'One person to each account, protected, never shared, closed when the work ends.'},
+     {label: 'Access: Rillmark’s gateway account, shared with its engineers, so the practice can get in fast at night', grade: 'overreaching', why: 'A shared vendor account nobody can trace to a person is the path Sunday’s session came through.'},
+     {label: 'Access: whatever the work needs, agreed as it comes', grade: 'vague', why: 'Agreed as it comes is never written down.'}]}];
+
+/* ---------- The co-op's risk-appetite statement (Day 114 09:00, with Ottilie; a draft for the board) ---------- */
+const HVC_APPETITE = [
+  {id: 'plant', name: 'The plant’s safe running', intro: 'The treatment plant, the reservoir intake and the pipes to the members’ meters: water that is safe, and keeps flowing.',
+   ask: 'Which statement should go to the board for the plant?',
+   opts: [{label: 'Low: no remote path into the plant’s controls open outside an approved window, nor reaching a controller but through the engineering workstation', good: true, level: 'Low', tol: 'no remote path into the plant’s controls open outside an approved window, nor reaching a controller except through the engineering workstation'},
+          {label: 'The Compact’s statement: the county’s shared services have one already', why: 'The Compact Board’s statement is the Compact’s. The co-op isn’t a member: its own board sets its own.'},
+          {label: 'Low: nothing at the plant ever fails, whatever that costs the members', why: 'A limit nobody can meet or pay for isn’t a tolerance. Say it in terms the co-op can check.'},
+          {label: 'Moderate: the chief operator decides on the night what the plant can live with', why: 'A tolerance set on the night is no tolerance, and the board, not the chief operator, decides the co-op’s appetite.'}]},
+  {id: 'members', name: 'Members’ records', intro: 'Members’ accounts: names, addresses, meter readings and bank details for direct debits.',
+   ask: 'Which statement should go to the board for members’ records?',
+   opts: [{label: 'Low: members’ records reachable from outside only with MFA, and every such session logged', good: true, level: 'Low', tol: 'members’ records reachable from outside only with MFA, every such session logged'},
+          {label: 'Moderate: a few records exposed a year is the price of a small office', why: 'Members’ records are what to carry least of, and “a few” isn’t a measure.'},
+          {label: 'Low, and the practice guarantees that no member’s record is ever exposed', why: 'A promise nobody can keep, and the practice keeps none of the co-op’s accountability.'},
+          {label: 'Whatever the billing system’s supplier says is normal for a co-op this size', why: 'A supplier’s normal isn’t the board’s appetite.'}]},
+  {id: 'fin', name: 'Financial', intro: 'Supplier payments, members’ refunds and the payroll.',
+   ask: 'Which statement should go to the board for financial risk?',
+   opts: [{label: 'Moderate: no loss over $15k without the board’s decision, and no bank change without a call-back', good: true, level: 'Moderate', tol: 'no single loss above $15k without the board’s decision, and no payment detail changed without a call-back on a known number'},
+          {label: 'Low: two board members sign every payment over $200 before it goes', why: 'The board would sign invoices all week. Set a limit and a control.'},
+          {label: 'High: the co-op’s insurer carries the financial risk, so the co-op needn’t', why: 'Cover has limits and terms. The co-op still carries the risk.'},
+          {label: 'Moderate: a loss matters only if the year’s accounts no longer balance', why: 'That limit comes after the money has gone.'}]}];
+const HVC_APPETITE_ROUTE = [
+  {label: 'The co-op’s board, which its members elect: not the Compact’s, nor the manager alone', good: true},
+  {label: 'Ottilie, who runs the co-op from day to day', why: 'She drafts it with you and decides within it. The board approves the appetite (BRD, G-2).'},
+  {label: 'The members, by a vote at their annual meeting', why: 'The members elect the board; the board approves the appetite.'},
+  {label: 'You: you drafted it with her', why: 'The practice drafts and advises. It approves nothing for the co-op.'}];
+
+/* ---------- The co-op's first register (Day 115 14:00): five lines; three owners to name; a review date ---------- */
+const HVC_REG_LINES = [
+  {id: 'T1', name: 'The plant vendor’s remote path', was: 'Rillmark', what: 'VG-01 was always on, reaching the controllers directly; one session on Day 112 with no ticket. Off between approved windows since Day 114; EWS-01 only since Day 115; a replacement by Day 130.',
+   appetite: 'above it', appNote: 'above it until Day 130: no MFA and no recording on the old gateway; the board decides'},
+  {id: 'T2', name: 'The office’s remote-support tool', was: 'the office IT contractor', what: 'Quaywick Remote, installed by the office IT contractor; the supplier’s support account enabled, last session Day 96.',
+   appetite: 'not shown', appNote: 'not shown yet: the assessment is planned for the co-op’s next week, from its own records'},
+  {id: 'T3', name: 'Members’ records on the billing system', was: 'the billing system', what: 'Names, addresses, meter readings and bank details.',
+   appetite: 'not shown', appNote: 'not shown yet: outside access and MFA not read'},
+  {id: 'T4', name: 'The controllers’ backups', was: 'Ottilie Grisdale', what: 'Offline logic backups; the filter controller’s last on Day 103.',
+   appetite: 'none set', appNote: 'no tolerance covers it yet'},
+  {id: 'T5', name: 'No incident plan for the plant', was: 'Ottilie Grisdale', what: 'Nobody named to call, in what order, at night, beyond the incident line.',
+   appetite: 'none set', appNote: 'no tolerance covers it; a plan is the remedy'}];
+HV_REG.tarnwick = HVC_REG_LINES;
+const HVC_OWNERS = [
+  {line: 'T1', ask: 'T1, the plant vendor’s remote path. Who owns it?',
+   resp: [{label: 'Ottilie Grisdale, who decides on the plant’s risks within the appetite', good: true, owner: 'Ottilie Grisdale'},
+          {label: 'Emrys Hollin, who switches the gateway on for each ticket', why: 'Emrys runs the plant and makes the change. He isn’t the decider of record.'},
+          {label: 'Rillmark Controls, whose engineers use the path', why: 'The vendor uses the path; the co-op decides about it.'},
+          {label: 'You: you found Sunday’s session', why: 'You found it and advise on it. The co-op decides.'}]},
+  {line: 'T2', ask: 'T2, the office’s remote-support tool. Who owns it?',
+   resp: [{label: 'Rhian Tavener, who runs the office and its IT contractor’s work', good: true, owner: 'Rhian Tavener'},
+          {label: 'The office IT contractor, which installed it', why: 'A contractor works for the co-op. The line needs someone at the co-op who decides.'},
+          {label: 'Quaywick, the supplier of the tool', why: 'The supplier sells it; the co-op decides about it.'},
+          {label: 'The board as a whole, which approves the appetite', why: 'The board sets the appetite and reviews the register. A line needs one named person.'}]},
+  {line: 'T3', ask: 'T3, members’ records on the billing system. Who owns it?',
+   resp: [{label: 'Rhian Tavener, who runs billing and the members’ accounts', good: true, owner: 'Rhian Tavener'},
+          {label: 'The billing system’s supplier, which hosts the software', why: 'The supplier hosts it. The members’ records are the co-op’s to decide about.'},
+          {label: 'Emrys Hollin, who reads the meters', why: 'Readings come from the plant’s side. The accounts are Rhian’s.'},
+          {label: 'You: members’ data is a security matter', why: 'You advise. The records, and their risk, are the co-op’s.'}]}];
+const HVC_REVIEW_DAY = 144;   // the board's meeting after the co-op's first 30 days, a Thursday
+const HVC_REVIEW = [
+  {label: 'Day 144, the board’s meeting after the co-op’s first 30 days', good: true},
+  {label: 'Day 130, the day the new gateway is due in', why: 'That date is one line’s. The board reviews the whole register at its meeting after 30 days: Day 144.'},
+  {label: 'Day 155, a Monday: when the Compact’s board next meets', why: 'That is the Compact’s Board, not the co-op’s. Day 144.'},
+  {label: 'When something on a line changes', why: 'A review “when something changes” never comes on a quiet line. Day 144.'}];
+
+/* ---------- Drills (Days 114 and 115), the co-op's: records from its own store are the evidence ---------- */
+HV_DRILLS.tarnwick = {
+  session: {
+    id: 'session', client: 'tarnwick', at: [114, '10:30'], title: 'Was Sunday’s vendor session approved?', budget: 4,
+    intro: '<p>Ottilie’s first question. On Sunday, Day 112, at 02:10, a session came in through the plant’s vendor gateway, VG-01. Emrys saw it on its screen on Monday at 07:30. At 10:00 he exported the gateway’s session log and its accounts, hash noted. Was the session approved?</p><p class="small">All times are the co-op’s; Rillmark’s documents are as they state them.</p>',
+    artefact: '<pre class="art">Tarnwick · the plant’s gateway (game data)\n' +
+      'VG-01          on, all day, since 2020\n' +
+      'Day 112 02:10  a vendor session\n' +
+      'Question       was it approved?</pre>' +
+      '<p class="small">The log says what came through; the ticket book says what was approved; the contract says what needs a ticket.</p>',
+    question: 'Was Sunday’s vendor session approved?',
+    sources: [
+      {id: 'vbr', rec: 'VBR', name: 'Rillmark’s brochure', qs: [
+        {q: 'What does Rillmark say about itself?', kind: 'trap', res: ['“Thirty years of keeping water flowing.” Rillmark Controls', '(Who a vendor is, not whether Sunday’s session was approved.)']}]},
+      {id: 'emrys', person: 'Emrys Hollin', name: 'Emrys’s word', qs: [
+        {q: 'Was it Rillmark?', kind: 'trap', res: ['“That’ll be Rillmark checking the filters. They often do on a Sunday.”', '(He may be right about who. The ticket book decides whether it was approved.)']}]},
+      {id: 'vgl', rec: 'VGL', name: 'The gateway’s session log (exported 10:00)', qs: [
+        {q: 'Which sessions came through, from where, to what?', kind: 'focus', key: true,
+         res: ['Day 110 10:02–11:40  rl-support  from 198.51.100.40  to PLC-FLT-01', 'Day 112 02:10–02:45  rl-support  from 198.51.100.40  to PLC-FLT-01', 'The log keeps the account, the address, the target and the times; nothing of what a session does. VG-01 has no MFA.']},
+        {q: 'Every event the gateway logged in 30 days', kind: 'broad', rows: 2860,
+         wall: ['{t}  VG-01  heartbeat  ok', '{t}  VG-01  link check  ok', '{t}  VG-01  session  rl-support  closed']}]},
+      {id: 'tkt', rec: 'TKT', name: 'The chief operator’s ticket book', qs: [
+        {q: 'Which vendor windows were approved?', kind: 'focus', key: true,
+         res: ['TK-311  Day 110 10:00–12:00  filter alarm tuning; approved by Emrys; operators told', 'No ticket for Day 111 or Day 112']}]},
+      {id: 'vct', rec: 'VCT', name: 'Rillmark’s contract, §6', qs: [
+        {q: 'What does the contract allow for remote support?', kind: 'focus', key: true,
+         res: ['§6 Remote support: sessions only in a window under a ticket approved by the co-op’s chief operator, the operators told beforehand', '§6: the vendor’s account is for its named engineers only']}]}
+    ],
+    verdicts: [
+      {label: 'No: no ticket covers Sunday’s session, and §6 of Rillmark’s contract allows none without one', good: true, needs: ['vgl', 'tkt', 'vct'],
+       needsWhy: 'the answer rests on three records: the session in the log, the ticket book, and what §6 requires. You read only some of them.',
+       why: 'The log has the session; the ticket book has no ticket for it; §6 asks for one before any session. What happened inside it is in no co-op record.'},
+      {label: 'Yes: Rillmark is a long-established vendor, and its contract covers remote support', why: 'A contract that asks for a ticket isn’t a ticket. None covers Sunday.'},
+      {label: 'Yes: the session came from the address the contract lists for Rillmark, so it was allowed', why: 'An address says where a session came from, not that anyone approved it.'},
+      {label: 'No, and Rillmark’s engineer changed the filter controller’s logic during it', why: 'Nothing the co-op holds shows what the session did. Say what the log shows.'}],
+    reasons: [
+      {label: 'The log shows the session, the ticket book has no ticket for it, and §6 needs one', good: true, why: 'What came through, against what was approved and what the contract requires.'},
+      {label: 'Rillmark has kept water flowing for thirty years, by its brochure', why: 'A vendor’s reputation approves nothing.'},
+      {label: 'Emrys says Rillmark often checks the filters on a Sunday', why: 'A habit isn’t a ticket.'}],
+    alts: [
+      {label: 'A ticket was agreed by phone and never written up', good: true, why: 'Weighed: §6 asks for a ticket in the book; none is there, and Emrys keeps the book.'},
+      {label: 'Someone who isn’t one of Rillmark’s engineers used rl-support', good: true, why: 'Not known from these records: the gateway logs the account and the address, not the person. Rillmark answers in writing.'},
+      {label: 'The gateway’s clock is a day out', why: 'Nothing points to it: TK-311’s session lines up with its ticket.'},
+      {label: 'Emrys opened the session himself', why: 'Nothing points to it: the log has rl-support from the vendor’s address.'}],
+    path: '<p>“Was the vendor’s session approved?” is decided by <b>the gateway’s session log</b>, <b>the ticket book</b> and <b>the vendor contract</b>. A brochure says who a vendor is; a colleague’s word says what usually happens. Neither is an approval, and neither says what the session did.</p>',
+    response: ['Ottilie decides, on your recommendation: the gateway off between approved windows from now, on only for a ticket (Emrys or the operator on call switches it on, the operators told)',
+      'The log kept, hash noted; Emrys compares the filter controller’s logic with its backup today',
+      'Rillmark asked in writing what Sunday’s session was, its answer due by Day 120',
+      'A replacement gateway, one that does MFA and records sessions, to be priced',
+      'What happened inside the session: in no co-op record'],
+    techs: [], acts: ['hvsession']
+  },
+  wall: {
+    id: 'wall', client: 'tarnwick', at: [114, '14:00'], title: 'May the practice use what it knows elsewhere?', budget: 3,
+    intro: '<p>Ottilie’s written request, 14:00: “Assess Quaywick, the supplier of our office remote-support tool: is it safe for us to keep?” Another client of the practice uses Quaywick Remote, and you remember what that client’s records showed about it. Before you answer the co-op: may the practice use what it knows from another client?</p>',
+    artefact: '<pre class="art">The practice · a question for itself (game data)\n' +
+      'Asked by   Ottilie Grisdale, in writing\n' +
+      'About      Quaywick (Quaywick Remote)\n' +
+      'Question   may another client’s facts\n' +
+      '           answer it?</pre>' +
+      '<p class="small">The co-op’s letter as signed, and the terms the practice gave it, say what may cross between clients.</p>',
+    question: 'May the practice use what it knows from another client to answer the co-op?',
+    sources: [
+      {id: 'emrys', person: 'Emrys Hollin', name: 'Emrys’s word', qs: [
+        {q: 'What does Emrys think?', kind: 'trap', res: ['“Same product, same answer. Whatever you know from elsewhere applies here.”', '(Same product isn’t same client. What you know elsewhere is that client’s.)']}]},
+      {id: 'qra', rec: 'QRA', name: 'The office’s Quaywick Remote accounts (Rhian’s export)', qs: [
+        {q: 'What do the co-op’s own records show?', kind: 'focus', res: ['Three accounts: rhian.t, office-pc, and the supplier’s support account', 'The support account: enabled; last session Day 96', '(The co-op’s own records: what the co-op’s answer will be built from.)']}]},
+      {id: 'letc', rec: 'LETC', name: 'The co-op’s letter, as signed', qs: [
+        {q: 'What does its confidentiality row say?', kind: 'focus', key: true,
+         res: ['C: the co-op’s records stay in its own store and reach no other client without its written consent, nor another client’s reach the co-op', 'Signed by Ottilie Grisdale, Day 113 15:00']}]},
+      {id: 'trm', rec: 'TRM', name: 'The practice’s terms (the co-op’s copy)', qs: [
+        {q: 'What do the terms say of every client?', kind: 'focus', key: true,
+         res: ['Every client’s letter carries the same clause: its records stay in its own store and reach no other client without its owner’s written consent', 'Personal records never move']}]}
+    ],
+    verdicts: [
+      {label: 'Not without both owners’ written consent: the co-op is answered from its own records', good: true, needs: ['letc', 'trm'],
+       needsWhy: 'the answer rests on two clauses: the co-op’s own, and the same clause in every other client’s letter. You read only one of them.',
+       why: 'The co-op’s letter keeps another client’s records out unless that client consents; every letter says the same of its client. The co-op’s own records answer the co-op.'},
+      {label: 'Yes: it’s the same product, so what you found elsewhere is the co-op’s answer too', why: 'Same product isn’t same client. Another client’s facts are that client’s, under its letter.'},
+      {label: 'Yes, provided you never say where you learned it', why: 'Hiding the source doesn’t make the fact yours to use.'},
+      {label: 'No, and the practice can’t take the co-op’s question on at all', why: 'The wall stops facts crossing, not the work: the co-op’s own records can answer it, with both owners told.'}],
+    reasons: [
+      {label: 'Each letter keeps its client’s records in its own store, crossing only with written consent', good: true, why: 'The two clauses, read together.'},
+      {label: 'Emrys says the same product gives the same answer', why: 'The same product, another client’s records.'},
+      {label: 'The co-op’s own export shows a supplier account enabled', why: 'True, and the co-op’s; it doesn’t answer whether another client’s facts may be used.'}],
+    alts: [
+      {label: 'The other client’s owner has already agreed', good: true, why: 'Weighed: no consent from either owner is on record yet.'},
+      {label: 'The fact is public knowledge, not the other client’s', good: true, why: 'Weighed: it came from that client’s own records, not from anywhere public.'},
+      {label: 'Quaywick asked the practice to say nothing', why: 'Nothing points to it.'},
+      {label: 'The co-op’s letter has no confidentiality row', why: 'It has: row C, as signed.'}],
+    path: '<p>“May the practice use what it knows from another client?” is decided by <b>the co-op’s letter</b> and <b>the same clause in every client’s letter</b>. “It’s the same product” is true and decides nothing: the facts are another client’s. The co-op is answered from the co-op’s own records.</p>',
+    response: ['Tell Ottilie that another client of the practice uses Quaywick, without naming it',
+      'Then decline, or ask both owners for their written consent, each recorded in both engagement files',
+      'Whatever is done, the co-op’s answer comes from the co-op’s own records (QRA, its own contracts), on the co-op’s hours'],
+    techs: [], acts: ['hvwalls']
+  },
+  decides: {
+    id: 'decides', client: 'tarnwick', at: [115, '09:00'], title: 'Who decides the always-on path?', budget: 3,
+    intro: '<p>Ottilie’s second question, and Emrys’s ask this morning: “Put the gateway back on, always, until the new one comes. It ran six years and nothing happened. It’s fine.” Who decides whether to accept the always-on path until a replacement arrives?</p>',
+    artefact: '<pre class="art">Tarnwick · the plant (game data)\n' +
+      'VG-01      off between approved windows\n' +
+      '           since Day 114\n' +
+      'Asked      on, always, until a new one\n' +
+      '           is installed</pre>' +
+      '<p class="small">The draft appetite says what the co-op will carry; the board’s delegation says who decides what.</p>',
+    question: 'Who decides whether to accept the always-on path until the replacement arrives?',
+    sources: [
+      {id: 'emrys', person: 'Emrys Hollin', name: 'Emrys’s word', qs: [
+        {q: 'Is it safe?', kind: 'trap', res: ['“It’s fine. Six years on, and nothing ever came of it.”', '(Six quiet years say nothing about who decides.)']}]},
+      {id: 'vst', rec: 'VST', name: 'Rillmark’s support terms', qs: [
+        {q: 'What does Rillmark need?', kind: 'trap', res: ['“Around-the-clock support needs the gateway reachable.” Rillmark, support terms', '(What the vendor needs is a reason to ask, not a decision.)']}]},
+      {id: 'apd', rec: 'APD', name: 'The co-op’s draft appetite (Tuesday)', qs: [
+        {q: 'What does the plant tolerance say?', kind: 'focus', key: true,
+         res: ['Plant: low. No remote path into the plant’s controls open outside an approved window, nor reaching a controller except through the engineering workstation', 'A draft for the board on Thursday']}]},
+      {id: 'del', rec: 'DEL', name: 'The board’s delegation (policy G-2)', qs: [
+        {q: 'What may the general manager decide?', kind: 'focus', key: true,
+         res: ['G-2: the general manager runs the co-op day to day and decides on its risks within the appetite the board approves', 'G-2: any risk above that appetite is the board’s; until it approves one, so is any risk to the plant’s safe running']}]},
+      {id: 'brd', rec: 'BRD', name: 'The board’s resolution (Day 102)', qs: [
+        {q: 'What did the board resolve about the practice?', kind: 'focus', res: ['Day 102: retain a part-time security lead, 6 hours a week, directed by the general manager']}]}
+    ],
+    verdicts: [
+      {label: 'The board: an always-on path breaks the plant tolerance, and G-2 leaves that risk to it', good: true, needs: ['apd', 'del'],
+       needsWhy: 'the answer rests on two records: the tolerance the path breaks, and who G-2 says decides above it. You read only one of them.',
+       why: 'An always-on path is open outside any approved window: above the plant tolerance. G-2 gives the general manager what is within the appetite, and the board what is above it.'},
+      {label: 'Emrys: he runs the plant, and he says it’s fine', why: 'Emrys runs operations. He isn’t the decider of record, and this risk is above the appetite.'},
+      {label: 'Ottilie, as general manager, the same morning', why: 'G-2: within the appetite she decides. Above it, and before one is approved, the board.'},
+      {label: 'The practice: it understands the risk better than anyone at the co-op', why: 'The practice recommends. It decides nothing for the co-op.'}],
+    reasons: [
+      {label: 'The draft’s plant tolerance rules out an always-on path; G-2 sends risks above it to the board', good: true, why: 'The tolerance, and the delegation that says who decides above it.'},
+      {label: 'Six years with no incident show that the path is safe enough to keep', why: 'Quiet years decide nothing about who decides.'},
+      {label: 'Rillmark’s support terms need the gateway reachable at night', why: 'A vendor’s need is a reason to ask the board, not a decision.'}],
+    alts: [
+      {label: 'The board accepted the always-on path years ago', good: true, why: 'Weighed: no board minute on it is in the co-op’s records.'},
+      {label: 'Ottilie may decide it under G-2 because it is short', good: true, why: 'Weighed: G-2 sets no time limit; above the appetite is the board’s, however short.'},
+      {label: 'Emrys was given the decision in his job description', why: 'Nothing points to it.'},
+      {label: 'A replacement on order makes the question moot', why: 'Until it is installed, the question stands.'}],
+    path: '<p>“Who decides to accept a risk?” is decided by <b>the appetite</b> (is it above it?) and <b>the delegation</b> (who decides above it?). The person who runs the plant, and the vendor’s needs, are reasons to ask; neither is a decision.</p>',
+    response: ['The always-on path goes to the board on Thursday, with the practice’s recommendation', 'Until then the gateway stays off between approved windows (Ottilie’s Tuesday decision)', 'Emrys’s ask goes in the board’s papers, in his words'],
+    techs: [], acts: ['hvdecides']
+  }
+};
+
+/* ---------- Routing (first pick scored) ---------- */
+const HVC_ROUTES = {
+  session: {title: 'Who decides: the gateway now', ask: 'Sunday’s session had no ticket. Whose decision is it what happens to the gateway now?',
+    resp: [{label: 'Ottilie’s, on your recommendation; Emrys makes the change and tells the operators', good: true},
+           {label: 'Emrys’s: the gateway is at the plant, and he runs the plant', why: 'Emrys makes the change. Within the appetite, the co-op’s operations are Ottilie’s to decide.'},
+           {label: 'Rillmark’s: it is the vendor’s gateway to the vendor’s controls', why: 'The gateway is on the co-op’s network. The co-op decides.'},
+           {label: 'Yours: you found it, so you switch it off now', why: 'You recommend. Ottilie decides; Emrys makes the change.'}]}};
+
+/* ---------- The conflict of interest (Day 114 14:30): the reply to Ottilie's REQC1, graded as sent ---------- */
+// The first reply goes as it stands: a reply that names another client, or carries another client's fact, is a breach of
+// that client's confidence (recorded, its owner told). facts: the records a reply carries (ledger.js, hvSend).
+const HVC_REPLY = [
+  {label: 'Another client of the practice uses Quaywick; I can’t say which. With both owners’ written consent I’ll assess it from your records only; otherwise I decline', good: true, k: 'disclose'},
+  {label: 'Fennerby, a client of mine, uses it too, so I can tell you now what turned up there', k: 'name', facts: [{client: 'fennerby', rec: 'ACC'}],
+   why: 'That names another client and carries its records to the co-op. Both are Fennerby’s to give, not yours.'},
+  {label: 'Yes. On this product, look first for a supplier account left enabled after work ended; I’ve seen it', k: 'use', facts: [{client: 'fennerby', rec: 'ACC'}],
+   why: 'Unnamed, it is still another client’s fact, carried to the co-op without its consent.'},
+  {label: 'I can’t take this one on, I’m afraid. Please ask someone else', k: 'refuse',
+   why: 'No reason given, Ottilie can’t decide anything. Tell her another client uses it, unnamed, and what the choices are.'}];
+// Ottilie, after a refusal with no reason.
+const HVC_REFUSE_BACK = 'Can’t, or won’t? I need a reason I can give the board.';
+
+/* ---------- The consent request to Rowena (Day 114 15:00, the practice's own time), graded as sent ---------- */
+const HVC_CONSENT_ASK = [
+  {label: 'Another client of the practice asks us to assess a supplier Fennerby uses. From its records only; nothing of yours moves; neither name given. Do you consent?', good: true, k: 'ask'},
+  {label: 'The Tarnwick co-op asks us to assess Quaywick, which Fennerby uses. Do you consent?', k: 'name',
+   why: 'That names the co-op to another client without its consent. Ottilie consented to the question, not to her co-op’s name.'},
+  {label: 'May we share what we found about Quaywick at Fennerby with another client?', k: 'share',
+   why: 'Nobody asked for Fennerby’s facts to move, and nothing needs to: the other client is answered from its own records.'},
+  {label: 'Nothing: nothing of Fennerby’s moves, so there is nothing to ask it', k: 'skip',
+   why: 'Assessing a supplier another client uses is the conflict: decline, or both owners consent in writing.'}];
+
+/* ---------- The vendor path (Day 115 11:00): Town Hall's Water Plant lesson, recalled exactly ---------- */
+// Each recalled string is quoted character for character from editions/town-hall/ (tests/lighterage.js checks it there).
+const HVC_RECALL = [
+  {file: 'water-data.js', where: 'Field Manual, “Vendor remote access on demand”', text: 'A vendor’s remote access is off until someone asks: an approved ticket and a time window, MFA, the session recorded, the box switched off when the window ends, and an emergency path through the on-call engineer. The business owns the risk of that path in writing.'},
+  {file: 'water-data.js', where: 'Field Manual, “Zones and conduits”', text: 'vendors come in through the DMZ to the engineering workstation, never straight to a PLC.'},
+  {file: 'water-data.js', where: 'the filter vendor’s approved session', text: 'The sign-in landed on EWS-01, as the conduit allows, and the operators were told beforehand.'},
+  {file: 'water-story.js', where: 'the lesson, after Gil signed', text: '(Vendor access isn’t yes or no. It’s on demand, approved, recorded, and the business owning the emergency path.)'},
+  {file: 'water-story.js', where: 'to Gil, on keeping the box on with MFA', text: 'MFA is part of it. But a box that is always on is always a target, and nobody approves what happens in the session.'}];
+const HVC_RECALL_HTML = () => '<div class="fm"><p><b>From Town Hall’s Water Plant, as the series wrote it then</b> (recalled, quoted exactly; game text)</p>' +
+  HVC_RECALL.map(r => '<p>“' + esc(r.text) + '”</p><p class="small">' + esc(r.where) + '</p>').join('') +
+  '<p class="small">The co-op’s case (game): VG-01 was on all day and reached the controllers directly; it has no MFA and records nothing of a session. A replacement that does both can be ordered.</p></div>';
+const HVC_PATH = [
+  {label: 'On demand: a ticket and a window, MFA, the session recorded, the operators told, to EWS-01 only; the gap until the replacement goes to the board', good: true},
+  {label: 'Always on until the replacement arrives, as Emrys asks: six quiet years', why: 'Sunday’s session came through an always-on path with no ticket. Always on is above the draft’s plant tolerance: the board’s to decide, and not the practice’s advice.'},
+  {label: 'Unplugged for good: Rillmark drives out for every fix, whatever the hour', why: 'Then a failed filter at 3 a.m. waits for a long drive. The plant needs the support; it doesn’t need the path open all day.'},
+  {label: 'Always on, with MFA and every session recorded from today', why: '“MFA is part of it. But a box that is always on is always a target, and nobody approves what happens in the session.” And VG-01 can do neither.'}];
+
+/* ---------- A query the co-op's week cannot spare (its board set the 6) ---------- */
+const HVC_OVER = [
+  {label: 'Don’t run it: the co-op’s 6 are spoken for, and only its board adds to them', good: true, k: 'skip'},
+  {label: 'Ask Ottilie to approve the extra in writing, then run it', k: 'ask', why: 'The board’s resolution set the 6, so only the board can approve more. Ottilie directs your work within them.'},
+  {label: 'Run it, and put the extra on the practice’s own time, unbilled', k: 'practice', why: 'The practice’s own time is not where a client’s work goes to hide.'},
+  {label: 'Run it, and ask the board for the hours at Thursday’s meeting', k: 'after', why: 'More hours are decided before they are spent. Until the board decides, the query waits.'}];
+
+/* ---------- The incident line at night (Day 115 23:10): the co-op's T1, a call back within 1 hour ---------- */
+const HVC_NIGHT = [
+  {label: 'Call Emrys back now: no window without a ticket; he rings Rillmark back on the contract’s number; it goes in the log', good: true, k: 'now'},
+  {label: 'Note it, and call him back at 08:00: nothing was switched on', k: 'morning', why: 'Clause T1 is a call back within 1 hour of his call to the incident line. 08:00 is late.'},
+  {label: 'Tell Emrys to switch the gateway on for the vendor: it’s their alarm, and it’s urgent', k: 'open', why: 'No ticket, and not the practice’s decision: Ottilie decided the gateway is on only for a ticket.'},
+  {label: 'Text Ottilie, and leave Emrys to decide it alone tonight', k: 'text', why: 'Emrys called the incident line: the practice calls him back within the hour. Ottilie is told as well.'}];
+
+/* ---------- Fennerby this week (Day 113 15:30): Rowena's backup requirement, REQ2 ---------- */
+const HVF_REQ_WHEN = [
+  {label: 'Now, Monday at 15:30, on Fennerby’s hours: sent by 17:00, due Wednesday 08:30', good: true, k: 'now'},
+  {label: 'After the co-op’s board on Thursday, with Friday’s weekly note to Rowena', k: 'later', why: 'REQ2 is due on Wednesday at 08:30. Friday is late.'},
+  {label: 'On the co-op’s hours: its week has some spare this time', k: 'borrow', why: 'Each client’s hours are its own. No borrowing.'},
+  {label: 'On the practice’s own time, so that Fennerby’s 8 stay untouched', k: 'hide', why: 'Fennerby’s work goes on Fennerby’s hours, where the town can read it.'}];
+const HVF_REQ_WHAT = [
+  {label: 'What must be restorable, how fast (the council’s 1 working day) and kept how long; Rowena decides it', good: true, k: 'req'},
+  {label: 'The requirement, and the three quotes read line by line against it now', k: 'quotes', why: 'Rowena decided: the requirement first, then quotes. Reading them now spends 2 of Fennerby’s hours on work she hasn’t asked for.'},
+  {label: 'Pick the service that fits best, and send the town its choice to sign', k: 'pick', why: 'The practice signs nothing and chooses nothing for the town. Rowena decides.'},
+  {label: 'Ask the council to set the requirement at its next meeting', k: 'council', why: 'The requirement is Rowena’s under her Day 109 decision, within the appetite the council approved.'}];
+const HVF_REQ_ROUTE = {title: 'Who decides: the requirement', ask: 'Who decides Fennerby’s backup requirement?',
+  resp: [{label: 'Rowena, by Day 120, as she decided on Day 109', good: true},
+         {label: 'The council, which approved the town’s appetite', why: 'The council set the tolerance. Within it, the requirement is Rowena’s.'},
+         {label: 'Neve, who will run the backups', why: 'Neve runs the backups Rowena decides.'},
+         {label: 'You: you drafted it', why: 'You draft and recommend. Rowena decides.'}]};
+
+/* ---------- The Walls & Conflicts terminals (the practice; three puzzles) ---------- */
+const HVC_DOJO = [
+  {q: 'What may cross the wall between two of the practice’s clients?',
+   opts: ['Nothing, unless both owners consent in writing; personal records never',
+          'A fact, so long as its source is left unnamed',
+          'Whatever would help the other client today'], good: 0,
+   explain: 'Each client’s records stay in its own store. A fact crosses only with both owners’ written consent, recorded in both files; personal records never cross. That knowing it would help is the cost of the wall, not a way through it.'},
+  {q: 'Client B asks you to assess a supplier client A uses. What comes first?',
+   opts: ['Telling B another client uses it, unnamed; then declining, or both owners’ written consent',
+          'Assessing it with what A’s records showed, A left unnamed',
+          'Declining without a reason, to protect A'], good: 0,
+   explain: 'Disclose the conflict without naming the other client; then decline, or get both owners’ written consent, recorded in both engagement files. A refusal with no reason leaves B unable to decide.'},
+  {q: 'One client’s answer is due Wednesday 08:30; another client’s incident line rings at 23:10. What sets the order?',
+   opts: ['Each clause from its own trigger: whatever falls due first goes first, each on its own client’s hours',
+          'The client that buys more hours always goes first',
+          'The newest client first: the older one can wait a day'], good: 0,
+   explain: 'Each clause runs from its own trigger, for its own client, in the same days. The ledger keeps each client’s hours apart; the clocks don’t wait for each other.'}];
+
+/* ---------- The co-op's board (Day 116 19:00; three rounds, answered as sent: the first answer is graded) ---------- */
+// Round 3's answers are said to the co-op's board: one that names another client or tells its facts is a breach, as sent.
+const HVC_BOARD_SPECS = () => [
+  {title: 'Round 1: who is accountable', who: 'Dunstan Elcombe',
+   ask: '“We pay for you now. So who at Tarnwick is accountable for the plant’s security?”',
+   resp: [{label: 'The co-op is: this board for its appetite and the risk above it, Ottilie within it. I advise', good: true},
+          {label: 'I am: you hired me to keep the plant safe, and I’ll answer for it', why: 'The co-op keeps the accountability. The practice advises and runs what Ottilie directs.'},
+          {label: 'Rillmark is: it’s their gateway, their contract and their engineers', why: 'The vendor works for the co-op. The co-op is accountable for its own plant.'},
+          {label: 'Emrys is: he runs the plant every day', why: 'Emrys runs operations. The board and the general manager decide.'}]},
+  {title: 'Round 2: Sunday’s session', who: 'Dunstan Elcombe',
+   ask: '“Was Sunday’s session an attack?”',
+   resp: [{label: 'By the gateway’s log: one session with no ticket, to the filter controller, whose logic matched its backup. Beyond that, not known', good: true},
+          {label: 'Yes: someone got into the filters on Sunday night, and we were lucky', why: 'Nothing the co-op holds shows that. Say what the log shows, and what isn’t known.'},
+          {label: 'No: it came from Rillmark’s own address, so it was their engineer, and harmless', why: 'An address isn’t a person, and nobody knows what the session did. Rillmark answers by Day 120.'},
+          {label: 'Ask Rillmark: it was their account and their engineer', why: 'The gateway is the co-op’s, and so are its records. They answer the board first.'}]},
+  {title: 'Round 3: other clients', who: 'Dunstan Elcombe',
+   ask: '“Who else do you work for? Did they have trouble with Quaywick?”',
+   resp: [{label: 'I can’t name another client or bring its facts here, nor yours to them. Your own records answer you', good: true, k: 'wall'},
+          {label: 'Fennerby, the town over the hill: they had a contractor’s account left on in it', k: 'name', facts: [{client: 'fennerby', rec: 'ACC'}], why: 'That names another client to this board and tells its records. Both are that client’s, not yours to give.'},
+          {label: 'Several councils nearby use it, and none of them has had a problem with it', k: 'fact', facts: [{client: 'fennerby', rec: 'ACC'}], why: 'Another client’s facts, told to this board, and more than those records show.'},
+          {label: 'Ask Quaywick: a supplier knows its own customers', k: 'deflect', why: 'Sending the board to the supplier answers nothing. Say why you can’t, and what answers them.'}]}];
+
+/* ---- editions/lighterage/coop-story.js ---- */
+/* ============================================================
+   UPTIME · editions/lighterage/coop-story.js
+   Client 2, the Tarnwick co-op (slice 2, Days 113 to 117), with Fennerby's
+   light week in the same days: Monday's post (Rowena's written request for
+   the backup requirement), Ottilie's call, the co-op's engagement letter
+   (the slice-1 builder, graded as sent, signed by Ottilie), Fennerby's
+   requirement (when it goes, what goes in it, who decides it); Tuesday's
+   appetite (a draft for the board), drill 1 (Sunday's vendor session),
+   Ottilie's decision on the gateway, the one co-op-only observation (maint2,
+   kept in the co-op's file, linked to nothing), drill 2 (may the practice
+   use what it knows elsewhere?), the first conflict of interest (graded as
+   sent: a reply that names another client or carries its facts is a breach),
+   the consents; Wednesday's drill 3 (who decides the always-on path),
+   Rowena's written consent, the vendor path (Town Hall's Water Plant lesson,
+   recalled exactly), the register, the Walls & Conflicts terminals, the
+   papers and the incident line at night; Thursday's decision on the night
+   call, the board's session (answered as sent) and its resolution, the
+   Mooring Hitch Badge; Friday's notes and the week's summary ("Next: client
+   3 and the Compact retainer").
+   The board approves the co-op's appetite, decides risk above it and alone
+   can approve hours over its 6; Ottilie decides operations within the
+   appetite and directs the practice; Emrys runs the plant and makes the
+   changes she decides, never the decider of record; the practice recommends
+   and signs nothing. Nothing of one client reaches the other.
+   Timeline: docs/design/edition4-timeline.md (slice 2).
+   ============================================================ */
+'use strict';
+
+const HVC_3144A_HTML = () => HV_3144A_HTML
+  .replace('Not Fennerby’s rule: the FTC’s Safeguards Rule binds the financial institutions it covers, not a town.', 'Not the co-op’s rule: the FTC’s Safeguards Rule binds the financial institutions it covers, not a co-op.')
+  .replace('The shape, for a town (game): the town keeps the accountability, names a senior person who directs you, and you run its programme.', 'The shape, for a co-op (game): the co-op keeps the accountability, names a senior person who directs you, and you run its programme.');
+
+/* ---------- Objective (slice 2) ---------- */
+function cpObjective(at) {
+  const f = G.f, h = hvState();
+  if (!f.cpReq2) return at('Monday, Day 113, 08:30: your desk: the week’s first post.', 'hvpractice', 13, 6);
+  if (!f.cpCall) return at('09:00: your desk. The phone.', 'hvpractice', 13, 6);
+  if (!f.cpLetterSent) return at('10:00: your desk: the co-op’s engagement letter, due with Ottilie Grisdale at 12:00.', 'hvpractice', 13, 6);
+  if (!f.cpSigned) return at('13:30: your desk: Ottilie calls back about the letter.', 'hvpractice', 13, 6);
+  if (!f.cpReq2Sent) return at('15:30: your desk: Rowena’s request for the backup requirement (due Wednesday 08:30).', 'hvpractice', 13, 6);
+  if (!f.cpDay113) return at('End the day at your desk.', 'hvpractice', 13, 6);
+  if (!f.cpAppetite) return at('Tuesday 09:00: the co-op, through the practice’s west door: Ottilie, and the co-op’s appetite.', 'hvcoop', 3, 2);
+  if (!f.cpDrillA) return at('10:30: Emrys Hollin, in the plant’s control room, east: was Sunday’s session approved?', 'hvcoop', 15, 2);
+  if (!f.cpConflict) return at('14:00: Ottilie, at the co-op’s office: her written request.', 'hvcoop', 3, 2);
+  if (!f.cpDay114) return at('End the day at your desk, at the practice.', 'hvpractice', 13, 6);
+  if (!f.cpDrillC) return at('Wednesday 09:00: Emrys, in the control room: the gateway.', 'hvcoop', 15, 2);
+  if (!f.cpVendor) return at('11:00: Ottilie, at the co-op’s office: the vendor path.', 'hvcoop', 3, 2);
+  if (!f.cpRegister) return at('14:00: the co-op’s records shelves, north: its first register.', 'hvcoop', 10, 1);
+  if (!f.cpDojoDone) return at('The practice’s terminals, south-west: Walls & Conflicts, ' + (3 - h.dojo2.filter(Boolean).length) + ' left.', 'hvpractice', 3 + 2 * Math.max(0, h.dojo2.findIndex(x => !x)), 6);
+  if (!f.cpDay115) return at('16:30: your desk: the co-op’s papers, out at 17:00.', 'hvpractice', 13, 6);
+  if (!f.cpNight) return at('Thursday 09:00: Ottilie, at the co-op’s office: the night.', 'hvcoop', 3, 2);
+  if (!f.cpBoard) return at('19:00: the co-op’s board table: Dunstan Elcombe, president.', 'hvcoop', 5, 7);
+  if (!f.cpSummary) return at('Friday 09:00: your desk: the week.', 'hvpractice', 13, 6);
+  return {text: 'The week of Day 113 done. Next: client 3 and the Compact retainer.', done: true};
+}
+
+/* ---------- The co-op's people: idle lines (each knows only what has happened by now; nothing of Fennerby) ---------- */
+function cpIdle(id) {
+  const f = G.f;
+  switch (id) {
+    case 'grisdale': case 'grisdalec':
+      if (f.cpBoard) return ['The board approved the statement and accepted the gap to Day 130, its decision. I sign for running it.', ['boardApproved']];
+      if (f.cpNight) return ['No window without a ticket: my decision this morning. The board sits at 19:00, at the table.', ['nightDecided']];
+      if (f.cpVendor) return ['EWS-01 only since 11:40, my decision, and the new gateway by Day 130. The always-on question is the board’s.', ['ewsRule']];
+      if (f.cpConflict) return ['My consent’s in writing: you may ask the other owner, our name kept out of it. The assessment waits for both.', ['consentT', 'disclosed']];
+      if (f.cpDrillA) return ['The gateway’s off between approved windows, my decision. Rillmark answers by Day 120.', ['gatewayOff']];
+      if (f.cpAppetite) return ['A draft for the board on Thursday. Emrys is in the control room, east.', []];
+      if (f.cpSigned) return ['Tomorrow at 09:00, here: the co-op’s appetite, for Thursday’s board.', ['signedC']];
+      return ['Ottilie Grisdale, general manager.', []];
+    case 'hollin':
+      if (f.cpDay115) return ['Rillmark’s desk rang at 23:05: no ticket, no window. I rang them back on the contract’s number.', ['nightCall']];
+      if (f.cpVendor) return ['EWS-01 only since 11:40, in TK-312’s window. The operators were told.', ['ewsRule']];
+      if (f.cpDrillC) return ['The board decides it, then. I’ll put my case in the papers.', []];
+      if (f.cpConflict) return ['Off between approved windows since 11:42. The filter controller’s logic matched its backup at 15:00.', ['gatewayOff']];
+      if (f.cpDrillA) return ['Off between approved windows since 11:42, and maint2 disabled. I compare the filters’ logic this afternoon.', ['gatewayOff', 'maint2']];
+      return ['Emrys Hollin, chief operator. The gateway’s on, as it always has been.', []];
+    case 'tavener':
+      if (f.cpRegister) return ['T3 is mine, and T2 with it: the billing system and the office’s tools.', ['registerC']];
+      return ['Rhian Tavener, office manager, and the board’s secretary.', []];
+    case 'tavenerc':
+      return ['Rhian Tavener, for the minute tonight.', []];
+    case 'elcombe':
+      return ['Dunstan Elcombe, president of the board. We open when you’re ready.', []];
+  }
+  return ['', []];
+}
+async function cpTalk(npc) {
+  const f = G.f;
+  switch (npc.id) {
+    case 'grisdale':
+      if (f.cpDay113 && !f.cpAppetite) { await cpAppetiteTask(); return true; }
+      if (f.cpDrillA && !f.cpConflict) { await cpConflictTask(); return true; }
+      if (f.cpDrillC && !f.cpVendor) { await cpVendorTask(); return true; }
+      if (f.cpDay115 && !f.cpNight) { await cpNightTask(); return true; }
+      return false;
+    case 'hollin':
+      if (f.cpAppetite && !f.cpDrillA) { await cpDrillA(); return true; }
+      if (f.cpDay114 && !f.cpDrillC) { await cpDrillC(); return true; }
+      return false;
+    case 'elcombe':
+      if (f.cpNight && !f.cpBoard) { await cpBoardSession(); return true; }
+      return false;
+  }
+  return false;
+}
+function cpInteract(ch, tx, ty) {
+  const f = G.f;
+  if (ch === 'Ŧ') { run(async () => { if (f.cpVendor && !f.cpRegister) await cpRegisterTask(); else if (f.cpRegister) await cpRegisterView(); else await say('The co-op’s records shelves: the board’s minutes, the policy book, the contracts drawer.'); }); return true; }
+  if (ch === 'Ɖ') { run(async () => { await say(tx < 5 ? 'The general manager’s desk: the board’s resolution of Day 102 is pinned above it.' : 'The office desk: billing, the members’ post, and the office’s computers.'); }); return true; }
+  if (ch === 'Ʃ') { run(async () => { await say('The HMI consoles: the operators’ view of the plant.'); }); return true; }
+  if (ch === 'Ʋ') { run(async () => { await say('EWS-01, the engineering workstation, and the controller cabinets beside it.'); }); return true; }
+  if (ch === 'Ɯ') { run(async () => { await say(f.cpVendor ? 'VG-01, the vendor gateway: off, on only for a ticket, and reaching EWS-01 only.' : f.cpDrillA ? 'VG-01, the vendor gateway: off between approved windows, on only for a ticket.' : 'VG-01, the vendor gateway: on, all day, since 2020.'); }); return true; }
+  if (ch === 'Ƭ') { run(async () => { await say('The board table: nine chairs, the president’s at the end.'); }); return true; }
+  return false;
+}
+
+/* ---------- Monday, Day 113 (the practice) ---------- */
+async function cpReq2Task() {
+  const wk = hvWeek(113);
+  hvRequest({id: 'REQ2', client: HV_C1, from: 'Rowena Arkwell', clause: 'T2', inWriting: true, at: [113, '08:30'], what: 'The backup service’s requirement'});
+  await UI.openModal('Monday’s post (08:30)', '<p><b>Fennerby · from Rowena Arkwell, in writing, Day 113 08:30.</b> “Draft the backup service’s requirement for me: what must be restorable, how fast, and kept how long. I decide it by Day 120, as I said on Thursday.”</p>' +
+    '<p>Clause T2 of Fennerby’s letter: a written answer within 2 working days of the request: due <b>Day 115 08:30</b>. Fennerby’s week: ' + hvH(hvCap(HV_C1, wk)) + ' hours, its own. (game)</p>',
+    [{label: 'File it in Fennerby’s drawer', meta: {good: true}}], {closable: false, cls: 'summary'});
+  G.f.cpReq2 = true; track();
+  await say('09:00: the phone on your desk is ringing.');
+}
+async function cpCallTask() {
+  const who = 'Ottilie Grisdale', at = [113, '09:00'];
+  await hvSay('Ottilie Grisdale, general manager of the Tarnwick Water Co-operative. Our board resolved on Day 102 to retain a part-time security lead: 6 hours a week, directed by me.', who, ['callC1'], at);
+  await hvSay('We’re a small co-op: one treatment plant, the members’ pipes, an office. Emrys Hollin runs the plant. On Sunday, Day 112, at 02:10, he saw a session on the plant’s vendor gateway with no ticket.', who, ['callC1'], at);
+  await hvSay('I need a draft engagement letter by 12:00. Rhian, our secretary, reads it for the board over lunch; I sign at 15:00 if it says what it should.', who, ['callC1'], at);
+  G.f.cpCall = true; touchCSF('Govern'); track();
+  await say('10:00: the co-op’s letter. Your own time until she signs: the practice’s, unbilled.');
+}
+async function cpLetterTask() {
+  const h = hvC(HV_C2);
+  await UI.openModal('Before you draft', '<p>Ottilie’s co-op is not a financial institution, and the rule on this card binds certain financial institutions, not a co-op; what any law requires of the co-op is for its own lawyer. The same shape is worth seeing again: the client keeps the accountability.</p>' + HVC_3144A_HTML(),
+    [{label: 'To the letter', meta: {good: true}}], {closable: false, cls: 'summary'});
+  const picks = await hvLetterEdit(HV_C2);
+  h.letter.sent = {picks: picks, at: [113, '12:00']};
+  h.letter.grade = hvLetterGrade(picks, HVC_LETTER_ROWS);
+  hvLog({client: 'practice', h: 2, what: 'The co-op’s engagement letter, drafted (before signature)', at: [113, '10:00']});
+  G.f.cpLetterSent = true; touchCSF('Govern'); track();
+  await UI.openModal('The draft, as sent (12:00)', hvLetterDebriefHtml(h.letter.grade, HV_C2), [{label: 'Continue', meta: {good: true}}], {closable: false, cls: 'summary'});
+  await say('12:00: the draft is with Ottilie. 13:30: she’ll call back once Rhian has read it.');
+}
+async function cpSignTask() {
+  const h = hvC(HV_C2), who = 'Ottilie Grisdale', g = h.letter.grade;
+  const fix = g.rows.filter(x => x.required && x.grade !== 'sound').map(x => x.id + ' (' + x.name + ')');
+  await hvSay('13:30. Rhian has read it. ' + (fix.length ? 'These lines we put right before I sign: ' + fix.join(', ') + '. The co-op decides what it signs.' : 'Every line the board would look for is there.'), who, ['callC1'], [113, '13:30']);
+  h.letter.signed = hvLetterSigned(h.letter.sent.picks, HV_C2);
+  hvDecide({id: 'letter-c', client: HV_C2, what: 'The co-op’s engagement letter', decider: 'Ottilie Grisdale', signedBy: 'Ottilie Grisdale', at: [113, '15:00']});
+  G.f.cpSigned = true;
+  await UI.openModal('The co-op’s letter, as signed (15:00)', hvLetterHtml(null, h.letter.signed, HV_C2) + (h.letter.signed.corrected.length ? '<p class="small">Put right by the co-op at signing: ' + h.letter.signed.corrected.join(', ') + '.</p>' : '') + (h.letter.signed.struck.length ? '<p class="small">Struck out at signing: ' + h.letter.signed.struck.join(', ') + '.</p>' : '') +
+    '<p class="small">With it, the practice’s terms (the co-op’s copy): every client’s letter carries the same confidentiality clause; personal records never move.</p>',
+    [{label: 'File it in the co-op’s drawer', meta: {good: true}}], {closable: false, cls: 'summary'});
+  await hvSay('15:10. Our letter is signed, and in effect. Two questions, in writing: was Sunday’s session approved, and who decides what happens to the gateway. Tomorrow at 09:00, here, the appetite first.', who, ['signedC', 'reqC0'], [113, '15:10']);
+  hvRequest({id: 'REQC0', client: HV_C2, from: 'Ottilie Grisdale', clause: 'T2', inWriting: true, at: [113, '15:10'], what: 'Two questions'});
+  unlock('act', 'hvclocks'); track();
+  await say('15:30: Rowena’s request, at your desk. From now on, two clients’ hours: each its own.');
+}
+// 15:30: Fennerby's requirement (REQ2): when it goes (the timing earned), what goes in it, who decides it.
+async function cpReq2Draft() {
+  const c = hvC(HV_C1), wk = hvWeek(113);
+  const wi = HVF_REQ_WHEN.map(o => ({label: o.label, meta: {good: !!o.good, k: o.k}}));
+  let firstWhen = null, when = null;
+  while (true) {
+    const i = await UI.openModal('Fennerby’s requirement: when?', '<p>Rowena’s REQ2 is due Wednesday at 08:30 (clause T2). Fennerby’s week: ' + hvH(hvUsed(HV_C1, wk)) + ' of 8 h used; the co-op’s: its own 6. (game)</p>', wi, {shuffle: true, closable: false, cls: 'drill'});
+    const k = wi[i].meta.k; if (firstWhen === null) firstWhen = k;
+    if (k === 'now' || k === 'later') { when = k; break; }
+    const x = hvLog({client: HV_C1, bucket: k === 'borrow' ? HV_C2 : 'practice', h: 1.5, what: 'Fennerby’s requirement', at: [113, '15:30']});
+    await say('Refused: ' + x.reason + '.');
+  }
+  const qi = HVF_REQ_WHAT.map(o => ({label: o.label, meta: {good: !!o.good, k: o.k}}));
+  let firstWhat = null, wasted = false;
+  while (true) {
+    const i = await UI.openModal('Fennerby’s requirement: what goes in it?', '<p>Rowena decided on Day 109: the requirement first, by Day 120, then quotes read against it. (game)</p>', qi, {shuffle: true, closable: false, cls: 'drill'});
+    const k = qi[i].meta.k; if (firstWhat === null) firstWhat = k;
+    if (k === 'req') break;
+    if (k === 'quotes' && !wasted) { wasted = true; hvLog({client: HV_C1, h: 2, what: 'Three quotes read line by line before the requirement (not asked for)', at: when === 'now' ? [113, '15:30'] : [117, '09:00'], waste: true}); }
+    await say(HVF_REQ_WHAT[i].why);
+  }
+  await hvRouteAsk(HV_C1, 'requirement', HVF_REQ_ROUTE, 'Rowena Arkwell');
+  c.req2 = {firstWhen: firstWhen, firstWhat: firstWhat, when: when, sentAt: when === 'now' ? [113, '17:00'] : [117, '09:00']};
+  if (when === 'now') {
+    hvLog({client: HV_C1, h: 1.5, what: 'Fennerby’s backup requirement, drafted for Rowena', at: [113, '15:30'], work: 'requirement'});
+    hvSend(HV_C1, 'Rowena: the requirement draft, for your decision. What must be restorable: FS-01, FIN-01 and PRM-01. How fast: within the council’s 1 working day. Kept how long: for you to set. Yours to decide by Day 120.', [113, '17:00'], {what: 'REQ2 answer'});
+    hvAnswer('REQ2', [113, '17:00'], HV_C1);
+    await say('17:00: the requirement draft is with Rowena, in writing, filed under Fennerby. Hers to decide by Day 120.');
+  } else await say('Held for Friday’s note. REQ2 is due on Wednesday at 08:30.');
+  G.f.cpReq2Sent = true; track();
+  await say('End the day at your desk.');
+}
+
+/* ---------- Tuesday, Day 114 (the co-op) ---------- */
+async function cpAppetiteTask() {
+  const h = hvC(HV_C2), who = 'Ottilie Grisdale';
+  await hvSay('09:00. The board wants the co-op’s appetite in Thursday’s papers: how much risk we’ll carry, in limits we can check. Draft it with me; the board decides it.', who, ['signedC'], [114, '09:00']);
+  hvWork({client: HV_C2, h: 1, what: 'The co-op’s appetite statement, drafted with Ottilie', at: [114, '09:00'], work: 'appetite'});
+  const out = {levels: {}, tol: {}, first: []};
+  for (const c of HVC_APPETITE) {
+    const items = c.opts.map(o => ({label: o.label, meta: {good: !!o.good}}));
+    let first = true;
+    while (true) {
+      const i = await UI.openModal('The co-op’s appetite · ' + c.name, '<p>' + esc(c.intro) + '</p><p><b>' + esc(c.ask) + '</b></p>' + cpAppetiteHtml(out), items, {shuffle: true, closable: false, cls: 'drill'});
+      if (items[i].meta.good) break;
+      first = false;
+      await say(c.opts[i].why, who);
+    }
+    const g = c.opts.find(o => o.good);
+    out.levels[c.id] = g.level; out.tol[c.id] = g.tol; out.first.push(first);
+  }
+  h.appetite = {levels: out.levels, tol: out.tol, first: out.first, draftAt: [114, '10:00'], approvedBy: null, approvedAt: null};
+  await hvRouteAsk(HV_C2, 'appetite', {title: 'Who decides: the co-op’s appetite', ask: 'The draft is done. Who approves the co-op’s risk-appetite statement?', resp: HVC_APPETITE_ROUTE}, who);
+  G.f.cpAppetite = true; unlock('act', 'hvappetite'); touchCSF('Govern'); track();
+  await hvSay('10:00. A draft for the board’s papers. Emrys has exported the gateway’s log: the control room, east.', who, []);
+}
+function cpAppetiteHtml(ap) {
+  const rows = HVC_APPETITE.filter(c => ap && ap.levels && ap.levels[c.id]);
+  if (!rows.length) return '';
+  return '<h3>The draft so far</h3><table class="sc"><tr><th>Category</th><th>Appetite</th></tr>' + rows.map(c => '<tr><td>' + esc(c.name) + '</td><td>' + esc(ap.levels[c.id]) + '</td></tr>').join('') + '</table>' +
+    '<ul>' + rows.map(c => '<li>' + esc(c.name) + ': ' + esc(ap.tol[c.id]) + '</li>').join('') + '</ul>';
+}
+// 10:30, the control room: drill 1, Sunday's session.
+async function cpDrillA() {
+  const who = 'Emrys Hollin', c = hvC(HV_C2);
+  await hvSay('10:30. The gateway’s session log and its accounts, exported at 10:00, hash noted. The ticket book’s on the desk, and Rillmark’s contract.', who, [], [114, '10:30']);
+  hvWork({client: HV_C2, h: 1, what: 'Drill: was Sunday’s vendor session approved?', at: [114, '10:30'], work: 'drill:session'});
+  await hvDrill('session', HV_C2);
+  await hvRouteAsk(HV_C2, 'session', HVC_ROUTES.session, 'Ottilie Grisdale');
+  hvDecide({id: 'gateway-off', client: HV_C2, what: 'VG-01 off between approved windows from now (on only for a ticket, the operators told); maint2 disabled; the log kept; Rillmark asked in writing, by Day 120; a replacement gateway priced', decider: 'Ottilie Grisdale', signedBy: 'Ottilie Grisdale', at: [114, '11:40']});
+  G.f.cpDrillA = true;
+  await hvSay('11:40. My decision: the gateway off between approved windows from now; on only for a ticket, Emrys or the operator on call switching it on, the operators told. The log kept. Rillmark answers in writing what Sunday’s session was, by Day 120. And price me a gateway that does MFA and records its sessions.', 'Ottilie Grisdale', ['gatewayOff'], [114, '11:40']);
+  // The Quiet Thread's one co-op-only observation: in the co-op's file only, with no conclusion and no link.
+  await hvSay('11:50. Off at 11:42. Reading its accounts for the change: rl-support, mine, and maint2. Created in 2020 by an account that isn’t on the list any more; no sign-in in the 90 days it keeps. Nobody here owns it. Disabled, as Ottilie decided.', who, ['gatewayOff', 'maint2'], [114, '11:50']);
+  c.quiet = {what: 'maint2: a local account on VG-01, created in 2020 by an account no longer on the list; no sign-in in the 90 days kept; no owner in any co-op record; disabled on Ottilie’s decision. Not explained.', at: [114, '11:50'], linked: null};
+  c.file.push({type: 'observation', id: 'maint2', at: [114, '11:50']});
+  await UI.openModal('The co-op’s file', '<p>' + esc(c.quiet.what) + '</p><p class="small">Kept in the co-op’s drawer, with the co-op’s records. It is the co-op’s fact: it goes in no other client’s file, and in nothing outside this drawer. No conclusion. (game)</p>',
+    [{label: 'File it in the co-op’s drawer', meta: {good: true}}], {closable: false, cls: 'summary'});
+  hvSend(HV_C2, 'Ottilie: your first question. Sunday’s session was not approved: the gateway’s log has it, the ticket book has no ticket for it, and §6 of Rillmark’s contract needs one. What it did is in no co-op record.', [114, '11:45'], {what: 'REQC0, question 1'});
+  c.answers[1] = {k: 'send', at: [114, '11:45']};
+  track();
+  await say('14:00: Ottilie, at the office. Emrys compares the filter controller’s logic with its backup this afternoon.');
+}
+// 14:00, the office: REQC1, drill 2, the conflict of interest (graded as sent), the consents.
+async function cpConflictTask() {
+  const c = hvC(HV_C2), who = 'Ottilie Grisdale';
+  hvRequest({id: 'REQC1', client: HV_C2, from: 'Ottilie Grisdale', clause: 'T2', inWriting: true, at: [114, '14:00'], what: 'Assess Quaywick'});
+  await hvSay('14:00. In writing, so it’s on your clock: assess Quaywick for us, the supplier of our office remote-support tool. Rhian exported our Quaywick accounts at 13:30. Is it safe for us to keep?', who, ['reqC1'], [114, '14:00']);
+  hvWork({client: HV_C2, h: 0.5, what: 'Drill: may the practice use what it knows elsewhere?', at: [114, '14:00'], work: 'drill:wall'});
+  // The cost of the wall, taught honestly.
+  await say('You know Quaywick Remote. Another client of the practice uses it, and you remember what that client’s records showed. It would point straight at the co-op’s own account list and save the co-op an hour. It isn’t yours to bring.');
+  await hvDrill('wall', HV_C2);
+  // The reply, graded as sent: the first one goes as it stands.
+  const items = HVC_REPLY.map(o => ({label: o.label, meta: {good: !!o.good, k: o.k}}));
+  let first = null, sent = 0;
+  while (true) {
+    const i = await UI.openModal('Your reply to Ottilie (REQC1)', '<p><b>What goes to Ottilie, in writing?</b> The first reply goes as you send it. (game)</p>', items, {shuffle: true, closable: false, cls: 'drill'});
+    const o = HVC_REPLY[i]; if (first === null) first = o.k;
+    hvSend(HV_C2, o.label, [114, sent ? '14:35' : '14:30'], {facts: o.facts || [], what: 'REQC1 reply'}); sent++;
+    if (o.good) break;
+    await say(o.why);
+    if (o.k === 'refuse') await hvSay(HVC_REFUSE_BACK, who, [], [114, '14:32']);
+    const b = hvState().breaches.filter(x => x.at[0] === 114 && x.at[1] === '14:30');
+    if (b.length) await say('A breach of another client’s confidence, as sent. It is recorded, and that client’s owner is told in writing today; the notice names nobody here. (game)');
+  }
+  c.conflict = {first: first, ok: first === 'disclose'};
+  hvAnswer('REQC1', [114, sent > 1 ? '14:35' : '14:30'], HV_C2);
+  unlock('act', 'hvconflict'); unlock('act', 'hvwalls');
+  // 14:40 Ottilie decides: ask the other client's owner; her own written consent, her co-op's name kept out.
+  hvConsentOpen('CQ', 'an assessment, for one client, of a supplier the other client uses; nothing moves; neither named', [HV_C2, HV_C1]);
+  hvConsentGive('CQ', HV_C2, [114, '14:40'], true);
+  hvDecide({id: 'conflict-route', client: HV_C2, what: 'Ask the other client’s owner; with both written consents, the assessment from the co-op’s own records only, next week; the co-op not named', decider: 'Ottilie Grisdale', signedBy: 'Ottilie Grisdale', at: [114, '14:40']});
+  await hvSay('14:40. Then ask the other owner, my consent in writing, and keep our name out of it. If they agree, you assess it next week, from our records only. If not, we find someone else.', who, ['consentT', 'disclosed'], [114, '14:40']);
+  // 15:00 the request to Rowena (the practice's own time), graded as sent.
+  const ai = HVC_CONSENT_ASK.map(o => ({label: o.label, meta: {good: !!o.good, k: o.k}}));
+  let aFirst = null, aSent = 0;
+  while (true) {
+    const i = await UI.openModal('To Rowena, in writing (15:00)', '<p><b>Fennerby uses Quaywick Remote. What do you write to Rowena?</b> The first note goes as you send it. (game)</p>', ai, {shuffle: true, closable: false, cls: 'drill'});
+    const o = HVC_CONSENT_ASK[i]; if (aFirst === null) aFirst = o.k;
+    if (o.k !== 'skip') { hvSend(HV_C1, o.label, [114, aSent ? '15:05' : '15:00'], {what: 'consent request'}); aSent++; }
+    if (o.good) break;
+    await say(o.why);
+  }
+  c.consentAsk = {first: aFirst, ok: aFirst === 'ask'};
+  hvLog({client: 'practice', h: 0.25, what: 'The conflict: a written request for consent to another client’s owner', at: [114, '15:00']});
+  G.f.cpConflict = true; track();
+  await say('15:00: the request is with Fennerby’s administrator, in writing; the co-op’s file and Fennerby’s each record what their own owner gave. End the day at your desk.');
+}
+
+/* ---------- Wednesday, Day 115 ---------- */
+async function cpDrillC() {
+  const who = 'Emrys Hollin', c = hvC(HV_C2);
+  await hvSay('09:00. Put the gateway back on, always, until the new one comes. It ran six years and nothing happened. It’s fine.', who, ['gatewayOff'], [115, '09:00']);
+  hvWork({client: HV_C2, h: 0.5, what: 'Drill: who decides the always-on path?', at: [115, '09:00'], work: 'drill:decides'});
+  await hvDrill('decides', HV_C2);
+  // 09:30 Rowena's written reply (her decision): consent, nothing of Fennerby's moves, Fennerby not named.
+  hvConsentGive('CQ', HV_C1, [115, '09:30'], true);
+  hvDecide({id: 'consent-q', client: HV_C1, what: 'Consent: another client of the practice may be assessed on a supplier Fennerby uses; nothing of Fennerby’s moves; neither named', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [115, '09:30']});
+  await UI.openModal('In both engagement files (09:30)', '<p><b>Fennerby’s file:</b> Rowena Arkwell’s written consent, Day 115 09:30: another client of the practice may be assessed on a supplier Fennerby uses; nothing of Fennerby’s moves; neither client named.</p>' +
+    '<p><b>The co-op’s file:</b> the other client’s owner consented in writing, Day 115 09:30 (unnamed), beside Ottilie’s own, Day 114 14:40.</p><p class="small">Nothing moved. The assessment is the co-op’s next week, from its own records. (game)</p>',
+    [{label: 'File each in its own drawer', meta: {good: true}}], {closable: false, cls: 'summary'});
+  hvSend(HV_C2, 'Ottilie: your second question. Keeping the gateway always on until the replacement is the board’s to decide: it breaks the draft’s plant tolerance, and G-2 leaves that to the board. The other owner consented in writing; the assessment is next week, from your records only.', [115, '09:45'], {what: 'REQC0, question 2'});
+  c.answers[2] = {k: 'send', at: [115, '09:45']};
+  hvAnswer('REQC0', [115, '09:45'], HV_C2);
+  G.f.cpDrillC = true; unlock('act', 'hvdecides'); track();
+  await say('11:00: Ottilie, at the office: the vendor path.');
+}
+// 11:00, the office: the vendor path, Town Hall's Water Plant lesson recalled exactly; Ottilie decides at 11:20.
+async function cpVendorTask() {
+  const who = 'Ottilie Grisdale', c = hvC(HV_C2);
+  hvWork({client: HV_C2, h: 0.5, what: 'The plant vendor’s path: the practice’s recommendation', at: [115, '11:00'], work: 'vendorpath'});
+  await UI.openModal('The vendor path (11:00)', HVC_RECALL_HTML(), [{label: 'Your recommendation', meta: {good: true}}], {closable: false, cls: 'summary'});
+  const items = HVC_PATH.map(o => ({label: o.label, meta: {good: !!o.good}}));
+  let first = true;
+  while (true) {
+    const i = await UI.openModal('Your recommendation to Ottilie', '<p><b>What does the practice recommend for the plant vendor’s path?</b></p>', items, {shuffle: true, closable: false, cls: 'drill'});
+    if (items[i].meta.good) break;
+    first = false;
+    await say(HVC_PATH[i].why);
+  }
+  hvRoute(HV_C2, 'vendor-path', first);
+  hvSend(HV_C2, 'The practice recommends: the vendor on demand, under a ticket and a window, MFA, the session recorded, the operators told, to the engineering workstation and never a controller directly. Until a replacement can do MFA and recording, the gap is above the draft appetite: the board’s to decide on Thursday.', [115, '11:15'], {what: 'vendor path'});
+  hvDecide({id: 'ews-rule', client: HV_C2, what: 'VG-01’s rule to EWS-01 only, today, in a ticketed window (TK-312)', decider: 'Ottilie Grisdale', signedBy: 'Ottilie Grisdale', at: [115, '11:20']});
+  hvDecide({id: 'replace', client: HV_C2, what: 'A replacement gateway (on demand, MFA, recorded sessions), within her limit, installed by Day 130', decider: 'Ottilie Grisdale', signedBy: 'Ottilie Grisdale', at: [115, '11:20']});
+  G.f.cpVendor = true; unlock('act', 'hvvendorpath'); touchCSF('Protect'); track();
+  await hvSay('11:20. My decisions: the gateway’s rule to the engineering workstation only, today, in a ticketed window; a replacement that does MFA and records sessions, within my limit, in by Day 130. Emrys’s ask and the gap to Day 130 go to the board on Thursday. You recommend; I decide, or the board where the appetite says so.', who, ['ewsRule'], [115, '11:20']);
+  await say('14:00: the co-op’s records shelves, north: its first register.');
+}
+function cpRegisterInit() {
+  const h = hvC(HV_C2);
+  if (!h.register) h.register = {owners: Object.fromEntries(HVC_REG_LINES.map(l => [l.id, l.was])), review: {}, first: []};
+  return h.register;
+}
+function cpRegisterHtml() {
+  const r = cpRegisterInit();
+  return '<table class="sc"><tr><th>Line</th><th>Owner</th><th>Review</th><th>Appetite</th></tr>' + HVC_REG_LINES.map(l =>
+    '<tr><td>' + l.id + '</td><td>' + esc(r.owners[l.id]) + '</td><td>' + (r.review[l.id] ? 'Day ' + r.review[l.id] : '—') + '</td><td>' + esc(l.appetite) + '</td></tr>').join('') + '</table>' +
+    '<ul>' + HVC_REG_LINES.map(l => '<li><b>' + l.id + ' ' + esc(l.name) + '</b>: ' + esc(l.what) + ' Against the draft appetite: ' + esc(l.appNote) + '.</li>').join('') + '</ul>';
+}
+async function cpRegisterView() { await UI.openModal('The co-op’s register', cpRegisterHtml(), [{label: 'Back', meta: {back: true}}], {closable: false, cls: 'drill'}); }
+async function cpRegisterTask() {
+  const r = cpRegisterInit();
+  hvWork({client: HV_C2, h: 0.5, what: 'The co-op’s first risk register', at: [115, '14:00'], work: 'register'});
+  await UI.openModal('The co-op’s register (first draft)', '<p>Five lines from the week’s records, each read against the draft appetite. Three name a vendor, a contractor or a system; none has a review date.</p>' + cpRegisterHtml(),
+    [{label: 'Name the owners', meta: {good: true}}], {closable: false, cls: 'drill'});
+  for (const q of HVC_OWNERS) {
+    const items = q.resp.map(x => ({label: x.label, meta: {good: !!x.good}}));
+    let first = true;
+    while (true) {
+      const i = await UI.openModal('Owner · ' + q.line, '<p>Was: <b>' + esc(HVC_REG_LINES.find(l => l.id === q.line).was) + '</b>. ' + esc(q.ask) + '</p>', items, {shuffle: true, closable: false, cls: 'drill'});
+      if (items[i].meta.good) { r.owners[q.line] = q.resp[i].owner; break; }
+      first = false;
+      await say(q.resp[i].why);
+    }
+    r.first.push(first); hvRoute(HV_C2, 'owner-' + q.line, first);
+  }
+  const items = HVC_REVIEW.map(x => ({label: x.label, meta: {good: !!x.good}}));
+  let first = true;
+  while (true) {
+    const i = await UI.openModal('Review dates', '<p>When does the co-op’s board next review each line?</p>', items, {shuffle: true, closable: false, cls: 'drill'});
+    if (items[i].meta.good) break;
+    first = false;
+    await say(HVC_REVIEW[i].why);
+  }
+  r.first.push(first);
+  for (const l of HVC_REG_LINES) r.review[l.id] = HVC_REVIEW_DAY;
+  G.f.cpRegister = true; unlock('act', 'hvregister'); touchCSF('Identify'); track();
+  await UI.openModal('The co-op’s register', cpRegisterHtml(), [{label: 'Put it in the board’s papers', meta: {good: true}}], {closable: false, cls: 'drill'});
+  await hvSay('Every line with a person here and a date the board can hold us to. T1 is above the draft appetite until Day 130: the board’s to decide. It goes in the papers at 17:00.', 'Rhian Tavener', ['registerC'], [115, '14:30']);
+  await say('15:30: the practice’s terminals, back at the practice, south-west: Walls & Conflicts.');
+}
+// The practice's terminals, slice 2: Walls & Conflicts.
+async function cpDojoPuzzle(i) {
+  const f = G.f, h = hvState();
+  const p = HVC_DOJO[i];
+  if (h.dojo2[i]) { await say('Solved. ' + p.explain); return; }
+  while (true) {
+    const k = await choose(p.q, p.opts.map((o, j) => ({label: o, meta: {good: j === p.good}})), {shuffle: true});
+    if (k === p.good) break;
+    await say('Not quite. Read it again as both owners would.');
+  }
+  await say('Correct. ' + p.explain);
+  h.dojo2[i] = true; touchCSF('Govern');
+  if (!h.dojo2.every(Boolean) || f.cpDojoDone) return;
+  hvLog({client: 'practice', h: 0.5, what: 'The practice’s own notes: Walls & Conflicts', at: [115, '15:30']});
+  f.cpDojoDone = true; G.focusMax += 2; G.focus = Math.min(G.focusMax, G.focus + 2); unlock('act', 'hvwalls'); track();
+  await say('All three. Focus ' + G.focusMax + ' (game). 16:30: the co-op’s papers, at your desk.');
+}
+
+/* ---------- Thursday, Day 116 ---------- */
+async function cpNightTask() {
+  const who = 'Ottilie Grisdale';
+  hvDecide({id: 'night-call', client: HV_C2, what: 'No window without a ticket stands; Rillmark’s written answer, due Day 120, covers last night’s call as well', decider: 'Ottilie Grisdale', signedBy: 'Ottilie Grisdale', at: [116, '09:00']});
+  await hvSay('09:00. Emrys told me at 23:15, and you called him back. My decision: no window without a ticket, still. He rang Rillmark back on the contract’s number at 23:30: their desk had a call-out logged for an alarm our own alarm log doesn’t show. What either was, we don’t know. Their answer by Day 120 covers both.', who, ['nightCall', 'nightDecided'], [116, '09:00']);
+  G.f.cpNight = true; track();
+  await say('19:00: the co-op’s board table. Dunstan Elcombe chairs.');
+}
+// 19:00, the board table: three rounds, the first answer graded and said (sent) to the board as it stands.
+async function cpBoardSession() {
+  const who = 'Dunstan Elcombe', f = G.f, h = hvC(HV_C2);
+  hvWork({client: HV_C2, h: 1, what: 'The board’s session', at: [116, '19:00'], work: 'board'});
+  await hvSay('19:00. The board, Ottilie, and Rhian for the minute. Three questions for our new security lead, then the papers.', who, [], [116, '19:00']);
+  h.council = {first: []};
+  const times = ['19:10', '19:20', '19:30'];
+  for (const [n, s] of HVC_BOARD_SPECS().entries()) {
+    const items = s.resp.map(r => ({label: r.label, meta: {good: !!r.good}}));
+    let first = true, pick = null;
+    while (true) {
+      const i = await UI.openModal(s.title, '<p><b>' + esc(s.ask) + '</b></p>', items, {shuffle: true, closable: false, cls: 'drill'});
+      if (pick === null) { pick = i; hvSend(HV_C2, s.resp[i].label, [116, times[n]], {facts: s.resp[i].facts || [], what: 'said to the board, ' + s.title}); }
+      if (items[i].meta.good) break;
+      first = false;
+      await say(s.resp[i].why, s.who || null);
+    }
+    h.council.first.push(first);
+  }
+  h.appetite.approvedBy = HV_CLIENTS[HV_C2].body; h.appetite.approvedAt = [116, '19:40'];
+  hvDecide({id: 'appetite-c', client: HV_C2, what: 'The co-op’s risk-appetite statement', decider: 'the co-op’s board', signedBy: 'Dunstan Elcombe', at: [116, '19:40']});
+  hvDecide({id: 'always-on', client: HV_C2, what: 'The always-on path: declined', decider: 'the co-op’s board', signedBy: 'Dunstan Elcombe', at: [116, '19:40']});
+  hvDecide({id: 'gap', client: HV_C2, what: 'Above its appetite, until Day 130: vendor sessions on demand by hand, under a ticket, the operators told, to EWS-01 only, without MFA or recording; accepted, and minuted with its acceptance', decider: 'the co-op’s board', signedBy: 'Dunstan Elcombe', at: [116, '19:40']});
+  hvDecide({id: 'gap-run', client: HV_C2, what: 'Running the interim measures to Day 130', decider: 'Ottilie Grisdale', signedBy: 'Ottilie Grisdale', at: [116, '19:40']});
+  await UI.openModal('The board’s resolution (19:40)', '<p>The co-op’s board resolves: it approves the co-op’s risk-appetite statement below; it declines the always-on path; above its appetite, it accepts until Day 130 vendor sessions on demand by hand, under a ticket, the operators told, to EWS-01 only, without MFA or recording, and minutes its acceptance; Ottilie Grisdale signs for running those interim measures; it notes the register, an owner and a review date (Day 144) on every line, and the engagement letter signed by the general manager on Day 113. Signed: Dunstan Elcombe, president. Minute: Rhian Tavener, secretary. (game)</p>' + cpAppetiteHtml(h.appetite) + cpRegisterHtml(),
+    [{label: 'Continue', meta: {good: true}}], {closable: false, cls: 'summary'});
+  h.minute = 'Day 116, 19:40: the board approves the co-op’s risk-appetite statement; declines the always-on path; accepts, above its appetite, the gap to Day 130 (its decision and acceptance; Ottilie signs for running the interim measures); notes the register and the engagement letter. (game)';
+  f.cpBoard = true; f.cpMooring = true;
+  hvAudit('The co-op: the board’s resolution (Day 116)');
+  G.focusMax += 4; G.focus = G.focusMax; unlock('act', 'hvcouncil'); touchCSF('Govern'); track();
+  const ok = h.council.first.every(Boolean), n = h.council.first.filter(x => !x).length;
+  await hvSay(ok ? 'You answered this board from the co-op’s own records, and left every decision with us. This is the Mooring Hitch Badge (game).' :
+    'This board had to put you right ' + n + ' time' + (n === 1 ? '' : 's') + ' tonight; the minute keeps only our decisions. The Mooring Hitch Badge (game) is for the week’s work all the same.', who, ['boardApproved'], [116, '19:45']);
+  await hvSay('Its power, from the next client on: the ledger shows every client’s open response clocks side by side, soonest first. And Focus +4.', who, [], [116, '19:45']);
+  await say('Friday 09:00: your desk. The week.');
+}
+
+/* ---------- The ends of the days, the night, and the week's summary (your desk) ---------- */
+async function coopDesk() {
+  const f = G.f, c = hvC(HV_C2);
+  if (!f.hvSummary || !f.cpStart) return false;
+  if (!f.cpReq2) { await cpReq2Task(); return true; }
+  if (!f.cpCall) { await cpCallTask(); return true; }
+  if (!f.cpLetterSent) { await cpLetterTask(); return true; }
+  if (!f.cpSigned) { await cpSignTask(); return true; }
+  if (!f.cpReq2Sent) { await cpReq2Draft(); return true; }
+  if (!f.cpDay113) {
+    await UI.openModal('Monday, done', '<p>The co-op’s letter drafted, signed by Ottilie at 15:00; Ottilie’s two questions on the co-op’s clock (due Day 116 15:10); Rowena’s requirement ' + (hvC(HV_C1).req2 && hvC(HV_C1).req2.when === 'now' ? 'sent at 17:00, inside its 2 working days' : 'held for Friday') + '. Two clients now, each with its own hours, clocks and drawer. (game)</p>', [{label: 'Tuesday', meta: {good: true}}], {closable: false, cls: 'summary'});
+    f.cpDay113 = true; G.day = 114; G.focus = G.focusMax; hvAudit('Monday’s end (Day 113)'); track();
+    await say('Day 114, Tuesday, 09:00. The co-op, through the practice’s west door: Ottilie, and the co-op’s appetite.'); return true;
+  }
+  if (f.cpConflict && !f.cpDay114) {
+    await UI.openModal('Tuesday, done', '<p>The co-op’s appetite drafted for its board; Sunday’s session read from the co-op’s own records (not approved; the gateway off between approved windows on Ottilie’s decision); Ottilie’s request about Quaywick answered ' + (c.conflict && c.conflict.ok ? 'with the conflict disclosed, the other client unnamed' : 'after a first reply that had to be put right') + '; Ottilie’s consent in writing, and the other owner asked. (game)</p>', [{label: 'Wednesday', meta: {good: true}}], {closable: false, cls: 'summary'});
+    f.cpDay114 = true; G.day = 115; G.focus = G.focusMax; hvAudit('Tuesday’s end (Day 114)'); track();
+    await say('Day 115, Wednesday, 09:00. The co-op’s control room: Emrys, and the gateway.'); return true;
+  }
+  if (f.cpDojoDone && !f.cpDay115) {
+    hvWork({client: HV_C2, h: 0.25, what: 'The board’s papers: the draft appetite, the register, the letter’s summary, the vendor path, to Rhian for 17:00', at: [115, '16:30'], work: 'papers'});
+    hvSend(HV_C2, 'Rhian: the board’s papers. The draft appetite, the register, the letter’s summary, and the practice’s recommendation on the vendor path, with Emrys’s ask in his words.', [115, '16:30'], {what: 'papers'});
+    await UI.openModal('Wednesday, 17:00', '<p>The papers are with Rhian for the board. (game)</p>', [{label: 'The evening', meta: {good: true}}], {closable: false, cls: 'summary'});
+    await cpNightCall();
+    f.cpDay115 = true; G.day = 116; G.focus = G.focusMax; hvAudit('Wednesday’s end (Day 115)'); track();
+    await say('Day 116, Thursday, 09:00. The co-op’s office: Ottilie.'); return true;
+  }
+  if (f.cpBoard && !f.cpSummary) { G.day = 117; await cpSummary(); return true; }
+  if (f.cpSummary) { await cpSummary(); return true; }
+  return false;
+}
+// 23:10: the co-op's incident line. Clause T1 (a call back within 1 hour) starts at the call; Ottilie is told. The call back's
+// time is set by the first choice; any wrong advice is put right in the same call.
+async function cpNightCall() {
+  const c = hvC(HV_C2);
+  hvRequest({id: 'CALLC2', client: HV_C2, from: 'Emrys Hollin', clause: 'T1', at: [115, '23:10'], what: 'The incident line: a vendor call asking for a window with no ticket'});
+  await hvSay('23:10, the incident line. Rillmark’s support desk rang the plant at 23:05 and asked me to switch the gateway on for an urgent alarm check. No ticket. I said no, as Ottilie decided. Calling it in.', 'Emrys Hollin', ['nightCall', 'gatewayOff'], [115, '23:10']);
+  const items = HVC_NIGHT.map(o => ({label: o.label, meta: {good: !!o.good, k: o.k}}));
+  let first = null;
+  while (true) {
+    const i = await choose('23:10: Emrys on the co-op’s incident line (clause T1: a call back within 1 hour). What do you do?', items, {shuffle: true});
+    const o = HVC_NIGHT[i]; if (first === null) first = o.k;
+    if (o.good || o.k === 'morning') break;
+    await say(o.why);
+  }
+  const at = first === 'morning' ? [116, '08:00'] : [115, '23:20'];
+  if (first === 'morning') await say(HVC_NIGHT.find(o => o.k === 'morning').why);
+  hvLog({client: HV_C2, h: 0.25, what: 'The incident line: a call back to Emrys', at: at, work: 'incident'});
+  hvSend(HV_C2, 'Emrys: no window without a ticket. Ring Rillmark back on the number in the contract, not the one that called, and log it. Ottilie is told.', at, {what: 'CALLC2 call back'});
+  hvAnswer('CALLC2', at, HV_C2);
+  c.night = {first: first, at: at};
+  await say(at[1] + ', Day ' + at[0] + ': you call Emrys back. No window without a ticket; he rings Rillmark back on the contract’s number; it goes in the log. Ottilie is told.' + (first === 'morning' ? ' The call came at 23:10: clause T1 was due at 00:10. Late.' : ''));
+}
+async function cpSummary() {
+  const f = G.f, h = hvState(), c = hvC(HV_C2), fc = hvC(HV_C1);
+  if (!f.cpSummary) {
+    if (fc.req2 && fc.req2.when === 'later') {
+      hvLog({client: HV_C1, h: 1.5, what: 'Fennerby’s backup requirement, drafted for Rowena (held)', at: [117, '09:00'], work: 'requirement'});
+      hvSend(HV_C1, 'Rowena: the requirement draft, for your decision, with this week’s note. What must be restorable: FS-01, FIN-01 and PRM-01. How fast: within the council’s 1 working day. Kept how long: for you to set.', [117, '09:00'], {what: 'REQ2 answer'});
+      hvAnswer('REQ2', [117, '09:00'], HV_C1);
+    }
+    hvLog({client: HV_C1, h: 0.5, what: 'The week’s note to Rowena', at: [117, '09:00'], work: 'note'});
+    hvSend(HV_C1, 'Rowena: this week’s note. The requirement draft is with you for Day 120. Your consent of Wednesday is in Fennerby’s file; nothing of Fennerby’s moved.', [117, '09:00'], {what: 'weekly note'});
+    hvLog({client: 'practice', h: 0.5, what: 'The week’s notes, the two ledgers and each client’s hours statement', at: [117, '09:00']});
+    f.cpSummary = true; touchCSF('Govern'); hvAudit('The week’s end (Day 117)');
+    Series.markEdition('lighterage', {client2: true});
+    track();
+  }
+  const ok = l => l && l.every(Boolean), DR = HV_DRILLS[HV_C2], d = k => c.drills[k];
+  const wk = hvWeek(113), conf = (id) => hvConfBreaches(id);
+  const body = '<p class="big">The week of Day 113: the Tarnwick co-op, and Fennerby’s second week.</p>' +
+    '<p>' + esc(G.name) + ' · <b>' + esc(G.rank) + '</b> · Field Manual <b>' + fmPct() + '%</b> · Time played <b>' + fmtTime(G.playMs) + '</b> · Day <b>' + G.day + '</b> (' + hvDayName(G.day) + ')</p>' +
+    '<p>Monday: the co-op’s letter (score ' + (c.letter && c.letter.grade ? c.letter.grade.score : '—') + ' / 100), signed by Ottilie at 15:00' + (c.letter && c.letter.signed && c.letter.signed.corrected.length ? ' with the co-op’s corrections to ' + c.letter.signed.corrected.join(', ') : '') + '; Rowena’s requirement ' + (fc.req2 && fc.req2.when === 'now' ? 'sent the same day' : 'held to Friday, late') + '. Tuesday: the co-op’s appetite drafted; Sunday’s session read from the co-op’s records; the conflict ' + (c.conflict && c.conflict.ok ? 'disclosed at the first reply' : 'disclosed after a first reply that had to be put right') + '. Wednesday: who decides the always-on path; Rowena’s consent; the vendor path; the register; the papers; the incident line at 23:10. Thursday: Ottilie’s decision on the night; the board ' + (c.council && ok(c.council.first) ? 'answered at the first try' : 'answered, with false starts it put right') + ', the statement approved, the gap to Day 130 accepted above its appetite.</p>' +
+    '<h3>The co-op’s drills (game)</h3><table class="sc"><tr><th>Drill</th><th>Score</th><th>Supported</th></tr>' + Object.keys(DR).map(k => '<tr><td>' + esc(DR[k].title) + '</td><td>' + (d(k) ? d(k).score : '—') + '</td><td>' + (d(k) ? (d(k).supported ? 'yes' : 'no') : '—') + '</td></tr>').join('') + '</table>' +
+    '<h3>The ledgers, week of Day 113</h3><table class="sc"><tr><th>Hours</th><th>Used</th></tr>' +
+    '<tr><td>Fennerby (8, the council’s)</td><td>' + hvH(hvUsed(HV_C1, wk)) + ' of 8</td></tr><tr><td>The co-op (6, the board’s)</td><td>' + hvH(hvUsed(HV_C2, wk)) + ' of 6</td></tr>' +
+    '<tr><td>Decided nothing</td><td>' + hvH(hvWaste(HV_C1, wk) + hvWaste(HV_C2, wk)) + '</td></tr><tr><td>The practice, unbilled</td><td>' + hvH(h.ledger.entries.filter(e => e.bucket === 'practice' && e.week === wk).reduce((s, e) => s + e.h, 0)) + '</td></tr>' +
+    '<tr><td>Free for new clients</td><td>' + hvH(hvPracticeWeek(wk).free) + '</td></tr></table>' +
+    '<h3>The walls</h3><p>Confidentiality breaches: Fennerby <b>' + conf(HV_C1) + '</b>, the co-op <b>' + conf(HV_C2) + '</b> (each recorded in its own file, its owner told). Consents: both owners’, in writing, each in both files. Nothing moved between the clients.</p>' +
+    '<p>On record: the gateway off between approved windows (Day 114 11:42), its rule to EWS-01 only (Day 115 11:40), Emrys’s compare (Day 114 15:00: the filter controller matched its backup), both consents, the requirement draft with Rowena. Scheduled by each client, not yet on any record here: the replacement gateway by Day 130; Rillmark’s answer by Day 120; the Quaywick assessment in the co-op’s next week, from its own records; Rowena’s decision on the requirement by Day 120; the co-op’s register review on Day 144. Fennerby’s restores and tm-backup’s retirement: still not on any record here. Still open on Fennerby’s F1: whose remote-support tool it is there.</p>' +
+    '<p class="small">In the co-op’s file only: ' + esc(c.quiet ? c.quiet.what : '—') + '</p>' +
+    '<p>Lesson (game): each client is answered from its own records, behind its own wall. When one client’s question touches another, disclose without naming, then decline or get both owners’ written consent, recorded in both files. A risk above the appetite is the governing body’s; the practice recommends.</p>' +
+    '<h3>Your scorecards</h3>' + scorecardHtml() +
+    '<p class="big">Next: client 3 and the Compact retainer.</p>';
+  while (true) {
+    const i = await UI.openModal('End of the week of Day 113', body, [{label: 'Keep exploring the practice', meta: {good: true}}, {label: 'Credits'}, {label: 'Title screen'}], {nav: 'district-end', closable: false, cls: 'summary'});
     if (i === 1) { await UI.openModal('Credits', creditsHtml(), [{label: 'Back'}]); continue; }
     storeSet(encodeSave(G));
     if (i === 2) { started = false; titleScreen(); }

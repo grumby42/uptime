@@ -244,7 +244,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
 
   const t0 = Date.now();
-  let savedCheckHv = null, savedCheckHv2 = null, savedCheckCh = null, savedCheckChSup = null, savedCheckChPol = null, savedCheckChRep = null, savedCheckChFin = null, savedCheckCr = null, savedCheckSd = null, savedCheckCn = null, savedCheckDp = null, savedCheckAp = null, savedCheckFn = null, savedCheck = null, savedCheckMail = null, savedCheckClerks = null, savedCheckMarket = null, savedCheckRecords = null, savedCheckBasement = null, savedCheckServer = null, savedCheckWater = null, savedCheckCouncil = null, iter = 0, lastProgress = Date.now(), lastSig = '';
+  let savedCheckHv = null, savedCheckHv2 = null, savedCheckCp = null, savedCheckCh = null, savedCheckChSup = null, savedCheckChPol = null, savedCheckChRep = null, savedCheckChFin = null, savedCheckCr = null, savedCheckSd = null, savedCheckCn = null, savedCheckDp = null, savedCheckAp = null, savedCheckFn = null, savedCheck = null, savedCheckMail = null, savedCheckClerks = null, savedCheckMarket = null, savedCheckRecords = null, savedCheckBasement = null, savedCheckServer = null, savedCheckWater = null, savedCheckCouncil = null, iter = 0, lastProgress = Date.now(), lastSig = '';
   // Save from the Start menu, reload the page, Continue, and compare the state (plus the export-code round trip).
   async function saveReload() {
     const before = await peek();
@@ -385,6 +385,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (CR && !savedCheckFn && p.map === 'fnops' && p.f.fnDrillB && !p.f.fnDrillC) { savedCheckFn = await saveReload(); continue; }
     if (HV && !savedCheckHv && p.map === 'hvtown' && p.f.hvDrillA && !p.f.hvDrillB) { savedCheckHv = await saveReload(); continue; }
     if (HV && !savedCheckHv2 && p.map === 'hvtown' && p.f.hvDrillC && !p.f.hvDirective) { savedCheckHv2 = await saveReload(); continue; }
+    if (HV && !savedCheckCp && p.map === 'hvcoop' && p.f.cpDrillA && !p.f.cpConflict) { savedCheckCp = await saveReload(); continue; }
+    if (HV && p.map === 'hvcoop' && !p.ui && !stats.shots.hvcoop && p.started) { stats.shots.hvcoop = 1; await shot('hv-coop'); }
     if (CH && !savedCheckCh && p.map === 'choffice' && p.f.chDrillA && !p.f.chDrillB) { savedCheckCh = await saveReload(); continue; }
     if (CH && !savedCheckChSup && p.map === 'choffice' && p.f.chSupDrillA && !p.f.chSupTier) { savedCheckChSup = await saveReload(); continue; }
     if (CH && !savedCheckChPol && p.map === 'choffice' && p.f.chPolRegister && !p.f.chPolConsult) { savedCheckChPol = await saveReload(); continue; }
@@ -401,27 +403,38 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const hscroll = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
   const quietInAlerts = Object.keys(stats.alertTechs).filter(t => QT_TECHS.includes(t));
   if (HV) {
-    // Lighterage (edition 4), slice 1: the prologue and client 1 (Fennerby) to the week's summary, as recommended.
+    // Lighterage (edition 4), slices 1 and 2: the prologue, client 1 (Fennerby) and client 2 (the Tarnwick co-op) to the
+    // week-of-Day-113 summary, as recommended.
     const ser = await page.evaluate(() => JSON.parse(localStorage.getItem('uptime.series') || '{}'));
     await shot('summary-lighterage');
-    const hvAll = fin.extra && fin.extra.hv, hv = hvAll && Object.assign({}, hvAll.c && hvAll.c.fennerby, {ledger: hvAll.ledger, decisions: hvAll.decisions, audit: hvAll.audit, dojo: hvAll.dojo});
-    const hvRes = { edition: 'lighterage', mode: MODE, finished: true, seconds: Math.round((Date.now() - t0) / 1000), iterations: iter, errors, requests, saveReloadTuesday: savedCheckHv, saveReloadWednesday: savedCheckHv2,
+    const hvAll = fin.extra && fin.extra.hv, hv = hvAll && Object.assign({}, hvAll.c && hvAll.c.fennerby, {ledger: hvAll.ledger, decisions: hvAll.decisions, audit: hvAll.audit, dojo: hvAll.dojo}), cp = hvAll && hvAll.c && hvAll.c.tarnwick;
+    const hvRes = { edition: 'lighterage', mode: MODE, finished: true, seconds: Math.round((Date.now() - t0) / 1000), iterations: iter, errors, requests, saveReloadTuesday: savedCheckHv, saveReloadWednesday: savedCheckHv2, saveReloadCoop: savedCheckCp,
       letter: hv && hv.letter && { grade: hv.letter.grade && { score: hv.letter.grade.score, complete: hv.letter.grade.complete, weak: hv.letter.grade.weak, omitted: hv.letter.grade.omitted }, corrected: hv.letter.signed && hv.letter.signed.corrected },
       plan: hv && hv.plan && hv.plan.sent, ledger: hv && hv.ledger, routes: hv && hv.routes, decisions: hv && hv.decisions && hv.decisions.map(d => d.id + ':' + d.signedBy + '@' + d.at.join(' ')), needs: hv && hv.needs, council: hv && hv.council, appetite: hv && hv.appetite, register: hv && hv.register, audit: hv && hv.audit, dojo: hv && hv.dojo,
+      coop: cp && { letter: cp.letter && cp.letter.grade && cp.letter.grade.score, routes: cp.routes, needs: cp.needs, council: cp.council, conflict: cp.conflict, consentAsk: cp.consentAsk, night: cp.night, file: cp.file, quiet: cp.quiet },
+      walls: hvAll && { sent: hvAll.sent.length, breaches: hvAll.breaches, consents: hvAll.consents, moves: hvAll.moves },
       noHorizontalScroll: hscroll.sw <= hscroll.iw, hscroll, seriesLighterage: ser.editions && ser.editions['lighterage'],
       final: { day: fin.day, rank: fin.rank, fm: fin.fm, metrics: fin.metrics, objective: fin.objective }, stats };
     console.log(JSON.stringify(hvRes, null, 1));
     await browser.close();
-    const used = hv ? hv.ledger.entries.filter(e => e.bucket === 'fennerby').reduce((s, e) => s + e.h, 0) : -1;
-    // Fix pass (review_lighterage1.md): the recommended week is 7.5 of the 8 hours (no query that decided nothing), seven
+    const usedW = (c, w) => hv ? hv.ledger.entries.filter(e => e.bucket === c && e.week === w).reduce((s, e) => s + e.h, 0) : -1;
+    // Fix pass (review_lighterage1.md): the recommended week 1 is 7.5 of the 8 hours (no query that decided nothing), seven
     // routes (Wenna's hours ask is not a client decision), each of REQ1's answers sent as it was ready, no approval of extra hours.
+    // Slice 2: Fennerby's week 2 is 2.0 of 8 (its requirement and its note), eight routes; the co-op's week 5.5 of 6, six routes
+    // all right first time, every needs met, the conflict disclosed at the first reply, both consents in both files, no breach,
+    // no fact moved, every clock met, the invariant clean at all ten checkpoints.
     const hvOk = hv && hv.letter.grade.score === 100 && hv.letter.grade.complete === 100 && !hv.letter.signed.corrected.length && hv.plan.sent && !hv.plan.sent.out.length && hv.plan.sent.hours <= 32 &&
-      Math.abs(used - 7.5) < 1e-9 && !hv.ledger.entries.some(e => e.waste) && !hv.ledger.approvals.length && hv.ledger.entries.every(e => e.bucket === e.client) && hv.routes.length === 7 && hv.routes.every(r => r.first) && hv.needs.met === 3 && hv.needs.total === 3 &&
+      Math.abs(usedW('fennerby', 15) - 7.5) < 1e-9 && Math.abs(usedW('fennerby', 16) - 2) < 1e-9 && Math.abs(usedW('tarnwick', 16) - 5.5) < 1e-9 && !hv.ledger.entries.some(e => e.waste) && !hv.ledger.approvals.length && hv.ledger.entries.every(e => e.bucket === e.client) && hv.routes.length === 8 && hv.routes.every(r => r.first) && hv.needs.met === 3 && hv.needs.total === 3 &&
       [1, 2, 3].every(n => hv.answers[n] && hv.answers[n].k === 'send') && hv.hoursAsk && hv.hoursAsk.first &&
-      hv.council.first.every(Boolean) && hv.appetite.approvedBy === 'Fennerby’s town council' && hv.audit.length === 5 && hv.audit.every(a => !a.bad.length) && hv.dojo.every(Boolean) &&
+      hv.council.first.every(Boolean) && hv.appetite.approvedBy === 'Fennerby’s town council' && hv.audit.length === 10 && hv.audit.every(a => !a.bad.length) && hv.dojo.every(Boolean) &&
       hv.decisions.every(d => !/practice|CISO/.test(d.signedBy)) && hv.ledger.requests.filter(r => r.clock).every(r => r.met) &&
-      fin.metrics.hvLetter === 100 && fin.metrics.hvSigned === 100 && fin.metrics.hvHours === 7.5 && fin.metrics.hvWaste === 0 && fin.metrics.hvOwned === 100 && fin.metrics.hvCouncil === 100 && fin.metrics.hvOut === 0 && fin.metrics.hvBreaches === 0 && fin.f.hvHitch && fin.objective.done && /Next: client 2, the water co-op\./.test(fin.objective.text);
-    process.exit(errors.length || requests.length || !hvOk || !savedCheckHv || !savedCheckHv.restored || !savedCheckHv.exportRoundTrip || !savedCheckHv2 || !savedCheckHv2.restored || !savedCheckHv2.exportRoundTrip || !ser.editions || !ser.editions['lighterage'] || ser.editions['lighterage'].client1 !== true || !hvRes.noHorizontalScroll ? 1 : 0);
+      cp && cp.letter.grade.score === 100 && cp.routes.length === 6 && cp.routes.every(r => r.first) && cp.needs.met === 3 && cp.needs.total === 3 && cp.council.first.every(Boolean) && cp.conflict.first === 'disclose' && cp.consentAsk.first === 'ask' && cp.night.first === 'now' &&
+      cp.appetite.approvedBy === 'the co-op’s board' && hvAll.breaches.length === 0 && hvAll.moves.length === 0 && hvAll.consents.length === 1 && Object.keys(hvAll.consents[0].by).length === 2 && hvAll.dojo2.every(Boolean) &&
+      ['tarnwick', 'fennerby'].every(c => hvAll.c[c].file.filter(e => e.type === 'consent').length === 2) && cp.quiet && !cp.quiet.linked &&
+      fin.metrics.hvLetter === 100 && fin.metrics.hvSigned === 100 && fin.metrics.hvHours === 2 && fin.metrics.hvWaste === 0 && fin.metrics.hvOwned === 100 && fin.metrics.hvCouncil === 100 && fin.metrics.hvOut === 0 && fin.metrics.hvBreaches === 0 && fin.metrics.hvConf === 0 &&
+      fin.metrics.cpLetter === 100 && fin.metrics.cpSigned === 100 && fin.metrics.cpHours === 5.5 && fin.metrics.cpWaste === 0 && fin.metrics.cpOwned === 100 && fin.metrics.cpBoard === 100 && fin.metrics.cpBreaches === 0 && fin.metrics.cpConf === 0 &&
+      fin.f.hvHitch && fin.f.cpMooring && fin.objective.done && /Next: client 3 and the Compact retainer\./.test(fin.objective.text);
+    process.exit(errors.length || requests.length || !hvOk || !savedCheckHv || !savedCheckHv.restored || !savedCheckHv.exportRoundTrip || !savedCheckHv2 || !savedCheckHv2.restored || !savedCheckHv2.exportRoundTrip || !savedCheckCp || !savedCheckCp.restored || !savedCheckCp.exportRoundTrip || !ser.editions || !ser.editions['lighterage'] || ser.editions['lighterage'].client1 !== true || ser.editions['lighterage'].client2 !== true || !hvRes.noHorizontalScroll ? 1 : 0);
   }
   if (CH) {
     const ser = await page.evaluate(() => JSON.parse(localStorage.getItem('uptime.series') || '{}'));

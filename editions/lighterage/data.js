@@ -29,7 +29,18 @@ Object.assign(PAL, {
   tremlett: ['#1a1a2e', '#2a2a2a', '#c98a54', '#3a4a6b'],
   callard: ['#1a1a2e', '#141414', '#a8703f', '#2a6e6e'],
   bly: ['#1a1a2e', '#8c8c8c', '#f0c8a0', '#8a2a2a'],
-  brennock: ['#1a1a2e', '#5b3a26', '#e0b090', '#2a2a4a']
+  brennock: ['#1a1a2e', '#5b3a26', '#e0b090', '#2a2a4a'],
+  // Slice 2: the co-op's office and plant, and its people.
+  hvCoopDesk: ['#1b2233', '#2a4a3a', '#5fa07a', '#dbf0e0'],
+  hvHmi: ['#1b2233', '#24402f', '#2f6e3e', '#a6d96a'],
+  hvCab: ['#1b2233', '#2a3550', '#5a6fa0', '#9ff0c8'],
+  hvGate: ['#1b2233', '#6e3a1f', '#d6824a', '#ffd96a'],
+  hvGateOk: ['#1b2233', '#24402f', '#2f6e3e', '#9ff0c8'],
+  hvBoard: ['#1b2233', '#3a2a1f', '#8a6a4a', '#f2e2c0'],
+  grisdale: ['#1a1a2e', '#2a2a4a', '#e0b090', '#6e2a4a'],
+  hollin: ['#1a1a2e', '#3b2418', '#c98a54', '#1f6f78'],
+  tavener: ['#1a1a2e', '#7a4a20', '#f0c8a0', '#4a6e2a'],
+  elcombe: ['#1a1a2e', '#8c8c8c', '#e0b090', '#3a3a6e']
 });
 
 /* ---------- Tiles (single UTF-16 units, so map rows keep their lengths) ---------- */
@@ -41,7 +52,12 @@ Object.assign(TILES, {
   'Č': {spr: 'counter', pal: 'hvCounter', solid: true, under: ','}, // the clerk's counter
   'Ŧ': {spr: 'K', pal: 'hvMinutes', solid: true},                   // the town's records shelves
   'Ɠ': {spr: 'counter', pal: 'hvTable', solid: true, under: ','},   // the council table
-  '±': {spr: 'K', pal: 'hvMinutes', solid: true}                    // the council chamber's shelves of minutes
+  '±': {spr: 'K', pal: 'hvMinutes', solid: true},                   // the council chamber's shelves of minutes
+  'Ɖ': {spr: 'counter', pal: 'hvCoopDesk', solid: true, under: ','}, // desks in the co-op's office
+  'Ʃ': {spr: 'pc', pal: 'hvHmi', solid: true, under: ','},          // the plant's HMI consoles
+  'Ʋ': {spr: 'K', pal: 'hvCab', solid: true},                       // EWS-01 and the controller cabinets
+  'Ɯ': {spr: 'pc', pal: 'hvGate', solid: true, under: ','},         // VG-01, the plant vendor's gateway
+  'Ƭ': {spr: 'counter', pal: 'hvBoard', solid: true, under: ','}    // the co-op's board table
 });
 
 /* ---------- Maps: the practice's office, Fennerby's town office, Fennerby's council chamber ---------- */
@@ -49,6 +65,9 @@ Object.assign(TILES, {
 // terminals (west) and your desk (east). East door: the drive to Fennerby.
 // Fennerby's town office: the administrator's office desk, the finance desk, the IT desk, the records shelves along the
 // north wall; the clerk's counter in the middle; west door to the practice, north door to the council chamber.
+// Slice 2: the practice's west door leads to the Tarnwick co-op (locked until its letter is signed): its office (the general
+// manager's and the office manager's desks, the records shelves, the board table) west of a partition, the plant's control
+// room east of it (the HMI consoles, EWS-01 and the cabinets, VG-01 the vendor gateway).
 const MAPS = {
   hvpractice: {
     name: 'The practice',
@@ -57,7 +76,7 @@ const MAPS = {
       "w,ĦĦ,,,,,,,,ŧŧ,w",
       "w,,,,,,,,,,,,,,w",
       "w,,,,,,,,,,,,,,w",
-      "w,,,,,,,,,,,,,,D",
+      "D,,,,,,,,,,,,,,D",
       "w,,,,,,,,,,,,,,w",
       "w,,¤,¤,¤,,,,,Y,w",
       "w,,,,,,,,,,,,,,w",
@@ -65,7 +84,26 @@ const MAPS = {
     ],
     // Locked until the letter is signed (fix pass, M-6): nobody in Fennerby can be met before the town is a client.
     doors: {'15,4': {to: 'hvtown', x: 1, y: 4, dir: 'right',
-      get locked() { const f = (typeof G !== 'undefined' && G && G.f) || {}; return f.hvSigned ? undefined : f.hvCall ? 'Fennerby’s office: not your client until the letter is signed.' : 'The east door: the drive out. No client to visit yet.'; }}}
+      get locked() { const f = (typeof G !== 'undefined' && G && G.f) || {}; return f.hvSigned ? undefined : f.hvCall ? 'Fennerby’s office: not your client until the letter is signed.' : 'The east door: the drive out. No client to visit yet.'; }},
+      // Slice 2: locked until the co-op's letter is signed, as Fennerby's was (M-6).
+      '0,4': {to: 'hvcoop', x: 20, y: 4, dir: 'left',
+      get locked() { const f = (typeof G !== 'undefined' && G && G.f) || {}; return f.cpSigned ? undefined : f.cpCall ? 'The co-op’s office: not your client until the letter is signed.' : 'The west door: the valley road. No second client yet.'; }}}
+  },
+  hvcoop: {
+    name: 'The Tarnwick co-op',
+    rows: [
+      "wwwwwwwwwwwwwwwwwwwwww",
+      "w,ƉƉ,,ƉƉ,,ŦŦw,ƩƩ,,ƲƲ,w",
+      "w,,,,,,,,,,,w,,,,,,,Ɯw",
+      "w,,,,,,,,,,,w,,,,,,,,w",
+      "w,,,,,,,,,,,,,,,,,,,,D",
+      "w,,,,,,,,,,,,,,,,,,,,w",
+      "w,,ƬƬƬƬƬƬ,,,w,,,,,,,,w",
+      "w,,,,,,,,,,,w,,,,,,,,w",
+      "w,,,,,,,,,,,w,,,,,,,,w",
+      "wwwwwwwwwwwwwwwwwwwwww"
+    ],
+    doors: {'21,4': {to: 'hvpractice', x: 1, y: 4, dir: 'right'}}
   },
   hvtown: {
     name: 'Fennerby town office',
@@ -99,7 +137,7 @@ const MAPS = {
     doors: {'8,8': {to: 'hvtown', x: 10, y: 1, dir: 'down'}}
   }
 };
-const HV_MAPS = ['hvpractice', 'hvtown', 'hvcouncil'];
+const HV_MAPS = ['hvpractice', 'hvtown', 'hvcouncil', 'hvcoop'];
 const GROUPS = {};          // no building groups: no baseline-hardening metric
 const ACCOUNTS_TOTAL = 1;   // unused (no MFA metric here)
 
@@ -116,7 +154,15 @@ const NPCS = [
   {id: 'blyc', name: 'Morwenna Bly', role: 'councillor, Fennerby', map: 'hvcouncil', x: 5, y: 4, dir: 'down', pal: 'bly', cond: G => !!G.f.hvPurchase && !G.f.hvCouncil},
   // The mayor is in the chamber only on Thursday evening, for the council's meeting (N-3).
   {id: 'brennock', name: 'Hilde Brennock', role: 'mayor, chair of Fennerby’s council', map: 'hvcouncil', x: 8, y: 4, dir: 'down', pal: 'brennock', cond: G => !!G.f.hvPurchase && !G.f.hvCouncil},
-  {id: 'arkwellc', name: 'Rowena Arkwell', role: 'town administrator, Fennerby (directs the practice)', map: 'hvcouncil', x: 11, y: 4, dir: 'down', pal: 'arkwell', cond: G => !!G.f.hvPurchase && !G.f.hvCouncil}
+  {id: 'arkwellc', name: 'Rowena Arkwell', role: 'town administrator, Fennerby (directs the practice)', map: 'hvcouncil', x: 11, y: 4, dir: 'down', pal: 'arkwell', cond: G => !!G.f.hvPurchase && !G.f.hvCouncil},
+  // Slice 2: the Tarnwick co-op. Ottilie and Rhian at their desks, except at the board on Thursday evening; Emrys in the
+  // control room; Dunstan at the board table only on Thursday evening.
+  {id: 'grisdale', name: 'Ottilie Grisdale', role: 'general manager, the Tarnwick co-op (directs the practice)', map: 'hvcoop', x: 3, y: 2, dir: 'down', pal: 'grisdale', cond: G => !(G.f.cpNight && !G.f.cpBoard)},
+  {id: 'tavener', name: 'Rhian Tavener', role: 'office manager and the board’s secretary, the Tarnwick co-op', map: 'hvcoop', x: 7, y: 2, dir: 'down', pal: 'tavener', cond: G => !(G.f.cpNight && !G.f.cpBoard)},
+  {id: 'hollin', name: 'Emrys Hollin', role: 'chief operator, the co-op’s treatment plant', map: 'hvcoop', x: 15, y: 2, dir: 'down', pal: 'hollin'},
+  {id: 'elcombe', name: 'Dunstan Elcombe', role: 'president of the co-op’s board', map: 'hvcoop', x: 5, y: 7, dir: 'down', pal: 'elcombe', cond: G => !!G.f.cpNight && !G.f.cpBoard},
+  {id: 'grisdalec', name: 'Ottilie Grisdale', role: 'general manager, the Tarnwick co-op (directs the practice)', map: 'hvcoop', x: 3, y: 7, dir: 'down', pal: 'grisdale', cond: G => !!G.f.cpNight && !G.f.cpBoard},
+  {id: 'tavenerc', name: 'Rhian Tavener', role: 'the board’s secretary (the minute)', map: 'hvcoop', x: 8, y: 7, dir: 'down', pal: 'tavener', cond: G => !!G.f.cpNight && !G.f.cpBoard}
 ];
 
 /* ---------- No ATT&CK technique and no wild alerts (the engine's alert tables stay empty) ---------- */
@@ -142,7 +188,14 @@ const EXTRA_ACTIONS = {
   hvdirects: {name: 'Who directs you today?', desc: 'The engagement letter decides who directs the practice, and who also does in the director’s absence under a written delegation, within its scope. A caller’s rank does not: a request from anyone else is logged and passed to the person the letter names. An incident call is different: a call to the incident line from any caller the letter names starts the incident clock, and whoever directs the practice that day is told.'},
   hvdirective: {name: 'Recommend in writing; the owner signs', desc: 'Asked to “just approve” a purchase or a decision, the practice writes its recommendation to the owner the letter names, who decides and signs under the client’s own rules.'},
   hvregister: {name: 'A client’s register: an owner and a date on every line', desc: 'Each line has a named person at the client who decides about it (never the practice, never a departed contractor) and a date when its governing body reviews it.'},
-  hvcouncil: {name: 'The governing body, in its own terms', desc: 'Answer a client’s governing body from the client’s own records, say what is not known, and leave each decision with its decider: the body for its appetite and the risk above it, the owner for the rest.'}
+  hvcouncil: {name: 'The governing body, in its own terms', desc: 'Answer a client’s governing body from the client’s own records, say what is not known, and leave each decision with its decider: the body for its appetite and the risk above it, the owner for the rest.'},
+  // Slice 2.
+  hvsession: {name: 'Was a vendor’s session approved?', desc: 'Read the remote-access gateway’s session log for what came through, the ticket book for what was approved, and the vendor contract for what needs a ticket. A vendor’s reputation and a colleague’s “they often do” approve nothing, and a log of who connected says nothing of what a session did.'},
+  hvwalls: {name: 'The walls between clients', desc: 'Each client’s records stay in its own store, and each client is answered from its own records. A note to one client carries no other client’s name or facts. A fact crosses only with both owners’ written consent, recorded in both engagement files; personal records never cross. A leak is a breach: recorded, and the owner whose confidence was broken is told the same day. Knowing what would help is the cost of the wall.'},
+  hvconflict: {name: 'A conflict of interest: disclose, then decline or consent', desc: 'Asked to assess a supplier another client uses: say that another client of the practice uses it, without naming that client; then decline, or ask both owners for their written consent, each recorded in both engagement files. Never quietly use what the other client’s records showed, never name it, and never refuse without saying why.'},
+  hvdecides: {name: 'Who accepts a risk?', desc: 'The appetite says whether a risk is above what the client will carry; the delegation says who decides above it. Above the appetite, the governing body decides and its minute records the acceptance; the owner signs for running the interim measures. The person who runs the plant, and the vendor’s needs, are reasons to ask, not decisions.'},
+  hvvendorpath: {name: 'A plant vendor’s remote path', desc: 'Town Hall’s Water Plant lesson, recalled: on demand under a ticket and a window, MFA, the session recorded, the operators told, and the vendor reaching the engineering workstation, never a controller directly. A gap until a replacement arrives is a risk above the appetite: the governing body decides it.'},
+  hvclocks: {name: 'One practice, two clocks', desc: 'Each client’s response clauses run from their own triggers in the same days: a written request’s working days for one, an incident call’s hour for another. Each answer goes on its own client’s hours; none waits for another client’s.'}
 };
 const FACTS = {
   hv3144a: {name: 'How a US rule frames a contracted security lead (comparison only)', desc: 'Not Fennerby’s rule: the FTC’s Safeguards Rule binds the financial institutions it covers, not a town. 16 CFR 314.4(a): “Designate a qualified individual responsible for overseeing and implementing your information security program and enforcing your information security program (for purposes of this part, “Qualified Individual”).” “The Qualified Individual may be employed by you, an affiliate, or a service provider.” “To the extent the requirement in this paragraph (a) is met using a service provider or an affiliate, you shall: (1) Retain responsibility for compliance with this part; (2) Designate a senior member of your personnel responsible for direction and oversight of the Qualified Individual; and (3) Require the service provider or affiliate to maintain an information security program that protects you in accordance with the requirements of this part.”', src: '16 CFR 314.4(a), Legal Information Institute (Cornell Law School), and the Code of Federal Regulations, 2022 edition, title 16, volume 1 (govinfo)'},
@@ -157,5 +210,10 @@ const GAME_NOTES = [
   'Fennerby’s appetite statement, its tolerances, its register and its lines are invented, written in game words. (game)',
   'The Lighterman’s Hitch Badge’s effects (from the next client on, before each drill the ledger shows that client’s spare hours beside the query budget; Focus +4) are invented. (game)',
   'Fees are outside the game: no fee or pay figure is shown, and the week’s hours statement lists hours only. (game)',
-  'The FTC rule on the comparison card binds certain financial institutions, not a town. Lighterage never says what any law requires of Fennerby: that is for the town’s attorney. (game)'
+  'The FTC rule on the comparison card binds certain financial institutions, not a town. Lighterage never says what any law requires of Fennerby: that is for the town’s attorney. (game)',
+  // Slice 2.
+  'The Tarnwick Water Co-operative, its board, its people (Ottilie Grisdale, Dunstan Elcombe, Emrys Hollin, Rhian Tavener), its plant, gateway, controllers, records, tickets and accounts, Rillmark Controls, and Quaywick and its Quaywick Remote are invented. The co-op is neither a member of the Compact nor Fennerby. (game)',
+  'The co-op’s 6 hours a week, its clauses (a call back within 1 hour; a written answer within 3 working days), its letter’s wordings, its appetite, register, board session and resolution, and the Mooring Hitch Badge’s effects (from the next client on, the ledger shows every client’s open response clocks side by side, soonest first; Focus +4) are invented. (game)',
+  'The walls as played (what a note may carry, how a breach is recorded and told, consents in both engagement files) are a game model of a practice’s confidentiality duties, not legal advice. The Water Plant lesson is recalled from Town Hall’s own text; no real water-sector rule is quoted. (game)',
+  'The FTC rule on the co-op’s comparison card binds certain financial institutions, not a co-op. Lighterage never says what any law requires of the co-op: that is for its own lawyer. (game)'
 ];

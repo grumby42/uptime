@@ -34,7 +34,8 @@ function hvObjective(at) {
   if (!f.hvPurchase) return at('Thursday 09:00: Rowena, back at the town office: the quote.', 'hvtown', 3, 2);
   if (!f.hvCouncil) return at('18:00: the council chamber, through the town office’s north door: Mayor Brennock.', 'hvcouncil', 8, 4);
   if (!f.hvSummary) return at('Friday 09:00: your desk: Fennerby’s first week.', 'hvpractice', 13, 6);
-  return {text: 'Fennerby’s first week done. Next: client 2, the water co-op.', done: true};
+  // Slice 2: the week's summary stays the end of client 1; its first choice opens the week of Day 113 (cpStart).
+  return at('Fennerby’s first week done. Next: client 2, the water co-op.', 'hvpractice', 13, 6);
 }
 
 /* ---------- Hours: the week's committed work, and queries only from what the week can spare ---------- */
@@ -48,32 +49,34 @@ function hvQueryHook(client, D) {
   return async (q, src) => {
     const cost = HV_QUERY_COST[q.kind] || 0;
     if (!cost) return true;
-    const wk = hvWeek(D.at[0]), C = HV_CLIENTS[client];
+    const wk = hvWeek(D.at[0]), C = HV_CLIENTS[client], OVER = client === 'tarnwick' ? HVC_OVER : HV_OVER;
     const act = {client: client, h: cost, what: 'Drill query that decided nothing (' + (q.kind === 'broad' ? 'a wall of rows' : 'a trap') + '): ' + src.name, at: D.at, waste: true};
     if (cost <= hvSpare(client, wk) + 1e-9) { hvLog(act); return true; }
-    const items = HV_OVER.map(o => ({label: o.label, meta: {good: !!o.good, k: o.k}}));
+    const items = OVER.map(o => ({label: o.label, meta: {good: !!o.good, k: o.k}}));
     let first = true;
     while (true) {
-      const body = '<p>This query would take ' + hvH(cost) + ' h. ' + esc(C.name) + '’s week: ' + hvH(hvUsed(client, wk)) + ' of ' + hvH(hvCap(client, wk)) + ' h used, and the week’s committed work still to come needs ' + hvH(hvCommitted(client, wk)) + ' h (the register, the papers, the council’s session and the rest). The 8 are the council’s cap, set by its resolution. (game)</p>';
+      const body = '<p>This query would take ' + hvH(cost) + ' h. ' + esc(C.name) + '’s week: ' + hvH(hvUsed(client, wk)) + ' of ' + hvH(hvCap(client, wk)) + ' h used, and the week’s committed work still to come needs ' + hvH(hvCommitted(client, wk)) + ' h (the register, the papers, the ' + (client === 'tarnwick' ? 'board’s' : 'council’s') + ' session and the rest). ' + C.capNote + ' (game)</p>';
       const i = await UI.openModal('Over what the week can spare', body, items, {shuffle: true, closable: false, cls: 'drill'});
       const k = items[i].meta.k;
       if (k === 'skip') break;
       first = false;
-      if (k === 'ask') await hvSay('The council set the 8. I direct your work within them; I can’t approve more.', hvOnDuty(client, D.at[0]), [], D.at);
+      if (k === 'ask') await hvSay(client === 'tarnwick' ? 'The board set the 6. I direct your work within them; I can’t approve more.' : 'The council set the 8. I direct your work within them; I can’t approve more.', hvOnDuty(client, D.at[0]), [], D.at);
       else if (k === 'practice') { const x = hvLog(Object.assign({}, act, {bucket: 'practice'})); await say('Refused: ' + x.reason + '.'); }
       else { const x = hvLog(Object.assign({}, act, {bucket: Object.keys(HV_CLIENTS).find(id => id !== client) || 'another client'})); await say('Refused: ' + (x.ok ? 'no borrowing' : x.reason) + '.'); }
     }
     hvRoute(client, 'over-hours', first); track();
-    await say('The query waits. More hours this week would be the council’s to decide, by resolution; the drill goes on with what the week can spare.');
+    await say('The query waits. More hours this week would be the ' + (client === 'tarnwick' ? 'board’s' : 'council’s') + ' to decide, by resolution; the drill goes on with what the week can spare.');
     return false;
   };
 }
 
 /* ---------- Drills (the client's store only; each result records the store it read and the one it wrote to) ---------- */
-async function hvDrill(key) {
-  const c = hvC(HV_C1), D = hvDrillBuild(key, HV_C1);
-  const r = await doDrill(Object.assign({}, D, {onQuery: hvQueryHook(HV_C1, D)}));
-  c.drills[key] = {score: r.score, verdictOk: r.verdictOk, supported: r.supported, keys: r.keys, broad: r.broad, trap: r.trap, client: D.client, read: D.client, wrote: HV_C1};
+async function hvDrill(key, client) {
+  const cl = client || HV_C1, c = hvC(cl), D = hvDrillBuild(key, cl);
+  // The Lighterman's Hitch Badge (slice 1's power, from the next client on): the client's spare hours beside the query budget.
+  if (G.f.hvHitch && cl !== HV_C1) await say('Lighterman’s Hitch: ' + HV_CLIENTS[cl].name + '’s spare hours this week: ' + hvH(Math.max(0, hvSpare(cl, hvWeek(D.at[0])))) + ' h, beside a query budget of ' + (D.budget || 2) + '. (game)');
+  const r = await doDrill(Object.assign({}, D, {onQuery: hvQueryHook(cl, D)}));
+  c.drills[key] = {score: r.score, verdictOk: r.verdictOk, supported: r.supported, keys: r.keys, broad: r.broad, trap: r.trap, client: D.client, read: D.client, wrote: cl};
   c.needs.total++; if (r.verdictOk && r.supported) c.needs.met++;
   track();
   return r;
@@ -258,6 +261,7 @@ async function hvRegisterTask() {
 async function hvDojoPuzzle(i) {
   const f = G.f, h = hvState();
   if (i < 0) return;
+  if (f.cpRegister) return cpDojoPuzzle(i);   // slice 2: Walls & Conflicts
   if (!f.hvRegister) { await say('A training terminal: “Engagement & Accountability”. Your own notes, for a quiet hour.'); return; }
   const p = HV_DOJO[i];
   if (h.dojo[i]) { await say('Solved. ' + p.explain); return; }
@@ -329,7 +333,7 @@ async function townDesk() {
     await say('Day 109, Thursday, 09:00. Rowena is back at the town office.'); return true;
   }
   if (f.hvCouncil && !f.hvSummary) { G.day = 110; await hvSummary(); return true; }
-  if (f.hvSummary) { await hvSummary(); return true; }
+  if (f.hvSummary && !f.cpStart) { await hvSummary(); return true; }
   return false;
 }
 function hvWeekRows() {
@@ -361,10 +365,13 @@ async function hvSummary() {
     (Series.qt().evicted ? '' : '<p class="small">The Quiet Thread is still open: ' + qtCount() + ' notes in the suspicion file. Who, and why: not yet known.</p>') +
     '<p class="big">Next: client 2, the water co-op.</p>';
   while (true) {
-    const i = await UI.openModal('End of Fennerby’s first week', body, [{label: 'Keep exploring the practice', meta: {good: true}}, {label: 'Credits'}, {label: 'Title screen'}], {nav: 'district-end', closable: false, cls: 'summary'});
+    // Slice 2: the first choice opens the week of Day 113 (client 2, the water co-op).
+    const i = await UI.openModal('End of Fennerby’s first week', body, [{label: 'On to Day 113: the water co-op', meta: {good: true}}, {label: 'Credits'}, {label: 'Title screen'}], {nav: 'district-end', closable: false, cls: 'summary'});
     if (i === 1) { await UI.openModal('Credits', creditsHtml(), [{label: 'Back'}]); continue; }
+    if (i === 0 && !f.cpStart) { f.cpStart = true; G.day = 113; G.focus = G.focusMax; track(); }
     storeSet(encodeSave(G));
     if (i === 2) { started = false; titleScreen(); }
+    else await say('Day 113, Monday, 08:30. The practice: Fennerby’s second week begins.');
     break;
   }
 }

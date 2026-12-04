@@ -1,16 +1,18 @@
 {
   "id": "lighterage",
   "name": "Lighterage",
-  "district": "Prologue (the practice: the engagement letter and the hours ledger) and client 1, Fennerby (a neighbouring town: onboarding, three drills, the council)",
-  "slice": 1,
-  "blurb": "After Charter, the Compact Board moves its CISO role to a fractional retainer from the next quarter, and you set up a small practice of your own. Your first client is a neighbouring town: draft its engagement letter (who directs you, who decides, the hours it buys, response times with their triggers, what is out of scope, confidentiality), keep every hour on the ledger, and run its first week: an appetite statement for its council, a register with owners, three questions read from its own records, and the council's session. You recommend; the client decides and signs. Next: client 2, the water co-op.",
+  "district": "Prologue (the practice: the engagement letter and the hours ledger), client 1, Fennerby (a neighbouring town: onboarding, three drills, the council), and client 2, the Tarnwick co-op (a rural water co-operative: the confidentiality walls, the first conflict of interest, the plant vendor's remote path, the board)",
+  "slice": 2,
+  "blurb": "After Charter, the Compact Board moves its CISO role to a fractional retainer from the next quarter, and you set up a small practice of your own. Your first client is a neighbouring town; your second, a rural water co-op whose members elect its board. Draft each one's engagement letter, keep every hour on its own ledger, keep each client's records behind its own wall (disclose a conflict, never carry one client's facts to another), and answer each governing body from its own records. You recommend; the client decides and signs. Next: client 3 and the Compact retainer.",
   "files": [
     "data.js",
     "ledger.js",
     "prologue-data.js",
     "story.js",
     "town-data.js",
-    "town-story.js"
+    "town-story.js",
+    "coop-data.js",
+    "coop-story.js"
   ],
   "edition": 4
 }

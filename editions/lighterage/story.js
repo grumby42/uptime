@@ -7,9 +7,11 @@
    knows only what has happened by its time), and the prologue (Day 106,
    Monday): the Compact Board's minute, the practice's terms, Fennerby's call,
    the engagement letter (graded as sent, signed by the town) and the
-   first-30-days plan. Client 1's week is in town-*.js; the primitives (the
-   hours ledger, the evidence store, the letter's grading, the invariant) in
-   ledger.js.
+   first-30-days plan. Client 1's week is in town-*.js, client 2's (slice 2,
+   the water co-op) in coop-*.js; the primitives (the hours ledger, the
+   evidence store and its walls, the letter's grading, the invariant) in
+   ledger.js. Slice 2 generalises the letter, the scorecard and the ledger
+   view to every client.
    Timeline: docs/design/edition4-timeline.md.
    ============================================================ */
 'use strict';
@@ -19,13 +21,13 @@ const EDITION = {
   saveKey: 'uptime.lighterage.save',
   ownMetrics: true,           // the analyst scorecard is replaced by the practice's, per client (EDITION_METRICS)
   noTools: true,              // no tool console: the practice's tools are the letter, the ledger and each client's records
-  badgeFlags: ['hvHitch'],
+  badgeFlags: ['hvHitch', 'cpMooring'],
   title: 'Lighterage edition',
-  blurb: 'After Charter, the Compact Board moves its CISO role to a fractional retainer from the next quarter, and you set up a small practice of your own. Your first client is a neighbouring town: draft its engagement letter, keep every hour on its ledger, and run its first week with its own records, its own register and its own council. You recommend; the client decides and signs.',
+  blurb: 'After Charter, the Compact Board moves its CISO role to a fractional retainer from the next quarter, and you set up a small practice of your own. Your first client is a neighbouring town; your second, a rural water co-op. Draft each one’s engagement letter, keep every hour on its own ledger, keep each client’s records behind its own wall, and run each week with its own records, register and governing body. You recommend; the client decides and signs.',
   fmActionsCat: 'Practice notes (game)',
   fmIntro: 'Descriptions are our own words. No ATT&amp;CK technique in this edition so far; the entries not met yet open later.',
   creditsName: 'Lighterage edition',
-  creditsFacts: 'Lighterage (the prologue and Fennerby): the FTC’s Safeguards Rule, 16 CFR 314.4(a), quoted from the Legal Information Institute (Cornell Law School) and the Code of Federal Regulations (govinfo), as a labelled comparison only (it binds the financial institutions it covers, not a town); NIST CSF 2.0 GV.RR-02 as worded in the CSF 2.0 Core, NIST CSWP 29 (26 February 2024), with one example from the Implementation Examples; NICE Framework task T1060 and T1779 and the Executive Cybersecurity Leadership work role (OG-WRL-007), as shown on CISA NICCS (version 2.0.0 on the role page), and NIST’s page “Occupations, Jobs, and Work Roles”. No ATT&CK technique. Facts recalled from Charter are quoted from Charter.'
+  creditsFacts: 'Lighterage (the prologue, Fennerby and the Tarnwick co-op): the FTC’s Safeguards Rule, 16 CFR 314.4(a), quoted from the Legal Information Institute (Cornell Law School) and the Code of Federal Regulations (govinfo), as a labelled comparison only (it binds the financial institutions it covers, not a town or a co-op); NIST CSF 2.0 GV.RR-02 as worded in the CSF 2.0 Core, NIST CSWP 29 (26 February 2024), with one example from the Implementation Examples; NICE Framework task T1060 and T1779 and the Executive Cybersecurity Leadership work role (OG-WRL-007), as shown on CISA NICCS (version 2.0.0 on the role page), and NIST’s page “Occupations, Jobs, and Work Roles”. No ATT&CK technique. Facts recalled from Charter, and Town Hall’s Water Plant lesson, are quoted from those editions.'
 };
 const HV_CH_KEY = 'uptime.charter.save', HV_TH_KEY = 'uptime.slice1.save', HV_CR_KEY = 'uptime.crossroads.save', HV_NG_KEY = 'uptime.crossroads.ngplus.save';   // read for the carry-over, never written
 const HV_CH_BADGES = [['Ballast', 'chBallast'], ['Hawser', 'chHawser'], ['Sheet Bend', 'chSheetBend'], ['Rolling Hitch', 'chRollingHitch'], ['Heaving Line', 'chHeavingLine']];
@@ -41,7 +43,8 @@ function newState(seed) {
     focus: 50, focusMax: 50, rep: 50, uptime: 99.95,
     health: {}, rank: 'Fractional CISO', badge: false, track: {}, name: 'Lead',
     m: {closed: 0, judged: 0, correctShown: 0, evOk: 0, ttaSum: 0, ttaN: 0, esc: 0, escOk: 0, missed: 0, surfaced: 0, overreact: 0, autoClosed: 0, events: 0, today: 0},
-    targets: {hvLetter: 100, hvSigned: 100, hvHours: 8, hvWaste: 0, hvOwned: 100, hvCouncil: 100, hvOut: 0, hvBreaches: 0},
+    targets: {hvLetter: 100, hvSigned: 100, hvHours: 8, hvWaste: 0, hvOwned: 100, hvCouncil: 100, hvOut: 0, hvBreaches: 0, hvConf: 0,
+      cpLetter: 100, cpSigned: 100, cpHours: 6, cpWaste: 0, cpOwned: 100, cpBoard: 100, cpBreaches: 0, cpConf: 0},
     mfaSet: [], fm: {}, csf: {}, brief: {}, pcs: {}, dojo: [false, false, false],
     fpWeight: 50, queue: 0, steps: 0, auto: false, autoReview: false, playMs: 0,
     hv: null
@@ -88,56 +91,76 @@ function hvCarryHtml(c) {
 }
 
 /* ---------- Engine hooks ---------- */
-function hudStatus() { return 'Day ' + G.day + ' (' + hvDayName(G.day) + ') · ' + G.rank + ' · Focus ' + G.focus + '/' + G.focusMax + ' · ' + (G.map === 'hvpractice' ? 'the practice' : 'Fennerby'); }
+function hudStatus() { return 'Day ' + G.day + ' (' + hvDayName(G.day) + ') · ' + G.rank + ' · Focus ' + G.focus + '/' + G.focusMax + ' · ' + (G.map === 'hvpractice' ? 'the practice' : G.map === 'hvcoop' ? 'the co-op' : 'Fennerby'); }
 async function editionQueue() { await say('No alert queue at the practice: each client’s own staff work their alerts, and what needs you reaches you as a request, logged against that client.'); }
-function editionTile(d, ch) { if (ch === 'Ħ' && G.f.hvSigned) d.pal = 'hvLedgerOk'; return d; }
+// The ledger ticks once a letter is signed; the co-op's gateway once it is off between approved windows (its text says so too).
+function editionTile(d, ch) { if (ch === 'Ħ' && G.f.hvSigned) d.pal = 'hvLedgerOk'; if (ch === 'Ɯ' && G.f.cpDrillA) d.pal = 'hvGateOk'; return d; }
 function surfaceMissed() { return Promise.resolve(); }   // no wild alerts here, so nothing can be missed
 async function evolveCheck() {}
 function triggers() { return false; }
 
 /* ---------- Metrics: the per-client scorecard (fix pass, M-2: every figure earned from play) ---------- */
-const HV_C1 = 'fennerby';   // client 1; every per-client figure below is read from G.hv.c[client]
+const HV_C1 = 'fennerby', HV_C2 = 'tarnwick';   // clients 1 and 2; every per-client figure below is read from G.hv.c[client]
 const hvFirstPct = a => a && a.length ? Math.round(100 * a.filter(Boolean).length / a.length) : null;
+// Each client's figures under its own prefix (hv: Fennerby, cp: the co-op): earned from play, the engagement to date, hours
+// for the current week. Register: every first pick on its owners and its review date (slice 2: "owners and review dates").
+const HV_PREFIX = {fennerby: 'hv', tarnwick: 'cp'};
 function hvMetricsFor(client) {
-  const c = (G.hv && G.hv.c && G.hv.c[client]) || {}, L = G.hv && G.hv.ledger, wk = hvWeek(Math.max(106, G.day));
-  return {hvLetter: c.letter && c.letter.grade ? c.letter.grade.complete : null,
-    hvSigned: c.routes && c.routes.length ? hvSignedPct(client) : null,
-    hvHours: G.f.hvSigned && L ? +hvH(hvUsed(client, wk)) : null,
-    hvWaste: G.f.hvSigned && L ? +hvH(hvWaste(client, wk)) : null,
-    hvOwned: c.register && c.register.first && c.register.first.length >= 3 ? hvFirstPct(c.register.first.slice(0, 3)) : null,
-    hvCouncil: c.council && c.council.first && c.council.first.length ? hvFirstPct(c.council.first) : null,
-    hvOut: c.plan && c.plan.sent ? c.plan.sent.out.length : null,
-    hvBreaches: G.f.hvSigned && L ? hvBreaches(client) : null};
+  const c = (G.hv && G.hv.c && G.hv.c[client]) || {}, L = G.hv && G.hv.ledger, wk = hvWeek(Math.max(106, G.day)), C = HV_CLIENTS[client], on = !!(G.f[C.flags.signed] && L), p = HV_PREFIX[client], o = {};
+  o[p + 'Letter'] = c.letter && c.letter.grade ? c.letter.grade.complete : null;
+  o[p + 'Signed'] = c.routes && c.routes.length ? hvSignedPct(client) : null;
+  o[p + 'Hours'] = on ? +hvH(hvUsed(client, wk)) : null;
+  o[p + 'Waste'] = on ? +hvH(hvWaste(client, wk)) : null;
+  o[p + 'Owned'] = c.register && c.register.first && c.register.first.length >= 4 ? hvFirstPct(c.register.first) : null;
+  o[p + (client === HV_C1 ? 'Council' : 'Board')] = c.council && c.council.first && c.council.first.length ? hvFirstPct(c.council.first) : null;
+  if (client === HV_C1) o.hvOut = c.plan && c.plan.sent ? c.plan.sent.out.length : null;
+  o[p + 'Breaches'] = on ? hvBreaches(client) : null;
+  o[p + 'Conf'] = on ? hvConfBreaches(client) : null;
+  return o;
 }
-function editionMetricVals() { return hvMetricsFor(HV_C1); }
+function editionMetricVals() { return Object.assign(hvMetricsFor(HV_C1), hvMetricsFor(HV_C2)); }
 const EDITION_METRICS = [
-  {k: 'hvLetter', label: 'Engagement letter complete (your draft as sent)', unit: '%', higher: true},
-  {k: 'hvSigned', label: 'Client decisions routed to the client’s decider (your first pick)', unit: '%', higher: true},
-  {k: 'hvHours', label: 'Hours used against bought, this week', unit: ' h', higher: false},
-  {k: 'hvWaste', label: 'Hours on queries that decided nothing', unit: ' h', higher: false},
-  {k: 'hvOwned', label: 'Register owners named right first time', unit: '%', higher: true},
-  {k: 'hvCouncil', label: 'Council answered right first time', unit: '%', higher: true},
-  {k: 'hvOut', label: 'Plan: out-of-scope items sent', unit: '', higher: false},
-  {k: 'hvBreaches', label: 'Response-time breaches', unit: '', higher: false}
+  {k: 'hvLetter', c: 'fennerby', label: 'Engagement letter complete (your draft as sent)', unit: '%', higher: true},
+  {k: 'hvSigned', c: 'fennerby', label: 'Client decisions routed to the client’s decider (your first pick)', unit: '%', higher: true},
+  {k: 'hvHours', c: 'fennerby', label: 'Hours used against bought, this week', unit: ' h', higher: false},
+  {k: 'hvWaste', c: 'fennerby', label: 'Hours that decided nothing, this week', unit: ' h', higher: false},
+  {k: 'hvOwned', c: 'fennerby', label: 'Register owners and review date right first time', unit: '%', higher: true},
+  {k: 'hvCouncil', c: 'fennerby', label: 'Council answered right first time', unit: '%', higher: true},
+  {k: 'hvOut', c: 'fennerby', label: 'Plan: out-of-scope items sent', unit: '', higher: false},
+  {k: 'hvBreaches', c: 'fennerby', label: 'Response-time breaches', unit: '', higher: false},
+  {k: 'hvConf', c: 'fennerby', label: 'Confidentiality breaches', unit: '', higher: false},
+  {k: 'cpLetter', c: 'tarnwick', label: 'Engagement letter complete (your draft as sent)', unit: '%', higher: true},
+  {k: 'cpSigned', c: 'tarnwick', label: 'Client decisions routed to the client’s decider (your first pick)', unit: '%', higher: true},
+  {k: 'cpHours', c: 'tarnwick', label: 'Hours used against bought, this week', unit: ' h', higher: false},
+  {k: 'cpWaste', c: 'tarnwick', label: 'Hours that decided nothing, this week', unit: ' h', higher: false},
+  {k: 'cpOwned', c: 'tarnwick', label: 'Register owners and review date right first time', unit: '%', higher: true},
+  {k: 'cpBoard', c: 'tarnwick', label: 'Board answered right first time', unit: '%', higher: true},
+  {k: 'cpBreaches', c: 'tarnwick', label: 'Response-time breaches', unit: '', higher: false},
+  {k: 'cpConf', c: 'tarnwick', label: 'Confidentiality breaches', unit: '', higher: false}
 ];
-function editionScorecard() {
-  const v = metricVals(), h = hvState(), c = hvC(HV_C1), wk = hvWeek(Math.max(106, G.day));
-  const cap = hvCap(HV_C1, wk), fmt = (d, x) => x === null || x === undefined ? '—' : (d.k === 'hvHours' ? hvH(x) + ' of ' + (Number.isInteger(cap) ? cap : hvH(cap)) : d.k === 'hvWaste' ? hvH(x) : x) + d.unit;
-  const tgt = d => d.k === 'hvHours' ? '≤ ' + HV_CLIENTS[HV_C1].bought + ' h' : d.k === 'hvWaste' ? '0 h' : d.higher ? '≥ 100%' : '0';
+const HV_SLICE1_METRICS = ['hvLetter', 'hvSigned', 'hvHours', 'hvWaste', 'hvOwned', 'hvCouncil', 'hvOut', 'hvBreaches'];
+// One table per client (each under its own heading; a client not yet engaged shows no table).
+function hvClientScoreHtml(client, v) {
+  const c = hvC(client), C = HV_CLIENTS[client], wk = hvWeek(Math.max(106, G.day)), cap = hvCap(client, wk), p = HV_PREFIX[client];
+  const fmt = (d, x) => x === null || x === undefined ? '—' : (d.k === p + 'Hours' ? hvH(x) + ' of ' + (Number.isInteger(cap) ? cap : hvH(cap)) : d.k === p + 'Waste' ? hvH(x) : x) + d.unit;
+  const tgt = d => d.k === p + 'Hours' ? '≤ ' + C.bought + ' h' : d.k === p + 'Waste' ? '0 h' : d.higher ? '≥ 100%' : '0';
   // "Best" for the hours used is meaningless (the week's lowest reading is Monday's): shown as "—" (N-2).
-  const rows = METRICS.filter(d => !d.when || d.when()).map(d => { const tr = G.track[d.k] || {}; return '<tr><td>' + d.label + '</td><td><b>' + fmt(d, v[d.k]) + '</b></td><td>' + (d.k === 'hvHours' ? '—' : fmt(d, tr.best)) + '</td><td>' + tgt(d) + '</td></tr>'; }).join('');
+  const rows = METRICS.filter(d => d.c === client && (!d.when || d.when())).map(d => { const tr = G.track[d.k] || {}; return '<tr><td>' + d.label + '</td><td><b>' + fmt(d, v[d.k]) + '</b></td><td>' + (d.k === p + 'Hours' ? '—' : fmt(d, tr.best)) + '</td><td>' + tgt(d) + '</td></tr>'; }).join('');
+  return '<h3>Client ' + (client === HV_C1 ? '1: Fennerby' : '2: the Tarnwick co-op') + '</h3><table class="sc score"><tr><th>Metric</th><th>Now</th><th>Best</th><th>Target</th></tr>' + rows + '</table>' +
+    '<p class="small">' + (c.letter && c.letter.grade ? 'Letter score <b>' + c.letter.grade.score + '</b> / 100 (only required lines earn). ' : 'No letter sent yet. ') + 'Drills with every needs met: <b>' + c.needs.met + ' of ' + c.needs.total + '</b>.</p>';
+}
+function editionScorecard() {
+  const v = metricVals(), h = hvState(), wk = hvWeek(Math.max(106, G.day));
   const pw = hvPracticeWeek(wk);
-  return '<h3>Client 1: Fennerby</h3><table class="sc score"><tr><th>Metric</th><th>Now</th><th>Best</th><th>Target</th></tr>' + rows + '</table>' +
-    '<p>Scored on your advice as sent: the letter you drafted, your first pick for each decision’s decider, the hours your queries took, your first answers on the register’s owners and to the council, the plan you sent, and when your answers went. ' +
-    (c.letter && c.letter.grade ? 'Letter score <b>' + c.letter.grade.score + '</b> / 100 (only required lines earn). ' : 'No letter sent yet. ') +
-    'Drills with every needs met: <b>' + c.needs.met + ' of ' + c.needs.total + '</b>.</p>' +
+  return hvClientScoreHtml(HV_C1, v) + (G.f.cpCall ? hvClientScoreHtml(HV_C2, v) : '') +
+    '<p>Scored on your advice as sent: the letters you drafted, your first pick for each decision’s decider, the hours your work took, your first answers on each register and to each governing body, when your answers went, and what your notes carried across the walls.</p>' +
     '<h3>The practice’s week (Days ' + hvWeekDays(wk)[0] + ' to ' + hvWeekDays(wk)[1] + ')</h3><table class="sc"><tr><th>Hours</th><th>This week</th></tr>' +
     '<tr><td>The practice’s own time</td><td>' + hvH(pw.cap) + '</td></tr><tr><td>Bought by clients</td><td>' + hvH(pw.bought) + '</td></tr><tr><td>Unbilled admin</td><td>' + hvH(pw.admin) + '</td></tr><tr><td>Free for new clients</td><td>' + hvH(pw.free) + '</td></tr></table>' +
-    '<p>' + esc(G.name) + ' · <b>' + esc(G.rank) + '</b> · Day ' + G.day + ' (' + hvDayName(G.day) + ') · Lighterman’s Hitch Badge: ' + (G.f.hvHitch ? 'yes' : 'not yet') + '</p>' +
+    '<p>' + esc(G.name) + ' · <b>' + esc(G.rank) + '</b> · Day ' + G.day + ' (' + hvDayName(G.day) + ') · Lighterman’s Hitch Badge: ' + (G.f.hvHitch ? 'yes' : 'not yet') + (G.f.cpCall ? ' · Mooring Hitch Badge: ' + (G.f.cpMooring ? 'yes' : 'not yet') : '') + '</p>' +
     (h.carry ? '<p class="small">Carried: Charter ' + (h.carry.chDone ? 'finished' : h.carry.ch === 'none' ? 'not played here' : 'not finished') + (h.carry.chBadges.length ? ' · Charter badges ' + h.carry.chBadges.join(', ') : '') + ' · suspicion file ' + qtCount() + ' notes.</p>' : '') +
     '<p class="small">Every number here is a game model (game). Objective: ' + esc(objective().text) + '</p>';
 }
-function peekExtra() { return {hvSummary: !!(G.f && G.f.hvSummary), hv: G.hv ? JSON.parse(JSON.stringify(G.hv)) : null, now: hvNow(), series: Series.load().editions['lighterage'] || null}; }
+function peekExtra() { return {hvSummary: !!(G.f && G.f.cpSummary), hvWeek1: !!(G.f && G.f.hvSummary), hv: G.hv ? JSON.parse(JSON.stringify(G.hv)) : null, now: hvNow(), series: Series.load().editions['lighterage'] || null}; }
 
 /* ---------- Intro (new game) ---------- */
 async function introScript() {
@@ -173,6 +196,7 @@ function objective() {
   if (!f.hvSigned) return at('13:30: your desk: Rowena calls back about the letter.', 'hvpractice', 13, 6);
   if (!f.hvPlan) return at('15:30: your desk: the first 30 days, within the hours bought.', 'hvpractice', 13, 6);
   if (!f.hvDay106) return at('End the day at your desk.', 'hvpractice', 13, 6);
+  if (f.hvSummary && f.cpStart) return cpObjective(at);
   return hvObjective(at);
 }
 
@@ -189,6 +213,10 @@ function hvIdle(id) {
   const f = G.f;
   switch (id) {
     case 'arkwell': case 'arkwellc':
+      // Slice 2: Rowena knows Fennerby's own week, and of the co-op only "another client", unnamed, from 09:30 Wednesday.
+      if (f.cpDrillC) return ['I consented in writing: another client of yours, unnamed, and nothing of ours moves. The requirement is mine by Day 120.', ['consentF']];
+      if (f.cpReq2Sent && f.cpStart) return ['Your requirement draft is with me. I decide it by Day 120, as I said.', ['req2']];
+      if (f.cpStart) return ['I sent you the request this morning: the requirement draft, for my decision by Day 120.', ['req2']];
       if (f.hvCouncil) return ['The council approved the statement. It’s the town’s now, and so is the register.', ['approved']];
       if (f.hvPurchase) return ['Not that quote yet: the requirement first, by Day 120. My decision. The council at 18:00.', ['purchaseDecided']];
       if (f.hvDrillB) return ['Restores from every server, every month, in the log. Neve’s work, my decision.', ['restoreDecided']];
@@ -219,6 +247,8 @@ function hvIdle(id) {
       return ['Councillor Bly. I’ve a quote for you.', []];
     case 'blyc':
       return ['I’ll be asking about Thackmoor’s accounts tonight.', []];
+    default:
+      return cpIdle(id);
   }
   return ['', []];
 }
@@ -232,9 +262,10 @@ function interact() {
   const ch = tileChar(G.map, tx, ty), f = G.f;
   const door = doorAt(G.map, tx, ty);
   if (door && door.locked) { run(async () => { await say(door.locked); }); return; }
+  if (G.map === 'hvcoop' && cpInteract(ch, tx, ty)) return;
   if (ch === 'Y') run(hvDesk);
   else if (ch === 'Ħ') run(hvLedgerView);
-  else if (ch === 'ŧ') run(async () => { await say(f.hvSigned ? 'The filing cabinet: one drawer per client. Fennerby’s holds its own records, and nothing else: the letter, its requests, the call log, the exports Neve sends.' : 'The filing cabinet: one drawer per client, all empty.'); });
+  else if (ch === 'ŧ') run(async () => { await say(f.cpSigned ? 'The filing cabinet: one drawer per client, and nothing passes between them. Fennerby’s holds Fennerby’s records; the co-op’s holds the co-op’s, and its engagement file.' : f.hvSigned ? 'The filing cabinet: one drawer per client. Fennerby’s holds its own records, and nothing else: the letter, its requests, the call log, the exports Neve sends.' : 'The filing cabinet: one drawer per client, all empty.'); });
   else if (ch === '¤') run(() => hvDojoPuzzle([3, 5, 7].indexOf(tx)));
   else if (ch === 'Ŧ') run(async () => { if (f.hvDirective && !f.hvRegister) await hvRegisterTask(); else if (f.hvRegister) await hvRegisterView(); else await say('The town’s records shelves: the council’s minutes, the policy binder, the contracts drawer.'); });
   else if (ch === 'Ɓ') run(async () => { await say(tx < 5 ? 'The administrator’s desk: the council’s resolution of Day 100 is pinned above it.' : tx < 10 ? 'The finance desk: payment runs and a tray of supplier letters.' : 'The IT desk: Neve’s console, and the restore log in a binder.'); });
@@ -262,6 +293,8 @@ async function talk(npc) {
     case 'brennock':
       if (f.hvPurchase && !f.hvCouncil) { await hvCouncilSession(); return; }
       break;
+    default:
+      if (await cpTalk(npc)) return;
   }
   const [t, k] = hvIdle(npc.id);
   await hvSay(t, who, k);
@@ -319,43 +352,46 @@ async function hvCallTask() {
 }
 
 /* ---------- Prologue (Day 106 10:00): the engagement letter ---------- */
-function hvLetterPicks() { const c = hvC(HV_C1); if (!c.letter) c.letter = {picks: null, sent: null, grade: null, signed: null}; if (!c.letter.picks) c.letter.picks = Object.fromEntries(HV_LETTER_ROWS.map(r => [r.id, 0])); return c.letter.picks; }
-function hvLetterHtml(picks, signed) {
-  const L = signed ? signed.rows.map(x => x.text) : HV_LETTER_ROWS.filter(r => picks[r.id]).map(r => hvLetterText(r, picks[r.id]));
-  return '<p class="small">Engagement letter: the practice and the Town of Fennerby (game).' + (signed ? ' Signed by ' + esc(signed.by) + ', ' + hvAtText(signed.at) + '.' : ' Draft.') + '</p>' +
+function hvLetterPicks(client) { const cl = client || HV_C1, c = hvC(cl); if (!c.letter) c.letter = {picks: null, sent: null, grade: null, signed: null}; if (!c.letter.picks) c.letter.picks = Object.fromEntries(hvLetterRows(cl).map(r => [r.id, 0])); return c.letter.picks; }
+function hvLetterHtml(picks, signed, client) {
+  const cl = client || HV_C1, rows = hvLetterRows(cl);
+  const L = signed ? signed.rows.map(x => x.text) : rows.filter(r => picks[r.id]).map(r => hvLetterText(r, picks[r.id]));
+  return '<p class="small">Engagement letter: the practice and ' + (cl === HV_C1 ? 'the Town of Fennerby' : 'the Tarnwick Water Co-operative') + ' (game).' + (signed ? ' Signed by ' + esc(signed.by) + ', ' + hvAtText(signed.at) + '.' : ' Draft.') + '</p>' +
     (L.length ? '<ol>' + L.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' : '<p>The letter is empty.</p>') +
     (signed && signed.callers ? '<p class="small">Named for the incident line (the town’s list, at signing): ' + signed.callers.map(esc).join(', ') + '.</p>' : '');
 }
-async function hvLetterEdit() {
-  const picks = hvLetterPicks();
+async function hvLetterEdit(client) {
+  const cl = client || HV_C1, own = cl === HV_C1 ? {who: 'Rowena', title: 'Fennerby', card: HV_3144A_HTML} : {who: 'Ottilie', title: 'the Tarnwick co-op', card: HVC_3144A_HTML()};
+  const picks = hvLetterPicks(cl);
   let cur = 0;
   while (true) {
-    const rows = HV_LETTER_ROWS, done = rows.every(r => picks[r.id] === hvLetterRec(r));
-    const items = rows.map(r => ({label: picks[r.id] ? hvLetterText(r, picks[r.id]) : 'Left out: ' + r.name, note: (r.req ? 'Rowena’s call asks for it. ' : 'Optional. ') + '(A cycles)', meta: {k: r.id, lr: true, bot: picks[r.id] !== hvLetterRec(r)}}));
+    const rows = hvLetterRows(cl), done = rows.every(r => picks[r.id] === hvLetterRec(r));
+    const items = rows.map(r => ({label: picks[r.id] ? hvLetterText(r, picks[r.id]) : 'Left out: ' + r.name, note: (r.req ? own.who + '’s call asks for it. ' : 'Optional. ') + '(A cycles)', meta: {k: r.id, lr: true, bot: picks[r.id] !== hvLetterRec(r)}}));
     items.push({label: 'Read the comparison card (16 CFR 314.4(a))', meta: {k: 'card'}});
     items.push({label: 'Read the letter as it stands', meta: {k: 'read'}});
-    items.push({label: 'Send the draft to Rowena', meta: {k: 'send', bot: done}});
-    const body = '<p>Each line: left/right (or A) changes its wording, or leaves it out. Rowena asked for who directs you, the body that decides, the hours, the response times and what starts each, what is out of scope, and confidentiality. (game)</p>';
-    const r = await UI.openModal('The engagement letter · Fennerby', body, items, {closable: false, cursor: cur, inView: true, lr: true, cls: 'drill'});
+    items.push({label: 'Send the draft to ' + own.who, meta: {k: 'send', bot: done}});
+    const body = '<p>Each line: left/right (or A) changes its wording, or leaves it out. ' + own.who + ' asked for who directs you, the body that decides, the hours, the response times and what starts each, what is out of scope, and confidentiality. (game)</p>';
+    const r = await UI.openModal('The engagement letter · ' + own.title, body, items, {closable: false, cursor: cur, inView: true, lr: true, cls: 'drill'});
     const step = (i, d) => { const row = rows[i]; if (!row) return; const cy = hvLetterCycle(row), at = cy.indexOf(picks[row.id] || 0); picks[row.id] = cy[(at + (d > 0 ? 1 : cy.length - 1)) % cy.length]; cur = i; };
     if (r && typeof r === 'object' && r.lr) { step(r.i, r.d); continue; }
     if (r >= 0 && r < rows.length) { step(r, 1); continue; }
     const k = items[r] && items[r].meta.k;
-    if (k === 'card') { await UI.openModal('A comparison card', HV_3144A_HTML, [{label: 'Back to the letter', meta: {back: true}}], {closable: false, cls: 'summary'}); cur = r; continue; }
-    if (k === 'read') { await UI.openModal('The letter as it stands', hvLetterHtml(picks), [{label: 'Back to the letter', meta: {back: true}}], {closable: false, cls: 'summary'}); cur = r; continue; }
+    if (k === 'card') { await UI.openModal('A comparison card', own.card, [{label: 'Back to the letter', meta: {back: true}}], {closable: false, cls: 'summary'}); cur = r; continue; }
+    if (k === 'read') { await UI.openModal('The letter as it stands', hvLetterHtml(picks, null, cl), [{label: 'Back to the letter', meta: {back: true}}], {closable: false, cls: 'summary'}); cur = r; continue; }
     if (k === 'send') {
       const out = rows.filter(x => x.req && !picks[x.id]);
-      const j = await UI.openModal('Send the draft?', hvLetterHtml(picks) + (out.length ? '<p>Left out, though Rowena asked for it: <b>' + out.map(x => esc(x.name)).join(', ') + '</b>.</p>' : '') + '<p>It goes to Rowena as you send it, and it is yours: the scorecard reads it as sent.</p>',
+      const j = await UI.openModal('Send the draft?', hvLetterHtml(picks, null, cl) + (out.length ? '<p>Left out, though ' + own.who + ' asked for it: <b>' + out.map(x => esc(x.name)).join(', ') + '</b>.</p>' : '') + '<p>It goes to ' + own.who + ' as you send it, and it is yours: the scorecard reads it as sent.</p>',
         [{label: 'Send it', meta: {k: 'go', bot: true}}, {label: 'Back to the letter', meta: {k: 'back'}}], {closable: false, cursor: 1});
       if (j === 0) return Object.assign({}, picks);
       cur = r;
     }
   }
 }
-function hvLetterDebriefHtml(g) {
+function hvLetterDebriefHtml(g, client) {
+  const rowsOf = hvLetterRows(client || HV_C1), who = (client || HV_C1) === HV_C1 ? 'Rowena' : 'Ottilie';
   return '<table class="sc"><tr><th>Line</th><th>Sent as</th></tr>' + g.rows.filter(x => x.in || x.required).map(x => '<tr><td>' + esc(x.id + ' · ' + x.name) + '</td><td>' + esc(HV_GRADE_WORD[x.grade]) + '</td></tr>').join('') + '</table>' +
     '<ul>' + g.rows.filter(x => x.in && x.grade !== 'sound').map(x => '<li><b>' + esc(x.id + ' · ' + x.name) + '</b>: ' + esc(x.grade) + ', “' + esc(x.line) + '”. ' + esc(x.why) + '</li>').join('') +
-    g.rows.filter(x => x.grade === 'omitted').map(x => '<li><b>' + esc(x.id + ' · ' + x.name) + '</b>: left out. Rowena asked for ' + esc(HV_LETTER_ROWS.find(r => r.id === x.id).topic) + '. Leaving it out costs more than a dull line would.</li>').join('') + '</ul>' +
+    g.rows.filter(x => x.grade === 'omitted').map(x => '<li><b>' + esc(x.id + ' · ' + x.name) + '</b>: left out. ' + who + ' asked for ' + esc(rowsOf.find(r => r.id === x.id).topic) + '. Leaving it out costs more than a dull line would.</li>').join('') + '</ul>' +
     '<p>Required lines in their sound wording <b>' + g.complete + '%</b> · letter score <b>' + g.score + '</b> / 100 (game; only required lines earn, and a weak line costs)</p>';
 }
 async function hvLetterTask() {
@@ -439,14 +475,20 @@ async function hvDesk() {
     await say('Day 107, Tuesday, 09:00. Fennerby’s town office, through the east door: Rowena, and the town’s appetite.'); return;
   }
   if (await townDesk()) return;
-  await say(f.hvSigned ? 'Your desk: Fennerby’s ledger on one screen, its drawer of records on the other.' : 'Your desk: an empty in-tray and a new nameplate.');
+  if (await coopDesk()) return;
+  await say(f.cpSigned ? 'Your desk: two clients’ ledgers, each on its own screen, and two drawers that never share a file.' : f.hvSigned ? 'Your desk: Fennerby’s ledger on one screen, its drawer of records on the other.' : 'Your desk: an empty in-tray and a new nameplate.');
 }
 // The hours ledger on the practice's wall.
 function hvLedgerHtml() {
-  const h = hvState(), L = h.ledger, wk = hvWeek(Math.max(106, G.day)), c = HV_CLIENTS[HV_C1];
-  const rows = L.entries.filter(e => e.week === wk).map(e => '<tr><td>' + esc(e.client === 'practice' ? 'Practice' : HV_CLIENTS[e.client].name) + '</td><td>Day ' + e.at[0] + ' ' + e.at[1] + '</td><td>' + hvH(e.h) + '</td></tr><tr><td colspan="3" class="small">' + esc(e.what) + '</td></tr>').join('');
-  const req = L.requests.map(r => '<li>' + esc(r.id + ' · ' + r.from + ', ' + hvAtText(r.at)) + (r.clock ? ': clause ' + r.clause + ', due ' + hvAtText(r.due) + (r.told ? ', ' + esc(r.told) + ' told' : '') + (r.answered ? ', answered ' + hvAtText(r.answered) + (r.met ? ' (met)' : ' (late)') : ', open') : ': no clock (not a clause’s trigger); passed to ' + esc(r.passedTo || '') + (r.answered ? ', ' + hvAtText(r.answered) : '')) + '</li>').join('');
-  return '<p>Week of Days ' + hvWeekDays(wk)[0] + ' to ' + hvWeekDays(wk)[1] + '. Fennerby: <b>' + hvH(hvUsed(HV_C1, wk)) + '</b> of ' + hvH(hvCap(HV_C1, wk)) + ' h used' + (hvApproved(HV_C1, wk) ? ' (' + hvH(hvApproved(HV_C1, wk)) + ' approved by ' + esc(c.capBy) + ')' : '') + '; committed work still to come ' + hvH(hvCommitted(HV_C1, wk)) + ' h; spare ' + hvH(Math.max(0, hvSpare(HV_C1, wk))) + ' h. (game)</p>' +
+  const h = hvState(), L = h.ledger, wk = hvWeek(Math.max(106, G.day));
+  const short = id => id === 'practice' ? 'Practice' : id === HV_C1 ? 'Fennerby' : 'The co-op';
+  const rows = L.entries.filter(e => e.week === wk).map(e => '<tr><td>' + esc(short(e.client)) + '</td><td>Day ' + e.at[0] + ' ' + e.at[1] + '</td><td>' + hvH(e.h) + '</td></tr><tr><td colspan="3" class="small">' + esc(e.what) + '</td></tr>').join('');
+  // The Mooring Hitch Badge (slice 2): every client's open clocks side by side, soonest first.
+  const rq = G.f.cpMooring ? L.requests.slice().sort((a, b) => (a.clock && !a.answered ? 0 : 1) - (b.clock && !b.answered ? 0 : 1) || (hvMin(a.due) || 0) - (hvMin(b.due) || 0)) : L.requests;
+  const req = rq.map(r => '<li>' + esc(short(r.client) + ' · ' + r.id + ' · ' + r.from + ', ' + hvAtText(r.at)) + (r.clock ? ': clause ' + r.clause + ', due ' + hvAtText(r.due) + (r.told ? ', ' + esc(r.told) + ' told' : '') + (r.answered ? ', answered ' + hvAtText(r.answered) + (r.met ? ' (met)' : ' (late)') : ', open') : ': no clock (not a clause’s trigger); passed to ' + esc(r.passedTo || '') + (r.answered ? ', ' + hvAtText(r.answered) : '')) + '</li>').join('');
+  const engaged = Object.keys(HV_CLIENTS).filter(id => G.f[HV_CLIENTS[id].flags.signed]);
+  const line = id => { const c = HV_CLIENTS[id]; return esc(short(id)) + ': <b>' + hvH(hvUsed(id, wk)) + '</b> of ' + hvH(hvCap(id, wk)) + ' h used' + (hvApproved(id, wk) ? ' (' + hvH(hvApproved(id, wk)) + ' approved by ' + esc(c.capBy) + ')' : '') + '; committed work still to come ' + hvH(hvCommitted(id, wk)) + ' h; spare ' + hvH(Math.max(0, hvSpare(id, wk))) + ' h.'; };
+  return '<p>Week of Days ' + hvWeekDays(wk)[0] + ' to ' + hvWeekDays(wk)[1] + '. ' + engaged.map(line).join(' ') + ' Each client’s hours are its own. (game)</p>' +
     (rows ? '<table class="sc"><tr><th>For</th><th>When</th><th>h</th></tr>' + rows + '</table>' : '<p>Nothing logged this week.</p>') +
     '<h3>Requests and their clocks</h3>' + (req ? '<ul class="small">' + req + '</ul>' : '<p class="small">None yet.</p>');
 }

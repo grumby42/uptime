@@ -28,7 +28,7 @@ const HV_STORES = {
     RES: {name: 'The council’s resolution', at: [100, '19:00'], custody: 'the council’s minute, the town’s copy'},
     CON: {name: 'Thackmoor IT’s contract, §9 Exit', at: [1, '09:00'], custody: 'the town’s signed copy, from Wenna’s records'},
     LTR: {name: 'Thackmoor’s exit letter', at: [92, '17:00'], custody: 'the town’s inbox, printed by Wenna'},
-    ACC: {name: 'The account lists (directory and remote-support tool)', at: [107, '10:00'], custody: 'exported by Neve, hash noted, in the town’s store'},
+    ACC: {name: 'The account lists (directory and remote-support tool, Quaywick Remote)', at: [107, '10:00'], custody: 'exported by Neve, hash noted, in the town’s store'},
     SIG: {name: 'The sign-in records, 30 days to Day 107 10:00 (the directory’s, and the remote-support tool’s session log)', at: [107, '10:00'], custody: 'exported by Neve, hash noted, in the town’s store'},
     CHG: {name: 'Neve’s change record: two accounts disabled, tm-backup’s password changed', at: [107, '11:45'], custody: 'written by Neve, in the town’s store'},
     SIG2: {name: 'The sign-in records to Day 107 11:50, after the change', at: [107, '11:50'], custody: 'exported by Neve, hash noted, in the town’s store'},
@@ -128,7 +128,7 @@ const HV_DRILLS = {fennerby: {
         {q: 'Did Thackmoor close everything?', kind: 'trap', res: ['“They said they’d closed it all down on their last day.”', '(Honest, and second-hand. The records decide it.)']}]},
       {id: 'acc', rec: 'ACC', name: 'The account lists (exported 10:00)', qs: [
         {q: 'Which accounts did Thackmoor create or use, and are they enabled?', kind: 'focus', key: true,
-         res: ['Directory: tm-admin: enabled, created by Thackmoor (the list’s last sign-in field: Day 90)', 'Directory: tm-backup: enabled, created by Thackmoor; the nightly backup job runs as it', 'Remote-support tool: “Thackmoor technician”: enabled (the tool’s last-session field: Day 88)']},
+         res: ['Directory: tm-admin: enabled, created by Thackmoor (the list’s last sign-in field: Day 90)', 'Directory: tm-backup: enabled, created by Thackmoor; the nightly backup job runs as it', 'Remote-support tool (Quaywick Remote): “Thackmoor technician”: enabled (the tool’s last-session field: Day 88)']},
         {q: 'Every account in the directory', kind: 'broad', rows: 214,
          wall: ['{t}  account {i}  enabled  staff', '{t}  account {i}  disabled  leaver', '{t}  group {i}  members {n}']}]},
       {id: 'sig', rec: 'SIG', name: 'The sign-in records (exported 10:00)', qs: [
