@@ -1,0 +1,214 @@
+[
+ [
+  "walls: names never detected",
+  7,
+  [
+   "the walls (slice 2), a leak in each direction re-created and caught by the invariant: a note to the ",
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach ",
+   "the conflict prompt’s grading (slice 2): the reply that discloses (another client, unnamed) breaks n",
+   "played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence",
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due D",
+   "played, slice 2: the scorecards as sent: Fennerby (routing 33%, hours 4.0 of 8 this week, 2.0 that d",
+   "scorecards earned from play (slice 2): at the week of Day 113’s summary every one of the 17 figures,"
+  ]
+ ],
+ [
+  "walls: a leak sent is not recorded as a breach",
+  1,
+  [
+   "CRASH reading 'file')\n    at eval (eval at evaluate (:311:30), <anonymous>:16:135)\n    at UtilityScr"
+  ]
+ ],
+ [
+  "walls: the affected owner not told",
+  4,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach ",
+   "the conflict prompt’s grading (slice 2): the reply that discloses (another client, unnamed) breaks n",
+   "played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence",
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due D"
+  ]
+ ],
+ [
+  "walls: the breach notice costs no practice time",
+  1,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach "
+  ]
+ ],
+ [
+  "invariant: a personal record sent passes",
+  1,
+  [
+   "the walls (slice 2), a leak in each direction re-created and caught by the invariant: a note to the "
+  ]
+ ],
+ [
+  "invariant: an owner not told passes",
+  1,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach "
+  ]
+ ],
+ [
+  "invariant: a client's person may speak another's names",
+  1,
+  [
+   "the walls (slice 2), a leak in each direction re-created and caught by the invariant: a note to the "
+  ]
+ ],
+ [
+  "invariant: a move checked in the receiving file only",
+  1,
+  [
+   "personal records never move (slice 2): MBR (the co-op’s members) and PRM (Fennerby’s residents) refu"
+  ]
+ ],
+ [
+  "consents: recorded in the giver's file only",
+  5,
+  [
+   "consents (slice 2): one given by phone is refused; each owner’s written consent is recorded in BOTH ",
+   "played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence",
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due D",
+   "recommended run, slice 2 (Tuesday): both clients’ clocks run in the same days, each from its own tri",
+   "recommended run, slice 2: the summary (both ledgers: Fennerby 2.0 of 8, the co-op 5.5 of 6; no breac"
+  ]
+ ],
+ [
+  "moves: a move covers names too",
+  1,
+  [
+   "CRASH reading 'file')\n    at eval (eval at evaluate (:311:30), <anonymous>:16:135)\n    at UtilityScr"
+  ]
+ ],
+ [
+  "co-op: T2 is 2 working days",
+  2,
+  [
+   "two clients’ clocks and ledgers in the same days (slice 2): REQ2 (Fennerby’s T2, 2 working days) due",
+   "recommended run, slice 2 (Tuesday): both clients’ clocks run in the same days, each from its own tri"
+  ]
+ ],
+ [
+  "co-op: its general manager may approve hours",
+  1,
+  [
+   "council- and board-only overage (slice 2): the co-op’s 6 can be exceeded only by the co-op’s board, "
+  ]
+ ],
+ [
+  "co-op: no reserve for the incident line",
+  1,
+  [
+   "two clients’ clocks and ledgers in the same days (slice 2): REQ2 (Fennerby’s T2, 2 working days) due"
+  ]
+ ],
+ [
+  "routing: the chief operator may decide",
+  1,
+  [
+   "decider routing (slice 2): the invariant catches a co-op decision by its chief operator (not the dec"
+  ]
+ ],
+ [
+  "routing: the gap decided by the general manager",
+  3,
+  [
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due D",
+   "recommended run, slice 2: decider routing: the co-op’s letter, the gateway, the conflict route, the ",
+   "recommended run, slice 2: the summary (both ledgers: Fennerby 2.0 of 8, the co-op 5.5 of 6; no breac"
+  ]
+ ],
+ [
+  "conflict: the reply carries no record",
+  1,
+  [
+   "the conflict prompt’s grading (slice 2): the reply that discloses (another client, unnamed) breaks n"
+  ]
+ ],
+ [
+  "consent: Rowena's consent never given",
+  1,
+  [
+   "recommended run, slice 2: the summary (both ledgers: Fennerby 2.0 of 8, the co-op 5.5 of 6; no breac"
+  ]
+ ],
+ [
+  "board: answers not said to the board",
+  2,
+  [
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due D",
+   "played, slice 2: the scorecards as sent: Fennerby (routing 33%, hours 4.0 of 8 this week, 2.0 that d"
+  ]
+ ],
+ [
+  "night: the incident call starts no clock",
+  1,
+  [
+   "CRASH LIGHTERAGE FAILED: TypeError: Cannot read properties of null (reading 'join')\n    at /tmp/clau"
+  ]
+ ],
+ [
+  "requirement: the quotes cost nothing",
+  2,
+  [
+   "played, slice 2: the co-op’s west door locked until its letter is signed; Fennerby’s requirement hel",
+   "scorecards earned from play (slice 2): at the week of Day 113’s summary every one of the 17 figures,"
+  ]
+ ],
+ [
+  "recall: one quotation not exact",
+  1,
+  [
+   "the recalled Town Hall strings (slice 2): each of the 5 quotations on the vendor-path card (on deman"
+  ]
+ ],
+ [
+  "F1: resolved in slice 2",
+  2,
+  [
+   "DFIR (M-3, M-4): the sign-in records (SIG, exported 10:00) are a key source drill 1 needs, and show ",
+   "F1 kept open (slice 2): Fennerby’s F1 still says whose remote-support tool it is is not yet known; F"
+  ]
+ ],
+ [
+  "door: the co-op open before its letter is signed",
+  3,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another cli",
+   "the co-op’s west door: locked before Ottilie’s call (“No second client yet”) and after it until the ",
+   "played, slice 2: the co-op’s west door locked until its letter is signed; Fennerby’s requirement hel"
+  ]
+ ],
+ [
+  "timing: Ottilie's Tuesday line before her decision",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another cli"
+  ]
+ ],
+ [
+  "walls: Rowena names the co-op",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another cli"
+  ]
+ ],
+ [
+  "scorecard: confidentiality breaches fixed at 0",
+  2,
+  [
+   "played, slice 2: the scorecards as sent: Fennerby (routing 33%, hours 4.0 of 8 this week, 2.0 that d",
+   "scorecards earned from play (slice 2): at the week of Day 113’s summary every one of the 17 figures,"
+  ]
+ ],
+ [
+  "scorecard: register counts owners only",
+  2,
+  [
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the",
+   "played, slice 2: the scorecards as sent: Fennerby (routing 33%, hours 4.0 of 8 this week, 2.0 that d"
+  ]
+ ]
+]
