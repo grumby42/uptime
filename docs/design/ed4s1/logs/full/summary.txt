@@ -35,3 +35,11 @@ bot-hv exit 0 20s
 bot-gamer exit 0 10s
 DESKTOP DONE
 other bots before phone: 0
+rerun after container restart
+other bots before phone: 0
+phone-th exit 0 1577s
+phone-crm exit 0 771s
+phone-crd exit 0 745s
+phone-ch exit 0 554s
+phone-hv exit 0 109s
+PHONE DONE

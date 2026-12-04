@@ -37,3 +37,16 @@ The first full run (on the Heaving Line build) was cut off by a container restar
 - tools/lentell.js and tools/tells2.js: lines 1-22 and 1-23 byte-identical to the baseline (ed4s1/base); the new rows: hv-prologue 14 lists, longest-is-correct 1 (chance 4.0), shortest 2 (4.0); hv-town 28 lists, longest 7 (8.3), shortest 5 (6.8); mean rank 2.57 (chance 2.32) and 2.12 (2.38).
 - tells --report: lines 1-585 (Town Hall, Crossroads, Charter) byte-identical to the baseline (cmp).
 - Desktop bots: Town Hall 261 s; Crossroads manager 188 s and DFIR 160 s, each to the ending and New Game+ (ok); Charter to the edition's end 144 s, and its late and via variants; Lighterage through client 1 to the week's summary 20 s (series record client1); GAMER=1. All exit 0, errors [], requests [].
+- Phone bots, last and alone (`pgrep -af "node tests/bot"`: 0 other bots before; the first phone run was cut off by a second container restart and rerun whole): Town Hall 1577 s, Crossroads manager 771 s and DFIR 745 s (each to the ending and New Game+, ok), Charter 554 s, Lighterage 109 s. All exit 0, errors [], requests [], no horizontal scroll.
+- Copies: /home/claude/lighterage.html, /home/claude/charter.html, /home/claude/crossroads.html, /home/claude/uptime.html, each cmp-identical to its editions/*/index.html (uptime.html = editions/town-hall/index.html), build ARCD-20261203-2329Z.
+
+## Decisions for Ted
+- The edition's name: Lighterage (Heaving Line, Charter's last badge, dropped as a collision inside the series). The internal code prefix hv/HV_ kept. The badge, the Lighterman’s Hitch Badge, kept: it shares Lighterage's root on purpose and matches no earlier badge or edition.
+- Series menu: "Next edition: coming later (the CIO edition)". Charter's ending and objective now say "Next: Lighterage, the fourth edition (the series menu)".
+- The Compact Board's minute of Day 102: the CISO leaves at the CISO's own request of Day 96; Edda keeps the registers, acting; the retainer's terms (hours, response times, who directs it) come to the Board on Day 155, not decided in slice 1.
+- Fennerby is a neighbouring town, not a Compact member; its council, never the Compact Board, approves its appetite.
+- Hours are fixed per action; going over the week only with written approval by whoever directs the practice that day (the in-game ask on Day 108 goes to Wenna, acting).
+- The register's review date is Day 137, the council's meeting after the first 30 days.
+- The council's session is graded as sent (the first answer), like the letter.
+- The letter is corrected by the town at signing (weak or missing required lines put right and recorded; weak optional lines struck); the scorecard reads the letter as sent.
+- Client 2 is named only as "the water co-op".
