@@ -1,0 +1,704 @@
+[
+ [
+  "hours: no refusal before signature",
+  1,
+  [
+   "ledger: before the letter’s signature a client’s work is refused (the practice’s own time); the practice’s own time logs; town work refused "
+  ]
+ ],
+ [
+  "hours: approvals ignored in the cap",
+  1,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only by the body that set it, Fennerby’s counc"
+  ]
+ ],
+ [
+  "hours: weeks start on Sunday",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "approval: verbal approval accepted",
+  1,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only by the body that set it, Fennerby’s counc"
+  ]
+ ],
+ [
+  "delegation: ignores its day",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "clauses: T2 counts weekends",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "clauses: anyone starts a T2 clock",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "wall: other client's drill builds",
+  1,
+  [
+   "the evidence store’s walls (M-8): every Fennerby drill builds from its store; a stub second client’s drill builds from its own store and its"
+  ]
+ ],
+ [
+  "wall: later-dated record accepted",
+  1,
+  [
+   "the evidence store’s walls (M-8): every Fennerby drill builds from its store; a stub second client’s drill builds from its own store and its"
+  ]
+ ],
+ [
+  "letter: weak lines cost nothing",
+  1,
+  [
+   "letter grading as sent: the required rows are D, B, H, T1, T2, X and C, the optional R, E and A (m-10), each row one sound wording and weak "
+  ]
+ ],
+ [
+  "letter: weak required row signed as written",
+  1,
+  [
+   "the letter as the town signs it: every required row in its sound wording (B and T2 put right at signing), the sound optional row kept, the w"
+  ]
+ ],
+ [
+  "routing: retries count as first",
+  1,
+  [
+   "per-client state (M-8): a stub second client with the same drill and route names as Fennerby: its drill result, routes, needs and signed % s"
+  ]
+ ],
+ [
+  "invariant: over-hours not checked",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s hours, a week over without the council’s a"
+  ]
+ ],
+ [
+  "invariant: practice may decide",
+  1,
+  [
+   "decisions: the invariant catches a decision decided or signed by the practice, one recorded before its time, one signed by a councillor, the"
+  ]
+ ],
+ [
+  "invariant: appetite approver not checked",
+  1,
+  [
+   "decisions: the invariant catches a decision decided or signed by the practice, one recorded before its time, one signed by a councillor, the"
+  ]
+ ],
+ [
+  "invariant: lines' timing not checked",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "clock: delegation outcome on Day 107 morning",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "plan: out-of-scope items approved",
+  1,
+  [
+   "played: a plan over the 32 hours is refused (the council set them; more is its to decide, not Rowena’s); a plan within them with an out-of-s"
+  ]
+ ],
+ [
+  "council: practice signs the appetite",
+  1,
+  [
+   "played: one decider per decision, a Fennerby person or its council each time, never the practice (Wenna’s two decisions of Wednesday, defer-"
+  ]
+ ],
+ [
+  "M-1 approval: the owner may approve",
+  1,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only by the body that set it, Fennerby’s counc"
+  ]
+ ],
+ [
+  "M-1 invariant: an approval by the owner passes",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s hours, a week over without the council’s a"
+  ]
+ ],
+ [
+  "M-1 letter: the administrator's approval is the sound H",
+  1,
+  [
+   "letter grading as sent: the required rows are D, B, H, T1, T2, X and C, the optional R, E and A (m-10), each row one sound wording and weak "
+  ]
+ ],
+ [
+  "M-1 plan: Rowena approves more than 32",
+  1,
+  [
+   "CRASH /tests/lighterage.js:109:11)\n    at async Object.follow (/tmp/claude-0/-home-claude/421336b5-c366-50f1-a250-50a96efa96de/scratchpad/hv"
+  ]
+ ],
+ [
+  "M-2 a query runs whatever the week can spare",
+  1,
+  [
+   "played (M-1, M-2): drill 1’s two traps cost 0.25 h each against the week’s spare; the broad query meets “Over what the week can spare”: aski"
+  ]
+ ],
+ [
+  "M-2 waste not counted",
+  1,
+  [
+   "ledger: the week’s committed work (7.5 h of the 8) and what it can spare (0.5 h); the plan logged leaves 6.5 committed; a trap query (0.25 h"
+  ]
+ ],
+ [
+  "M-2 council metric fixed at 100",
+  1,
+  [
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the client’s decider 20% (first picks: appe"
+  ]
+ ],
+ [
+  "M-2 held answers sent on time",
+  1,
+  [
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the client’s decider 20% (first picks: appe"
+  ]
+ ],
+ [
+  "M-2 the over-hours pick not recorded",
+  1,
+  [
+   "played (M-1, M-2): drill 1’s two traps cost 0.25 h each against the week’s spare; the broad query meets “Over what the week can spare”: aski"
+  ]
+ ],
+ [
+  "M-7 T1 from anyone",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "m-3 the delegation replaces the owner",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "M-8 invariant: read/wrote stores not compared",
+  1,
+  [
+   "per-client state (M-8): a stub second client with the same drill and route names as Fennerby: its drill result, routes, needs and signed % s"
+  ]
+ ],
+ [
+  "M-8 routes keyed by key alone",
+  1,
+  [
+   "per-client state (M-8): a stub second client with the same drill and route names as Fennerby: its drill result, routes, needs and signed % s"
+  ]
+ ],
+ [
+  "M-8 one owner's consent is enough",
+  1,
+  [
+   "moving a fact between clients (M-8): refused for a personal record (PRM-01’s residents’ records) even with both consents, refused with one o"
+  ]
+ ],
+ [
+  "M-8 save not migrated",
+  1,
+  [
+   "CRASH ing 'letter')\n    at eval (eval at evaluate (:311:30), <anonymous>:230:58)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at U"
+  ]
+ ],
+ [
+  "M-6 lines checked by their tags only",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "M-6 the mayor in the chamber all week",
+  1,
+  [
+   "Wednesday: Rowena away (not at the town office), Wenna acting under the 17:10 delegation (directing only: spending stays with Rowena); REQ1’"
+  ]
+ ],
+ [
+  "M-3 the council told no sign-in at all",
+  1,
+  [
+   "DFIR (M-3, M-4): the sign-in records (SIG, exported 10:00) are a key source drill 1 needs, and show tm-backup’s nightly sign-ins; every coun"
+  ]
+ ],
+ [
+  "M-4 no rotation decision",
+  1,
+  [
+   "played: one decider per decision, a Fennerby person or its council each time, never the practice (Wenna’s two decisions of Wednesday, defer-"
+  ]
+ ],
+ [
+  "M-4 the tenant question dropped",
+  1,
+  [
+   "DFIR (M-3, M-4): the sign-in records (SIG, exported 10:00) are a key source drill 1 needs, and show tm-backup’s nightly sign-ins; every coun"
+  ]
+ ],
+ [
+  "N-1 straight quote marks back",
+  1,
+  [
+   "the comparison card quotes 16 CFR 314.4(a) as fetched (its opening with the defined term in curly marks as on LII (N-1), “may be employed by"
+  ]
+ ],
+ [
+  "walls: facts never counted as a leak",
+  1,
+  [
+   "the walls (slice 2), a leak in each direction re-created and caught by the invariant: a note to the co-op naming Fennerby, a note to Fennerb"
+  ]
+ ],
+ [
+  "walls: a breach not filed in the affected client's file",
+  1,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach of Fennerby’s confidence, filed in Fenne"
+  ]
+ ],
+ [
+  "walls: the notice names the other client",
+  1,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach of Fennerby’s confidence, filed in Fenne"
+  ]
+ ],
+ [
+  "invariant: an unrecorded leak passes",
+  1,
+  [
+   "the walls (slice 2), a leak in each direction re-created and caught by the invariant: a note to the co-op naming Fennerby, a note to Fennerb"
+  ]
+ ],
+ [
+  "invariant: a breach unfiled passes",
+  1,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach of Fennerby’s confidence, filed in Fenne"
+  ]
+ ],
+ [
+  "invariant: consents checked in one file only",
+  1,
+  [
+   "consents (slice 2): one given by phone is refused; each owner’s written consent is recorded in BOTH engagement files (own in its own, “the o"
+  ]
+ ],
+ [
+  "invariant: moves not checked in both files",
+  1,
+  [
+   "personal records never move (slice 2): MBR (the co-op’s members) and PRM (Fennerby’s residents) refused both ways even with both written con"
+  ]
+ ],
+ [
+  "consents: a phoned consent accepted",
+  1,
+  [
+   "consents (slice 2): one given by phone is refused; each owner’s written consent is recorded in BOTH engagement files (own in its own, “the o"
+  ]
+ ],
+ [
+  "moves: recorded in the source's file only",
+  1,
+  [
+   "CRASH eading 'file')\n    at eval (eval at evaluate (:311:30), <anonymous>:67:98)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at U"
+  ]
+ ],
+ [
+  "co-op: T1 is 2 hours",
+  1,
+  [
+   "two clients’ clocks and ledgers in the same days (slice 2): REQ2 (Fennerby’s T2, 2 working days) due Day 115 08:30; REQC0 (the co-op’s T2, 3"
+  ]
+ ],
+ [
+  "clocks: every client on Fennerby's clauses",
+  1,
+  [
+   "two clients’ clocks and ledgers in the same days (slice 2): REQ2 (Fennerby’s T2, 2 working days) due Day 115 08:30; REQC0 (the co-op’s T2, 3"
+  ]
+ ],
+ [
+  "co-op: 8 hours bought",
+  1,
+  [
+   "two clients’ clocks and ledgers in the same days (slice 2): REQ2 (Fennerby’s T2, 2 working days) due Day 115 08:30; REQC0 (the co-op’s T2, 3"
+  ]
+ ],
+ [
+  "co-op: the chief operator may own a risk",
+  1,
+  [
+   "decider routing (slice 2): the invariant catches a co-op decision by its chief operator (not the decider of record), a risk above the appeti"
+  ]
+ ],
+ [
+  "routing: above the appetite, anyone may decide",
+  1,
+  [
+   "decider routing (slice 2): the invariant catches a co-op decision by its chief operator (not the decider of record), a risk above the appeti"
+  ]
+ ],
+ [
+  "conflict: a wrong first reply never sent",
+  1,
+  [
+   "played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence, recorded in Fennerby’s file, Rowena to"
+  ]
+ ],
+ [
+  "consent: the request to Rowena never sent",
+  1,
+  [
+   "played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence, recorded in Fennerby’s file, Rowena to"
+  ]
+ ],
+ [
+  "consent: Ottilie's consent never given",
+  1,
+  [
+   "played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence, recorded in Fennerby’s file, Rowena to"
+  ]
+ ],
+ [
+  "night: the call back always on time",
+  1,
+  [
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due Day 116 00:10: one breach); the board’s r"
+  ]
+ ],
+ [
+  "requirement: held, it still goes at 17:00 on Monday",
+  1,
+  [
+   "played, slice 2: the co-op’s west door locked until its letter is signed; Fennerby’s requirement held to Friday (REQ2 late: a breach of Fenn"
+  ]
+ ],
+ [
+  "requirement: decided in this slice by the practice",
+  1,
+  [
+   "recommended run, slice 2 (fix pass, M-1, M-2, M-4, M-5): decider routing: before the appetite exists, every decision on the plant is the boa"
+  ]
+ ],
+ [
+  "recall: the card leaves one out",
+  1,
+  [
+   "the recalled Town Hall strings (slice 2): each of the 6 quotations on the vendor-path card (on demand, a ticket, MFA, a recorded session, th"
+  ]
+ ],
+ [
+  "observation: not kept in the co-op's file",
+  1,
+  [
+   "recommended run, slice 2 (Tuesday): both clients’ clocks run in the same days, each from its own trigger and clause (REQ2, Fennerby’s T2, du"
+  ]
+ ],
+ [
+  "timing: the gateway's outcome later than Ottilie's decision",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s hours, a week over without the council’s a"
+  ]
+ ],
+ [
+  "timing: Rowena's consent known before 09:30",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "walls: Emrys names Fennerby's contractor",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "scorecard: the co-op's response-time breaches fixed",
+  1,
+  [
+   "played, slice 2: the scorecards as sent: Fennerby (routing 17%, hours 8.0 of 8 this week, 2.0 that decided nothing, 2 response-time breaches"
+  ]
+ ],
+ [
+  "M-1: containment after the appetite, on Tuesday",
+  1,
+  [
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due Day 116 00:10: one breach); the board’s r"
+  ]
+ ],
+ [
+  "M-1: the first advice not asked",
+  1,
+  [
+   "played, slice 2 (M-1, M-2, M-5), on the poor path too: the gateway off between approved windows decided at Day 113 09:40, by the board’s pre"
+  ]
+ ],
+ [
+  "M-2: the gap without supervised sessions",
+  1,
+  [
+   "recommended run, slice 2 (fix pass, M-1, M-2, M-4, M-5): decider routing: before the appetite exists, every decision on the plant is the boa"
+  ]
+ ],
+ [
+  "M-3: the 30-day export",
+  1,
+  [
+   "what the board is told (fix pass, M-3, m-9): the compare names logic and set points against the backup after TK-311; the gateway’s log is al"
+  ]
+ ],
+ [
+  "M-3: the plant’s own records not a key query",
+  1,
+  [
+   "what the board is told (fix pass, M-3, m-9): the compare names logic and set points against the backup after TK-311; the gateway’s log is al"
+  ]
+ ],
+ [
+  "M-4: the emergency path dropped from the recommendation",
+  1,
+  [
+   "the emergency path (fix pass, M-4): Town Hall’s sign-off for that path recalled exactly; the right recommendation names the emergency path t"
+  ]
+ ],
+ [
+  "M-4: the night without the plant’s own screens",
+  1,
+  [
+   "the emergency path (fix pass, M-4): Town Hall’s sign-off for that path recalled exactly; the right recommendation names the emergency path t"
+  ]
+ ],
+ [
+  "M-4: the recall without the sign-off for the path",
+  1,
+  [
+   "the recalled Town Hall strings (slice 2): each of the 6 quotations on the vendor-path card (on demand, a ticket, MFA, a recorded session, th"
+  ]
+ ],
+ [
+  "M-5: the plant-before-the-appetite rule off",
+  1,
+  [
+   "the co-op’s documents decide before an appetite exists (fix pass, M-1, M-5): a decision on the plant’s safe running before the board approve"
+  ]
+ ],
+ [
+  "M-5: the minute-notes rule off",
+  1,
+  [
+   "the co-op’s documents decide before an appetite exists (fix pass, M-1, M-5): a decision on the plant’s safe running before the board approve"
+  ]
+ ],
+ [
+  "M-6: facts in words never found",
+  1,
+  [
+   "leaks by inference (fix pass, M-6): with no name and no tag, a note to the co-op saying another client of the practice uses Quaywick, or des"
+  ]
+ ],
+ [
+  "M-6: declining not a right reply",
+  1,
+  [
+   "the conflict prompt’s grading (slice 2; fix pass, M-6, m-8, m-13): the two right replies (decline, a conflict cited without describing it an"
+  ]
+ ],
+ [
+  "M-7: the client it reached never asked to disregard",
+  1,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach of Fennerby’s confidence, filed in Fenne"
+  ]
+ ],
+ [
+  "M-7: no BRN in the affected client’s store",
+  1,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach of Fennerby’s confidence, filed in Fenne"
+  ]
+ ],
+ [
+  "M-7: the co-op’s letter without the notice duty",
+  1,
+  [
+   "the notice duty in writing (fix pass, M-7), and the conflict in its own sense (m-13), round 2’s day (N-4), the board table (N-2): each lette"
+  ]
+ ],
+ [
+  "M-8: Neve's week-1 line carried into week 2",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "M-8: the 08:00 path credits the practice’s call",
+  1,
+  [
+   "played, slice 2: the scorecards as sent: Fennerby (routing 17%, hours 8.0 of 8 this week, 2.0 that decided nothing, 2 response-time breaches"
+  ]
+ ],
+ [
+  "M-8: decisions’ words not read",
+  1,
+  [
+   "outcome timing (slice 2 fix pass, M-8): the walk covers the recommended, poor and decline paths, and the check catches each class re-created"
+  ]
+ ],
+ [
+  "M-8: the requirement draft known as sent on every path",
+  1,
+  [
+   "outcome timing (slice 2 fix pass, M-8): the walk covers the recommended, poor and decline paths, and the check catches each class re-created"
+  ]
+ ],
+ [
+  "M-9: the card built by replacing Fennerby’s again",
+  1,
+  [
+   "the co-op’s comparison card (fix pass, m-7): built from parameters, it makes no claim about what applies to the co-op, says “for a co-op”, a"
+  ]
+ ],
+ [
+  "m-1: the weekly note asks for no record",
+  1,
+  [
+   "recommended run, slice 2: the summary (both ledgers: Fennerby 6.0 of 8 with the plan’s week-2 items, the co-op 5.5 of 6; no breach; both con"
+  ]
+ ],
+ [
+  "m-3: the conflict reply not scored",
+  1,
+  [
+   "played, slice 2: the scorecards as sent: Fennerby (routing 17%, hours 8.0 of 8 this week, 2.0 that decided nothing, 2 response-time breaches"
+  ]
+ ],
+ [
+  "m-4: drill 2 billed to the co-op",
+  1,
+  [
+   "played, slice 2: the scorecards as sent: Fennerby (routing 17%, hours 8.0 of 8 this week, 2.0 that decided nothing, 2 response-time breaches"
+  ]
+ ],
+ [
+  "m-5: Rowena consents after a breach",
+  1,
+  [
+   "played, slice 2 (m-5): after Tuesday’s breach of her confidence Rowena declines in writing at 09:30 on Wednesday (in both files); nothing mo"
+  ]
+ ],
+ [
+  "m-6: the consent without the product-fault clause",
+  1,
+  [
+   "recommended run, slice 2: the summary (both ledgers: Fennerby 6.0 of 8 with the plan’s week-2 items, the co-op 5.5 of 6; no breach; both con"
+  ]
+ ],
+ [
+  "m-11: the lawyer never asked about outside notice",
+  1,
+  [
+   "CRASH ed (reading 'decider')\n    at /tmp/claude-0/-home-claude/421336b5-c366-50f1-a250-50a96efa96de/scratchpad/hvfix-mut-w1/tests/lighterage"
+  ]
+ ],
+ [
+  "m-13: the decline reply without “no tie”",
+  1,
+  [
+   "the notice duty in writing (fix pass, M-7), and the conflict in its own sense (m-13), round 2’s day (N-4), the board table (N-2): each lette"
+  ]
+ ],
+ [
+  "N-1: Emrys saw it on Sunday",
+  1,
+  [
+   "recommended run, slice 2: the summary (both ledgers: Fennerby 6.0 of 8 with the plan’s week-2 items, the co-op 5.5 of 6; no breach; both con"
+  ]
+ ],
+ [
+  "N-4: round 2 without the day",
+  1,
+  [
+   "the notice duty in writing (fix pass, M-7), and the conflict in its own sense (m-13), round 2’s day (N-4), the board table (N-2): each lette"
+  ]
+ ],
+ [
+  "N-7: register owners counted in routing again",
+  1,
+  [
+   "played, slice 2: the scorecards as sent: Fennerby (routing 17%, hours 8.0 of 8 this week, 2.0 that decided nothing, 2 response-time breaches"
+  ]
+ ],
+ [
+  "N-9: maint2 not asked of Rillmark",
+  1,
+  [
+   "recommended run, slice 2: the summary (both ledgers: Fennerby 6.0 of 8 with the plan’s week-2 items, the co-op 5.5 of 6; no breach; both con"
+  ]
+ ],
+ [
+  "M-10: 'both' in right answers only",
+  2,
+  [
+   "FAIL Lighterage stays within 35–65% on every Crossroads and Charter group and its own (hours, client, letter, practice, writing, town), n>=3",
+   "FAIL Lighterage: no length tell at either end — in each district and overall, the right answer is the longest in no more lists than chance ("
+  ]
+ ],
+ [
+  "M-10: 'resolution' in right answers only",
+  1,
+  [
+   "FAIL Lighterage (slice 2 fix pass, M-10): no word sits only, or all but once, in right answers or in wrong ones beyond chance (n>=4, lean 70"
+  ]
+ ],
+ [
+  "M-10: 'only' in right answers",
+  2,
+  [
+   "FAIL Lighterage stays within 35–65% on every Crossroads and Charter group and its own (hours, client, letter, practice, writing, town), n>=3",
+   "FAIL Lighterage (slice 2 fix pass, M-10): no reported word (only, operator, every, now, compare, risk, owner, council and the rest of EXTRA)"
+  ]
+ ]
+]
