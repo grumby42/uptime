@@ -333,10 +333,10 @@ async function townDesk() {
   return false;
 }
 function hvWeekRows() {
-  const h = hvState(), wk = hvWeek(106);
+  const h = hvState(), wk = hvWeek(106), cap = hvCap(HV_C1, wk);
   const L = h.ledger.entries.filter(e => e.week === wk);
   return '<table class="sc"><tr><th>Week of Day 106</th><th>Hours</th></tr>' +
-    '<tr><td>Fennerby, used</td><td>' + hvH(hvUsed(HV_C1, wk)) + ' of ' + hvH(hvCap(HV_C1, wk)) + '</td></tr>' +
+    '<tr><td>Fennerby, used</td><td>' + hvH(hvUsed(HV_C1, wk)) + ' of ' + (Number.isInteger(cap) ? cap : hvH(cap)) + '</td></tr>' +
     '<tr><td>Of which, queries that decided nothing</td><td>' + hvH(hvWaste(HV_C1, wk)) + '</td></tr>' +
     '<tr><td>The practice, unbilled</td><td>' + hvH(L.filter(e => e.bucket === 'practice').reduce((s, e) => s + e.h, 0)) + '</td></tr>' +
     '<tr><td>Free for new clients</td><td>' + hvH(hvPracticeWeek(wk).free) + '</td></tr></table>';
