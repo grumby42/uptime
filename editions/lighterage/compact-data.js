@@ -106,13 +106,13 @@ const PX_LETTER_ROWS = [
      {label: 'Decides: the Compact Board on its risk, each member’s own leadership for that member', good: true, grade: 'sound', why: 'The Board decides for the Compact; each member decides for itself.'},
      {label: 'Decides: Edda, for the Compact and its members alike, the risk above the appetite too, in writing, for every member', grade: 'misplaced', why: 'Edda directs the practice and runs the shared services. The Board decides its appetite; each member decides for itself.'},
      {label: 'Decides the Compact’s risks: the practice, which has run its register since Day 64 and knows it best of anyone', grade: 'overreaching', why: 'The practice decides none of the Compact’s risks.'},
-     {label: 'Decides: the six members, by vote, case by case', grade: 'misplaced', why: 'A vote makes six deciders. The Board decides for the Compact.'}]},
+     {label: 'Decides: the six members, by a vote at each meeting, case by case', grade: 'misplaced', why: 'A vote makes six deciders. The Board decides for the Compact.'}]},
   {id: 'H', name: 'Hours a week', req: true, topic: 'the hours the Compact buys each week',
    variants: [
      {label: 'Hours: 10 a week, the Board’s cap, and any more by the Board’s own decision before they are spent', good: true, grade: 'sound', why: 'A number, a week, and the rule for going over: the Board set the 10, so only the Board can approve more.'},
      {label: 'Hours: 10 a week for a cap, more without the Board whenever Edda approves them first, by phone or by email', grade: 'misplaced', why: 'The Board’s minute set the 10. Edda directs the work within them and can’t approve more.'},
-     {label: 'Hours: 10 a week, and each member’s own work on top', grade: 'overreaching', why: 'The Board bought 10. A member’s own work is that member’s, and not on these hours unless Edda directs it within them.'},
-     {label: 'Hours: what the members need, settled per quarter', grade: 'vague', why: 'No number and no limit: the Board capped it at 10.'}]},
+     {label: 'Hours: 10 a week for the Compact, and each member’s own work on top of them, billed to the Compact', grade: 'overreaching', why: 'The Board bought 10. A member’s own work is that member’s, and not on these hours unless Edda directs it within them.'},
+     {label: 'Hours: what the members need, settled per quarter with the Board', grade: 'vague', why: 'No number and no limit: the Board capped it at 10.'}]},
   {id: 'T1', name: 'Incident response time', req: true, topic: 'how fast the practice responds to a security incident, and from what',
    variants: [
      {label: 'Security incident: a call back within 1 hour of a call to the incident line from anyone on the Compact’s list', good: true, grade: 'sound', why: 'A time, and a trigger the Compact controls.'},
@@ -123,18 +123,18 @@ const PX_LETTER_ROWS = [
    variants: [
      {label: 'Other requests: a written answer within 2 working days of when a written request from Edda arrives', good: true, grade: 'sound', why: 'A time, and a trigger on the record, from the person who directs the practice.'},
      {label: 'Other requests: from any member’s officer or staff, by phone or in writing, within 2 working days of the call', grade: 'misplaced', why: 'Members’ requests reach the practice through Edda, who directs it.'},
-     {label: 'Other requests: answered when the week allows', grade: 'vague', why: 'No time and no trigger.'}]},
+     {label: 'Other requests: answered when the week allows, in the order they arrive', grade: 'vague', why: 'No time and no trigger.'}]},
   {id: 'X', name: 'Out of scope', req: true, topic: 'what the practice does not do',
    variants: [
      {label: 'Not in scope: running the shared services, any member’s own decisions, legal advice, signing for the Compact', good: true, grade: 'sound', why: 'What the 10 hours don’t buy, named.'},
      {label: 'Not in scope: nothing at all, any Compact member’s own security work and its legal advice included', grade: 'overreaching', why: 'Ten hours can’t be six members’ security teams, or their lawyers.'},
      {label: 'Not in scope: whatever Edda says is out on the day a request is logged at the practice, to suit the week and its other clients', grade: 'misplaced', why: 'Scope is agreed in the letter, not on the day.'},
-     {label: 'Not in scope: anything unreasonable', grade: 'vague', why: 'Unreasonable to whom? Name what is out.'}]},
+     {label: 'Not in scope: anything the practice thinks unreasonable at the time, decided by the practice as each request comes in', grade: 'vague', why: 'Unreasonable to whom? Name what is out.'}]},
   {id: 'C', name: 'Confidentiality', req: true, topic: 'what the practice keeps confidential, and how',
    variants: [
      {label: 'Confidentiality: the Compact’s records stay in its store and reach no other client without its written consent, and any slip is reported that day', good: true, grade: 'sound', why: 'A wall, the only way through it, and what happens if it leaks.'},
      {label: 'Confidentiality: what the practice knows from its years as the Compact’s CISO may be used at other clients without consent, unnamed', grade: 'overreaching', why: 'What the practice knows from its years as the Compact’s CISO is the Compact’s.'},
-     {label: 'Confidentiality: kept close', grade: 'vague', why: 'Kept close isn’t a rule anyone can check.'},
+     {label: 'Confidentiality: kept close, the way any professional keeps a client’s files, on trust and without a written rule', grade: 'vague', why: 'Kept close isn’t a rule anyone can check.'},
      {label: 'Confidentiality: decided case by case between the members and their lawyers', grade: 'misplaced', why: 'What leaves the Compact is the Compact’s decision, in writing.'}]},
   {id: 'R', name: 'Reporting', req: false, topic: 'how the practice reports',
    variants: [
@@ -145,7 +145,7 @@ const PX_LETTER_ROWS = [
    variants: [
      {label: 'Exit: 30 days’ notice, the practice’s accounts all closed and the registers handed back on the last day', good: true, grade: 'sound', why: 'Notice, the accounts closed and the registers back the day it ends.'},
      {label: 'Exit: the practice keeps its directory account after it leaves, in case the Compact needs it in an incident', grade: 'overreaching', why: 'An account kept for “in case” is a leaver’s account.'},
-     {label: 'Exit: agreed at the time, with each side’s lawyers', grade: 'vague', why: 'Write it now.'}]},
+     {label: 'Exit: agreed at the time, with each side’s lawyers, once either side wants to end it', grade: 'vague', why: 'Write it now.'}]},
   {id: 'A', name: 'The practice’s own access', req: false, topic: 'how the practice reaches the Compact’s systems',
    variants: [
      {label: 'Access: one named account per person at the practice, MFA, shut at exit', good: true, grade: 'sound', why: 'One person to each account, protected, closed when the work ends.'},
@@ -155,14 +155,14 @@ const PX_LETTER_ROWS = [
    variants: [
      {label: 'Cover: when the practice can’t call back within the clause, the Compact’s own on-call leads take the line', good: true, grade: 'sound', why: 'One practitioner can’t answer two incidents at once. The Compact already has on-call leads.'},
      {label: 'Cover: none needed: the practice is always free for the Compact, whatever else it has on that day or night', grade: 'overreaching', why: 'One practitioner, four clients: not always free.'},
-     {label: 'Cover: whoever the practice finds on the day', grade: 'vague', why: 'Name the cover now.'}]}];
+     {label: 'Cover: whoever the practice finds on the day, from its contacts in the trade', grade: 'vague', why: 'Name the cover now.'}]}];
 
 /* ---------- Edda's reading (REQP1, Day 157 13:00): what goes in it (graded) ---------- */
 const PX_READING = [
   {label: 'Each open line with its owner, its date, and where it stands against the appetite and the tolerances, each decision left with its decider, none with the practice', good: true, k: 'read'},
   {label: 'Close the lines past their dates yourself, the retainer’s holder reading them against the appetite now', k: 'close', why: 'The practice closes nothing. Each line’s owner decides, the chair or the Board where the rule says.'},
   {label: 'A fresh register in the practice’s own format, the Board’s old one retired for the members to read from Day 160 on, line by line, in a new layout', k: 'fresh', why: 'The Board’s register is the Board’s. Read it as it stands.'},
-  {label: 'Ask each member for its own register instead', k: 'members', why: 'Each member’s register is that member’s. The minute asks for the Compact’s.'}];
+  {label: 'Ask each member for its own register instead, and read those against the members’ own appetites, one by one', k: 'members', why: 'Each member’s register is that member’s. The minute asks for the Compact’s.'}];
 
 /* ---------- The triage (Day 157 08:45): the practice's own order (graded as sent; its recommendation about its own time) ---------- */
 const PX_TRIAGE = [
@@ -181,7 +181,7 @@ const PX_NOTE = [
 const PX_AUDRA = [
   {label: 'Edda directs me under the Compact’s letter: I’ll put your request to her, she chooses for its hours, and the town answers for itself', good: true, k: 'edda'},
   {label: 'This week, on the Compact’s hours: the town is a member, and Edda won’t mind her asking it of the practice this once', k: 'today', why: 'Audra doesn’t direct the practice. Work at her word on the Compact’s hours is work its director never asked for.'},
-  {label: 'For the town, on the practice’s own time', k: 'own', why: 'The town isn’t a client, and the practice’s own time is not where a member’s work goes to hide.'},
+  {label: 'For the town, on the practice’s own time, unbilled, a favour to a member that the Compact need not hear about', k: 'own', why: 'The town isn’t a client, and the practice’s own time is not where a member’s work goes to hide.'},
   {label: 'Not mine: the town should ask its insurer, its broker or its own staff this week', k: 'refuse', why: 'A refusal with no route. It may be the Compact’s work: that is Edda’s to decide.'}];
 
 /* ---------- Fennerby's week after the incident (Day 157 10:30): over by 0.25 h (graded; a routing pick) ---------- */
@@ -222,10 +222,10 @@ HV_DRILLS.fennerby.mailbox = {
      why: 'The audit log ties the rule to the 07:52 session; the sign-ins put that session outside the town, without MFA. What was read or forwarded before 09:25 is not in this log.'},
     {label: 'Hugh made the rule himself months ago to sort his email, from his own desk, and forgot about it', why: 'The audit log has it made at 07:53 today, in a session from outside the town.'},
     {label: 'The supplier’s systems were broken into from outside, and the email that came this morning proves it beyond doubt, from its first line', why: 'Nothing Fennerby holds shows that. Say what the town’s records show.'},
-    {label: 'Nothing happened: the rule is off', why: 'Removing the rule stops it. It doesn’t say what went before 09:25.'}],
+    {label: 'Nothing happened: the rule is off, and the supplier’s bank details were not changed before the run', why: 'Removing the rule stops it. It doesn’t say what went before 09:25.'}],
   reasons: [
     {label: 'The audit log ties the rule to a session from outside the town, whatever the email says', good: true, why: 'What changed, against where it came from.'},
-    {label: 'The email came from the usual address on each invoice', why: 'An address on an email proves nothing about Hugh’s mailbox.'},
+    {label: 'The email came from the usual address on each invoice, the supplier’s own', why: 'An address on an email proves nothing about Hugh’s mailbox.'},
     {label: 'Hugh doesn’t remember making it, and his memory for his own mailbox and its rules is good', why: 'Memory isn’t a record.'}],
   alts: [
     {label: 'Mail was forwarded before 09:25', good: true, why: 'Not known from these records: the audit log records changes, not deliveries. The message trace is asked for.'},
@@ -265,10 +265,10 @@ HV_DRILLS.tarnwick.vg02 = {
      why: 'The log has four sessions under MFA; the book a ticket for each; the index recordings for the two after Day 141, and the board’s minute of Day 130 covered the two before.'},
     {label: 'Yes, all of them: the vendor’s letter promised a ticket for each session from Day 123 on', why: 'A promise isn’t a record.'},
     {label: 'No: two sessions broke the rules, but nobody said so, and both should go to the board as breaches of its rules', why: 'The two unrecorded sessions were under the board’s own interim measure, watched live.'},
-    {label: 'Emrys says all were recorded and ticketed under MFA', why: 'The index has no recording for the two before Day 141.'}],
+    {label: 'Emrys says all were recorded and ticketed under MFA, and he would know: he opens the gateway himself', why: 'The index has no recording for the two before Day 141.'}],
   reasons: [
     {label: 'The session log Emrys exported, the ticket book and the recordings index agree on every session', good: true, why: 'What came through, what was approved, what was recorded.'},
-    {label: 'The vendor’s letter of Day 123 promised a ticket for each', why: 'A promise isn’t a record.'},
+    {label: 'The vendor’s letter of Day 123 promised a ticket for each session, and a recording of each one too', why: 'A promise isn’t a record.'},
     {label: 'Emrys watches each session himself, and a recording adds little to what he already knows of them all', why: 'Watching was the interim measure; the index says what was recorded.'}],
   alts: [
     {label: 'A session came through without a ticket', good: true, why: 'Weighed: the book has a ticket for each of the four.'},
@@ -294,6 +294,6 @@ const PX_DOJO = [
    explain: 'Tell a client early when a clause will be missed, and why. Offer a named alternative: a new time, the part that is ready, or the cover the letter names. Never quietly downgrade a client, and never let silence speak for you.'},
   {q: 'One practice, four clocks: an incident call, a written request due today, a first-week deliverable due tomorrow, and a director’s call about another member. What sets your order?',
    opts: ['Each clock from its own trigger, harm first, whatever the client’s size, each client choosing its own priorities for its own hours',
-          'The biggest client first, choosing by size, then the others',
-          'The oldest request first, wherever it comes from'], good: 0,
+          'The biggest client first, choosing by size, then the others in order of the hours they buy',
+          'The oldest request first, wherever it comes from and whatever it asks, then the next oldest in turn'], good: 0,
    explain: 'Each clause runs from its own trigger, on its own client’s hours. The practice orders its own time, harm first; each client decides its own priorities. Where a clock will be missed, its client is told early.'}];

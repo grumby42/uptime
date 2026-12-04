@@ -542,3 +542,11 @@ Written 2026-12-04 19:45 UTC (`date -u`), before any dialogue, option or code of
 
 ## Names to search (stage 3; two searches each, logged in CREDITS.md)
 Brindlecote (Brindlecote Family Clinics), Delphine Marchbank, Anselm Rookwood, Hesper Quayle, Ambrose Kettlewell, the badge (searched 2026-12-04: all clear but the first two badge names: "Marlinspike Hitch" (Marlinspike Partners, a cybersecurity firm) and "Midshipman’s Hitch" (US Navy marks) were dropped; the Buntline Hitch Badge cleared). Record IDs (RESB, PMN, PSP, STF, EHU, EHL, VBB, MIS, APB, LETB, TRM-B, REQH0, CALLH1, PTR, CHGB1, M155, LETP, REQP1, CALLA, CRR, EXR, MEMS, REQ120, RIL123, DEC123, CHGC4, MIN130, REC141, MIN144, REQC5, MIN137, RLOG2, CHG115, PLN2, CALL157, AUD, SIGH, EML, CHGF, NGL, NGR, TKT2), hosts and accounts (VG-02, locum2, frontdesk, scan-svc) are generic. Recalled, not new: Edda Thornquist, Ivor Penhallow, Beatriz Solano, Noor Castellanos (Charter), Audra Finch (Town Hall).
+
+## Slice 3: built as timed (stage 4 to 6)
+Settled in code after the section above, each checked by tests/lighterage.js:
+- The objective step after Tuesday's second clinics drill is 11:55 (Delphine's scan-svc decision), not 11:50: at 11:50 the invariant found that decision "after now" (caught by the run-at-every-step check).
+- The mailbox drill's 1.0 h is logged when the drill ends. A trap query during it (the poor path) takes 0.25 h of what Fennerby's week can still spare, and the over-run Rowena is asked about at 10:30 is then 0.5 h, not 0.25 (the screen states the amount; its options name none).
+- Ottilie on the short-answer path (09:55): "A short answer came at 09:55, and a fuller reading next week, it says." She never says the reading came.
+- The 08:45 clocks table names each request by its id; what each asks is listed under the table.
+- Day 246, the Compact Board's next quarterly meeting, is a Monday (as above); the slice-3 tests check every weekday named this week.
