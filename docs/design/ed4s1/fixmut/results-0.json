@@ -1,0 +1,206 @@
+[
+ [
+  "hours: borrowing allowed (bucket check off)",
+  4,
+  [
+   "ledger: before the letter’s signature a client’s work is refused (the practice’s own time); the prac",
+   "ledger: the week’s committed work (7.5 h of the 8) and what it can spare (0.5 h); the plan logged le",
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s ho",
+   "ledger: the practice’s own week is limited too (40 h; each client’s bought hours, and any approved o"
+  ]
+ ],
+ [
+  "hours: approvals ignored in the cap",
+  1,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only b"
+  ]
+ ],
+ [
+  "hours: bought hours not committed in practice week",
+  1,
+  [
+   "ledger: the practice’s own week is limited too (40 h; each client’s bought hours, and any approved o"
+  ]
+ ],
+ [
+  "delegation: ignores its day",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 "
+  ]
+ ],
+ [
+  "clauses: T2 clock without writing",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 "
+  ]
+ ],
+ [
+  "wall: other client's drill builds",
+  1,
+  [
+   "the evidence store’s walls (M-8): every Fennerby drill builds from its store; a stub second client’s"
+  ]
+ ],
+ [
+  "letter: optional sound rows earn",
+  4,
+  [
+   "letter grading as sent: the required rows are D, B, H, T1, T2, X and C, the optional R, E and A (m-1",
+   "played: Fennerby’s door locked on Monday before the letter is signed; the draft as sent graded (scor",
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the",
+   "recommended run: the week’s summary (the ledger 7.5 of 8, none on queries that decided nothing, the "
+  ]
+ ],
+ [
+  "letter: weak required row signed as written",
+  1,
+  [
+   "the letter as the town signs it: every required row in its sound wording (B and T2 put right at sign"
+  ]
+ ],
+ [
+  "invariant: borrowing not checked",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s ho"
+  ]
+ ],
+ [
+  "invariant: practice may decide",
+  1,
+  [
+   "decisions: the invariant catches a decision decided or signed by the practice, one recorded before i"
+  ]
+ ],
+ [
+  "invariant: register owners not checked",
+  1,
+  [
+   "decisions: the invariant catches a decision decided or signed by the practice, one recorded before i"
+  ]
+ ],
+ [
+  "clock: delegation outcome on Day 107 morning",
+  1,
+  [
+   "outcome timing (M-6): at every step the narrative clock only moves forward; walking to every person "
+  ]
+ ],
+ [
+  "council: resolution recorded as the Board",
+  3,
+  [
+   "played: one decider per decision, a Fennerby person or its council each time, never the practice (We",
+   "recommended run: the week’s summary (the ledger 7.5 of 8, none on queries that decided nothing, the ",
+   "recommended run: the series record (started, client 1), the objective done (“Next: client 2, the wat"
+  ]
+ ],
+ [
+  "M-1 approval: the owner may approve",
+  3,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only b",
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s ho",
+   "ledger: the practice’s own week is limited too (40 h; each client’s bought hours, and any approved o"
+  ]
+ ],
+ [
+  "M-1 invariant: an unwritten approval passes",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s ho"
+  ]
+ ],
+ [
+  "M-1 plan: Rowena approves more than 32",
+  1,
+  [
+   "CRASH -w0/tests/lighterage.js:99:11)\n    at async Object.follow (/tmp/claude-0/-home-claude/421336b5"
+  ]
+ ],
+ [
+  "M-2 committed work not reserved",
+  4,
+  [
+   "ledger: the week’s committed work (7.5 h of the 8) and what it can spare (0.5 h); the plan logged le",
+   "played (M-1, M-2): drill 1’s two traps cost 0.25 h each against the week’s spare; the broad query me",
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the",
+   "scorecard earned from play (M-2): every one of the 8 figures is a number on both played paths and no"
+  ]
+ ],
+ [
+  "M-2 council metric fixed at 100",
+  2,
+  [
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the",
+   "scorecard earned from play (M-2): every one of the 8 figures is a number on both played paths and no"
+  ]
+ ],
+ [
+  "M-2 the hours ask counted as a client decision",
+  1,
+  [
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the"
+  ]
+ ],
+ [
+  "M-7 T1 from anyone",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 "
+  ]
+ ],
+ [
+  "M-8 record-less source unchecked",
+  1,
+  [
+   "the evidence store’s walls (M-8): every Fennerby drill builds from its store; a stub second client’s"
+  ]
+ ],
+ [
+  "M-8 routes keyed by key alone",
+  1,
+  [
+   "per-client state (M-8): a stub second client with the same drill and route names as Fennerby: its dr"
+  ]
+ ],
+ [
+  "M-8 invariant: moves unchecked",
+  1,
+  [
+   "moving a fact between clients (M-8): refused for a personal record (PRM-01’s residents’ records) eve"
+  ]
+ ],
+ [
+  "M-6 lines checked by their tags only",
+  1,
+  [
+   "outcome timing (M-6): at every step the narrative clock only moves forward; walking to every person "
+  ]
+ ],
+ [
+  "M-3 the sign-in records not needed",
+  2,
+  [
+   "drills: three, each right verdict with `needs` on at least two sources (drill 1 three: the account l",
+   "DFIR (M-3, M-4): the sign-in records (SIG, exported 10:00) are a key source drill 1 needs, and show "
+  ]
+ ],
+ [
+  "M-4 no rotation decision",
+  1,
+  [
+   "played: one decider per decision, a Fennerby person or its council each time, never the practice (We"
+  ]
+ ],
+ [
+  "B-1 the categorical claim back",
+  1,
+  [
+   "no categorical legal claim (B-1): no Lighterage text says “no US rule”, “no law”, “no rule binds”, “"
+  ]
+ ]
+]

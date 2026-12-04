@@ -1,0 +1,199 @@
+[
+ [
+  "hours: over-hours not refused",
+  2,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only b",
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s ho"
+  ]
+ ],
+ [
+  "hours: weeks start on Sunday",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 "
+  ]
+ ],
+ [
+  "approval: anyone may approve",
+  3,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only b",
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s ho",
+   "ledger: the practice’s own week is limited too (40 h; each client’s bought hours, and any approved o"
+  ]
+ ],
+ [
+  "clauses: T2 counts weekends",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 "
+  ]
+ ],
+ [
+  "clauses: late answers counted met",
+  3,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 ",
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the",
+   "scorecard earned from play (M-2): every one of the 8 figures is a number on both played paths and no"
+  ]
+ ],
+ [
+  "wall: later-dated record accepted",
+  1,
+  [
+   "the evidence store’s walls (M-8): every Fennerby drill builds from its store; a stub second client’s"
+  ]
+ ],
+ [
+  "letter: omission costs like weak",
+  2,
+  [
+   "letter grading as sent: the required rows are D, B, H, T1, T2, X and C, the optional R, E and A (m-1",
+   "played: Fennerby’s door locked on Monday before the letter is signed; the draft as sent graded (scor"
+  ]
+ ],
+ [
+  "routing: retries count as first",
+  4,
+  [
+   "per-client state (M-8): a stub second client with the same drill and route names as Fennerby: its dr",
+   "played (M-1, M-2): drill 1’s two traps cost 0.25 h each against the week’s spare; the broad query me",
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the",
+   "scorecard earned from play (M-2): every one of the 8 figures is a number on both played paths and no"
+  ]
+ ],
+ [
+  "invariant: approver not checked",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s ho"
+  ]
+ ],
+ [
+  "invariant: appetite approver not checked",
+  1,
+  [
+   "decisions: the invariant catches a decision decided or signed by the practice, one recorded before i"
+  ]
+ ],
+ [
+  "clock: council outcome at 18:00",
+  1,
+  [
+   "outcome timing (M-6): at every step the narrative clock only moves forward; walking to every person "
+  ]
+ ],
+ [
+  "plan: out-of-scope items approved",
+  1,
+  [
+   "played: a plan over the 32 hours is refused (the council set them; more is its to decide, not Rowena"
+  ]
+ ],
+ [
+  "summary: series not marked",
+  1,
+  [
+   "recommended run: the series record (started, client 1), the objective done (“Next: client 2, the wat"
+  ]
+ ],
+ [
+  "M-1 invariant: an approval by the owner passes",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s ho"
+  ]
+ ],
+ [
+  "M-1 dojo 3: the administrator's approval is right",
+  1,
+  [
+   "the council’s cap (M-1): the letter’s sound H names the council and its resolution, and “the adminis"
+  ]
+ ],
+ [
+  "M-2 a query runs whatever the week can spare",
+  3,
+  [
+   "played (M-1, M-2): drill 1’s two traps cost 0.25 h each against the week’s spare; the broad query me",
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the",
+   "scorecard earned from play (M-2): every one of the 8 figures is a number on both played paths and no"
+  ]
+ ],
+ [
+  "M-2 register metric fixed at 100",
+  2,
+  [
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the",
+   "scorecard earned from play (M-2): every one of the 8 figures is a number on both played paths and no"
+  ]
+ ],
+ [
+  "M-2 held answers sent on time",
+  2,
+  [
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the",
+   "scorecard earned from play (M-2): every one of the 8 figures is a number on both played paths and no"
+  ]
+ ],
+ [
+  "M-7 T1 only for the owner",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 "
+  ]
+ ],
+ [
+  "m-3 the delegation replaces the owner",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 "
+  ]
+ ],
+ [
+  "M-8 invariant: a drill under the wrong client passes",
+  1,
+  [
+   "per-client state (M-8): a stub second client with the same drill and route names as Fennerby: its dr"
+  ]
+ ],
+ [
+  "M-8 one owner's consent is enough",
+  1,
+  [
+   "moving a fact between clients (M-8): refused for a personal record (PRM-01’s residents’ records) eve"
+  ]
+ ],
+ [
+  "M-6 Fennerby's door open on Monday",
+  3,
+  [
+   "outcome timing (M-6): at every step the narrative clock only moves forward; walking to every person ",
+   "the east door (M-6): locked before Rowena’s call (“No client to visit yet”) and after it until the l",
+   "played: Fennerby’s door locked on Monday before the letter is signed; the draft as sent graded (scor"
+  ]
+ ],
+ [
+  "M-6 the mayor in the chamber all week",
+  1,
+  [
+   "Wednesday: Rowena away (not at the town office), Wenna acting under the 17:10 delegation (directing "
+  ]
+ ],
+ [
+  "M-3 ruled out on a summary field",
+  1,
+  [
+   "DFIR (M-3, M-4): the sign-in records (SIG, exported 10:00) are a key source drill 1 needs, and show "
+  ]
+ ],
+ [
+  "M-4 the tenant question dropped",
+  1,
+  [
+   "DFIR (M-3, M-4): the sign-in records (SIG, exported 10:00) are a key source drill 1 needs, and show "
+  ]
+ ]
+]
