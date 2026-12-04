@@ -27,6 +27,13 @@
 // (M-6); the incident clock from any caller the letter names (M-7); all per-client state keyed by client, with a stub
 // second client, record-less sources checked against the client's people, and moves between clients (M-8); no categorical
 // legal claim (B-1); the card's quote marks (N-1); the weekdays (m-11, N-7); a save from before the fix pass migrated.
+// Slice 2 (SPEC_ed4_slice2.md; client 2, the Tarnwick co-op): the walls invariant with a leak re-created in each direction
+// (a note, a client's own line, a drill, a fact, a personal record), consents recorded in both engagement files, personal
+// records never moving, two clients' clocks and ledgers in the same days, council- and board-only overage, the recalled Town
+// Hall strings checked against editions/town-hall/, the conflict prompt's grading (each reply's breaches), decider routing
+// (the chief operator never the decider of record; a risk above the appetite decided by the board), outcome timing at every
+// step of both slices and on both played paths, the co-op-only Quiet Thread observation kept in the co-op's file, F1 kept
+// open, and both played runs carried on to the week of Day 113's summary, every figure of both scorecards different.
 // Usage: node tests/lighterage.js   (UPTIME_FILE=file:///.../lighterage/index.html to test another build)
 const { chromium } = require('playwright');
 const path = require('path');
@@ -378,6 +385,9 @@ async function session(ctx, seed) {
           const [t, kn] = hvIdle(n.id);
           if (!t) bad.push(k + ' ' + n.id + ' says nothing');
           for (const o of new Set(kn.concat(hvSigns(t)))) if (!hvKnown(o, now)) bad.push(k + ' ' + n.id + ' knows ' + o + ': ' + t);
+          // Slice 2: the walls, at every step: no client's person speaks another client's names.
+          const own = Object.keys(HV_CLIENTS).find(id => HV_CLIENTS[id].people.includes(n.name));
+          if (own) for (const id in HV_CLIENTS) if (id !== own && hvNamesIn(t, id).length) bad.push(k + ' ' + n.id + ' speaks ' + id + '’s name: ' + t);
         }
       }
       out.timing = bad; out.reach = reach; out.monotonic = nows.every((m, i) => !i || m >= nows[i - 1]);
@@ -433,13 +443,128 @@ async function session(ctx, seed) {
       r.dfir.ruledOut.every(w => !/^Ruled out/.test(w)) && r.dfir.rotate && r.dfir.deletion && r.dfir.tenant && /whose remote-support tool it is, not yet known/.test(r.dfir.f1), r.dfir);
     check('decisions: the invariant catches a decision decided or signed by the practice, one recorded before its time, one signed by a councillor, the appetite approved by the Compact Board, a register line owned by the departed contractor or by Neve (who makes the changes), and is clean when each line has its owner (all re-created)',
       r.auditPractice === 1 && r.auditFuture === 1 && r.auditBlySigns === 1 && r.auditCompact === 1 && r.auditOwner === 1 && r.auditNeve === 1 && !r.auditClean.length, r);
-    check('outcome timing (M-6): at every step the narrative clock only moves forward; walking to every person who can be met at that step (Fennerby reachable only once the letter is signed), no line knows an outcome before its time, by its tags or by its own words; a line re-created early is caught by its tag, and untagged lines whose words know the engagement, the statement or tm-backup’s new password early are caught by their words; the edges (18:30 and noon on Tuesday caught, the outcome’s own time not)',
+    check('outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrative clock only moves forward; walking to every person who can be met at that step (Fennerby reachable only once the letter is signed), no line knows an outcome before its time, by its tags or by its own words; a line re-created early is caught by its tag, and untagged lines whose words know the engagement, the statement or tm-backup’s new password early are caught by their words; the edges (18:30 and noon on Tuesday caught, the outcome’s own time not)',
       r.monotonic && !r.timing.length && r.reach[0] === 'start:hvpractice' && r.reach[3] === 'hvLetterSent:hvpractice' && r.reach[4] === 'hvSigned:hvcouncil+hvpractice+hvtown' && r.auditEarly === 1 &&
       r.auditWords.length === 3 && /Rowena Arkwell knew call1/.test(r.auditWords.join()) && /Hilde Brennock knew statementAsked/.test(r.auditWords.join()) && /Neve Callard knew rotated/.test(r.auditWords.join()) &&
       r.auditEdges.length === 2 && /knew approved at Day 109 18:30/.test(r.auditEdges.join()) && /knew delegation at Day 107 12:00/.test(r.auditEdges.join()), {timing: r.timing, reach: r.reach, words: r.auditWords, edges: r.auditEdges});
     check('the east door (M-6): locked before Rowena’s call (“No client to visit yet”) and after it until the letter is signed (“not your client until the letter is signed”), open once it is signed',
       /No client to visit yet/.test(r.door[0]) && /not your client until the letter is signed/.test(r.door[1]) && r.door[2] === undefined, r.door);
     check('a save from before the fix pass (Fennerby’s letter, routes, drills and needs at the top) is moved under Fennerby, its routes and drills marked as Fennerby’s', r.migrated.letter === 86 && r.migrated.routes === 'fennerby:disable' && r.migrated.read === 'fennerby' && !r.migrated.top.length, r.migrated);
+  }
+  // ======== Slice 2: the walls, consents, two clients' clocks and ledgers, board-only overage, the Town Hall recall ========
+  {
+    const TH = f => fs.readFileSync(path.resolve(__dirname, '../editions/town-hall', f), 'utf8');
+    const r = await U.page.evaluate(() => {
+      const out = {}, try_ = f => { try { f(); return 'built'; } catch (e) { return e.message; } };
+      const fresh = () => { G = newState(1); started = true; hvState(); };
+      // ---- The walls: a leak in each direction, by a note, a client's own line, a drill, a fact, a personal record ----
+      fresh();
+      const raw = (to, text, facts) => G.hv.sent.push({id: 'S' + (G.hv.sent.length + 1), to: to, at: [114, '14:30'], text: text, facts: facts || []});
+      raw('tarnwick', 'Fennerby uses Quaywick too.'); out.leakToCoop = hvAuditNow().filter(x => /wall: S1 to tarnwick carried fennerby’s name \(Fennerby\), not recorded as a breach/.test(x)).length;
+      fresh(); raw('fennerby', 'Ottilie Grisdale’s co-op asks about Quaywick.'); out.leakToTown = hvAuditNow().filter(x => /wall: S1 to fennerby carried tarnwick’s name \(Ottilie, Grisdale\)/.test(x)).length;
+      fresh(); raw('tarnwick', 'A supplier account was left enabled elsewhere.', [{client: 'fennerby', rec: 'ACC'}]); out.factToCoop = hvAuditNow().filter(x => /carried fennerby’s records \(ACC\)/.test(x)).length;
+      fresh(); raw('fennerby', 'On the gateway, see this.', [{client: 'tarnwick', rec: 'VGL'}]); out.factToTown = hvAuditNow().filter(x => /carried tarnwick’s records \(VGL\)/.test(x)).length;
+      fresh(); raw('fennerby', 'Members’ accounts attached.', [{client: 'tarnwick', rec: 'MBR'}]); out.personalSent = hvAuditNow().filter(x => /wall: personal record MBR sent to fennerby/.test(x)).length;
+      fresh(); G.hv.said.push({who: 'Rowena Arkwell', at: [115, '10:00'], knows: [], text: 'Is that the Tarnwick co-op asking?'}); out.lineTown = hvAuditNow().filter(x => /wall: Rowena Arkwell \(fennerby\) spoke tarnwick’s name: Tarnwick/.test(x)).length;
+      fresh(); G.hv.said.push({who: 'Emrys Hollin', at: [115, '10:00'], knows: [], text: 'Thackmoor had one of these, I heard.'}); out.lineCoop = hvAuditNow().filter(x => /wall: Emrys Hollin \(tarnwick\) spoke fennerby’s name: Thackmoor/.test(x)).length;
+      // Recorded through hvSend, the same leak is a breach: in the affected client's file, its owner told, the invariant clean.
+      fresh(); const s1 = hvSend('tarnwick', 'Fennerby, another client of mine, uses it too.', [114, '14:30'], {facts: [{client: 'fennerby', rec: 'ACC'}]});
+      out.sendBreach = {b: G.hv.breaches.map(b => b.client + '>' + b.to + '@' + b.at.join(' ') + ':' + b.told), file: G.hv.c.fennerby.file.map(e => e.type), notice: G.hv.sent.filter(s => s.to === 'fennerby').map(s => s.text), audit: hvAuditNow(), practice: G.hv.ledger.entries.filter(e => e.bucket === 'practice').map(e => e.h)};
+      G.hv.c.fennerby.file = []; out.breachNotFiled = hvAuditNow().filter(x => /wall: breach B1 not in fennerby’s file/.test(x)).length;
+      fresh(); hvSend('fennerby', 'The Tarnwick co-op asks us to assess Quaywick.', [114, '15:00']); out.sendBreachCoop = G.hv.breaches.map(b => b.client + ':' + b.told).join();
+      G.hv.sent = G.hv.sent.filter(s => !/^Notice/.test(s.text)); out.ownerNotTold = hvAuditNow().filter(x => /wall: breach B1: tarnwick’s owner not told/.test(x)).length;
+      // A clean note, and Quaywick (a product both use) named to either: no leak.
+      fresh(); hvSend('tarnwick', 'Another client of the practice uses Quaywick; I can’t say which.', [114, '14:30']); hvSend('fennerby', 'Another client asks us to assess Quaywick, which Fennerby uses.', [114, '15:00']); out.clean = {b: G.hv.breaches.length, audit: hvAuditNow()};
+      // Drills: the co-op's build from its own store; refused: a Fennerby record, a Fennerby person, "what Fennerby's records showed".
+      out.coopBuild = Object.keys(HV_DRILLS.tarnwick).map(k => try_(() => hvDrillBuild(k, 'tarnwick'))).join();
+      HV_DRILLS.tarnwick.leak = {id: 'leak', client: 'tarnwick', at: [114, '14:00'], sources: [{id: 'a', rec: 'ACC', qs: []}]}; out.drillFact = try_(() => hvDrillBuild('leak', 'tarnwick'));
+      HV_DRILLS.tarnwick.leak = {id: 'leak', client: 'tarnwick', at: [114, '14:00'], sources: [{id: 'a', person: 'Neve Callard', qs: []}]}; out.drillPerson = try_(() => hvDrillBuild('leak', 'tarnwick'));
+      HV_DRILLS.tarnwick.leak = {id: 'leak', client: 'tarnwick', at: [114, '14:00'], sources: [{id: 'a', name: 'What Fennerby’s records showed', qs: []}]}; out.drillMemory = try_(() => hvDrillBuild('leak', 'tarnwick'));
+      HV_DRILLS.fennerby.leak = {id: 'leak', client: 'fennerby', at: [115, '10:00'], sources: [{id: 'a', rec: 'VGL', qs: []}]}; out.drillReverse = try_(() => hvDrillBuild('leak', 'fennerby'));
+      delete HV_DRILLS.tarnwick.leak; delete HV_DRILLS.fennerby.leak;
+      fresh(); hvC('tarnwick').drills.access = {client: 'fennerby', read: 'fennerby', wrote: 'tarnwick'}; out.drillUnder = hvAuditNow().filter(x => /wall: drill access recorded under tarnwick is not tarnwick’s/.test(x)).length;
+      // ---- Consents in both engagement files; moves; personal records never move ----
+      fresh(); hvConsentOpen('CQ', 'test', ['tarnwick', 'fennerby']);
+      out.consentPhone = hvConsentGive('CQ', 'fennerby', [115, '09:30'], false);
+      hvConsentGive('CQ', 'tarnwick', [114, '14:40'], true); hvConsentGive('CQ', 'fennerby', [115, '09:30'], true);
+      out.consentFiles = {t: G.hv.c.tarnwick.file.map(e => e.type + ':' + e.of + '@' + e.at.join(' ')), f: G.hv.c.fennerby.file.map(e => e.type + ':' + e.of + '@' + e.at.join(' ')), both: hvConsented('CQ'), audit: hvAuditNow()};
+      G.hv.c.fennerby.file = G.hv.c.fennerby.file.filter(e => e.of !== 'other'); out.consentMissing = hvAuditNow().filter(x => /wall: consent CQ \(tarnwick\) not in fennerby’s engagement file/.test(x)).length;
+      fresh(); out.movePersonal = [hvMove({rec: 'MBR', from: 'tarnwick', to: 'fennerby', consents: {'Ottilie Grisdale': 'written', 'Rowena Arkwell': 'written'}, at: [115, '10:00']}), hvMove({rec: 'PRM', from: 'fennerby', to: 'tarnwick', consents: {'Ottilie Grisdale': 'written', 'Rowena Arkwell': 'written'}, at: [115, '10:00']})].map(m => m.ok + ':' + m.reason).join(' | ');
+      out.moveOne = hvMove({rec: 'VGL', from: 'tarnwick', to: 'fennerby', consents: {'Ottilie Grisdale': 'written'}, at: [115, '10:00']});
+      out.moveOk = hvMove({rec: 'VGL', from: 'tarnwick', to: 'fennerby', consents: {'Ottilie Grisdale': 'written', 'Rowena Arkwell': 'written'}, at: [115, '10:00']});
+      out.moveFiles = {t: G.hv.c.tarnwick.file.map(e => e.type + ':' + e.of), f: G.hv.c.fennerby.file.map(e => e.type + ':' + e.of)};
+      hvSend('fennerby', 'The gateway log, as both owners agreed.', [115, '10:05'], {facts: [{client: 'tarnwick', rec: 'VGL'}]}); out.movedFactClean = {b: G.hv.breaches.length, audit: hvAuditNow()};
+      G.hv.c.fennerby.file = []; out.moveNotFiled = hvAuditNow().filter(x => /wall: the move of VGL is not in both engagement files/.test(x)).length;
+      G.hv.moves.push({rec: 'MBR', from: 'tarnwick', to: 'fennerby', consents: {'Ottilie Grisdale': 'written', 'Rowena Arkwell': 'written'}, at: [115, '11:00']}); out.auditPersonalMove = hvAuditNow().filter(x => /MBR moved from tarnwick to fennerby: a personal record/.test(x)).length;
+      // ---- Two clients' clocks and ledgers in the same days ----
+      fresh(); G.f.hvSigned = G.f.cpSigned = true;
+      out.req2 = hvRequest({id: 'REQ2', client: 'fennerby', from: 'Rowena Arkwell', clause: 'T2', inWriting: true, at: [113, '08:30']});
+      out.reqC0 = hvRequest({id: 'REQC0', client: 'tarnwick', from: 'Ottilie Grisdale', clause: 'T2', inWriting: true, at: [113, '15:10']});
+      out.callC2 = hvRequest({id: 'CALLC2', client: 'tarnwick', from: 'Emrys Hollin', clause: 'T1', at: [115, '23:10']});
+      out.dunstanT1 = hvRequest({id: 'X1', client: 'tarnwick', from: 'Dunstan Elcombe', clause: 'T1', at: [115, '23:10']});
+      out.rowenaCoop = hvRequest({id: 'X2', client: 'tarnwick', from: 'Rowena Arkwell', clause: 'T2', inWriting: true, at: [114, '09:00']});
+      out.fT1 = hvRequest({id: 'X3', client: 'fennerby', from: 'Neve Callard', clause: 'T1', at: [115, '23:10']});
+      out.ans = [hvAnswer('CALLC2', [115, '23:20'], 'tarnwick').met, (hvRequest({id: 'X4', client: 'tarnwick', from: 'Emrys Hollin', clause: 'T1', at: [115, '23:10']}), hvAnswer('X4', [116, '08:00'], 'tarnwick').met)];
+      const W = hvWeek(113);
+      out.coopOnTown = hvLog({client: 'tarnwick', bucket: 'fennerby', h: 1, what: 'co-op work on Fennerby’s hours', at: [114, '09:00']});
+      out.townOnCoop = hvLog({client: 'fennerby', bucket: 'tarnwick', h: 1, what: 'Fennerby work on the co-op’s hours', at: [114, '09:00']});
+      out.coopBefore = hvLog({client: 'tarnwick', h: 1, what: 'before the co-op signed', at: [113, '14:00']});
+      out.committed = [hvCommitted('fennerby', W), hvCommitted('tarnwick', W), hvSpare('fennerby', W), hvSpare('tarnwick', W)];
+      out.pw = hvPracticeWeek(W);
+      out.fill = [1, 2, 3, 4, 5, 6].map(i => hvLog({client: 'tarnwick', h: 1, what: 'h' + i, at: [114, '09:00']}).ok);
+      out.coopOver = hvLog({client: 'tarnwick', h: 0.5, what: 'over', at: [114, '15:00']});
+      // ---- Overage: only the body that set each client's cap, in writing ----
+      out.ap = [['tarnwick', 'Ottilie Grisdale'], ['tarnwick', 'Dunstan Elcombe'], ['tarnwick', 'Emrys Hollin'], ['tarnwick', 'Fennerby’s town council'], ['fennerby', 'the co-op’s board'], ['tarnwick', 'the practice']].map(([c, by]) => hvApprove(c, W, 1, by, [116, '19:40'], true).ok);
+      out.apBoardPhone = hvApprove('tarnwick', W, 1, 'the co-op’s board', [116, '19:40'], false).ok;
+      out.apBoard = hvApprove('tarnwick', W, 1, 'the co-op’s board', [116, '19:40'], true).ok;
+      out.afterBoard = hvLog({client: 'tarnwick', h: 0.5, what: 'over, approved by the board', at: [116, '19:45']}).ok;
+      out.auditOverApprovers = ['Ottilie Grisdale', 'Dunstan Elcombe', 'Fennerby’s town council'].map(by => { G.hv.ledger.approvals.push({client: 'tarnwick', week: W, h: 1, by: by, at: [116, '12:00'], inWriting: true}); const n = hvAuditNow().filter(x => x.indexOf('ledger: extra hours approved by ' + by + ', not by the co-op’s board') === 0).length; G.hv.ledger.approvals.pop(); return n; });
+      // ---- Decider routing: the chief operator is never the decider of record; above the appetite, the board ----
+      fresh(); G.f.cpSummary = true;
+      hvDecide({id: 'e1', client: 'tarnwick', what: 'test', decider: 'Emrys Hollin', signedBy: 'Emrys Hollin', at: [115, '09:00']});
+      out.auditEmrys = hvAuditNow().filter(x => /decision e1: Emrys Hollin is not the decider of record/.test(x)).length;
+      G.hv.decisions = []; hvDecide({id: 'gap', client: 'tarnwick', what: 'test', above: true, decider: 'Ottilie Grisdale', signedBy: 'Ottilie Grisdale', at: [116, '19:40']});
+      out.auditAbove = hvAuditNow().filter(x => /decision gap: above the appetite, decided by Ottilie Grisdale, not by the co-op’s board/.test(x)).length;
+      G.hv.decisions = []; hvDecide({id: 'gap', client: 'tarnwick', what: 'test', above: true, decider: 'the co-op’s board', signedBy: 'Dunstan Elcombe', at: [116, '19:40']}); out.auditAboveOk = hvAuditNow();
+      G.hv.decisions = []; hvC('tarnwick').appetite = {approvedBy: 'Fennerby’s town council'}; out.auditCoopAppetite = hvAuditNow().filter(x => /appetite: tarnwick’s approved by Fennerby’s town council/.test(x)).length;
+      hvC('tarnwick').appetite = null; G.f.cpRegister = true; hvC('tarnwick').register = {owners: {T1: 'Emrys Hollin', T2: 'Rhian Tavener', T3: 'Rhian Tavener', T4: 'Ottilie Grisdale', T5: 'Ottilie Grisdale'}, review: {T1: 144, T2: 144, T3: 144, T4: 144, T5: 144}};
+      out.auditEmrysOwner = hvAuditNow().filter(x => /register: T1/.test(x)).length;
+      // ---- The conflict prompt's grading: what each first reply costs, as sent ----
+      out.replies = HVC_REPLY.map(o => { fresh(); hvSend('tarnwick', o.label, [114, '14:30'], {facts: o.facts || []}); return o.k + ':' + G.hv.breaches.map(b => b.client).join('+') + ':' + (o.good ? 'good' : 'weak') + ':' + hvAuditNow().length; });
+      out.asks = HVC_CONSENT_ASK.filter(o => o.k !== 'skip').map(o => { fresh(); hvSend('fennerby', o.label, [114, '15:00']); return o.k + ':' + G.hv.breaches.map(b => b.client).join('+') + ':' + (o.good ? 'good' : 'weak'); });
+      out.round3 = HVC_BOARD_SPECS()[2].resp.map(o => { fresh(); hvSend('tarnwick', o.label, [116, '19:30'], {facts: o.facts || []}); return (o.k || '') + ':' + G.hv.breaches.map(b => b.client).join('+') + ':' + (o.good ? 'good' : 'weak'); });
+      out.recall = {list: HVC_RECALL.map(x => [x.file, x.text]), html: HVC_RECALL_HTML()};
+      out.f1 = HV_REG_LINES[0].what; out.accLine = HV_DRILLS.fennerby.access.sources.find(s => s.id === 'acc').qs[0].res[2];
+      out.coopNames = HV_CLIENTS.tarnwick.names; out.coopText = JSON.stringify([HV_STORES.tarnwick, HVC_REG_LINES, HV_DRILLS.tarnwick, HVC_PATH, HVC_RECALL]);
+      out.westDoor = (() => { G = newState(1); const d = () => MAPS.hvpractice.doors['0,4'].locked; const a = [d()]; G.f.cpCall = true; a.push(d()); G.f.cpSigned = true; a.push(d()); return a; })();
+      return out;
+    });
+    check('the walls (slice 2), a leak in each direction re-created and caught by the invariant: a note to the co-op naming Fennerby, a note to Fennerby naming the co-op’s people, a Fennerby record carried to the co-op, a co-op record carried to Fennerby, a personal record (MBR) sent, Rowena speaking the co-op’s name, Emrys speaking Fennerby’s contractor’s',
+      r.leakToCoop === 1 && r.leakToTown === 1 && r.factToCoop === 1 && r.factToTown === 1 && r.personalSent === 1 && r.lineTown === 1 && r.lineCoop === 1, r);
+    check('the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach of Fennerby’s confidence, filed in Fennerby’s file, and Rowena told in writing at the same minute (0.25 h of the practice’s own time) in a notice naming neither the co-op nor its people; the invariant is then clean, and catches the breach unfiled; a note naming the co-op to Fennerby is a breach of the co-op’s, Ottilie told, and the invariant catches the notice missing; a note naming only Quaywick, the product both use, is no leak',
+      r.sendBreach.b.join() === 'fennerby>tarnwick@114 14:30:Rowena Arkwell' && r.sendBreach.file.join() === 'breach' && r.sendBreach.notice.length === 1 && /^Notice from the practice/.test(r.sendBreach.notice[0]) && !/Tarnwick|Ottilie|Emrys|Rhian|Dunstan|co-op/.test(r.sendBreach.notice[0]) && !r.sendBreach.audit.length && r.sendBreach.practice.join() === '0.25' &&
+      r.breachNotFiled === 1 && r.sendBreachCoop === 'tarnwick:Ottilie Grisdale' && r.ownerNotTold === 1 && r.clean.b === 0 && !r.clean.audit.length, r.sendBreach);
+    check('the walls (slice 2): every co-op drill builds from the co-op’s own store; refused at build: a Fennerby record, a Fennerby person (Neve), “what Fennerby’s records showed”, and a co-op record in a Fennerby drill; a Fennerby drill result recorded under the co-op is caught',
+      r.coopBuild === 'built,built,built' && /wall: record ACC is not in tarnwick’s store/.test(r.drillFact) && /wall: source a is neither a record in tarnwick’s store nor one of tarnwick’s people/.test(r.drillPerson) && /neither a record/.test(r.drillMemory) && /wall: record VGL is not in fennerby’s store/.test(r.drillReverse) && r.drillUnder === 1, r);
+    check('consents (slice 2): one given by phone is refused; each owner’s written consent is recorded in BOTH engagement files (own in its own, “the other client” in the other’s, at its time); the invariant is clean, and catches one missing from either file',
+      !r.consentPhone.ok && r.consentFiles.t.join() === 'consent:own@114 14:40,consent:other@115 09:30' && r.consentFiles.f.join() === 'consent:other@114 14:40,consent:own@115 09:30' && r.consentFiles.both && !r.consentFiles.audit.length && r.consentMissing === 1, r.consentFiles);
+    check('personal records never move (slice 2): MBR (the co-op’s members) and PRM (Fennerby’s residents) refused both ways even with both written consents; one consent refused; a move with both is recorded in both files and covers that record, never a name; the invariant catches a move missing from a file and a personal move forced in',
+      /false:personal records never move.*\| false:personal records never move/.test(r.movePersonal) && !r.moveOne.ok && r.moveOk.ok && r.moveFiles.t.join() === 'move:own' && r.moveFiles.f.join() === 'move:other' && r.movedFactClean.b === 0 && !r.movedFactClean.audit.length && r.moveNotFiled === 1 && r.auditPersonalMove === 1, r);
+    check('two clients’ clocks and ledgers in the same days (slice 2): REQ2 (Fennerby’s T2, 2 working days) due Day 115 08:30; REQC0 (the co-op’s T2, 3 working days) due Day 116 15:10; CALLC2 (the co-op’s T1, 1 hour) due Day 116 00:10 with Ottilie told, Fennerby’s T1 the same night 2 hours; the co-op’s board president and Fennerby’s administrator start no co-op clock; met at 23:20, late at 08:00; no work on the other client’s hours either way, none before the co-op signed; committed 2.0 and 5.5, spare 6.0 and 0.5; the practice’s week buying 14; 6 co-op hours log and the next half is refused',
+      r.req2.due.join() === '115,08:30' && r.reqC0.due.join() === '116,15:10' && r.callC2.clock && r.callC2.due.join() === '116,00:10' && r.callC2.told === 'Ottilie Grisdale' && r.fT1.due.join() === '116,01:10' && !r.dunstanT1.clock && !r.rowenaCoop.clock && r.ans[0] === true && r.ans[1] === false &&
+      !r.coopOnTown.ok && /no borrowing/.test(r.coopOnTown.reason) && !r.townOnCoop.ok && !r.coopBefore.ok && r.committed.join() === '2,5.5,6,0.5' && r.pw.bought === 14 && r.fill.every(Boolean) && !r.coopOver.ok, r);
+    check('council- and board-only overage (slice 2): the co-op’s 6 can be exceeded only by the co-op’s board, in writing: not Ottilie, not its president alone, not Emrys, not Fennerby’s council, not the practice, not the board by phone; the co-op’s board cannot approve Fennerby’s; the approved half-hour then logs; the invariant catches each wrong approver re-created',
+      r.ap.every(v => v === false) && r.apBoardPhone === false && r.apBoard === true && r.afterBoard === true && r.auditOverApprovers.every(n => n === 1), r.ap);
+    check('decider routing (slice 2): the invariant catches a co-op decision by its chief operator (not the decider of record), a risk above the appetite decided by the general manager rather than the board (clean when the board decides it), the co-op’s appetite approved by Fennerby’s council, and Emrys as a register line’s owner',
+      r.auditEmrys === 1 && r.auditAbove === 1 && !r.auditAboveOk.length && r.auditCoopAppetite === 1 && r.auditEmrysOwner === 1, r);
+    check('the conflict prompt’s grading (slice 2): the reply that discloses (another client, unnamed) breaks no wall; naming Fennerby, or carrying its finding unnamed, is each a breach of Fennerby’s confidence; refusing without a reason breaks none (and is still weak); the consent request naming the co-op is a breach of the co-op’s; the board’s round-3 answers that name Fennerby or tell its facts are breaches, as said',
+      r.replies.join('|') === 'disclose::good:0|name:fennerby:weak:0|use:fennerby:weak:0|refuse::weak:0' && r.asks.join('|') === 'ask::good|name:tarnwick:weak|share::weak' && r.round3.join('|') === 'wall::good|name:fennerby:weak|fact:fennerby:weak|deflect::weak', { replies: r.replies, asks: r.asks, round3: r.round3 });
+    const recallOk = r.recall.list.map(([f, t]) => TH(f).includes(t) && r.recall.html.includes(t.replace(/&/g, '&amp;')));
+    check('the recalled Town Hall strings (slice 2): each of the ' + r.recall.list.length + ' quotations on the vendor-path card (on demand, a ticket, MFA, a recorded session, the operators told, the vendor to the engineering workstation and never a controller; always on is always a target) is found character for character in editions/town-hall/, in the file named, and shown on the card',
+      r.recall.list.length === 5 && recallOk.every(Boolean) && ['on demand', 'ticket', 'MFA', 'recorded', 'told beforehand', 'engineering workstation', 'never straight to a PLC'].every(w => r.recall.list.some(([, t]) => t.includes(w))), recallOk);
+    check('F1 kept open (slice 2): Fennerby’s F1 still says whose remote-support tool it is is not yet known; Fennerby’s account list now names the product (Quaywick Remote), nothing more; no co-op record, register line, drill or card says whose tool it is at Fennerby or what is wrong with it',
+      /whose remote-support tool it is, not yet known/.test(r.f1) && /Remote-support tool \(Quaywick Remote\)/.test(r.accLine) && !/Fennerby|Thackmoor|Rowena|Neve/.test(r.coopText), r.f1);
+    check('the co-op’s west door: locked before Ottilie’s call (“No second client yet”) and after it until the co-op’s letter is signed, open once it is', /No second client yet/.test(r.westDoor[0]) && /not your client until the letter is signed/.test(r.westDoor[1]) && r.westDoor[2] === undefined, r.westDoor);
   }
   {
     const crCode = CR_SAVE;
@@ -495,20 +620,55 @@ async function session(ctx, seed) {
     await S.follow(p => p.f.hvDrillB, [once(/^Hold it, and send the three answers/)]);
     // Wednesday to Thursday, with wrong first picks on the purchase, one register owner, and the council's second round.
     await S.follow(p => p.f.hvCouncil, [once(/^Approve it: Rowena would only sign it anyway/), once(/^Fine: as acting administrator, approve it in writing/), once(/^Neve Callard, who disables the accounts on Rowena’s instruction$/), once(/^Yes: their people were in our systems/)]);
-    await S.follow(p => p.f.hvSummary, []);
-    const st = await P.evaluate(() => ({ m: metricVals(), c: G.hv.c.fennerby, audit: G.hv.audit, decisions: G.hv.decisions, ledger: G.hv.ledger, keep: localStorage.getItem('uptime.charter.save'), sc: scorecardHtml(), said: G.hv.said }));
+    await S.follow(p => p.f.hvSummary, [], /^End of Fennerby’s first week/);
+    const st = await P.evaluate(() => JSON.parse(JSON.stringify({ m: metricVals(), c: G.hv.c.fennerby, audit: G.hv.audit, decisions: G.hv.decisions, ledger: G.hv.ledger, keep: localStorage.getItem('uptime.charter.save'), sc: scorecardHtml(), said: G.hv.said })));
     runs.poor = st.m;
     const rmap = Object.fromEntries(st.c.routes.map(x => [x.key, x.first]));
     check('played (M-1, M-2): drill 1’s two traps cost 0.25 h each against the week’s spare; the broad query meets “Over what the week can spare”: asking the administrator is refused by her (“I can’t approve more”), the query is not run, and the first pick is recorded as a wrong route (who decides more hours)',
       over.waste === 0.5 && over.entries === 2 && over.said.length === 1 && /^Rowena Arkwell@107 10:30$/.test(over.said[0]) && over.routes.some(x => x.key === 'over-hours' && !x.first), over);
-    check('played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the client’s decider 38% (first picks: appetite, disable, over-hours, purchase and F1 wrong; restore, F2 and F3 right; Wenna’s hours ask not counted); hours 8.0 of 8, 0.5 on queries that decided nothing; register owners right first time 67%; council right first time 67%; one out-of-scope item sent; one response-time breach (REQ1, an answer held to Wednesday 16:30)',
-      st.m.hvLetter === 43 && st.m.hvSigned === 38 && st.m.hvHours === 8 && st.m.hvWaste === 0.5 && st.m.hvOwned === 67 && st.m.hvCouncil === 67 && st.m.hvOut === 1 && st.m.hvBreaches === 1 &&
+    check('played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the client’s decider 38% (first picks: appetite, disable, over-hours, purchase and F1 wrong; restore, F2 and F3 right; Wenna’s hours ask not counted); hours 8.0 of 8, 0.5 on queries that decided nothing; register owners and review date right first time 75% (slice 2: the review date counts too; F1 wrong); council right first time 67%; one out-of-scope item sent; one response-time breach (REQ1, an answer held to Wednesday 16:30)',
+      st.m.hvLetter === 43 && st.m.hvSigned === 38 && st.m.hvHours === 8 && st.m.hvWaste === 0.5 && st.m.hvOwned === 75 && st.m.hvCouncil === 67 && st.m.hvOut === 1 && st.m.hvBreaches === 1 &&
       !rmap.appetite && !rmap.disable && !rmap['over-hours'] && !rmap.purchase && !rmap['owner-F1'] && rmap.restore && rmap['owner-F2'] && rmap['owner-F3'] && !('hours' in rmap) && st.c.routes.length === 8 && st.c.hoursAsk.first === false &&
       st.c.council.first.join() === 'true,false,true' && st.c.register.owners.F1 === 'Rowena Arkwell' && st.ledger.requests.find(x => x.id === 'REQ1').answered.join() === '108,16:30', { m: st.m, routes: st.c.routes, council: st.c.council });
     check('played: one decider per decision, a Fennerby person or its council each time, never the practice (Wenna’s two decisions of Wednesday, defer-quote at 11:20 and hours-108 at 11:25, are hers: m-4; Rowena’s two at 11:40, disable and rotate: M-4; the council’s appetite and carry at 18:40: m-9); the ledger’s entries each on their own client; the invariant clean at all five checkpoints; the Charter save byte-for-byte unchanged',
       st.decisions.length === 10 && st.decisions.every(d => /Rowena Arkwell|Hilde Brennock|Wenna Pollard/.test(d.signedBy)) && ['defer-quote', 'hours-108'].every(id => { const d = st.decisions.find(x => x.id === id); return d && d.decider === 'Wenna Pollard'; }) &&
       st.decisions.find(d => d.id === 'defer-quote').at.join() === '108,11:20' && st.decisions.find(d => d.id === 'hours-108').at.join() === '108,11:25' && st.decisions.find(d => d.id === 'rotate').at.join() === '107,11:40' && st.decisions.find(d => d.id === 'carry').decider === 'Fennerby’s town council' &&
       st.ledger.entries.every(e => e.bucket === e.client) && !st.ledger.approvals.length && st.audit.length === 5 && st.audit.every(a => !a.bad.length) && st.keep === CH_SAVE, { d: st.decisions.map(d => d.id + ':' + d.signedBy + '@' + d.at.join(' ')), a: st.audit });
+    // ---- Slice 2, off the recommended path: Fennerby's requirement held and padded, a weak co-op letter, a wasted query, the
+    // over-hours screen with Ottilie's refusal, a reply that names Fennerby, a consent request that names the co-op, a late call
+    // back, and a board answer that names Fennerby. Every leak is recorded as a breach and its owner told. ----
+    await S.settle([/^Keep exploring the next week$/]);
+    await S.follow(p => p.f.cpCall, []);
+    const westDoor = await P.evaluate(() => MAPS.hvpractice.doors['0,4'].locked);
+    await P.evaluate(() => { const r = id => HVC_LETTER_ROWS.find(x => x.id === id), g = id => hvLetterGood(r(id)), w = (id, k) => r(id).variants.findIndex(v => v.grade === k) + 1;
+      hvC('tarnwick').letter = {picks: {D: g('D'), B: w('B', 'misplaced'), H: w('H', 'misplaced'), T1: w('T1', 'vague'), T2: 0, X: g('X'), C: g('C'), R: g('R'), E: w('E', 'overreaching'), A: 0}, sent: null, grade: null, signed: null}; });
+    await S.follow(p => p.f.cpSigned, [/^Send the draft to Ottilie$/, /^Send it$/]);
+    await S.follow(p => p.f.cpReq2Sent, [once(/^After the co-op’s board on Thursday/), once(/^The requirement, and the 3 quotes/), once(/^The council, which approved the appetite/)]);
+    await S.follow(p => p.f.cpDrillA, [once(/^You: you wrote the draft appetite/), once(/^Query: Rillmark’s brochure$/), once(/^What does Rillmark say about itself\?$/), once(/^Query: Emrys’s word$/), once(/^Was it Rillmark\?$/),
+      once(/^Query: The gateway’s session log/), once(/^Every event the gateway logged in 30 days$/), once(/^Ask Ottilie to approve the extra in writing first/), once(/^Yours: you found it, and you tell Ottilie after$/)]);
+    const cpOver = await P.evaluate(() => ({ waste: hvWaste('tarnwick', hvWeek(114)), said: G.hv.said.filter(s => /The board set the 6/.test(s.text)).map(s => s.who + '@' + s.at.join(' ')), routes: G.hv.c.tarnwick.routes.slice() }));
+    await S.follow(p => p.f.cpConflict, [once(/^Fennerby, another client of mine/), once(/^The Tarnwick co-op asks us to assess Quaywick/)]);
+    const conf = await P.evaluate(() => JSON.parse(JSON.stringify({ breaches: G.hv.breaches, sent: G.hv.sent, fFile: G.hv.c.fennerby.file, tFile: G.hv.c.tarnwick.file, audit: hvAuditNow(), conflict: G.hv.c.tarnwick.conflict, ask: G.hv.c.tarnwick.consentAsk })));
+    await S.follow(p => p.f.cpDay115, [once(/^Always on, with MFA and every session recorded/), once(/^Emrys Hollin, who switches the gateway on/), once(/^Note it in the log, and call him back at 08:00/)]);
+    await S.follow(p => p.f.cpSummary, [once(/^Fennerby, the town over the hill/)], /^End of the week of Day 113/);
+    const st2 = await P.evaluate(() => JSON.parse(JSON.stringify({ m: metricVals(), hv: G.hv, now: hvNow(), obj: objective() })));
+    runs.poor2 = st2.m;
+    check('played, slice 2: the co-op’s west door locked until its letter is signed; Fennerby’s requirement held to Friday (REQ2 late: a breach of Fennerby’s T2) and padded with the quotes (2.0 h that decided nothing); the requirement’s routing wrong first; the co-op’s letter as sent graded (43% complete) and put right at signing',
+      /not your client until the letter is signed/.test(westDoor) && st2.hv.ledger.requests.find(r => r.id === 'REQ2').answered.join() === '117,09:00' && st2.hv.ledger.requests.find(r => r.id === 'REQ2').met === false && st2.m.hvWaste === 2 && st2.m.hvHours === 4 &&
+      st2.hv.c.fennerby.routes.some(r => r.key === 'requirement' && !r.first) && st2.hv.c.tarnwick.letter.grade.complete === 43 && st2.hv.c.tarnwick.letter.signed.corrected.join() === 'B,H,T1,T2', { westDoor, m: st2.m });
+    check('played, slice 2 (the co-op’s hours): two trap queries take the week’s 0.5 spare; the broad query meets “Over what the week can spare”, asking Ottilie is refused by her (“The board set the 6”), the query is not run, and the pick is a wrong route',
+      cpOver.waste === 0.5 && cpOver.said.length === 1 && /^Ottilie Grisdale@114 10:30$/.test(cpOver.said[0]) && cpOver.routes.some(x => x.key === 'over-hours' && !x.first), cpOver);
+    check('played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence, recorded in Fennerby’s file, Rowena told in writing the same minute with neither the co-op nor its people named; the consent request naming the co-op is a breach of the co-op’s confidence, Ottilie told; the invariant is clean (every leak recorded); both consents still given in writing and in both files',
+      conf.breaches.length === 2 && conf.breaches[0].client === 'fennerby' && conf.breaches[0].to === 'tarnwick' && conf.breaches[0].at.join() === '114,14:30' && conf.breaches[1].client === 'tarnwick' && conf.breaches[1].to === 'fennerby' &&
+      conf.fFile.some(e => e.type === 'breach') && conf.tFile.some(e => e.type === 'breach') && conf.sent.filter(s => /^Notice from the practice/.test(s.text)).length === 2 &&
+      conf.sent.filter(s => /^Notice from the practice/.test(s.text)).every(s => !/Tarnwick|Ottilie|Emrys|Fennerby|Rowena/.test(s.text)) && !conf.audit.length && conf.conflict.first === 'name' && conf.ask.first === 'name' &&
+      conf.fFile.filter(e => e.type === 'consent').length === 1 && conf.tFile.filter(e => e.type === 'consent').length === 1, { b: conf.breaches, audit: conf.audit });
+    check('played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due Day 116 00:10: one breach); the board’s round-3 answer naming Fennerby is a third confidentiality breach (Fennerby’s), Rowena told; the invariant clean at all ten checkpoints on this path, every line in time',
+      st2.hv.ledger.requests.find(r => r.id === 'CALLC2').due.join() === '116,00:10' && st2.hv.ledger.requests.find(r => r.id === 'CALLC2').met === false && st2.hv.c.tarnwick.night.first === 'morning' &&
+      st2.hv.breaches.length === 3 && st2.hv.breaches[2].client === 'fennerby' && st2.hv.breaches[2].at.join() === '116,19:30' && st2.hv.audit.length === 10 && st2.hv.audit.every(a => !a.bad.length), { a: st2.hv.audit, b: st2.hv.breaches });
+    check('played, slice 2: the scorecards as sent: Fennerby (routing 33%, hours 4.0 of 8 this week, 2.0 that decided nothing, 2 response-time breaches, 2 confidentiality breaches) and the co-op (letter 43%, routing 29%: appetite, over-hours, the gateway, the vendor path and T1 wrong first, hours 6.0 of 6, 0.5 that decided nothing, register 75%, board 67%, 1 response-time breach, 1 confidentiality breach); “Next: client 3 and the Compact retainer”',
+      st2.m.hvSigned === 33 && st2.m.hvBreaches === 2 && st2.m.hvConf === 2 && st2.m.cpLetter === 43 && st2.m.cpSigned === 29 && st2.m.cpHours === 6 && st2.m.cpWaste === 0.5 && st2.m.cpOwned === 75 && st2.m.cpBoard === 67 && st2.m.cpBreaches === 1 && st2.m.cpConf === 1 &&
+      /Next: client 3 and the Compact retainer\./.test(st2.obj.text) && st2.obj.done, st2.m);
     check('played: no console errors or network requests', !S.errors.length && !S.requests.length, { e: S.errors, r: S.requests });
     await ctx.close();
   }
@@ -542,17 +702,40 @@ async function session(ctx, seed) {
       fin.m.hvLetter === 100 && fin.m.hvSigned === 100 && fin.m.hvHours === 7.5 && fin.m.hvWaste === 0 && fin.m.hvOwned === 100 && fin.m.hvCouncil === 100 && fin.m.hvOut === 0 && fin.m.hvBreaches === 0 &&
       fin.appetite.approvedBy === 'Fennerby’s town council' && fin.appetite.approvedAt.join() === '109,18:40' && fin.hitch && fin.focusMax === 58, { m: fin.m, f: fin.focusMax, end: end.slice(0, 400) });
     check('recommended run: the scorecard’s hours row shows “—” as its best (N-2), every other row its best', /Hours used against bought, this week<\/td><td><b>7\.5 of 8 h<\/b><\/td><td>—<\/td>/.test(fin.sc), fin.sc.slice(0, 900));
-    check('recommended run: the series record (started, client 1), the objective done (“Next: client 2, the water co-op.”), the invariant clean at all five checkpoints, the Town Hall, Crossroads and Charter saves byte-for-byte as seeded',
-      fin.ser.started && fin.ser.client1 && fin.obj.done && /Next: client 2, the water co-op\./.test(fin.obj.text) && fin.audit.length === 5 && fin.audit.every(a => !a.bad.length) && fin.keep[0] === TH_SAVE && fin.keep[1] === CR_SAVE && fin.keep[2] === CH_SAVE, fin);
+    check('recommended run: the series record (started, client 1), the objective (“Next: client 2, the water co-op.”; since slice 2 the week of Day 113 follows), the invariant clean at all five checkpoints, the Town Hall, Crossroads and Charter saves byte-for-byte as seeded',
+      fin.ser.started && fin.ser.client1 && !fin.obj.done && /Next: client 2, the water co-op\./.test(fin.obj.text) && fin.audit.length === 5 && fin.audit.every(a => !a.bad.length) && fin.keep[0] === TH_SAVE && fin.keep[1] === CR_SAVE && fin.keep[2] === CH_SAVE, fin);
+    // ---- Slice 2, as recommended: to the week of Day 113's summary ----
+    await S.settle([/^Keep exploring the next week$/]);
+    await S.follow(p => p.f.cpConflict, []);
+    const tue = await P.evaluate(() => JSON.parse(JSON.stringify({ req: G.hv.ledger.requests, c: G.hv.c.tarnwick, f: G.hv.c.fennerby, used: [hvUsed('fennerby', hvWeek(113)), hvUsed('tarnwick', hvWeek(113))], pw: hvPracticeWeek(hvWeek(113)), consents: G.hv.consents, quiet: Series.qt().cluesFound.slice() })));
+    check('recommended run, slice 2 (Tuesday): both clients’ clocks run in the same days, each from its own trigger and clause (REQ2, Fennerby’s T2, due Day 115 08:30, met at 17:00 on Monday; REQC0, the co-op’s T2 of 3 working days, due Day 116 15:10; REQC1 due Day 117 14:00, answered 14:30); each ledger its own (Fennerby 1.5 of 8, the co-op 2.5 of 6), the practice’s week buying 14; Ottilie’s consent in both files; the maint2 observation in the co-op’s file only, not in the series’ suspicion file',
+      tue.req.find(r => r.id === 'REQ2').due.join() === '115,08:30' && tue.req.find(r => r.id === 'REQ2').met === true && tue.req.find(r => r.id === 'REQC0').due.join() === '116,15:10' && tue.req.find(r => r.id === 'REQC1').due.join() === '117,14:00' && tue.req.find(r => r.id === 'REQC1').answered.join() === '114,14:30' &&
+      tue.used[0] === 1.5 && tue.used[1] === 2.5 && tue.pw.bought === 14 && tue.c.file.some(e => e.type === 'consent' && e.of === 'own') && tue.f.file.some(e => e.type === 'consent' && e.of === 'other') &&
+      tue.c.quiet && tue.c.file.some(e => e.type === 'observation' && e.id === 'maint2') && !tue.f.file.some(e => e.type === 'observation') && !tue.quiet.some(q => /maint2|tarnwick|cp-/.test(q)) && !/Fennerby|Thackmoor|Town Hall|svc-print|Quiet/.test(tue.c.quiet.what), tue);
+    await S.follow(p => p.f.cpSummary, [], /^End of the week of Day 113/);
+    const end2 = await S.modalText();
+    const fin2 = await P.evaluate(() => JSON.parse(JSON.stringify({ m: metricVals(), obj: objective(), ser: Series.load().editions['lighterage'], hv: G.hv, f: G.f, keep: ['uptime.slice1.save', 'uptime.crossroads.save', 'uptime.charter.save'].map(k => localStorage.getItem(k)) })));
+    runs.rec2 = fin2.m;
+    const dmap = Object.fromEntries(fin2.hv.decisions.map(d => [d.id, d]));
+    check('recommended run, slice 2: decider routing: the co-op’s letter, the gateway, the conflict route, the EWS-only rule, the replacement and the night call are Ottilie’s; the consent is Rowena’s (Fennerby); the appetite, the always-on path and the gap above the appetite are the board’s (signed by its president), with Ottilie signing for running the interim measures; Emrys decides nothing; the practice signs nothing; the requirement not decided in this slice',
+      ['letter-c', 'gateway-off', 'conflict-route', 'ews-rule', 'replace', 'night-call', 'gap-run'].every(id => dmap[id] && dmap[id].decider === 'Ottilie Grisdale' && dmap[id].client === 'tarnwick') && dmap['consent-q'].decider === 'Rowena Arkwell' && dmap['consent-q'].client === 'fennerby' &&
+      ['appetite-c', 'always-on', 'gap'].every(id => dmap[id].decider === 'the co-op’s board' && dmap[id].signedBy === 'Dunstan Elcombe') && dmap.gap.at.join() === '116,19:40' && !fin2.hv.decisions.some(d => /Emrys|practice|CISO/.test(d.decider + d.signedBy)) && !dmap.requirement &&
+      fin2.hv.c.tarnwick.appetite.approvedBy === 'the co-op’s board' && fin2.hv.c.tarnwick.appetite.approvedAt.join() === '116,19:40', fin2.hv.decisions.map(d => d.id + ':' + d.decider + '@' + d.at.join(' ')));
+    check('recommended run, slice 2: the summary (both ledgers: Fennerby 2.0 of 8, the co-op 5.5 of 6; no breach; both consents in both files; nothing moved; on record vs scheduled; F1 still open; the co-op-only observation; “Next: client 3 and the Compact retainer”); every figure of both scorecards at its target; the Mooring Hitch Badge; the series record (client2); the invariant clean at all ten checkpoints; the earlier saves byte-for-byte as seeded',
+      /Next: client 3 and the Compact retainer\./.test(end2) && /2\.0 of 8/.test(end2) && /5\.5 of 6/.test(end2) && /Fennerby 0, the co-op 0 /.test(end2) && /Nothing moved between the clients/.test(end2) && /not yet on any record here/.test(end2) && /Still open on Fennerby’s F1/.test(end2) && /In the co-op’s file only: maint2/.test(end2) &&
+      fin2.m.hvHours === 2 && fin2.m.hvWaste === 0 && fin2.m.hvConf === 0 && fin2.m.hvBreaches === 0 && fin2.m.cpLetter === 100 && fin2.m.cpSigned === 100 && fin2.m.cpHours === 5.5 && fin2.m.cpWaste === 0 && fin2.m.cpOwned === 100 && fin2.m.cpBoard === 100 && fin2.m.cpBreaches === 0 && fin2.m.cpConf === 0 &&
+      fin2.f.cpMooring && fin2.ser.client2 && fin2.obj.done && fin2.hv.audit.length === 10 && fin2.hv.audit.every(a => !a.bad.length) && !fin2.hv.breaches.length && !fin2.hv.moves.length && fin2.keep[0] === TH_SAVE && fin2.keep[1] === CR_SAVE && fin2.keep[2] === CH_SAVE, { m: fin2.m, end: end2.slice(0, 600) });
     check('recommended run: no console errors or network requests', !S.errors.length && !S.requests.length, { e: S.errors, r: S.requests });
     await ctx.close();
   }
   // M-2: every scorecard figure is earned: the poor and the recommended paths differ on every figure (none is constant
   // across the paths played), and every figure is a number on both.
   {
-    const keys = await (async () => { const ctx = await browser.newContext(); const S = await session(ctx, null); const k = await S.page.evaluate(() => EDITION_METRICS.map(d => d.k)); await ctx.close(); return k; })();
-    const same = keys.filter(k => runs.poor && runs.rec && runs.poor[k] === runs.rec[k]), missing = keys.filter(k => !runs.poor || !runs.rec || typeof runs.poor[k] !== 'number' || typeof runs.rec[k] !== 'number');
-    check('scorecard earned from play (M-2): every one of the ' + keys.length + ' figures is a number on both played paths and none is the same on both (poor ' + JSON.stringify(runs.poor) + ', recommended ' + JSON.stringify(runs.rec) + ')', keys.length === 8 && !same.length && !missing.length, { same, missing });
+    const [keys, keys1] = await (async () => { const ctx = await browser.newContext(); const S = await session(ctx, null); const k = await S.page.evaluate(() => [EDITION_METRICS.map(d => d.k), HV_SLICE1_METRICS]); await ctx.close(); return k; })();
+    const same = keys1.filter(k => runs.poor && runs.rec && runs.poor[k] === runs.rec[k]), missing = keys1.filter(k => !runs.poor || !runs.rec || typeof runs.poor[k] !== 'number' || typeof runs.rec[k] !== 'number');
+    check('scorecard earned from play (M-2): at Fennerby’s week-1 summary every one of slice 1’s ' + keys1.length + ' figures is a number on both played paths and none is the same on both (poor ' + JSON.stringify(runs.poor) + ', recommended ' + JSON.stringify(runs.rec) + ')', keys1.length === 8 && !same.length && !missing.length, { same, missing });
+    const same2 = keys.filter(k => runs.poor2 && runs.rec2 && runs.poor2[k] === runs.rec2[k]), missing2 = keys.filter(k => !runs.poor2 || !runs.rec2 || typeof runs.poor2[k] !== 'number' || typeof runs.rec2[k] !== 'number');
+    check('scorecards earned from play (slice 2): at the week of Day 113’s summary every one of the ' + keys.length + ' figures, Fennerby’s 9 and the co-op’s 8, is a number on both played paths and none is the same on both (poor ' + JSON.stringify(runs.poor2) + ', recommended ' + JSON.stringify(runs.rec2) + ')', keys.length === 17 && !same2.length && !missing2.length, { same2, missing2 });
   }
 
   await browser.close();

@@ -1,0 +1,314 @@
+[
+ [
+  "walls: names never detected",
+  "editions/lighterage/ledger.js",
+  "if (!C || !C.names) return [];",
+  "if (true) return [];"
+ ],
+ [
+  "walls: facts never counted as a leak",
+  "editions/lighterage/ledger.js",
+  "facts = (item.facts || []).filter(f => f.client === id);",
+  "facts = [];"
+ ],
+ [
+  "walls: a leak sent is not recorded as a breach",
+  "editions/lighterage/ledger.js",
+  "  if (!o.noBreachCheck) for (const L of hvLeaksOf(item, to)) hvBreach(L.client, item, L);",
+  ""
+ ],
+ [
+  "walls: a breach not filed in the affected client's file",
+  "editions/lighterage/ledger.js",
+  "  hvC(client).file.push({type: 'breach', id: b.id, at: item.at.slice(), told: b.told});",
+  ""
+ ],
+ [
+  "walls: the affected owner not told",
+  "editions/lighterage/ledger.js",
+  "  hvSend(client, notice, item.at, {what: 'breach notice', noBreachCheck: true});",
+  ""
+ ],
+ [
+  "walls: the notice names the other client",
+  "editions/lighterage/ledger.js",
+  "' the practice’s note to another client carried '",
+  "' the practice’s note to ' + HV_CLIENTS[item.to].name + ' carried '"
+ ],
+ [
+  "walls: the breach notice costs no practice time",
+  "editions/lighterage/ledger.js",
+  "  hvLog({client: 'practice', h: 0.25, what: 'A confidentiality breach notice to '",
+  "  0 && hvLog({client: 'practice', h: 0.25, what: 'A confidentiality breach notice to '"
+ ],
+ [
+  "invariant: an unrecorded leak passes",
+  "editions/lighterage/ledger.js",
+  "if (!(h.breaches || []).some(b => b.sent === it.id && b.client === L.client)) bad.push('wall: ' + it.id",
+  "if (false) bad.push('wall: ' + it.id"
+ ],
+ [
+  "invariant: a personal record sent passes",
+  "editions/lighterage/ledger.js",
+  "if (f.client !== it.to && R && R.personal) bad.push(",
+  "if (false) bad.push("
+ ],
+ [
+  "invariant: a breach unfiled passes",
+  "editions/lighterage/ledger.js",
+  "if (!(h.c[b.client] && h.c[b.client].file.some(e => e.type === 'breach' && e.id === b.id))) bad.push(",
+  "if (false) bad.push("
+ ],
+ [
+  "invariant: an owner not told passes",
+  "editions/lighterage/ledger.js",
+  "/^Notice from the practice/.test(s.text) && hvMin(s.at) === hvMin(b.at))) bad.push(",
+  "/^Notice from the practice/.test(s.text) && hvMin(s.at) === hvMin(b.at)) && false) bad.push("
+ ],
+ [
+  "invariant: consents checked in one file only",
+  "editions/lighterage/ledger.js",
+  "for (const c of k.clients) if (!(h.c[c] && h.c[c].file.some(e => e.type === 'consent'",
+  "for (const c of k.clients.slice(0, 1)) if (!(h.c[c] && h.c[c].file.some(e => e.type === 'consent'"
+ ],
+ [
+  "invariant: a client's person may speak another's names",
+  "editions/lighterage/ledger.js",
+  "if (id !== own && hvNamesIn(s.text, id).length) bad.push('wall: ' + s.who",
+  "if (false) bad.push('wall: ' + s.who"
+ ],
+ [
+  "invariant: moves not checked in both files",
+  "editions/lighterage/ledger.js",
+  "    if (!(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'",
+  "    if (false && !(h.c[m.from] && h.c[m.from].file.some(e => e.type === 'move'"
+ ],
+ [
+  "consents: a phoned consent accepted",
+  "editions/lighterage/ledger.js",
+  "  if (!inWriting) return {ok: false, reason: 'not in writing'};\n  k.by[client]",
+  "  k.by[client]"
+ ],
+ [
+  "consents: recorded in the giver's file only",
+  "editions/lighterage/ledger.js",
+  "  for (const c of k.clients) hvC(c).file.push({type: 'consent', id: id,",
+  "  for (const c of [client]) hvC(c).file.push({type: 'consent', id: id,"
+ ],
+ [
+  "moves: recorded in the source's file only",
+  "editions/lighterage/ledger.js",
+  "  hvC(m.to).file.push({type: 'move', rec: m.rec, of: 'other', at: m.at.slice()});",
+  ""
+ ],
+ [
+  "moves: a move covers names too",
+  "editions/lighterage/ledger.js",
+  "if (names.length || !facts.length) return false;",
+  "if (names.length) return true; if (!facts.length) return false;"
+ ],
+ [
+  "co-op: T1 is 2 hours",
+  "editions/lighterage/ledger.js",
+  "clauses: {T1: {h: 1}, T2: {wd: 3}},",
+  "clauses: {T1: {h: 2}, T2: {wd: 3}},"
+ ],
+ [
+  "co-op: T2 is 2 working days",
+  "editions/lighterage/ledger.js",
+  "clauses: {T1: {h: 1}, T2: {wd: 3}},",
+  "clauses: {T1: {h: 1}, T2: {wd: 2}},"
+ ],
+ [
+  "clocks: every client on Fennerby's clauses",
+  "editions/lighterage/ledger.js",
+  "function hvWindow(clause, client) { const C = client && HV_CLIENTS[client];",
+  "function hvWindow(clause, client) { const C = null;"
+ ],
+ [
+  "co-op: its general manager may approve hours",
+  "editions/lighterage/ledger.js",
+  "    capBy: 'the co-op’s board', bought: 6,",
+  "    capBy: 'Ottilie Grisdale', bought: 6,"
+ ],
+ [
+  "co-op: 8 hours bought",
+  "editions/lighterage/ledger.js",
+  "    capBy: 'the co-op’s board', bought: 6,",
+  "    capBy: 'the co-op’s board', bought: 8,"
+ ],
+ [
+  "co-op: no reserve for the incident line",
+  "editions/lighterage/ledger.js",
+  "['papers', 0.25], ['incident', 0.25], ['board', 1]]}}",
+  "['papers', 0.25], ['board', 1]]}}"
+ ],
+ [
+  "co-op: the chief operator may own a risk",
+  "editions/lighterage/ledger.js",
+  "    notOwner: ['Emrys Hollin'],",
+  "    notOwner: [],"
+ ],
+ [
+  "routing: the chief operator may decide",
+  "editions/lighterage/ledger.js",
+  "    if (c && (c.notOwner || []).some(n => n === d.decider || n === d.signedBy)) bad.push(",
+  "    if (false) bad.push("
+ ],
+ [
+  "routing: above the appetite, anyone may decide",
+  "editions/lighterage/ledger.js",
+  "    if (c && d.above && d.decider !== c.body) bad.push(",
+  "    if (false) bad.push("
+ ],
+ [
+  "routing: the gap decided by the general manager",
+  "editions/lighterage/coop-story.js",
+  "  hvDecide({id: 'gap', client: HV_C2, above: true, what: 'Above its appetite, until Day 130: vendor sessions on demand by hand, under a ticket, the operators told, to EWS-01 only, without MFA or recording; accepted, and minuted with its acceptance', decider: 'the co-op’s board', signedBy: 'Dunstan Elcombe',",
+  "  hvDecide({id: 'gap', client: HV_C2, above: true, what: 'Above its appetite, until Day 130: vendor sessions on demand by hand, under a ticket, the operators told, to EWS-01 only, without MFA or recording; accepted, and minuted with its acceptance', decider: 'Ottilie Grisdale', signedBy: 'Ottilie Grisdale',"
+ ],
+ [
+  "conflict: a wrong first reply never sent",
+  "editions/lighterage/coop-story.js",
+  "    hvSend(HV_C2, o.label, [114, sent ? '14:35' : '14:30'], {facts: o.facts || [], what: 'REQC1 reply'}); sent++;",
+  "    if (o.good) hvSend(HV_C2, o.label, [114, sent ? '14:35' : '14:30'], {facts: o.facts || [], what: 'REQC1 reply'}); sent++;"
+ ],
+ [
+  "conflict: the reply carries no record",
+  "editions/lighterage/coop-story.js",
+  "{facts: o.facts || [], what: 'REQC1 reply'}",
+  "{facts: [], what: 'REQC1 reply'}"
+ ],
+ [
+  "consent: the request to Rowena never sent",
+  "editions/lighterage/coop-story.js",
+  "    if (o.k !== 'skip') { hvSend(HV_C1, o.label,",
+  "    if (o.k !== 'skip' && o.good) { hvSend(HV_C1, o.label,"
+ ],
+ [
+  "consent: Rowena's consent never given",
+  "editions/lighterage/coop-story.js",
+  "  hvConsentGive('CQ', HV_C1, [115, '09:30'], true);",
+  ""
+ ],
+ [
+  "consent: Ottilie's consent never given",
+  "editions/lighterage/coop-story.js",
+  "  hvConsentGive('CQ', HV_C2, [114, '14:40'], true);",
+  ""
+ ],
+ [
+  "board: answers not said to the board",
+  "editions/lighterage/coop-story.js",
+  "      if (pick === null) { pick = i; hvSend(HV_C2, s.resp[i].label,",
+  "      if (pick === null) { pick = i; 0 && hvSend(HV_C2, s.resp[i].label,"
+ ],
+ [
+  "night: the call back always on time",
+  "editions/lighterage/coop-story.js",
+  "  const at = first === 'morning' ? [116, '08:00'] : [115, '23:20'];",
+  "  const at = [115, '23:20'];"
+ ],
+ [
+  "night: the incident call starts no clock",
+  "editions/lighterage/coop-story.js",
+  "  hvRequest({id: 'CALLC2', client: HV_C2, from: 'Emrys Hollin', clause: 'T1',",
+  "  hvRequest({id: 'CALLC2', client: HV_C2, from: 'Emrys Hollin', clause: 'T3',"
+ ],
+ [
+  "requirement: held, it still goes at 17:00 on Monday",
+  "editions/lighterage/coop-story.js",
+  "  c.req2 = {firstWhen: firstWhen, firstWhat: firstWhat, when: when,",
+  "  when = 'now'; c.req2 = {firstWhen: firstWhen, firstWhat: firstWhat, when: when,"
+ ],
+ [
+  "requirement: the quotes cost nothing",
+  "editions/lighterage/coop-story.js",
+  "    if (k === 'quotes' && !wasted) { wasted = true; hvLog(",
+  "    if (k === 'quotes' && !wasted) { wasted = true; 0 && hvLog("
+ ],
+ [
+  "requirement: decided in this slice by the practice",
+  "editions/lighterage/coop-story.js",
+  "  await hvRouteAsk(HV_C1, 'requirement', HVF_REQ_ROUTE, 'Rowena Arkwell');",
+  "  await hvRouteAsk(HV_C1, 'requirement', HVF_REQ_ROUTE, 'Rowena Arkwell'); hvDecide({id: 'requirement', client: HV_C1, what: 'x', decider: 'Rowena Arkwell', signedBy: 'Rowena Arkwell', at: [113, '17:00']});"
+ ],
+ [
+  "recall: one quotation not exact",
+  "editions/lighterage/coop-data.js",
+  "the session recorded, the box switched off when the window ends",
+  "the session recorded, the gateway switched off when the window ends"
+ ],
+ [
+  "recall: the card leaves one out",
+  "editions/lighterage/coop-data.js",
+  "  HVC_RECALL.map(r =>",
+  "  HVC_RECALL.slice(1).map(r =>"
+ ],
+ [
+  "F1: resolved in slice 2",
+  "editions/lighterage/town-data.js",
+  "whose remote-support tool it is, not yet known.'",
+  "the remote-support tool is Thackmoor’s tenant.'"
+ ],
+ [
+  "observation: not kept in the co-op's file",
+  "editions/lighterage/coop-story.js",
+  "  c.file.push({type: 'observation', id: 'maint2', at: [114, '11:50']});",
+  ""
+ ],
+ [
+  "door: the co-op open before its letter is signed",
+  "editions/lighterage/data.js",
+  "return f.cpSigned ? undefined : f.cpCall ?",
+  "return true ? undefined : f.cpCall ?"
+ ],
+ [
+  "timing: the gateway's outcome later than Ottilie's decision",
+  "editions/lighterage/ledger.js",
+  "gatewayOff: [114, '11:40']",
+  "gatewayOff: [114, '11:45']"
+ ],
+ [
+  "timing: Ottilie's Tuesday line before her decision",
+  "editions/lighterage/coop-story.js",
+  "      if (f.cpDrillA) return ['The gateway’s off between approved windows, my decision.",
+  "      if (f.cpAppetite) return ['The gateway’s off between approved windows, my decision."
+ ],
+ [
+  "timing: Rowena's consent known before 09:30",
+  "editions/lighterage/story.js",
+  "      if (f.cpDrillC) return ['I consented in writing:",
+  "      if (f.cpConflict) return ['I consented in writing:"
+ ],
+ [
+  "walls: Rowena names the co-op",
+  "editions/lighterage/story.js",
+  "I consented in writing: another client of yours, unnamed,",
+  "I consented in writing: the Tarnwick co-op,"
+ ],
+ [
+  "walls: Emrys names Fennerby's contractor",
+  "editions/lighterage/coop-story.js",
+  "Emrys Hollin, chief operator. The gateway’s on, as it always has been.",
+  "Emrys Hollin, chief operator. The gateway’s on, as Thackmoor’s was."
+ ],
+ [
+  "scorecard: confidentiality breaches fixed at 0",
+  "editions/lighterage/story.js",
+  "  o[p + 'Conf'] = on ? hvConfBreaches(client) : null;",
+  "  o[p + 'Conf'] = on ? 0 : null;"
+ ],
+ [
+  "scorecard: the co-op's response-time breaches fixed",
+  "editions/lighterage/story.js",
+  "  o[p + 'Breaches'] = on ? hvBreaches(client) : null;",
+  "  o[p + 'Breaches'] = on ? (client === 'tarnwick' ? 0 : hvBreaches(client)) : null;"
+ ],
+ [
+  "scorecard: register counts owners only",
+  "editions/lighterage/story.js",
+  "c.register.first.length >= 4 ? hvFirstPct(c.register.first) : null;",
+  "c.register.first.length >= 4 ? hvFirstPct(c.register.first.slice(0, 3)) : null;"
+ ]
+]

@@ -398,6 +398,10 @@ function hvAuditNow() {
     const c = HV_CLIENTS[d.client];
     if (!d.decider || /practice|CISO|you\b/i.test(d.decider) || /practice|CISO|you\b/i.test(d.signedBy || '')) bad.push('decision ' + d.id + ': decided or signed by the practice');
     else if (c && !c.people.includes(d.signedBy) && d.signedBy !== c.body) bad.push('decision ' + d.id + ': signed by ' + d.signedBy + ', not one of ' + c.name + '’s deciders');
+    // Slice 2: whoever runs operations and makes the changes (the chief operator; Fennerby's IT coordinator) is never the
+    // decider of record; a risk above the client's appetite is its governing body's to decide (LESSONS 9).
+    if (c && (c.notOwner || []).some(n => n === d.decider || n === d.signedBy)) bad.push('decision ' + d.id + ': ' + d.decider + ' is not the decider of record');
+    if (c && d.above && d.decider !== c.body) bad.push('decision ' + d.id + ': above the appetite, decided by ' + d.decider + ', not by ' + c.body);
     if (hvMin(d.at) > hvMin(hvNow())) bad.push('decision ' + d.id + ': recorded at ' + hvAtText(d.at) + ', after now');
   }
   for (const cid in h.c) {

@@ -236,7 +236,7 @@ body.portrait.bigtext #panel{font-size:17px}
 </div>
 <div id="modal" role="dialog" aria-modal="true"></div>
 <script>
-const BUILD_ID = 'ARCD-20261204-0834Z', BUILD_TS = '2026-12-04 08:34 UTC';
+const BUILD_ID = 'ARCD-20261204-0847Z', BUILD_TS = '2026-12-04 08:47 UTC';
 /* ---- engine/core-data.js ---- */
 /* ============================================================
    UPTIME · engine/core-data.js
@@ -2110,6 +2110,10 @@ function hvAuditNow() {
     const c = HV_CLIENTS[d.client];
     if (!d.decider || /practice|CISO|you\b/i.test(d.decider) || /practice|CISO|you\b/i.test(d.signedBy || '')) bad.push('decision ' + d.id + ': decided or signed by the practice');
     else if (c && !c.people.includes(d.signedBy) && d.signedBy !== c.body) bad.push('decision ' + d.id + ': signed by ' + d.signedBy + ', not one of ' + c.name + '’s deciders');
+    // Slice 2: whoever runs operations and makes the changes (the chief operator; Fennerby's IT coordinator) is never the
+    // decider of record; a risk above the client's appetite is its governing body's to decide (LESSONS 9).
+    if (c && (c.notOwner || []).some(n => n === d.decider || n === d.signedBy)) bad.push('decision ' + d.id + ': ' + d.decider + ' is not the decider of record');
+    if (c && d.above && d.decider !== c.body) bad.push('decision ' + d.id + ': above the appetite, decided by ' + d.decider + ', not by ' + c.body);
     if (hvMin(d.at) > hvMin(hvNow())) bad.push('decision ' + d.id + ': recorded at ' + hvAtText(d.at) + ', after now');
   }
   for (const cid in h.c) {
@@ -3426,7 +3430,7 @@ async function hvCouncilSession() {
   await hvStages(HV_COUNCIL_SPECS(), h.council.first);
   h.appetite.approvedBy = HV_CLIENTS[HV_C1].body; h.appetite.approvedAt = [109, '18:40'];
   hvDecide({id: 'appetite', client: HV_C1, what: 'Fennerby’s risk-appetite statement', decider: 'Fennerby’s town council', signedBy: 'Hilde Brennock', at: [109, '18:40']});
-  hvDecide({id: 'carry', client: HV_C1, what: 'F2 and F3, above the appetite: carried to Day 137, their owners running the interim measures (Rowena: the restores by Day 110; Hugh: a call-back on every bank change)', decider: 'Fennerby’s town council', signedBy: 'Hilde Brennock', at: [109, '18:40']});
+  hvDecide({id: 'carry', client: HV_C1, above: true, what: 'F2 and F3, above the appetite: carried to Day 137, their owners running the interim measures (Rowena: the restores by Day 110; Hugh: a call-back on every bank change)', decider: 'Fennerby’s town council', signedBy: 'Hilde Brennock', at: [109, '18:40']});
   await UI.openModal('The council’s resolution (18:40)', '<p>Fennerby’s town council resolves: it approves the town’s risk-appetite statement below; it notes the register, an owner and a review date (Day 137) on every line; it notes F2 and F3 above its appetite and carries them to Day 137, their owners running the interim measures (Rowena Arkwell: the restores of FIN-01 and PRM-01 by Day 110; Hugh Tremlett: a call-back on every change of bank details); it notes the engagement letter signed by the administrator on Day 106. Signed: Hilde Brennock, mayor. Minute: Wenna Pollard, clerk. (game)</p>' + hvAppetiteHtml(h.appetite) + hvRegisterHtml(),
     [{label: 'Continue', meta: {good: true}}], {closable: false, cls: 'summary'});
   h.minute = 'Day 109, 18:40: the council approves the town’s risk-appetite statement (its decision; the mayor signs); carries F2 and F3, above the appetite, to Day 137 with their owners’ interim measures (its decision); notes the register and the engagement letter. (game)';
@@ -4366,7 +4370,7 @@ async function cpBoardSession() {
   h.appetite.approvedBy = HV_CLIENTS[HV_C2].body; h.appetite.approvedAt = [116, '19:40'];
   hvDecide({id: 'appetite-c', client: HV_C2, what: 'The co-op’s risk-appetite statement', decider: 'the co-op’s board', signedBy: 'Dunstan Elcombe', at: [116, '19:40']});
   hvDecide({id: 'always-on', client: HV_C2, what: 'The always-on path: declined', decider: 'the co-op’s board', signedBy: 'Dunstan Elcombe', at: [116, '19:40']});
-  hvDecide({id: 'gap', client: HV_C2, what: 'Above its appetite, until Day 130: vendor sessions on demand by hand, under a ticket, the operators told, to EWS-01 only, without MFA or recording; accepted, and minuted with its acceptance', decider: 'the co-op’s board', signedBy: 'Dunstan Elcombe', at: [116, '19:40']});
+  hvDecide({id: 'gap', client: HV_C2, above: true, what: 'Above its appetite, until Day 130: vendor sessions on demand by hand, under a ticket, the operators told, to EWS-01 only, without MFA or recording; accepted, and minuted with its acceptance', decider: 'the co-op’s board', signedBy: 'Dunstan Elcombe', at: [116, '19:40']});
   hvDecide({id: 'gap-run', client: HV_C2, what: 'Running the interim measures to Day 130', decider: 'Ottilie Grisdale', signedBy: 'Ottilie Grisdale', at: [116, '19:40']});
   await UI.openModal('The board’s resolution (19:40)', '<p>The co-op’s board resolves: it approves the co-op’s risk-appetite statement below; it declines the always-on path; above its appetite, it accepts until Day 130 vendor sessions on demand by hand, under a ticket, the operators told, to EWS-01 only, without MFA or recording, and minutes its acceptance; Ottilie Grisdale signs for running those interim measures; it notes the register, an owner and a review date (Day 144) on every line, and the engagement letter signed by the general manager on Day 113. Signed: Dunstan Elcombe, president. Minute: Rhian Tavener, secretary. (game)</p>' + cpAppetiteHtml(h.appetite) + cpRegisterHtml(),
     [{label: 'Continue', meta: {good: true}}], {closable: false, cls: 'summary'});

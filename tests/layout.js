@@ -752,7 +752,7 @@ const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.
       return { overlap: h.bottom > s.top + 0.5 && h.top < s.bottom, truncated: ob.scrollWidth > ob.clientWidth + 1 || ob.scrollHeight > ob.clientHeight + 1 || st.scrollWidth > st.clientWidth + 1, lines: Math.round(ob.getBoundingClientRect().height / lh), sw: document.documentElement.scrollWidth, W: innerWidth }; });
     const h0 = await hud();
     check('Lighterage ' + name + ': HUD band clear of the map, nothing truncated, no horizontal scroll', !h0.overlap && !h0.truncated && h0.sw <= h0.W, h0);
-    const lo = await p.evaluate(() => { const re = /(?:\bat\(|\btext:\s*)(['"])((?:(?!\1)[^\\]|\\.)*)\1/g, all = []; const src = objective.toString() + hvObjective.toString(); let m; while ((m = re.exec(src))) all.push(m[2]); all.sort((a, b) => b.length - a.length); return all[0]; });
+    const lo = await p.evaluate(() => { const re = /(?:\bat\(|\btext:\s*)(['"])((?:(?!\1)[^\\]|\\.)*)\1/g, all = []; const src = objective.toString() + hvObjective.toString() + cpObjective.toString(); let m; while ((m = re.exec(src))) all.push(m[2]); all.sort((a, b) => b.length - a.length); return all[0]; });
     await p.evaluate(t => { window.__ro = objective; objective = () => ({ text: t, map: 'hvpractice', x: 1, y: 1 }); }, lo); await sleep(150);
     const h1 = await hud();
     check('Lighterage ' + name + ': the longest objective (' + lo.length + ' chars) wraps in full, at most 3 lines', lo.length > 60 && !h1.truncated && !h1.overlap && h1.lines <= 3, h1);
@@ -834,6 +834,51 @@ const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.
     const su = await modalFit();
     check('Lighterage ' + name + ': the week’s summary (the drills, the ledger, the scorecard) fits above the controls, table cells on one line', fits(su) && !su.wrapped.length && /first week/.test(su.title), su);
     await shot('summary'); await drop();
+    // Slice 2: the co-op's screens, with both clients engaged in the week of Day 113.
+    await p.evaluate(() => {
+      const f = G.f, c = hvC('tarnwick'), picks = Object.fromEntries(HVC_LETTER_ROWS.map(r => [r.id, hvLetterRec(r)]));
+      f.hvSummary = f.cpStart = f.cpReq2 = f.cpCall = f.cpLetterSent = f.cpSigned = true; G.day = 115;
+      hvLetterPicks('tarnwick'); c.letter.picks = Object.assign({}, picks); c.letter.sent = { picks, at: [113, '12:00'] }; c.letter.grade = hvLetterGrade(picks, HVC_LETTER_ROWS); c.letter.signed = hvLetterSigned(picks, 'tarnwick');
+      const r = cpRegisterInit(); for (const q of HVC_OWNERS) r.owners[q.line] = q.resp.find(x => x.good).owner; for (const l of HVC_REG_LINES) r.review[l.id] = HVC_REVIEW_DAY; r.first = [true, true, true, true];
+      const ap = { levels: {}, tol: {}, first: [] }; for (const a of HVC_APPETITE) { const g = a.opts.find(o => o.good); ap.levels[a.id] = g.level; ap.tol[a.id] = g.tol; } c.appetite = ap;
+      hvRequest({ id: 'REQ2', client: 'fennerby', from: 'Rowena Arkwell', clause: 'T2', inWriting: true, at: [113, '08:30'] }); hvAnswer('REQ2', [113, '17:00'], 'fennerby');
+      hvRequest({ id: 'REQC0', client: 'tarnwick', from: 'Ottilie Grisdale', clause: 'T2', inWriting: true, at: [113, '15:10'] }); hvRequest({ id: 'REQC1', client: 'tarnwick', from: 'Ottilie Grisdale', clause: 'T2', inWriting: true, at: [114, '14:00'] }); hvAnswer('REQC1', [114, '14:30'], 'tarnwick');
+      hvRequest({ id: 'CALLC2', client: 'tarnwick', from: 'Emrys Hollin', clause: 'T1', at: [115, '23:10'] });
+      hvLog({ client: 'practice', h: 2, what: 'The co-op’s engagement letter, drafted (before signature)', at: [113, '10:00'] });
+      [[113, '15:30', 'fennerby', 1.5, 'Fennerby’s backup requirement, drafted for Rowena'], [114, '09:00', 'tarnwick', 1, 'The co-op’s appetite statement, drafted with Ottilie'], [114, '10:30', 'tarnwick', 1, 'Drill: was Sunday’s vendor session approved?'], [114, '14:00', 'tarnwick', 0.5, 'Drill: may the practice use what it knows elsewhere?'], [115, '09:00', 'tarnwick', 0.5, 'Drill: who decides the always-on path?'], [115, '11:00', 'tarnwick', 0.5, 'The plant vendor’s path: the practice’s recommendation'], [115, '14:00', 'tarnwick', 0.5, 'The co-op’s first risk register']].forEach(([d, t, cl, hh, w]) => hvLog({ client: cl, h: hh, what: w, at: [d, t] }));
+      hvLog({ client: 'tarnwick', h: 0.25, what: 'Drill query that decided nothing (a trap): Rillmark’s brochure', at: [114, '10:30'], waste: true });
+      G.f.cpMooring = true; track();
+    });
+    await p.evaluate(() => { run(() => hvLetterEdit('tarnwick')); }); await sleep(300);
+    const cle = await modalFit();
+    check('Lighterage ' + name + ': the co-op’s letter editor (every line, the card, Read, Send) fits above the controls, no overflow', fits(cle) && /engagement letter/i.test(cle.title), cle);
+    await shot('coop-letter'); await drop();
+    for (const [n, html, opts] of [['coop-card', 'HVC_3144A_HTML()', null], ['recall', 'HVC_RECALL_HTML()', null], ['conflict', "'<p><b>What goes to Ottilie, in writing?</b> The first reply goes as you send it. (game)</p>'", 'HVC_REPLY'], ['consent', "'<p><b>Fennerby uses Quaywick Remote. What do you write to Rowena?</b></p>'", 'HVC_CONSENT_ASK'], ['path', "'<p><b>What does the practice recommend for the plant vendor’s path?</b></p>'", 'HVC_PATH'], ['coop-over', "'<p>This query would take 0.5 h. The co-op’s week: 4.0 of 6.0 h used, and the week’s committed work still to come needs 2.0 h (the register, the papers, the board’s session and the rest). The 6 are the board’s cap, set by its resolution. (game)</p>'", 'HVC_OVER']]) {
+      await p.evaluate(([html, opts]) => { const body = eval(html), items = opts ? eval(opts).map(o => ({ label: o.label, meta: { good: !!o.good } })) : [{ label: 'Continue', meta: { good: true } }]; UI.openModal('Slice 2 · ' + 'layout', body, items, { closable: false, cls: opts ? 'drill' : 'summary' }); }, [html, opts]); await sleep(250);
+      const m = await modalFit();
+      check('Lighterage ' + name + ': the co-op’s ' + n + ' screen (every option) fits above the controls, no sideways overflow', fits(m) && !m.wrapped.length, m);
+      await shot(n); await drop();
+    }
+    await p.evaluate(() => { run(cpRegisterView); }); await sleep(300);
+    const crg = await modalFit();
+    check('Lighterage ' + name + ': the co-op’s register (every line, its owner, review date and appetite) fits above the controls, table cells on one line', fits(crg) && !crg.wrapped.length, crg);
+    await shot('coop-register'); await drop();
+    await p.evaluate(() => { run(hvLedgerView); }); await sleep(300);
+    const lg2 = await modalFit();
+    check('Lighterage ' + name + ': the hours ledger with two clients (both weeks, every clock, soonest first) fits above the controls, table cells on one line', fits(lg2) && !lg2.wrapped.length && /hours ledger/.test(lg2.title), lg2);
+    await shot('ledger-two'); await drop();
+    await p.evaluate(() => { UI.openModal('Scorecard', scorecardHtml(), [{ label: 'Back', meta: { good: true } }], { closable: false, cls: 'summary' }); }); await sleep(250);
+    const sc2 = await modalFit();
+    check('Lighterage ' + name + ': the scorecards for both clients fit above the controls, table numbers and targets on one line', fits(sc2) && !sc2.wrapped.length, sc2);
+    await shot('scorecard-two'); await drop();
+    await p.evaluate(() => { const h = hvC('tarnwick'); UI.openModal('The board’s resolution (19:40)', '<p>The co-op’s board resolves: it approves the co-op’s risk-appetite statement below; it declines the always-on path; above its appetite, it accepts until Day 130 vendor sessions on demand by hand, under a ticket, the operators told, to EWS-01 only, without MFA or recording, and minutes its acceptance; Ottilie Grisdale signs for running those interim measures; it notes the register, an owner and a review date (Day 144) on every line, and the engagement letter signed by the general manager on Day 113. Signed: Dunstan Elcombe, president. Minute: Rhian Tavener, secretary. (game)</p>' + cpAppetiteHtml(h.appetite) + cpRegisterHtml(), [{ label: 'Continue', meta: { good: true } }], { closable: false, cls: 'summary' }); }); await sleep(250);
+    const brs = await modalFit();
+    check('Lighterage ' + name + ': the board’s resolution (the statement and the register) fits above the controls, table cells on one line', fits(brs) && !brs.wrapped.length, brs);
+    await shot('board-resolution'); await drop();
+    await p.evaluate(() => { const c = hvC('tarnwick'); c.council = { first: [true, true, true] }; c.conflict = { first: 'disclose', ok: true }; c.quiet = { what: 'maint2: a local account on VG-01, created in 2020 by an account no longer on the list; no sign-in in the 90 days kept; no owner in any co-op record; disabled on Ottilie’s decision. Not explained.' }; hvC('fennerby').req2 = { when: 'now' }; G.f.cpBoard = G.f.cpSummary = true; G.day = 117; run(cpSummary); }); await sleep(400);
+    const su2 = await modalFit();
+    check('Lighterage ' + name + ': the week of Day 113’s summary (drills, both ledgers, the walls, both scorecards) fits above the controls, table cells on one line', fits(su2) && !su2.wrapped.length && /Day 113/.test(su2.title), su2);
+    await shot('summary-two'); await drop();
     check('Lighterage ' + name + ': no console errors or network requests', !errs.length, errs);
     await c.close();
   }
