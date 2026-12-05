@@ -747,7 +747,7 @@ async function session(ctx, seed) {
       out.hideB = hvLog({client: 'brindlecote', bucket: 'practice', h: 1, what: 'hidden', at: [156, '10:00']});
       out.fillB = [1, 2, 3, 4, 5].map(i => hvLog({client: 'brindlecote', h: 1, what: 'hour ' + i, at: [156, '10:00']}).ok);
       out.overB = hvLog({client: 'brindlecote', h: 0.25, what: 'over', at: [156, '16:00']});
-      out.apB = ['Delphine Marchbank', 'Anselm Rookwood', 'Hesper Quayle', 'the practice'].map(by => hvApprove('brindlecote', W, 1, by, [156, '16:00'], true).ok);
+      out.apB = ['Delphine Marchbank', 'Anselm Cullingford', 'Hesper Quayle', 'the practice'].map(by => hvApprove('brindlecote', W, 1, by, [156, '16:00'], true).ok);
       out.apBPhone = hvApprove('brindlecote', W, 1, 'the partners’ board', [156, '16:00'], false);
       out.apBoard = hvApprove('brindlecote', W, 1, 'the partners’ board', [158, '18:40'], true);
       out.apP = ['Edda Thornquist', 'Ivor Penhallow', 'Audra Finch', 'Beatriz Solano'].map(by => hvApprove('compact', W, 1, by, [156, '16:00'], true).ok);

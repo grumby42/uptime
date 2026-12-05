@@ -753,7 +753,7 @@ const HV_NAMES = [
   ['N:Rillmark', /\bRillmark\b/], ['N:Quaywick', /\bQuaywick\b/],
   ['N:cp-records', /\b(BRD|DEL|VCT|TKT|VGL|VGA|NET|VBR|VST|CMP|CHGC\d|APD|QRA|LETC|TRM|REQC\d|REQ2|CNS[TF]|CALLC\d|MBR|G-2|TK-\d+|§6)\b/],
   // Slice 3: the clinics' people, their deciders together, the Compact's people, Audra, and the week's records.
-  ['N:bc-named', /\b(Delphine|Marchbank|Hesper|Quayle|Ambrose|Kettlewell|Anselm|Rookwood)\b/], ['N:Delphine', /\b(Delphine|Marchbank)\b/], ['N:Hesper', /\b(Hesper|Quayle)\b/],
+  ['N:bc-named', /\b(Delphine|Marchbank|Hesper|Quayle|Ambrose|Kettlewell|Anselm|Cullingford)\b/], ['N:Delphine', /\b(Delphine|Marchbank)\b/], ['N:Hesper', /\b(Hesper|Quayle)\b/],
   ['N:Ambrose', /\b(Ambrose|Kettlewell)\b/], ['N:bc-deciders', /\b(Delphine|Marchbank|Hesper|Quayle|partners|partners’)\b/i],
   ['N:Edda', /\b(Edda|Thornquist)\b/], ['N:Audra', /\b(Audra|Finch)\b/], ['N:Ottilie3', /\bOttilie\b/],
   ['N:px-records', /\b(RESB|PMN|PSP|STF|EHU|EHL|VBB|MIS|APB|LETB|REQH0|M155|LETP|REQP1|CALLA|CRR|EXR|REQC5|NGL|NGR|AUD|SIGH|EML|CHGF|VG-02|locum2|frontdesk|scan-svc)\b/]];

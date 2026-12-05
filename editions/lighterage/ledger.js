@@ -113,11 +113,11 @@ const HV_CLIENTS = {
   // manager directs, and is the clinics' named security official; the privacy officer decides privacy questions with counsel.
   brindlecote: {id: 'brindlecote', name: 'the Brindlecote clinics', short: 'The clinics', owner: 'Delphine Marchbank', ownerRole: 'practice manager', body: 'the partners’ board',
     capBy: 'the partners’ board', bought: 5, effective: [155, '15:00'],
-    people: ['Delphine Marchbank', 'Hesper Quayle', 'Ambrose Kettlewell', 'Anselm Rookwood'],
+    people: ['Delphine Marchbank', 'Hesper Quayle', 'Ambrose Kettlewell', 'Anselm Cullingford'],
     callers: ['Delphine Marchbank', 'Hesper Quayle', 'Ambrose Kettlewell'],
     notOwner: ['Ambrose Kettlewell'],   // the IT and facilities lead makes the changes; never a risk's owner
     clauses: {T1: {h: 2}, T2: {wd: 2}},
-    names: ['Brindlecote', 'Delphine', 'Marchbank', 'Anselm', 'Rookwood', 'Hesper', 'Quayle', 'Ambrose', 'Kettlewell'],
+    names: ['Brindlecote', 'Delphine', 'Marchbank', 'Anselm', 'Cullingford', 'Hesper', 'Quayle', 'Ambrose', 'Kettlewell'],
     // Its facts as another client would read them with no name: that a client of the practice is a clinic, or holds patients' records.
     facts: [{rec: 'RESB', fact: 'a clinic client', re: /\b(a|another|one|new|other) (new )?(clinic|clinics) client\b|\b(another|other|one) client\b[^.]{0,40}\b(clinic|patients?)\b/i}],
     flags: {register: 'bcRegister', approved: 'partnersApproved', signed: 'bcSigned'}, capNote: 'The 5 are the partners’ cap, set by their resolution.',

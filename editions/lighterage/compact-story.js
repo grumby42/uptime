@@ -48,7 +48,7 @@ function pxObjective(at) {
   if (!f.pxDay157) return at('16:30: your desk: the clinics’ papers, out at 17:00.', 'hvpractice', 13, 6);
   if (!f.bcDrillC) return at('Thursday 09:00: Hesper Quayle, at the clinics: her note.', 'hvclinic', 7, 2);
   if (!f.pxThursday) return at('10:00: your desk: Fennerby’s quotes, against the requirement.', 'hvpractice', 13, 6);
-  if (!f.bcPartners) return at('18:00: the clinics’ partners’ table: Dr Anselm Rookwood.', 'hvclinic', 5, 7);
+  if (!f.bcPartners) return at('18:00: the clinics’ partners’ table: Dr Anselm Cullingford.', 'hvclinic', 5, 7);
   if (!f.pxSummary) return at('Friday 09:00: your desk: the week.', 'hvpractice', 13, 6);
   return {text: 'The week of Day 155 done. Next: reports and renewals.', done: true};
 }

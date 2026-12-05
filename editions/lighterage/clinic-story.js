@@ -46,7 +46,7 @@ function bcIdle(id) {
       if (f.bcAppetite) return ['The user list and the sign-in log, exported at 10:30, hash noted.', []];
       return ['Ambrose Kettlewell, IT and facilities, part-time.', []];
     case 'rookwood':
-      return ['Dr Anselm Rookwood, managing partner. We open when you’re ready.', []];
+      return ['Dr Anselm Cullingford, managing partner. We open when you’re ready.', []];
   }
   return ['', []];
 }
@@ -240,7 +240,7 @@ async function bcDrillC() {
   await say('10:00: your desk. Fennerby’s quotes, then the partners at 18:00.');
 }
 async function bcPartnersSession() {
-  const who = 'Anselm Rookwood', f = G.f, h = hvC(HV_C3), hs = hvState();
+  const who = 'Anselm Cullingford', f = G.f, h = hvC(HV_C3), hs = hvState();
   hvWork({client: HV_C3, h: 1, what: 'The partners’ session', at: [158, '18:00'], work: 'partners'});
   await hvSay('18:00. The partners, Delphine, and Hesper for the minute. Three questions for our new security lead, then the papers.', who, [], [158, '18:00']);
   h.council = {first: []};
@@ -258,8 +258,8 @@ async function bcPartnersSession() {
     h.council.first.push(first);
   }
   h.appetite.approvedBy = HV_CLIENTS[HV_C3].body; h.appetite.approvedAt = [158, '18:40'];
-  hvDecide({id: 'appetite-b', client: HV_C3, what: 'The clinics’ risk-appetite statement', decider: 'the partners’ board', signedBy: 'Anselm Rookwood', at: [158, '18:40'], outcome: ['partnersApproved']});
-  hvDecide({id: 'shared-login', client: HV_C3, above: true, what: 'Above their appetite, until Day 165: the front desks’ shared login, each desk keeping a paper sheet of who uses it, by shift; accepted, and minuted with its acceptance', decider: 'the partners’ board', signedBy: 'Anselm Rookwood', at: [158, '18:40']});
+  hvDecide({id: 'appetite-b', client: HV_C3, what: 'The clinics’ risk-appetite statement', decider: 'the partners’ board', signedBy: 'Anselm Cullingford', at: [158, '18:40'], outcome: ['partnersApproved']});
+  hvDecide({id: 'shared-login', client: HV_C3, above: true, what: 'Above their appetite, until Day 165: the front desks’ shared login, each desk keeping a paper sheet of who uses it, by shift; accepted, and minuted with its acceptance', decider: 'the partners’ board', signedBy: 'Anselm Cullingford', at: [158, '18:40']});
   hvDecide({id: 'shared-login-run', client: HV_C3, what: 'Running the paper sheets at both front desks to Day 165', decider: 'Delphine Marchbank', signedBy: 'Delphine Marchbank', at: [158, '18:40'], runs: 'shared-login'});
   await UI.openModal('The partners’ resolution (18:40)', bcResolutionHtml(h), [{label: 'Continue', meta: {good: true}}], {closable: false, cls: 'summary'});
   h.minute = 'Day 158, 18:40: the partners approve the clinics’ risk-appetite statement; note Delphine Marchbank as security official and Hesper Quayle as privacy officer; accept, above their appetite, the shared front-desk login to Day 165 with its paper sheets (their decision and acceptance; Delphine signs for running them); note the register and the engagement letter. (game)';
@@ -274,5 +274,5 @@ async function bcPartnersSession() {
   await say('Friday 09:00: your desk. The week.');
 }
 function bcResolutionHtml(h) {
-  return '<p>The partners’ board resolves: it approves the clinics’ risk-appetite statement below; it notes Delphine Marchbank as the clinics’ security official and Hesper Quayle as their privacy officer (its minute of Day 151); above its appetite, it accepts until Day 165 the front desks’ shared login, each desk keeping a paper sheet of who uses it, by shift, and minutes its acceptance; Delphine Marchbank signs for running that interim measure; it notes the register, an owner and a review date (Day 186) on every line, and the engagement letter signed by the practice manager on Day 155. Signed: Dr Anselm Rookwood, managing partner. Minute: Hesper Quayle, secretary. (game)</p>' + bcAppetiteHtml(h.appetite) + bcRegisterHtml();
+  return '<p>The partners’ board resolves: it approves the clinics’ risk-appetite statement below; it notes Delphine Marchbank as the clinics’ security official and Hesper Quayle as their privacy officer (its minute of Day 151); above its appetite, it accepts until Day 165 the front desks’ shared login, each desk keeping a paper sheet of who uses it, by shift, and minutes its acceptance; Delphine Marchbank signs for running that interim measure; it notes the register, an owner and a review date (Day 186) on every line, and the engagement letter signed by the practice manager on Day 155. Signed: Dr Anselm Cullingford, managing partner. Minute: Hesper Quayle, secretary. (game)</p>' + bcAppetiteHtml(h.appetite) + bcRegisterHtml();
 }

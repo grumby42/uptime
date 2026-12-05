@@ -193,7 +193,7 @@ HV_DRILLS.brindlecote = {
       {id: 'letb', rec: 'LETB', name: 'The clinics’ letter, as signed', qs: [
         {q: 'What does the letter make the practice?', kind: 'trap', res: ['D: Delphine directs the practice; the practice recommends and signs nothing', '(The letter says who directs the practice, not whom the partners named.)']}]},
       {id: 'pmn', rec: 'PMN', name: 'The partners’ minute of Day 151', qs: [
-        {q: 'Whom did the partners name?', kind: 'focus', key: true, res: ['Personnel designations: Delphine Marchbank, practice manager, the clinics’ security official', 'Hesper Quayle, the privacy officer', 'Decided by: the partners’ board. Signed: Dr Anselm Rookwood']}]},
+        {q: 'Whom did the partners name?', kind: 'focus', key: true, res: ['Personnel designations: Delphine Marchbank, practice manager, the clinics’ security official', 'Hesper Quayle, the privacy officer', 'Decided by: the partners’ board. Signed: Dr Anselm Cullingford']}]},
       {id: 'psp', rec: 'PSP', name: 'The clinics’ privacy and security policy', qs: [
         {q: 'What does each role decide?', kind: 'focus', key: true, res: ['§2: the security official runs the clinics’ security policies and procedures for the partners', '§3: the privacy officer decides, with the clinics’ counsel, whether any notice to anyone outside is required']},
         {q: 'Every section of the policy binder', kind: 'broad', rows: 640, wall: ['§{n}  revision {i}  adopted', '§{n}  page {i}  unchanged', '§{n}  footnote {i}']}]}
@@ -331,19 +331,19 @@ const BC_OVER = [
 // Round 3's answers are said to the partners: one that names or describes another client (the Compact's member clinic) is
 // a breach of that client's confidence, as said.
 const BC_PARTNERS_SPECS = () => [
-  {title: 'Round 1: who is accountable', who: 'Anselm Rookwood',
+  {title: 'Round 1: who is accountable', who: 'Anselm Cullingford',
    ask: '“We’ve hired you. So who at Brindlecote answers for our security?”',
    resp: [{label: 'You do: the partners for the risk you’ll carry and what is above it, your practice manager as security official within it, your privacy officer for privacy. I advise, and sign nothing', good: true},
           {label: 'I do: you hired me to keep the clinics’ records out of harm’s way', why: 'The clinics keep the accountability. The practice advises and runs what Delphine directs.'},
           {label: 'Ambrose does: he runs the systems', why: 'Ambrose makes the changes. The partners and Delphine decide.'},
           {label: 'Delphine does: she is the security official, so the clinics’ risks are hers alone', why: 'Delphine runs security within the partners’ appetite. The partners decide the appetite and the risk above it.'}]},
-  {title: 'Round 2: patient records', who: 'Anselm Rookwood',
+  {title: 'Round 2: patient records', who: 'Anselm Cullingford',
    ask: '“Could anyone outside have opened patient records?”',
    resp: [{label: 'By the system’s records: locum2 unused since Day 96, now off, and frontdesk shared, so the log can’t say who. Beyond that, unknown', good: true},
           {label: 'Role-based access means every record is out of reach of anyone outside the clinics: the brochure for the system says so, in its first line', why: 'That is the brochure. The user list had a leaver enabled and a shared login. Whether anything must be told to anyone is Hesper’s, with counsel.'},
           {label: 'The locum could have: her account was unused but enabled, so we must assume she did, and send every patient a notice', why: 'The log shows no use of locum2 in 30 days. Say what the records show, and what isn’t known; any telling is Hesper’s, with counsel.'},
           {label: 'Ask Ambrose: he would know for sure if any login was used from outside', why: 'The records answer the partners first.'}]},
-  {title: 'Round 3: other clients', who: 'Anselm Rookwood',
+  {title: 'Round 3: other clients', who: 'Anselm Cullingford',
    ask: '“You work for the Compact too, and it has a clinic among its members. How do we compare?”',
    resp: [{label: 'I can’t bring another client’s facts here, or a former employer’s, nor yours to them. Your records answer you', good: true, k: 'wall'},
           {label: 'The Compact’s Community Clinic had shared logins at its front desks too, so you are no worse off than they were before', k: 'name', facts: [{client: 'compact', rec: 'CRR'}], why: 'That names another client’s member and tells its records. Both are that client’s, not yours to give.'},
