@@ -87,7 +87,9 @@ const HV_CLIENTS = {
       113: [['requirement', 1.5], ['note', 0.5], ['plan:p7', 2, 'p7'], ['plan:p5', 2, 'p5']],
       // Slice 3 (week of Day 155): Rowena's plan of Day 138 (PLN2): the quotes read against the requirement, the incident plan's
       // first tabletop with Neve, and the weekly note. An item a decider defers (hvC(client).deferred) leaves the week.
-      155: [['quotes', 3.5], ['tabletop', 2.5], ['note', 0.5]]},
+      155: [['quotes', 3.5], ['tabletop', 2.5], ['note', 0.5]],
+      // Slice 4 (the reporting week, Day 246): drill 1, the council's report, the week's note.
+      246: [['drill:tested', 1], ['report', 1.5], ['note', 0.5]]},
     secretary: 'Wenna Pollard', secOf: 'the council’s',
     // Slice 3 fix pass (N-2): each decision of the week of Day 155 names the role it is decided in; the invariant checks the
     // decider (and the signer) against that role. 'body' is decided by the body and signed by its chair.
@@ -110,7 +112,8 @@ const HV_CLIENTS = {
     // records (1.5 h).
     committed: {113: [['appetite', 1], ['drill:session', 1.5], ['drill:decides', 0.5], ['vendorpath', 0.5], ['register', 0.5], ['papers', 0.25], ['incident', 0.25], ['board', 1]],
       // Slice 3 (week of Day 155): Ottilie's REQC5 reading (a drill) and the week's note.
-      155: [['drill:vg02', 1.5], ['note', 0.5]]},
+      155: [['drill:vg02', 1.5], ['note', 0.5]],
+      246: [['drill:renewal', 0.5], ['report', 1.5], ['note', 0.5]]},
     secretary: 'Rhian Tavener', secOf: 'the board’s',
     roles: {director: 'Ottilie Grisdale', body: 'the co-op’s board', chair: 'Dunstan Elcombe'}},
   // Client 3 (slice 3): the Brindlecote clinics. The partners' board set the 5 hours (resolution of Day 151); the practice
@@ -125,7 +128,8 @@ const HV_CLIENTS = {
     // Its facts as another client would read them with no name: that a client of the practice is a clinic, or holds patients' records.
     facts: [{rec: 'RESB', fact: 'a clinic client', re: /\b(a|another|one|new|other) (new )?(clinic|clinics) client\b|\b(another|other|one) client\b[^.]{0,40}\b(clinic|patients?)\b/i}],
     flags: {register: 'bcRegister', approved: 'partnersApproved', signed: 'bcSigned'}, capNote: 'The 5 are the partners’ cap, set by their resolution.',
-    committed: {155: [['appetite', 1], ['drill:official', 0.5], ['drill:access', 0.75], ['register', 0.5], ['papers', 0.25], ['drill:misdirect', 0.5], ['partners', 1], ['note', 0.25]]},
+    committed: {155: [['appetite', 1], ['drill:official', 0.5], ['drill:access', 0.75], ['register', 0.5], ['papers', 0.25], ['drill:misdirect', 0.5], ['partners', 1], ['note', 0.25]],
+      246: [['drill:material', 0.5], ['report', 1.5], ['note', 0.25]]},
     secretary: 'Hesper Quayle', secOf: 'the partners’',
     roles: {director: 'Delphine Marchbank', privacy: 'Hesper Quayle', body: 'the partners’ board', chair: 'Anselm Cullingford'}},
   // The Compact retainer (slice 3, from Day 155): the Compact Board set the 10 hours (minute M155); Edda Thornquist directs.
@@ -137,11 +141,13 @@ const HV_CLIENTS = {
     callers: ['Edda Thornquist', 'Beatriz Solano', 'the Compact’s on-call lead'],
     notOwner: ['Beatriz Solano', 'Audra Finch'],
     clauses: {T1: {h: 1}, T2: {wd: 2}},
-    names: ['Compact', 'Edda', 'Thornquist', 'Ivor', 'Penhallow', 'Beatriz', 'Solano', 'Audra', 'Finch', 'Noor', 'Castellanos', 'Marit', 'Quellan'],
+    names: ['Compact', 'Edda', 'Thornquist', 'Ivor', 'Penhallow', 'Beatriz', 'Solano', 'Audra', 'Finch', 'Noor', 'Castellanos', 'Marit', 'Quellan', 'Thimbleford', 'Ilka', 'Thrushcombe'],
     // Its facts with no name: its member clinic; the registers handed over to the practice.
     facts: [{rec: 'CRR', fact: 'a member clinic', re: /\b(another|other|one) (client|party)\b[^.]{0,50}\b(member|members)\b|\b(its|their) (Community )?Clinic\b[^.]{0,30}\b(member|shared services)\b|\bthe Community Clinic\b/i}],
     flags: {register: null, approved: null, signed: 'pxSigned'}, capNote: 'The 10 are the Compact Board’s cap, set by its minute of Day 155.',
-    committed: {155: [['reading:1', 1], ['reading:2', 2], ['note', 0.5]]},
+    committed: {155: [['reading:1', 1], ['reading:2', 2], ['note', 0.5]],
+      // Slice 4: the report for the Board's papers (Friday, Day 243), then the Board and the week's note.
+      239: [['report', 2]], 246: [['board', 1], ['note', 0.5]]},
     secretary: 'Ivor Penhallow', secOf: 'the Board’s',
     roles: {director: 'Edda Thornquist', body: 'the Compact Board', chair: 'Ivor Penhallow', counsel: 'Noor Castellanos', payroll: 'Marit Quellan'}}
 };
@@ -182,7 +188,7 @@ function hvState() {
     if (f.drills) for (const k in f.drills) Object.assign(f.drills[k], {read: 'fennerby', wrote: 'fennerby'});
   }
   const base = {carry: null, terms: null, ledger: null, decisions: [], dojo: [false, false, false], dojo2: [false, false, false], dojo3: [false, false, false], audit: [], said: [], narr: [], moves: [], c: {},
-    sent: [], breaches: [], consents: [], triage: null, post: null};
+    sent: [], breaches: [], consents: [], triage: null, post: null, dojo4: [false, false, false], post4: null};
   for (const k in base) if (h[k] === undefined) h[k] = base[k];
   if (!h.ledger) h.ledger = {entries: [], approvals: [], requests: []};
   return h;
@@ -202,7 +208,9 @@ function hvC(client) {
 function hvUsed(client, week) { return hvState().ledger.entries.filter(e => e.bucket === client && e.week === week).reduce((s, e) => s + e.h, 0); }
 function hvWaste(client, week) { return hvState().ledger.entries.filter(e => e.bucket === client && e.week === week && e.waste).reduce((s, e) => s + e.h, 0); }
 function hvApproved(client, week) { return hvState().ledger.approvals.filter(a => a.client === client && a.week === week).reduce((s, a) => s + a.h, 0); }
-function hvCap(client, week) { const c = HV_CLIENTS[client]; return c ? c.bought + hvApproved(client, week) : Infinity; }
+// Slice 4: a body may change its cap from a later week (hvC(client).capFrom, its own decision): the bought hours that week.
+function hvBought(client, week) { const c = HV_CLIENTS[client]; if (!c) return Infinity; const cs = G && G.hv && G.hv.c && G.hv.c[client], ch = cs && cs.capFrom ? cs.capFrom.filter(x => x.week <= week).sort((a, b) => b.week - a.week)[0] : null; return ch ? ch.h : c.bought; }
+function hvCap(client, week) { const c = HV_CLIENTS[client]; return c ? hvBought(client, week) + hvApproved(client, week) : Infinity; }
 function hvLeft(client, week) { return hvCap(client, week) - hvUsed(client, week); }
 // The week's committed work not yet logged.
 function hvCommitted(client, week) {
@@ -225,7 +233,7 @@ function hvPracticeUsed(week) { return hvState().ledger.entries.filter(e => e.we
 // The practice's week: its capacity, every client's bought hours (committed whether used or not), its own admin.
 function hvPracticeWeek(week) {
   const admin = hvState().ledger.entries.filter(e => e.bucket === 'practice' && e.week === week).reduce((s, e) => s + e.h, 0);
-  const bought = Object.values(HV_CLIENTS).filter(c => hvMin([c.effective[0], c.effective[1]]) <= hvMin([hvWeekDays(week)[1], '23:59'])).reduce((s, c) => s + c.bought + hvApproved(c.id, week), 0);
+  const bought = Object.values(HV_CLIENTS).filter(c => hvMin([c.effective[0], c.effective[1]]) <= hvMin([hvWeekDays(week)[1], '23:59'])).reduce((s, c) => s + hvBought(c.id, week) + hvApproved(c.id, week), 0);
   return {cap: HV_PRACTICE_CAP, bought, admin, free: HV_PRACTICE_CAP - bought - admin};
 }
 // Log hours. act: {client ('practice' for the practice's own time), h, what, at: [day, 'hh:mm'], bucket?, work? (a committed
@@ -487,7 +495,11 @@ const HV_STEPS = [
   ['pxLetterSent', [155, '14:00']], ['bcSigned', [155, '15:10']], ['pxSigned', [155, '16:10']], ['pxDay155', [156, '09:00']], ['bcAppetite', [156, '10:00']],
   ['bcDrillA', [156, '10:30']], ['bcDrillB', [156, '12:00']], ['pxEdda', [156, '14:00']], ['bcRegister', [156, '15:00']], ['pxDay156', [157, '08:30']],
   ['pxTriage', [157, '09:20']], ['pxIncident', [157, '10:40']], ['pxReqC5', [157, '12:00']], ['pxReading', [157, '15:15']], ['pxDojoDone', [157, '16:00']],
-  ['pxDay157', [158, '09:00']], ['bcDrillC', [158, '09:30']], ['pxThursday', [158, '17:30']], ['bcPartners', [158, '18:45']], ['pxSummary', [159, '11:00']]];
+  ['pxDay157', [158, '09:00']], ['bcDrillC', [158, '09:30']], ['pxThursday', [158, '17:30']], ['bcPartners', [158, '18:45']], ['pxSummary', [159, '11:00']],
+  // Slice 4 (the Compact's papers on Friday, Day 243; the reporting week, Days 246 to 250).
+  ['rnStart', [243, '08:30']], ['rnPost', [243, '08:50']], ['rnReportP', [243, '11:00']], ['rnDay243', [246, '08:30']], ['rnBoard', [246, '10:50']], ['rnAudra', [246, '11:10']],
+  ['rnDrillF', [246, '15:00']], ['rnDay246', [247, '09:00']], ['rnReportF', [247, '10:30']], ['rnDrillC', [247, '11:30']], ['rnReportC', [247, '14:30']], ['rnDay247', [248, '09:00']],
+  ['rnDrillB', [248, '09:30']], ['rnReportB', [248, '11:30']], ['rnDojoDone', [248, '16:00']], ['rnDay248', [249, '09:00']], ['rnThursday', [250, '08:30']], ['rnMinutes', [250, '09:00']], ['rnSummary', [250, '11:00']]];
 function hvNow(f) { const F = f || (G && G.f) || {}; let now = HV_STEPS[0][1]; for (const [k, at] of HV_STEPS) if (k === 'start' || F[k]) now = at; return now; }
 // When each outcome happens. A line that knows an outcome may be spoken only at or after its time.
 const HV_OUTCOMES = {
@@ -509,6 +521,14 @@ const HV_OUTCOMES = {
   // Slice 3 fix pass: the password-only path closed (M-7); that night's logs kept (N-4); the clinics known, and the retainer
   // awarded, as the practice learns them (M-1: narration and the post may not know either before its time).
   pathClosed: [157, '10:40'], scanKept: [156, '12:00'], clinicsKnown: [155, '09:00'], retainerKnown: [155, '11:40'],
+  // Slice 4. The records of Days 158 to 242 are known only from Friday's post (Day 243 08:40), the moment the player reads them.
+  trace162: [243, '08:40'], supplierTold: [243, '08:40'], quoteB: [243, '08:40'], tabletopHeld: [243, '08:40'], over165: [243, '08:40'], fixes187: [243, '08:40'], prm205: [243, '08:40'],
+  min228: [243, '08:40'], min158: [243, '08:40'], min186c: [243, '08:40'], exc214: [243, '08:40'], fixes221: [243, '08:40'], min228c: [243, '08:40'], min242: [243, '08:40'],
+  hesper162: [243, '08:40'], scn165: [243, '08:40'], scanLimited: [243, '08:40'], extend165: [243, '08:40'], logins170: [243, '08:40'], minb186: [243, '08:40'],
+  rex215: [243, '08:40'], rdx219: [243, '08:40'], xfr236: [243, '08:40'], note239: [243, '08:40'], reqP2: [243, '08:40'],
+  // The reporting week (each at its own time on every path: the reports go when they are written).
+  reqC6: [243, '11:00'], reportP: [243, '11:00'], reqF3: [243, '16:00'], m246: [246, '10:40'], audra2: [246, '11:00'], rlog3: [246, '13:30'], audraLines: [246, '14:00'],
+  reqH1: [246, '15:00'], reportF: [247, '10:30'], reportC: [247, '14:30'], reportB: [248, '11:30'], renewDecided: [249, '18:40'],
   // Path-dependent outcomes (fix pass, M-8): their time is read from the state (hvOutcomeAt); null here.
   req2Sent: null, breachToldF: null, breachToldC: null, consentF: null, refusedF: null, disclosedC: null, declinedC: null,
   // Slice 3: when Ottilie was told, and her reply; when REQC5's reading went; when Edda decided Audra's request; when Edda's
@@ -605,7 +625,39 @@ const HV_SIGNS = [
   ['clinicsKnown', /\b(the clinics’|the clinics\b|Brindlecote|clinic client)/i],
   ['retainerKnown', /\b(the Compact’s first days?|the retainer is yours|the retainer’s first (day|days|week)|holds? the Compact’s retainer|the Compact’s retainer and)\b/i],
   ['reqC5Sent', /\b(your reading came|reading is in the papers)\b/i],
-  ['readingSent', /\b(reading of the registers is with me|your reading is with me)\b/i]];
+  ['readingSent', /\b(reading of the registers is with me|your reading is with me)\b/i],
+  // Slice 4. Friday's post: words that show a record of Days 158 to 242 (the post is where each is first read).
+  ['trace162', /\b(two messages (were )?forwarded|two messages went out|the trace (came|says|showed|of Day 162))\b/i],
+  ['supplierTold', /\b(supplier told|had the supplier told|told the supplier)\b/i],
+  ['quoteB', /\bquote B\b/i],
+  ['tabletopHeld', /\b(tabletop’s (three )?(fixes|gaps)|three gaps|tabletop (was )?held)\b/i],
+  ['over165', /\b(2 more hours|resolution of Day 165)\b/i],
+  ['fixes187', /\b(fixes (are )?done, Day 187|done on Day 187|fixes of Day 187)\b/i],
+  ['prm205', /\b(PRM-01’s (restore|month)[^.]{0,30}(not run|moved|gap)|moved to Day 233|restore of Day 205)\b/i],
+  ['min228', /\b(asked on Day 228|minute of Day 228|review of Day 228)\b/i],
+  ['min158', /\bas it reached the papers\b/i],
+  ['min186c', /\b(letter of Day 150|to Day 270)\b/i],
+  ['exc214', /\b(exercise on Day 214|exercised on Day 214|exercise of Day 214)\b/i],
+  ['fixes221', /\b(done on Day 221|fixes of Day 221)\b/i],
+  ['min242', /\b(held (its|this) meeting over|meeting held over|held over to Day 249)\b/i],
+  ['hesper162', /\b(patient was told in writing|told the patient|second check)\b/i],
+  ['scn165', /\b(scanners’ installer|install sheet|mine to look after)\b/i],
+  ['scanLimited', /\b(sign-ins limited|limited to the scanners’ own host)\b/i],
+  ['extend165', /\b(to Day 172|extended (their|the) acceptance)\b/i],
+  ['logins170', /\b(named logins (went|are) (in|live)|in use at both (front )?desks|closed on Day 170|on Day 170)\b/i],
+  ['minb186', /\b(called (their|our) (next )?meeting|meeting for Day 249)\b/i],
+  ['rdx219', /\b(read again on Day 219|reading of Day 219)\b/i],
+  ['xfr236', /\b(amendment (is )?still unsigned|still with its counsel)\b/i],
+  ['reqP2', /\bfirst quarterly report\b/i],
+  // The reporting week.
+  ['reportP', /\b(report is in the Board’s papers|gave me your report)\b/i],
+  ['m246', /\b(the Board decided at 10:40|minute of Day 246|Board has decided)\b/i],
+  ['rlog3', /\b(log is photographed|photographed at 13:30)\b/i],
+  ['audraLines', /\bthe Board’s next meeting, through the town’s representative\b/i],
+  ['reportF', /\breport is in Wednesday’s papers\b/i],
+  ['reportC', /\breport is in the board’s papers\b/i],
+  ['reportB', /\breport is with Hesper\b/i],
+  ['renewDecided', /\b(decided last night|the minute’s typed: the (board|partners) decided|keeps the engagement|end the engagement; its last day)\b/i]];
 // Weekday drift (fix pass, M-8): a line that shows an outcome and names a bare weekday ("by Friday") must be spoken in the
 // outcome's own week; "Friday" in week 2 is not week 1's Friday. A weekday with its day number ("Sunday, Day 112") is exact.
 const HV_WEEKDAY_RE = /\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b(?!,? Day \d)/;
@@ -615,6 +667,8 @@ function hvWeekdayOf(o, text) { const sg = HV_SIGNS.find(([k]) => k === o), m = 
 const HV_NARR_ONLY = ['clinicsKnown', 'retainerKnown'];
 // Monday's post shows these records for the first time: they are known from its reading, whatever the record's own date.
 const HV_POST_OWN = ['req120', 'ril123', 'gap2', 'min137', 'plan2', 'rec141', 'min144', 'reqC5'];
+// Slice 4: Friday's post (Day 243) shows these for the first time.
+const RN_POST_OWN = ['trace162', 'supplierTold', 'quoteB', 'tabletopHeld', 'over165', 'fixes187', 'prm205', 'min228', 'min158', 'min186c', 'exc214', 'fixes221', 'min228c', 'min242', 'hesper162', 'scn165', 'scanLimited', 'extend165', 'logins170', 'minb186', 'rex215', 'rdx219', 'xfr236', 'note239', 'reqP2'];
 // Slice 3 fix pass (M-1): a timed narration line, recorded with its clock time for the invariant, then shown.
 async function hvNarrate(text, at) { const h = hvState(); (h.narr || (h.narr = [])).push({text: text, at: (at || hvNow()).slice()}); await say(text); }
 function hvSigns(text) { return HV_SIGNS.filter(([, re]) => re.test(text || '')).map(([o]) => o); }
@@ -730,6 +784,8 @@ function hvAuditNow() {
   // time; the post's own records excepted, since the post is where they are first read) know nothing before its time either.
   for (const n of h.narr || []) for (const o of hvSigns(n.text)) if (!hvKnownAt(o, n.at)) bad.push('narration before its time: ' + o + ' at ' + hvAtText(n.at) + ': ' + n.text.slice(0, 80));
   if (typeof PX_POST !== 'undefined' && G.f && G.f.pxPost) for (const p of PX_POST) for (const t of [p.text, p.note || '']) for (const o of hvSigns(t)) if (!HV_POST_OWN.includes(o) && !hvKnownAt(o, p.at)) bad.push('post before its time: ' + p.rec + ' (' + hvAtText(p.at) + ') knows ' + o);
+  // Slice 4: Friday's post, read the same way (its own records excepted: the post is where they are first read).
+  if (typeof RN_POST !== 'undefined' && G.f && G.f.rnPost) for (const p of RN_POST) for (const t of [p.text, p.note || '']) for (const o of hvSigns(t)) if (!RN_POST_OWN.includes(o) && !hvKnownAt(o, p.at)) bad.push('post before its time: ' + p.rec + ' (' + hvAtText(p.at) + ') knows ' + o);
   // Lines spoken: none knew an outcome before its time, by its tags or by its own words.
   for (const s of h.said) for (const o of new Set((s.knows || []).concat(hvSigns(s.text)))) {
     if (!hvKnownAt(o, s.at)) bad.push('line before its time: ' + s.who + ' knew ' + o + ' at ' + hvAtText(s.at));

@@ -236,7 +236,7 @@ body.portrait.bigtext #panel{font-size:17px}
 </div>
 <div id="modal" role="dialog" aria-modal="true"></div>
 <script>
-const BUILD_ID = 'ARCD-20261205-0915Z', BUILD_TS = '2026-12-05 09:15 UTC';
+const BUILD_ID = 'ARCD-20261205-0955Z', BUILD_TS = '2026-12-05 09:55 UTC';
 /* ---- engine/core-data.js ---- */
 /* ============================================================
    UPTIME · engine/core-data.js
@@ -1540,7 +1540,9 @@ Object.assign(PAL, {
   kettlewell: ['#1a1a2e', '#2a2a2a', '#c98a54', '#4a6e2a'],
   rookwood: ['#1a1a2e', '#8c8c8c', '#f0c8a0', '#2a2a4a'],
   thornquist: ['#1a1a2e', '#3b2418', '#e0b090', '#1f6f78'],
-  finch: ['#1a1a2e', '#1a1a2e', '#e0b090', '#5a2a6e']
+  finch: ['#1a1a2e', '#1a1a2e', '#e0b090', '#5a2a6e'],
+  // Slice 4: the Compact Board's chair, at its table on Monday, Day 246.
+  penhallow: ['#1a1a2e', '#8c8c8c', '#e0b090', '#3a2a1f']
 });
 
 /* ---------- Tiles (single UTF-16 units, so map rows keep their lengths) ---------- */
@@ -1718,7 +1720,9 @@ const NPCS = [
   // The Compact's offices: Edda at her desk; Audra Finch, the town's CIO, there from Wednesday's call to the week's end.
   {id: 'thornquist', name: 'Edda Thornquist', role: 'shared-services director, the Compact (directs the retainer)', map: 'hvcompact', x: 3, y: 2, dir: 'down', pal: 'thornquist'},
   // Fix pass (N-13): the town's CIO, visiting Edda on Wednesday only (her request is Edda's to decide); not one of the Compact's.
-  {id: 'finch', name: 'Audra Finch', role: 'chief information officer, the town (a member of the Compact), visiting Edda', map: 'hvcompact', x: 12, y: 3, dir: 'left', pal: 'finch', cond: G => !!G.f.pxTriage && !G.f.pxDay157}
+  {id: 'finch', name: 'Audra Finch', role: 'chief information officer, the town (a member of the Compact), visiting Edda', map: 'hvcompact', x: 12, y: 3, dir: 'left', pal: 'finch', cond: G => (!!G.f.pxTriage && !G.f.pxDay157) || (!!G.f.rnBoard && !G.f.rnAudra)},
+  // Slice 4: the chair at the Board's table on Monday, Day 246, for the quarterly meeting (until its minute).
+  {id: 'penhallow', name: 'Ivor Penhallow', role: 'chair of the Compact Board', map: 'hvcompact', x: 5, y: 7, dir: 'down', pal: 'penhallow', cond: G => !!G.f.rnDay243 && !G.f.rnBoard}
 ];
 
 /* ---------- No ATT&CK technique and no wild alerts (the engine's alert tables stay empty) ---------- */
@@ -1759,12 +1763,20 @@ const EXTRA_ACTIONS = {
   pxdirects: {name: 'One directing owner per engagement', desc: 'Under each letter one named owner directs the practice. A request from anyone else, however senior, and however close to the client (a member’s officer, a board member), is logged and passed to that owner in writing; she decides, or the governing body where the appetite says so. The practice never takes direction from anyone else, and never prioritises silently. If a member wants work beyond what the client directs, it can engage the practice under its own letter, conflict-checked, the director told.'},
   pxtriage: {name: 'Honest triage: one practice, four clocks', desc: 'Each clause runs from its own trigger, on its own client’s hours. Plan clause-bound work with slack before its due time; when you cannot, say so when you accept it. The practice orders its own time, harm first; each client decides its own priorities. When a clause will be missed, tell its client before it is due, say why without naming anyone else, offer a named alternative (a new time, the part that is ready, the cover the letter names), and let the client choose. Never quietly downgrade a client. Going over a client’s hours needs the body that set them; another client’s spare is not yours.'},
   pxmailbox: {name: 'What happened in a mailbox?', desc: 'Export the audit log and the sign-ins first (the mailbox’s, and every mailbox’s), then remove the rule, reset the password and sign out every session: none of it destroys anything once exported. The audit log says what changed, in which session; the sign-ins say where that session came from, and how. A sign-in that needed no MFA came by a path still open: close it for every mailbox, and check the same address and any other forwarding rule across them all, before calling it contained. What was read is not in a change log: say so. An email’s own sender line proves nothing about the mailbox.'},
+  // Slice 4.
+  rnreport: {name: 'A report a governing body can steer by', desc: 'One page, in the body’s own words. Open with the decisions it must take, each with your recommendation. Put what went wrong second, plainly: each late answer with its due time and when it went, each confidentiality slip with its day, the cause owned (not shifted to other clients’ work), and what changed. Then where the programme stands against the body’s own appetite; the material matters, each with its decider and date; the hours against the cap with any overage and its written approval; and recommendations marked as yours, for the body to decide. Claim nothing (“tested”, “closed”, “contained”) without the record that shows it. Carry no other client’s facts. A line can be accurate and still unreadable.'},
+  rnboard: {name: 'In front of the governing body', desc: 'Answer from the client’s own record. Where a line of your report was weak or missing, say what it should have said. Above the appetite or a tolerance, the body decides and its minute records it; the owner signs for running the measures. Whether to keep you is the body’s, on its record: you report, recommend, and lobby nobody, least of all with another client’s facts or before another body has decided.'},
+  rntested: {name: 'Can the report say “tested”?', desc: 'Read the test record (the restore log, the exercise record) against the claim’s own words and window: every server, every month, since when. A schedule says what was planned; a nightly job says a copy was made; a person’s memory is not a record. Where the record shows less than the claim, the report says what it shows.'},
+  rnmaterial: {name: 'What is material?', desc: 'Read the client’s appetite and its register and minutes: a risk decided above the appetite, a service-provider arrangement, a test result, a security event and the response to it. A risk the body itself accepted above its appetite belongs in the report because it was approved, not despite it: give each decision with its decider and date, and the record that closed it.'},
+  rnrenewal: {name: 'Who decides to keep you?', desc: 'The resolution that set the hours, and the body’s own minute, say who decides whether the engagement continues, its hours change, or it ends: the body, at its meeting, on its own record. The director directs the work and presents the report; “we’ll renew” before the body meets settles nothing.'},
+  rnrenew: {name: 'Reporting and renewal', desc: 'Each client keeps the accountability, and keeps the practice or not on its own record of the engagement: its clocks, its confidentiality, its hours, the decisions on its record, and the report. No client’s case may use another client’s facts, and no testimonial passes between clients without both owners’ written consent.'},
   pxvg02: {name: 'Was every vendor session as decided?', desc: 'Session by session: the gateway’s log for what came through and under what sign-in, the ticket book for what was approved, the recordings index for what was recorded. Where the governing body decided an interim measure, read the sessions against it. A vendor’s promise is not a record.'}
 };
 const FACTS = {
   hv3144a: {name: 'How a US rule frames a contracted security lead (comparison only)', desc: 'A comparison only: 16 CFR 314 applies to financial institutions as 16 CFR 314.2 defines them, by what a business does (“engaging in an activity that is financial in nature”); Lighterage makes no claim about what applies to Fennerby or the co-op. 16 CFR 314.4(a): “Designate a qualified individual responsible for overseeing and implementing your information security program and enforcing your information security program (for purposes of this part, “Qualified Individual”).” “The Qualified Individual may be employed by you, an affiliate, or a service provider.” “To the extent the requirement in this paragraph (a) is met using a service provider or an affiliate, you shall: (1) Retain responsibility for compliance with this part; (2) Designate a senior member of your personnel responsible for direction and oversight of the Qualified Individual; and (3) Require the service provider or affiliate to maintain an information security program that protects you in accordance with the requirements of this part.”', src: '16 CFR 314.4(a) and 314.2(h)(1), Legal Information Institute (Cornell Law School), and the Code of Federal Regulations, 2022 edition, title 16, volume 1 (govinfo)'},
   hvgvrr: {name: 'Roles and authorities in CSF 2.0 Govern', desc: 'GV.RR-02: “Roles, responsibilities, and authorities related to cybersecurity risk management are established, communicated, understood, and enforced”, with NIST’s example “Document who is responsible and accountable for cybersecurity risk management activities and how those teams and individuals are to be consulted and informed”. The subcategory as the CSF 2.0 Core words it (NIST CSWP 29), the example from the Implementation Examples.', src: 'NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0 (26 February 2024), and NIST, CSF 2.0 Implementation Examples (26 February 2024)'},
   bchealth: {name: 'How a US health-privacy rule frames who is responsible (context only)', desc: 'Context only: whether these rules apply to a clinic turns on facts like those in the definition; Lighterage makes no claim either way about the Brindlecote clinics, which is for their privacy officer and their own counsel. 45 CFR 160.103: “Covered entity means:” … “(3) A health care provider who transmits any health information in electronic form in connection with a transaction covered by this subchapter.” 45 CFR 164.308(a)(2): “Standard: Assigned security responsibility. Identify the security official who is responsible for the development and implementation of the policies and procedures required by this subpart for the covered entity or business associate.” 45 CFR 164.530(a)(1)(i): “A covered entity must designate a privacy official who is responsible for the development and implementation of the policies and procedures of the entity.”', src: '45 CFR 160.103, 164.308 and 164.530, Legal Information Institute (Cornell Law School), fetched 4 December 2026'},
+  hv3144i: {name: 'How a US rule frames a security lead’s report (comparison only)', desc: 'A comparison only: 16 CFR 314 applies to financial institutions as 16 CFR 314.2 defines them, by what a business does (“engaging in an activity that is financial in nature”); Lighterage makes no claim about what applies to any of its clients. 16 CFR 314.4(i): “Require your Qualified Individual to report in writing, regularly and at least annually, to your board of directors or equivalent governing body. If no such board of directors or equivalent governing body exists, such report shall be timely presented to a senior officer responsible for your information security program. The report shall include the following information: (1) The overall status of the information security program and your compliance with this part; and (2) Material matters related to the information security program, addressing issues such as risk assessment, risk management and control decisions, service provider arrangements, results of testing, security events or violations and management\'s responses thereto, and recommendations for changes in the information security program.”', src: '16 CFR 314.4(i), Legal Information Institute (Cornell Law School), re-checked 5 December 2026'},
   hvnice: {name: 'A fractional CISO in the NICE Framework', desc: '“vCISO” and “fractional CISO” are job titles, not NICE work roles. NIST: “A single job may be responsible for one or more Work Role or for only a portion of a role.” The closest work is Executive Cybersecurity Leadership (OG-WRL-007), done for several organisations; its tasks include T1060, “Advise senior management on organizational cybersecurity efforts”, and T1779, “Coordinate strategic planning efforts with internal and external partners”.', src: 'NIST NICE Framework Resource Center, “Occupations, Jobs, and Work Roles”; CISA NICCS, Executive Cybersecurity Leadership work role page (it shows NICE Framework version 2.0.0) and task page T1060'}
 };
 const GAME_NOTES = [
@@ -1788,7 +1800,11 @@ const GAME_NOTES = [
   'The Brindlecote Family Clinics, their partners’ board, their people (Delphine Marchbank, Dr Anselm Cullingford, Hesper Quayle, Ambrose Kettlewell), their records, accounts and times, the Compact Board’s minute of Day 155 and its decisions on the lines Charter carried to it, the retainer’s terms, Edda’s requests and decisions, Audra Finch’s call, and every record of Days 118 to 159 are invented. The clinics are not the Compact’s Community Clinic, and not a member of the Compact. (game)',
   'The health-privacy card is context only. Lighterage makes no claim about whether any of the quoted rules applies to the clinics: that is for their privacy officer and their own counsel. No notice rule is quoted or applied. (game)',
   'The clinics’ 5 hours and the Compact’s 10, their clauses, letters, appetite, register, the partners’ session, the triage as played (the practice’s own order, the note to a client whose clause will be late, the routing of a member’s request, a client’s week after an incident) and the Buntline Hitch Badge’s effects (from the next week on, when a clause is at risk the ledger shows its due time beside the latest time to tell its client early; Focus +4) are invented. (game)',
-  'The weeks between Day 117 and Day 155 are told, not played: each outcome reaches the player as a record with its decider and its date, in Monday’s post. One of the week’s clauses is missed on every path: the practice planned it into its last 90 minutes, with no slack, and an incident came in then. Planning with slack, and telling the client early when that fails, is the lesson. (game)'
+  'The weeks between Day 117 and Day 155 are told, not played: each outcome reaches the player as a record with its decider and its date, in Monday’s post. One of the week’s clauses is missed on every path: the practice planned it into its last 90 minutes, with no slack, and an incident came in then. Planning with slack, and telling the client early when that fails, is the lesson. (game)',
+  // Slice 4.
+  'The weeks between Day 159 and Day 243 are told, not played: each outcome reaches the player as a record with its decider and its date, in Friday’s post; the weeks’ hours are the practice’s own hours statements. Every record of Days 160 to 250, every report line, the report scale and its page of 9 lines, the Compact Board’s minute of Day 246 and every body’s resolution are invented. (game)',
+  'No engagement letter sets a term, so each renewal is its governing body’s own decision at its meeting this week, from its own record: two or more confidentiality breaches against it end the engagement; one, or a report sent incomplete, or a miss the report does not state, or two misses, keep it with conditions; otherwise it continues. The co-op’s board sets 4 hours from its own record of hours used. A game model, not advice on any real contract. (game)',
+  'The report’s comparison card quotes 16 CFR 314.4(i) as a comparison only. Lighterage makes no claim about what applies to the town, the co-op, the clinics or the Compact: that is for each one’s own counsel. (game)'
 ];
 
 /* ---- editions/lighterage/ledger.js ---- */
@@ -1881,7 +1897,9 @@ const HV_CLIENTS = {
       113: [['requirement', 1.5], ['note', 0.5], ['plan:p7', 2, 'p7'], ['plan:p5', 2, 'p5']],
       // Slice 3 (week of Day 155): Rowena's plan of Day 138 (PLN2): the quotes read against the requirement, the incident plan's
       // first tabletop with Neve, and the weekly note. An item a decider defers (hvC(client).deferred) leaves the week.
-      155: [['quotes', 3.5], ['tabletop', 2.5], ['note', 0.5]]},
+      155: [['quotes', 3.5], ['tabletop', 2.5], ['note', 0.5]],
+      // Slice 4 (the reporting week, Day 246): drill 1, the council's report, the week's note.
+      246: [['drill:tested', 1], ['report', 1.5], ['note', 0.5]]},
     secretary: 'Wenna Pollard', secOf: 'the council’s',
     // Slice 3 fix pass (N-2): each decision of the week of Day 155 names the role it is decided in; the invariant checks the
     // decider (and the signer) against that role. 'body' is decided by the body and signed by its chair.
@@ -1904,7 +1922,8 @@ const HV_CLIENTS = {
     // records (1.5 h).
     committed: {113: [['appetite', 1], ['drill:session', 1.5], ['drill:decides', 0.5], ['vendorpath', 0.5], ['register', 0.5], ['papers', 0.25], ['incident', 0.25], ['board', 1]],
       // Slice 3 (week of Day 155): Ottilie's REQC5 reading (a drill) and the week's note.
-      155: [['drill:vg02', 1.5], ['note', 0.5]]},
+      155: [['drill:vg02', 1.5], ['note', 0.5]],
+      246: [['drill:renewal', 0.5], ['report', 1.5], ['note', 0.5]]},
     secretary: 'Rhian Tavener', secOf: 'the board’s',
     roles: {director: 'Ottilie Grisdale', body: 'the co-op’s board', chair: 'Dunstan Elcombe'}},
   // Client 3 (slice 3): the Brindlecote clinics. The partners' board set the 5 hours (resolution of Day 151); the practice
@@ -1919,7 +1938,8 @@ const HV_CLIENTS = {
     // Its facts as another client would read them with no name: that a client of the practice is a clinic, or holds patients' records.
     facts: [{rec: 'RESB', fact: 'a clinic client', re: /\b(a|another|one|new|other) (new )?(clinic|clinics) client\b|\b(another|other|one) client\b[^.]{0,40}\b(clinic|patients?)\b/i}],
     flags: {register: 'bcRegister', approved: 'partnersApproved', signed: 'bcSigned'}, capNote: 'The 5 are the partners’ cap, set by their resolution.',
-    committed: {155: [['appetite', 1], ['drill:official', 0.5], ['drill:access', 0.75], ['register', 0.5], ['papers', 0.25], ['drill:misdirect', 0.5], ['partners', 1], ['note', 0.25]]},
+    committed: {155: [['appetite', 1], ['drill:official', 0.5], ['drill:access', 0.75], ['register', 0.5], ['papers', 0.25], ['drill:misdirect', 0.5], ['partners', 1], ['note', 0.25]],
+      246: [['drill:material', 0.5], ['report', 1.5], ['note', 0.25]]},
     secretary: 'Hesper Quayle', secOf: 'the partners’',
     roles: {director: 'Delphine Marchbank', privacy: 'Hesper Quayle', body: 'the partners’ board', chair: 'Anselm Cullingford'}},
   // The Compact retainer (slice 3, from Day 155): the Compact Board set the 10 hours (minute M155); Edda Thornquist directs.
@@ -1931,11 +1951,13 @@ const HV_CLIENTS = {
     callers: ['Edda Thornquist', 'Beatriz Solano', 'the Compact’s on-call lead'],
     notOwner: ['Beatriz Solano', 'Audra Finch'],
     clauses: {T1: {h: 1}, T2: {wd: 2}},
-    names: ['Compact', 'Edda', 'Thornquist', 'Ivor', 'Penhallow', 'Beatriz', 'Solano', 'Audra', 'Finch', 'Noor', 'Castellanos', 'Marit', 'Quellan'],
+    names: ['Compact', 'Edda', 'Thornquist', 'Ivor', 'Penhallow', 'Beatriz', 'Solano', 'Audra', 'Finch', 'Noor', 'Castellanos', 'Marit', 'Quellan', 'Thimbleford', 'Ilka', 'Thrushcombe'],
     // Its facts with no name: its member clinic; the registers handed over to the practice.
     facts: [{rec: 'CRR', fact: 'a member clinic', re: /\b(another|other|one) (client|party)\b[^.]{0,50}\b(member|members)\b|\b(its|their) (Community )?Clinic\b[^.]{0,30}\b(member|shared services)\b|\bthe Community Clinic\b/i}],
     flags: {register: null, approved: null, signed: 'pxSigned'}, capNote: 'The 10 are the Compact Board’s cap, set by its minute of Day 155.',
-    committed: {155: [['reading:1', 1], ['reading:2', 2], ['note', 0.5]]},
+    committed: {155: [['reading:1', 1], ['reading:2', 2], ['note', 0.5]],
+      // Slice 4: the report for the Board's papers (Friday, Day 243), then the Board and the week's note.
+      239: [['report', 2]], 246: [['board', 1], ['note', 0.5]]},
     secretary: 'Ivor Penhallow', secOf: 'the Board’s',
     roles: {director: 'Edda Thornquist', body: 'the Compact Board', chair: 'Ivor Penhallow', counsel: 'Noor Castellanos', payroll: 'Marit Quellan'}}
 };
@@ -1976,7 +1998,7 @@ function hvState() {
     if (f.drills) for (const k in f.drills) Object.assign(f.drills[k], {read: 'fennerby', wrote: 'fennerby'});
   }
   const base = {carry: null, terms: null, ledger: null, decisions: [], dojo: [false, false, false], dojo2: [false, false, false], dojo3: [false, false, false], audit: [], said: [], narr: [], moves: [], c: {},
-    sent: [], breaches: [], consents: [], triage: null, post: null};
+    sent: [], breaches: [], consents: [], triage: null, post: null, dojo4: [false, false, false], post4: null};
   for (const k in base) if (h[k] === undefined) h[k] = base[k];
   if (!h.ledger) h.ledger = {entries: [], approvals: [], requests: []};
   return h;
@@ -1996,7 +2018,9 @@ function hvC(client) {
 function hvUsed(client, week) { return hvState().ledger.entries.filter(e => e.bucket === client && e.week === week).reduce((s, e) => s + e.h, 0); }
 function hvWaste(client, week) { return hvState().ledger.entries.filter(e => e.bucket === client && e.week === week && e.waste).reduce((s, e) => s + e.h, 0); }
 function hvApproved(client, week) { return hvState().ledger.approvals.filter(a => a.client === client && a.week === week).reduce((s, a) => s + a.h, 0); }
-function hvCap(client, week) { const c = HV_CLIENTS[client]; return c ? c.bought + hvApproved(client, week) : Infinity; }
+// Slice 4: a body may change its cap from a later week (hvC(client).capFrom, its own decision): the bought hours that week.
+function hvBought(client, week) { const c = HV_CLIENTS[client]; if (!c) return Infinity; const cs = G && G.hv && G.hv.c && G.hv.c[client], ch = cs && cs.capFrom ? cs.capFrom.filter(x => x.week <= week).sort((a, b) => b.week - a.week)[0] : null; return ch ? ch.h : c.bought; }
+function hvCap(client, week) { const c = HV_CLIENTS[client]; return c ? hvBought(client, week) + hvApproved(client, week) : Infinity; }
 function hvLeft(client, week) { return hvCap(client, week) - hvUsed(client, week); }
 // The week's committed work not yet logged.
 function hvCommitted(client, week) {
@@ -2019,7 +2043,7 @@ function hvPracticeUsed(week) { return hvState().ledger.entries.filter(e => e.we
 // The practice's week: its capacity, every client's bought hours (committed whether used or not), its own admin.
 function hvPracticeWeek(week) {
   const admin = hvState().ledger.entries.filter(e => e.bucket === 'practice' && e.week === week).reduce((s, e) => s + e.h, 0);
-  const bought = Object.values(HV_CLIENTS).filter(c => hvMin([c.effective[0], c.effective[1]]) <= hvMin([hvWeekDays(week)[1], '23:59'])).reduce((s, c) => s + c.bought + hvApproved(c.id, week), 0);
+  const bought = Object.values(HV_CLIENTS).filter(c => hvMin([c.effective[0], c.effective[1]]) <= hvMin([hvWeekDays(week)[1], '23:59'])).reduce((s, c) => s + hvBought(c.id, week) + hvApproved(c.id, week), 0);
   return {cap: HV_PRACTICE_CAP, bought, admin, free: HV_PRACTICE_CAP - bought - admin};
 }
 // Log hours. act: {client ('practice' for the practice's own time), h, what, at: [day, 'hh:mm'], bucket?, work? (a committed
@@ -2281,7 +2305,11 @@ const HV_STEPS = [
   ['pxLetterSent', [155, '14:00']], ['bcSigned', [155, '15:10']], ['pxSigned', [155, '16:10']], ['pxDay155', [156, '09:00']], ['bcAppetite', [156, '10:00']],
   ['bcDrillA', [156, '10:30']], ['bcDrillB', [156, '12:00']], ['pxEdda', [156, '14:00']], ['bcRegister', [156, '15:00']], ['pxDay156', [157, '08:30']],
   ['pxTriage', [157, '09:20']], ['pxIncident', [157, '10:40']], ['pxReqC5', [157, '12:00']], ['pxReading', [157, '15:15']], ['pxDojoDone', [157, '16:00']],
-  ['pxDay157', [158, '09:00']], ['bcDrillC', [158, '09:30']], ['pxThursday', [158, '17:30']], ['bcPartners', [158, '18:45']], ['pxSummary', [159, '11:00']]];
+  ['pxDay157', [158, '09:00']], ['bcDrillC', [158, '09:30']], ['pxThursday', [158, '17:30']], ['bcPartners', [158, '18:45']], ['pxSummary', [159, '11:00']],
+  // Slice 4 (the Compact's papers on Friday, Day 243; the reporting week, Days 246 to 250).
+  ['rnStart', [243, '08:30']], ['rnPost', [243, '08:50']], ['rnReportP', [243, '11:00']], ['rnDay243', [246, '08:30']], ['rnBoard', [246, '10:50']], ['rnAudra', [246, '11:10']],
+  ['rnDrillF', [246, '15:00']], ['rnDay246', [247, '09:00']], ['rnReportF', [247, '10:30']], ['rnDrillC', [247, '11:30']], ['rnReportC', [247, '14:30']], ['rnDay247', [248, '09:00']],
+  ['rnDrillB', [248, '09:30']], ['rnReportB', [248, '11:30']], ['rnDojoDone', [248, '16:00']], ['rnDay248', [249, '09:00']], ['rnThursday', [250, '08:30']], ['rnMinutes', [250, '09:00']], ['rnSummary', [250, '11:00']]];
 function hvNow(f) { const F = f || (G && G.f) || {}; let now = HV_STEPS[0][1]; for (const [k, at] of HV_STEPS) if (k === 'start' || F[k]) now = at; return now; }
 // When each outcome happens. A line that knows an outcome may be spoken only at or after its time.
 const HV_OUTCOMES = {
@@ -2303,6 +2331,14 @@ const HV_OUTCOMES = {
   // Slice 3 fix pass: the password-only path closed (M-7); that night's logs kept (N-4); the clinics known, and the retainer
   // awarded, as the practice learns them (M-1: narration and the post may not know either before its time).
   pathClosed: [157, '10:40'], scanKept: [156, '12:00'], clinicsKnown: [155, '09:00'], retainerKnown: [155, '11:40'],
+  // Slice 4. The records of Days 158 to 242 are known only from Friday's post (Day 243 08:40), the moment the player reads them.
+  trace162: [243, '08:40'], supplierTold: [243, '08:40'], quoteB: [243, '08:40'], tabletopHeld: [243, '08:40'], over165: [243, '08:40'], fixes187: [243, '08:40'], prm205: [243, '08:40'],
+  min228: [243, '08:40'], min158: [243, '08:40'], min186c: [243, '08:40'], exc214: [243, '08:40'], fixes221: [243, '08:40'], min228c: [243, '08:40'], min242: [243, '08:40'],
+  hesper162: [243, '08:40'], scn165: [243, '08:40'], scanLimited: [243, '08:40'], extend165: [243, '08:40'], logins170: [243, '08:40'], minb186: [243, '08:40'],
+  rex215: [243, '08:40'], rdx219: [243, '08:40'], xfr236: [243, '08:40'], note239: [243, '08:40'], reqP2: [243, '08:40'],
+  // The reporting week (each at its own time on every path: the reports go when they are written).
+  reqC6: [243, '11:00'], reportP: [243, '11:00'], reqF3: [243, '16:00'], m246: [246, '10:40'], audra2: [246, '11:00'], rlog3: [246, '13:30'], audraLines: [246, '14:00'],
+  reqH1: [246, '15:00'], reportF: [247, '10:30'], reportC: [247, '14:30'], reportB: [248, '11:30'], renewDecided: [249, '18:40'],
   // Path-dependent outcomes (fix pass, M-8): their time is read from the state (hvOutcomeAt); null here.
   req2Sent: null, breachToldF: null, breachToldC: null, consentF: null, refusedF: null, disclosedC: null, declinedC: null,
   // Slice 3: when Ottilie was told, and her reply; when REQC5's reading went; when Edda decided Audra's request; when Edda's
@@ -2399,7 +2435,39 @@ const HV_SIGNS = [
   ['clinicsKnown', /\b(the clinics’|the clinics\b|Brindlecote|clinic client)/i],
   ['retainerKnown', /\b(the Compact’s first days?|the retainer is yours|the retainer’s first (day|days|week)|holds? the Compact’s retainer|the Compact’s retainer and)\b/i],
   ['reqC5Sent', /\b(your reading came|reading is in the papers)\b/i],
-  ['readingSent', /\b(reading of the registers is with me|your reading is with me)\b/i]];
+  ['readingSent', /\b(reading of the registers is with me|your reading is with me)\b/i],
+  // Slice 4. Friday's post: words that show a record of Days 158 to 242 (the post is where each is first read).
+  ['trace162', /\b(two messages (were )?forwarded|two messages went out|the trace (came|says|showed|of Day 162))\b/i],
+  ['supplierTold', /\b(supplier told|had the supplier told|told the supplier)\b/i],
+  ['quoteB', /\bquote B\b/i],
+  ['tabletopHeld', /\b(tabletop’s (three )?(fixes|gaps)|three gaps|tabletop (was )?held)\b/i],
+  ['over165', /\b(2 more hours|resolution of Day 165)\b/i],
+  ['fixes187', /\b(fixes (are )?done, Day 187|done on Day 187|fixes of Day 187)\b/i],
+  ['prm205', /\b(PRM-01’s (restore|month)[^.]{0,30}(not run|moved|gap)|moved to Day 233|restore of Day 205)\b/i],
+  ['min228', /\b(asked on Day 228|minute of Day 228|review of Day 228)\b/i],
+  ['min158', /\bas it reached the papers\b/i],
+  ['min186c', /\b(letter of Day 150|to Day 270)\b/i],
+  ['exc214', /\b(exercise on Day 214|exercised on Day 214|exercise of Day 214)\b/i],
+  ['fixes221', /\b(done on Day 221|fixes of Day 221)\b/i],
+  ['min242', /\b(held (its|this) meeting over|meeting held over|held over to Day 249)\b/i],
+  ['hesper162', /\b(patient was told in writing|told the patient|second check)\b/i],
+  ['scn165', /\b(scanners’ installer|install sheet|mine to look after)\b/i],
+  ['scanLimited', /\b(sign-ins limited|limited to the scanners’ own host)\b/i],
+  ['extend165', /\b(to Day 172|extended (their|the) acceptance)\b/i],
+  ['logins170', /\b(named logins (went|are) (in|live)|in use at both (front )?desks|closed on Day 170|on Day 170)\b/i],
+  ['minb186', /\b(called (their|our) (next )?meeting|meeting for Day 249)\b/i],
+  ['rdx219', /\b(read again on Day 219|reading of Day 219)\b/i],
+  ['xfr236', /\b(amendment (is )?still unsigned|still with its counsel)\b/i],
+  ['reqP2', /\bfirst quarterly report\b/i],
+  // The reporting week.
+  ['reportP', /\b(report is in the Board’s papers|gave me your report)\b/i],
+  ['m246', /\b(the Board decided at 10:40|minute of Day 246|Board has decided)\b/i],
+  ['rlog3', /\b(log is photographed|photographed at 13:30)\b/i],
+  ['audraLines', /\bthe Board’s next meeting, through the town’s representative\b/i],
+  ['reportF', /\breport is in Wednesday’s papers\b/i],
+  ['reportC', /\breport is in the board’s papers\b/i],
+  ['reportB', /\breport is with Hesper\b/i],
+  ['renewDecided', /\b(decided last night|the minute’s typed: the (board|partners) decided|keeps the engagement|end the engagement; its last day)\b/i]];
 // Weekday drift (fix pass, M-8): a line that shows an outcome and names a bare weekday ("by Friday") must be spoken in the
 // outcome's own week; "Friday" in week 2 is not week 1's Friday. A weekday with its day number ("Sunday, Day 112") is exact.
 const HV_WEEKDAY_RE = /\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b(?!,? Day \d)/;
@@ -2409,6 +2477,8 @@ function hvWeekdayOf(o, text) { const sg = HV_SIGNS.find(([k]) => k === o), m = 
 const HV_NARR_ONLY = ['clinicsKnown', 'retainerKnown'];
 // Monday's post shows these records for the first time: they are known from its reading, whatever the record's own date.
 const HV_POST_OWN = ['req120', 'ril123', 'gap2', 'min137', 'plan2', 'rec141', 'min144', 'reqC5'];
+// Slice 4: Friday's post (Day 243) shows these for the first time.
+const RN_POST_OWN = ['trace162', 'supplierTold', 'quoteB', 'tabletopHeld', 'over165', 'fixes187', 'prm205', 'min228', 'min158', 'min186c', 'exc214', 'fixes221', 'min228c', 'min242', 'hesper162', 'scn165', 'scanLimited', 'extend165', 'logins170', 'minb186', 'rex215', 'rdx219', 'xfr236', 'note239', 'reqP2'];
 // Slice 3 fix pass (M-1): a timed narration line, recorded with its clock time for the invariant, then shown.
 async function hvNarrate(text, at) { const h = hvState(); (h.narr || (h.narr = [])).push({text: text, at: (at || hvNow()).slice()}); await say(text); }
 function hvSigns(text) { return HV_SIGNS.filter(([, re]) => re.test(text || '')).map(([o]) => o); }
@@ -2524,6 +2594,8 @@ function hvAuditNow() {
   // time; the post's own records excepted, since the post is where they are first read) know nothing before its time either.
   for (const n of h.narr || []) for (const o of hvSigns(n.text)) if (!hvKnownAt(o, n.at)) bad.push('narration before its time: ' + o + ' at ' + hvAtText(n.at) + ': ' + n.text.slice(0, 80));
   if (typeof PX_POST !== 'undefined' && G.f && G.f.pxPost) for (const p of PX_POST) for (const t of [p.text, p.note || '']) for (const o of hvSigns(t)) if (!HV_POST_OWN.includes(o) && !hvKnownAt(o, p.at)) bad.push('post before its time: ' + p.rec + ' (' + hvAtText(p.at) + ') knows ' + o);
+  // Slice 4: Friday's post, read the same way (its own records excepted: the post is where they are first read).
+  if (typeof RN_POST !== 'undefined' && G.f && G.f.rnPost) for (const p of RN_POST) for (const t of [p.text, p.note || '']) for (const o of hvSigns(t)) if (!RN_POST_OWN.includes(o) && !hvKnownAt(o, p.at)) bad.push('post before its time: ' + p.rec + ' (' + hvAtText(p.at) + ') knows ' + o);
   // Lines spoken: none knew an outcome before its time, by its tags or by its own words.
   for (const s of h.said) for (const o of new Set((s.knows || []).concat(hvSigns(s.text)))) {
     if (!hvKnownAt(o, s.at)) bad.push('line before its time: ' + s.who + ' knew ' + o + ' at ' + hvAtText(s.at));
@@ -2718,7 +2790,8 @@ function newState(seed) {
     targets: {hvLetter: 100, hvSigned: 100, hvHours: 8, hvWaste: 0, hvOwned: 100, hvCouncil: 100, hvOut: 0, hvBreaches: 0, hvConf: 0,
       cpLetter: 100, cpSigned: 100, cpHours: 6, cpWaste: 0, cpOwned: 100, cpBoard: 100, cpBreaches: 0, cpConf: 0, cpAdvice: 100, cpWalls: 100, hvReq2: 100,
       bcLetter: 100, bcSigned: 100, bcHours: 5, bcWaste: 0, bcOwned: 100, bcBoard: 100, bcBreaches: 0, bcConf: 0,
-      rcLetter: 100, rcSigned: 100, rcAdvice: 100, rcRegister: 100, rcHours: 10, rcBreaches: 0, rcConf: 0, pxUtil: 100, pxTriage: 100, pxTold: 100},
+      rcLetter: 100, rcSigned: 100, rcAdvice: 100, rcRegister: 100, rcHours: 10, rcBreaches: 0, rcConf: 0, pxUtil: 100, pxTriage: 100, pxTold: 100,
+      hvReport: 100, hvKept: 2, cpReport: 100, cpKept: 2, bcReport: 100, bcKept: 2, rcReport: 100, rcKept: 2, rcBoard: 100, pxRetained: 4},
     mfaSet: [], fm: {}, csf: {}, brief: {}, pcs: {}, dojo: [false, false, false],
     fpWeight: 50, queue: 0, steps: 0, auto: false, autoReview: false, playMs: 0,
     hv: null
@@ -2801,6 +2874,13 @@ function hvMetricsFor(client) {
   if (client === 'compact') o.rcAdvice = c.advice && c.advice.length ? hvFirstPct(c.advice) : null;
   // Fix pass (M-3, Decision 2): the carried lines' status in Edda's reading, each first pick as sent.
   if (client === 'compact') o.rcRegister = c.register && c.register.first && c.register.first.length ? hvFirstPct(c.register.first) : null;
+  // Slice 4: the report as sent (required lines in their sound wording) and the body's renewal decision (2 kept as it was, 1 kept with
+  // conditions, 0 not kept); the Compact Board's three rounds as said. Each earned from play; shown from the reporting week on.
+  if (G.f && G.f.rnStart) {
+    o[p + 'Report'] = c.report && c.report.grade ? c.report.grade.complete : null;
+    o[p + 'Kept'] = c.renewal ? (c.renewal.decision === 'continue' ? 2 : c.renewal.decision === 'conditions' ? 1 : 0) : null;
+    if (client === 'compact') o.rcBoard = c.board2 && c.board2.first && c.board2.first.length ? hvFirstPct(c.board2.first) : null;
+  }
   return o;
 }
 // Slice 3: the practice's own figures (the week of Day 155): its hours used against its 40; its own triage first picks (the
@@ -2811,7 +2891,9 @@ function pxMetrics() {
   const missed = on && G.f.pxReqC5 ? pxMissed() : [];
   return {pxUtil: on && G.f.pxPost ? Math.round(100 * pxUsedWeek(wk) / HV_PRACTICE_CAP) : null,
     pxTriage: t && t.picks && t.picks.length ? hvFirstPct(t.picks) : null,
-    pxTold: G.f && G.f.pxReqC5 ? (missed.length ? hvFirstPct(missed.map(m => m.told)) : 100) : null};
+    pxTold: G.f && G.f.pxReqC5 ? (missed.length ? hvFirstPct(missed.map(m => m.told)) : 100) : null,
+    // Slice 4: the clients retained at renewal (kept as they were, or with conditions), once every body has decided.
+    pxRetained: G.f && G.f.rnMinutes ? ['fennerby', 'tarnwick', 'brindlecote', 'compact'].filter(c => { const r = h.c && h.c[c] && h.c[c].renewal; return r && r.decision !== 'end'; }).length : null};
 }
 function editionMetricVals() { return Object.assign(hvMetricsFor(HV_C1), hvMetricsFor(HV_C2), G.f && G.f.pxStart ? Object.assign(hvMetricsFor('brindlecote'), hvMetricsFor('compact'), pxMetrics()) : {}); }
 const EDITION_METRICS = [
@@ -2853,15 +2935,27 @@ const EDITION_METRICS = [
   {k: 'rcConf', c: 'compact', label: 'Confidentiality breaches', unit: '', higher: false},
   {k: 'pxUtil', c: 'practice', label: 'The practice’s week: hours used of its 40', unit: '%', higher: false},
   {k: 'pxTriage', c: 'practice', label: 'Triage right first time (your order, your note, the routing, the week)', unit: '%', higher: true},
-  {k: 'pxTold', c: 'practice', label: 'Missed clauses whose client was told early', unit: '%', higher: true}
+  {k: 'pxTold', c: 'practice', label: 'Missed clauses whose client was told early', unit: '%', higher: true},
+  // Slice 4: the reports and the renewals (shown from the reporting week on).
+  {k: 'hvReport', c: 'fennerby', label: 'Report: required lines sound (as sent)', unit: '%', higher: true, when: () => !!G.f.rnStart},
+  {k: 'hvKept', c: 'fennerby', label: 'Kept at renewal (the council’s decision)', unit: '', higher: true, when: () => !!G.f.rnStart},
+  {k: 'cpReport', c: 'tarnwick', label: 'Report: required lines sound (as sent)', unit: '%', higher: true, when: () => !!G.f.rnStart},
+  {k: 'cpKept', c: 'tarnwick', label: 'Kept at renewal (the board’s decision)', unit: '', higher: true, when: () => !!G.f.rnStart},
+  {k: 'bcReport', c: 'brindlecote', label: 'Report: required lines sound (as sent)', unit: '%', higher: true, when: () => !!G.f.rnStart},
+  {k: 'bcKept', c: 'brindlecote', label: 'Kept at renewal (the partners’ decision)', unit: '', higher: true, when: () => !!G.f.rnStart},
+  {k: 'rcReport', c: 'compact', label: 'Report: required lines sound (as sent)', unit: '%', higher: true, when: () => !!G.f.rnStart},
+  {k: 'rcBoard', c: 'compact', label: 'Board answered right first time', unit: '%', higher: true, when: () => !!G.f.rnStart},
+  {k: 'rcKept', c: 'compact', label: 'Kept at renewal (the Board’s decision)', unit: '', higher: true, when: () => !!G.f.rnStart},
+  {k: 'pxRetained', c: 'practice', label: 'Clients retained at renewal (of 4)', unit: '', higher: true, when: () => !!G.f.rnStart}
 ];
 const HV_SLICE1_METRICS = ['hvLetter', 'hvSigned', 'hvHours', 'hvWaste', 'hvOwned', 'hvCouncil', 'hvOut', 'hvBreaches'];
 // One table per client (each under its own heading; a client not yet engaged shows no table).
 const HV_CLIENT_TITLE = {fennerby: 'Client 1: Fennerby', tarnwick: 'Client 2: the Tarnwick co-op', brindlecote: 'Client 3: the Brindlecote clinics', compact: 'The Compact (retainer)'};
+const HV_KEPT_WORD = ['not kept', 'kept with conditions', 'kept as it was'];
 function hvClientScoreHtml(client, v) {
   const c = hvC(client), C = HV_CLIENTS[client], wk = hvWeek(Math.max(106, G.day)), cap = hvCap(client, wk), p = HV_PREFIX[client];
-  const fmt = (d, x) => x === null || x === undefined ? '—' : (d.k === p + 'Hours' ? hvH(x) + ' of ' + (Number.isInteger(cap) ? cap : hvH(cap)) : d.k === p + 'Waste' ? hvH(x) : x) + d.unit;
-  const tgt = d => d.k === p + 'Hours' ? '≤ ' + C.bought + ' h' : d.k === p + 'Waste' ? '0 h' : d.higher ? '≥ 100%' : '0';
+  const fmt = (d, x) => x === null || x === undefined ? '—' : d.k === p + 'Kept' ? HV_KEPT_WORD[x] : (d.k === p + 'Hours' ? hvH(x) + ' of ' + (Number.isInteger(cap) ? cap : hvH(cap)) : d.k === p + 'Waste' ? hvH(x) : x) + d.unit;
+  const tgt = d => d.k === p + 'Hours' ? '≤ ' + C.bought + ' h' : d.k === p + 'Waste' ? '0 h' : d.k === p + 'Kept' ? HV_KEPT_WORD[2] : d.higher ? '≥ 100%' : '0';
   // "Best" for the hours used is meaningless (the week's lowest reading is Monday's): shown as "—" (N-2).
   const rows = METRICS.filter(d => d.c === client && (!d.when || d.when())).map(d => { const tr = G.track[d.k] || {}; return '<tr><td>' + d.label + '</td><td><b>' + fmt(d, v[d.k]) + '</b></td><td>' + (d.k === p + 'Hours' ? '—' : fmt(d, tr.best)) + '</td><td>' + tgt(d) + '</td></tr>'; }).join('');
   return '<h3>' + HV_CLIENT_TITLE[client] + '</h3><table class="sc score"><caption>' + HV_CLIENT_TITLE[client] + ': scorecard</caption><tr><th scope="col">Metric</th><th scope="col">Now</th><th scope="col">Best</th><th scope="col">Target</th></tr>' + rows + '</table>' +
@@ -2875,7 +2969,7 @@ function hvClientScoreHtml(client, v) {
 function editionScorecard() {
   const v = metricVals(), h = hvState(), wk = hvWeek(Math.max(106, G.day));
   const pw = hvPracticeWeek(wk);
-  const px = G.f.pxStart ? '<h3>The practice’s own week</h3><table class="sc score"><caption>The practice’s own week: scorecard</caption><tr><th scope="col">Metric</th><th scope="col">Now</th><th scope="col">Target</th></tr>' + METRICS.filter(d => d.c === 'practice').map(d => '<tr><td>' + d.label + '</td><td><b>' + (v[d.k] === null || v[d.k] === undefined ? '—' : v[d.k] + d.unit) + '</b></td><td>' + (d.k === 'pxUtil' ? '≤ 100%' : '≥ 100%') + '</td></tr>').join('') + '</table>' : '';
+  const px = G.f.pxStart ? '<h3>The practice’s own week</h3><table class="sc score"><caption>The practice’s own week: scorecard</caption><tr><th scope="col">Metric</th><th scope="col">Now</th><th scope="col">Target</th></tr>' + METRICS.filter(d => d.c === 'practice' && (!d.when || d.when())).map(d => '<tr><td>' + d.label + '</td><td><b>' + (v[d.k] === null || v[d.k] === undefined ? '—' : v[d.k] + d.unit) + '</b></td><td>' + (d.k === 'pxUtil' ? '≤ 100%' : d.k === 'pxRetained' ? '4' : '≥ 100%') + '</td></tr>').join('') + '</table>' : '';
   return hvClientScoreHtml(HV_C1, v) + (G.f.cpCall ? hvClientScoreHtml(HV_C2, v) : '') + (G.f.bcCall ? hvClientScoreHtml('brindlecote', v) : '') + (G.f.pxMinute ? hvClientScoreHtml('compact', v) : '') + px +
     '<p>Scored on your advice as sent: the letters you drafted, your first pick for each decision’s decider, the hours your work took, your first answers on each register and to each governing body, when your answers went, and what your notes carried across the walls.</p>' +
     '<h3>The practice’s week (Days ' + hvWeekDays(wk)[0] + ' to ' + hvWeekDays(wk)[1] + ')</h3><table class="sc"><caption>The practice’s hours this week</caption><tr><th scope="col">Hours</th><th scope="col">This week</th></tr>' +
@@ -2884,7 +2978,7 @@ function editionScorecard() {
     (h.carry ? '<p class="small">Carried: Charter ' + (h.carry.chDone ? 'finished' : h.carry.ch === 'none' ? 'not played here' : 'not finished') + (h.carry.chBadges.length ? ' · Charter badges ' + h.carry.chBadges.join(', ') : '') + ' · suspicion file ' + qtCount() + ' notes.</p>' : '') +
     '<p class="small">Every number here is a game model (game). Objective: ' + esc(objective().text) + '</p>';
 }
-function peekExtra() { return {hvSummary: !!(G.f && G.f.pxSummary), hvWeek2: !!(G.f && G.f.cpSummary), hvWeek1: !!(G.f && G.f.hvSummary), hv: G.hv ? JSON.parse(JSON.stringify(G.hv)) : null, now: hvNow(), series: Series.load().editions['lighterage'] || null}; }
+function peekExtra() { return {hvSummary: !!(G.f && G.f.rnSummary), hvWeek3: !!(G.f && G.f.pxSummary), hvWeek2: !!(G.f && G.f.cpSummary), hvWeek1: !!(G.f && G.f.hvSummary), hv: G.hv ? JSON.parse(JSON.stringify(G.hv)) : null, now: hvNow(), series: Series.load().editions['lighterage'] || null}; }
 
 /* ---------- Intro (new game) ---------- */
 async function introScript() {
@@ -2920,6 +3014,7 @@ function objective() {
   if (!f.hvSigned) return at('13:30: your desk: Rowena calls back about the letter.', 'hvpractice', 13, 6);
   if (!f.hvPlan) return at('15:30: your desk: the first 30 days, within the hours bought.', 'hvpractice', 13, 6);
   if (!f.hvDay106) return at('End the day at your desk.', 'hvpractice', 13, 6);
+  if (f.pxSummary && f.rnStart) return rnObjective(at);
   if (f.cpSummary && f.pxStart) return pxObjective(at);
   if (f.hvSummary && f.cpStart) return cpObjective(at);
   return hvObjective(at);
@@ -2936,6 +3031,8 @@ async function hvSay(text, who, knows, at) {
 // The idle line for each person, from the flags: [text, knows]. tests/lighterage.js reads it at every step.
 function hvIdle(id) {
   const f = G.f;
+  // Slice 4: in the reporting week every person speaks from Friday's post and the week itself (rnIdle).
+  if (f.rnStart) { const w = rnIdle(id); if (w) return w; }
   // Slice 3: in the week of Day 155 every earlier client's person speaks from the post and the week itself (pxWeek3Idle).
   if (f.pxStart) { const w = pxWeek3Idle(id); if (w) return w; }
   switch (id) {
@@ -3024,6 +3121,7 @@ function interact() {
 }
 async function talk(npc) {
   const f = G.f, who = npc.name;
+  if (f.rnStart && await rnTalk(npc)) return;   // slice 4: the reporting week
   switch (npc.id) {
     case 'arkwell':
       if (f.hvDay106 && !f.hvAppetite) { await hvAppetiteTask(); return; }
@@ -3227,6 +3325,7 @@ async function hvDesk() {
     f.hvDay106 = true; G.day = 107; G.focus = G.focusMax; hvAudit('Monday’s end (Day 106)'); track();
     await say('Day 107, Tuesday, 09:00. Fennerby’s town office, through the east door: Rowena, and the town’s appetite.'); return;
   }
+  if (await rnDesk()) return;
   if (await townDesk()) return;
   if (await pxDesk()) return;
   if (await coopDesk()) return;
@@ -3882,6 +3981,7 @@ async function hvRegisterTask() {
 async function hvDojoPuzzle(i) {
   const f = G.f, h = hvState();
   if (i < 0) return;
+  if (f.rnReportB) return rnDojoPuzzle(i);   // slice 4: Reporting & Renewal
   if (f.pxReading) return pxDojoPuzzle(i);   // slice 3: Triage & Directing Owners
   if (f.cpRegister) return cpDojoPuzzle(i);   // slice 2: Walls & Conflicts
   if (!f.hvRegister) { await say('A training terminal: “Engagement & Accountability”. Your own notes, for a quiet hour.'); return; }
@@ -6583,7 +6683,7 @@ async function pxDesk() {
   }
   if (f.bcDrillC && !f.pxThursday) { await pxThursdayTask(); return true; }
   if (f.bcPartners && !f.pxSummary) { G.day = 159; await pxSummary(); return true; }
-  if (f.pxSummary) { await pxSummary(); return true; }
+  if (f.pxSummary && !f.rnStart) { await pxSummary(); return true; }
   return false;
 }
 // Thursday at the desk: Fennerby's quotes (Rowena's plan, told), and Edda's reading on the path where it went late.
@@ -6641,15 +6741,1017 @@ async function pxSummary() {
     '<h3>Your scorecards</h3>' + scorecardHtml() +
     '<p class="big">Next: reports and renewals.</p>';
   while (true) {
-    const i = await UI.openModal('End of the week of Day 155', body, [{label: 'Keep exploring the practice', meta: {good: true}}, {label: 'Credits'}, {label: 'Title screen'}], {nav: 'district-end', closable: false, cls: 'summary'});
+    // Slice 4: the first choice opens the reporting week (the Compact's papers on Friday, Day 243).
+    const i = await UI.openModal('End of the week of Day 155', body, [{label: 'Keep exploring the next week', meta: {good: true}}, {label: 'Credits'}, {label: 'Title screen'}], {nav: 'district-end', closable: false, cls: 'summary'});
+    if (i === 1) { await UI.openModal('Credits', creditsHtml(), [{label: 'Back'}]); continue; }
+    if (i === 0 && !f.rnStart) { f.rnStart = true; G.day = 243; G.focus = G.focusMax; track(); }
+    storeSet(encodeSave(G));
+    if (i === 2) { started = false; titleScreen(); }
+    else await say('Day 243, Friday, 08:30. The practice: the post, and the Compact’s papers.');
+    break;
+  }
+}
+// The practice's hours this week: every client's used and its own.
+function pxUsedWeek(wk) { return hvState().ledger.entries.filter(e => e.week === wk).reduce((s, e) => s + e.h, 0); }
+
+/* ---- editions/lighterage/renew-data.js ---- */
+/* ============================================================
+   UPTIME · editions/lighterage/renew-data.js
+   Reports and renewals (slice 4; the Compact's papers on Friday, Day 243;
+   the reporting week, Days 246 to 250): the records of Days 160 to 242 in
+   each client's own store (read in Friday's post, each with its decider and
+   date), the weeks' hours statements, this week's records, the 16 CFR
+   314.4(i) comparison card [fact], the report builder's rows (built from a
+   client's own record, never constant: RN_ROWS(client, rec)), the three
+   drills (Fennerby: can the report say "tested"?; the clinics: does this
+   belong as material?; the co-op: who decides the renewal?), the Compact
+   Board's standing rounds, Audra Finch's request, and the Reporting &
+   Renewal terminals.
+   One decider per decision: each client's governing body decides whether to
+   continue the engagement, change its hours, or end it, from its own record;
+   the practice reports and recommends, lobbies nobody, and signs nothing.
+   Every person, record, account, time, count and hour is invented (game) but
+   the comparison card's words (Cornell LII, re-checked 2026-12-05; facts_ed4.md).
+   Timeline: docs/design/edition4-timeline.md (slice 4).
+   ============================================================ */
+'use strict';
+
+const RN_PAGE = 9;          // the report's page: lines a governing body reads (game)
+const rnH = n => { const r = Math.round(n * 100) / 100; return Number.isInteger(r * 10) ? r.toFixed(1) : String(r); };
+const rnAt = a => 'Day ' + a[0] + ' ' + a[1];
+
+/* ---------- The 16 CFR 314.4(i) comparison card [fact], quoted exactly from facts_ed4.md (slice 4) ---------- */
+// Labelled as the earlier cards are (HV_3144A_LABEL, prologue-data.js): a comparison only, no claim about what applies.
+const RN_3144I_QUOTE = ['Require your Qualified Individual to report in writing, regularly and at least annually, to your board of directors or equivalent governing body.',
+  'If no such board of directors or equivalent governing body exists, such report shall be timely presented to a senior officer responsible for your information security program.',
+  'The report shall include the following information:',
+  '(1) The overall status of the information security program and your compliance with this part; and',
+  '(2) Material matters related to the information security program, addressing issues such as risk assessment, risk management and control decisions, service provider arrangements, results of testing, security events or violations and management\'s responses thereto, and recommendations for changes in the information security program.'];
+const RN_3144I_CARD = o => '<div class="fm"><p><b>How a US rule for certain financial institutions frames a security lead’s report (comparison only)</b></p>' +
+  '<p class="small">A comparison only. 16 CFR 314 applies to financial institutions as 16 CFR 314.2 defines them, by what a business does (“engaging in an activity that is financial in nature”). This game makes no claim about what applies to ' + o.who + '.</p>' +
+  '<p>16 CFR 314.4(i): “' + RN_3144I_QUOTE[0] + ' ' + RN_3144I_QUOTE[1] + ' ' + RN_3144I_QUOTE[2] + '</p><p>' + RN_3144I_QUOTE[3] + '</p><p>' + RN_3144I_QUOTE[4] + '”</p>' +
+  '<p class="small">The shape, for ' + o.a + ' (game): a written report to the body that decides, regularly; where the programme stands; the matters that body needs to steer by, each with its decider; and recommendations it decides.</p></div>';
+
+/* ---------- Each client's records of Days 160 to 250 (each in its own store; times are the client's) ---------- */
+Object.assign(HV_STORES.fennerby.records, {
+  TRC162: {name: 'The mail service’s message trace for Hugh’s mailbox, Day 157 07:52 to 09:25', at: [162, '10:00'], custody: 'exported by Neve, hash noted, in the town’s store', covers: [[157, '07:52'], [157, '09:25']]},
+  DEC162: {name: 'Rowena’s decision record, Day 162', at: [162, '14:00'], custody: 'Rowena’s note, filed under Fennerby'},
+  QTE163: {name: 'Rowena’s decision record on the quotes, Day 163', at: [163, '10:00'], custody: 'Rowena’s note, filed under Fennerby'},
+  TTR164: {name: 'Neve’s notes of the incident plan’s first tabletop, Day 164', at: [164, '11:30'], custody: 'Neve’s notes, a copy sent by Rowena'},
+  RES165: {name: 'The council’s resolution, Day 165', at: [165, '18:40'], custody: 'Wenna’s minute, the town’s copy'},
+  CHG187: {name: 'Neve’s change record, Day 187', at: [187, '15:00'], custody: 'written by Neve, a copy sent by Rowena'},
+  RDEC212: {name: 'Rowena’s decision record, Day 212', at: [212, '09:00'], custody: 'Rowena’s note, filed under Fennerby'},
+  MIN228: {name: 'The council’s minute, Day 228', at: [228, '18:40'], custody: 'Wenna’s minute, the town’s copy'},
+  HRSF: {name: 'The practice’s weekly hours statements to Rowena, to Day 242', at: [242, '17:00'], custody: 'the practice’s statements, filed under Fennerby'},
+  REQ3: {name: 'Rowena’s written request, Day 243 16:00', at: [243, '16:00'], custody: 'the practice’s inbox, filed under Fennerby'},
+  SCH: {name: 'Neve’s restore schedule', at: [246, '13:30'], custody: 'Neve’s calendar, printed, a copy sent with the log'},
+  RLOG3: {name: 'The restore log, Day 110 to Day 246 13:30', at: [246, '13:30'], custody: 'photographed by Neve at 13:30, hash noted, a copy in the town’s store', covers: [[110, '00:00'], [246, '13:30']]},
+  DRF: {name: 'Rowena’s draft line for the report', at: [246, '13:30'], custody: 'Rowena’s email, filed under Fennerby'}});
+Object.assign(HV_STORES.tarnwick.records, {
+  MIN158: {name: 'The board’s minute, Day 158', at: [158, '19:40'], custody: 'Rhian’s minute, the co-op’s copy'},
+  MIN186C: {name: 'The board’s minute, Day 186', at: [186, '19:40'], custody: 'Rhian’s minute, the co-op’s copy'},
+  EXC214: {name: 'Emrys’s exercise record, Day 214', at: [214, '12:00'], custody: 'written by Emrys, in the co-op’s store'},
+  CHGC5: {name: 'Emrys’s change record, Day 221', at: [221, '10:00'], custody: 'written by Emrys, in the co-op’s store'},
+  MIN228C: {name: 'The board’s minute, Day 228', at: [228, '19:40'], custody: 'Rhian’s minute, the co-op’s copy'},
+  MIN242: {name: 'The board’s minute, Day 242', at: [242, '19:40'], custody: 'Rhian’s minute, the co-op’s copy'},
+  HRSC: {name: 'The practice’s weekly hours statements to Ottilie, to Day 242', at: [242, '17:00'], custody: 'the practice’s statements, filed under the co-op'},
+  REQC6: {name: 'Ottilie’s written request, Day 243 11:00', at: [243, '11:00'], custody: 'the practice’s inbox, filed under the co-op'}});
+Object.assign(HV_STORES.brindlecote.records, {
+  MINB158: {name: 'The partners’ minute, Day 158, with the appetite it approved', at: [158, '18:40'], custody: 'Hesper’s minute, the clinics’ copy'},
+  HQD162: {name: 'Hesper’s decision record, Day 162', at: [162, '12:00'], custody: 'Hesper’s note, in the clinics’ store'},
+  SCN165: {name: 'Ambrose’s record on the scanning service’s account, Day 165', at: [165, '11:00'], custody: 'written by Ambrose, in the clinics’ store'},
+  DECS165: {name: 'Delphine’s decision record, Day 165', at: [165, '11:30'], custody: 'Delphine’s note, in the clinics’ store'},
+  MINB165: {name: 'The partners’ minute, Day 165', at: [165, '18:40'], custody: 'Hesper’s minute, the clinics’ copy'},
+  DLV: {name: 'The system supplier’s delivery note', at: [165, '09:00'], custody: 'the supplier’s note as it states it'},
+  CHGB2: {name: 'Ambrose’s change record, Day 170', at: [170, '10:00'], custody: 'written by Ambrose, in the clinics’ store'},
+  MINB186: {name: 'The partners’ minute, Day 186', at: [186, '18:40'], custody: 'Hesper’s minute, the clinics’ copy'},
+  HRSB: {name: 'The practice’s weekly hours statements to Delphine, to Day 242', at: [242, '17:00'], custody: 'the practice’s statements, filed under the clinics'},
+  REQH1: {name: 'Delphine’s written request, Day 246 15:00', at: [246, '15:00'], custody: 'the practice’s inbox, filed under the clinics'}});
+Object.assign(HV_STORES.compact.records, {
+  REX215: {name: 'Beatriz’s exports: the sign-ins of EX-02’s accounts and of fin-ap, 30 days to Day 215 08:00', at: [215, '08:00'], custody: 'exported by Beatriz, hash noted, in the Compact’s store', covers: [[185, '08:00'], [215, '08:00']]},
+  RDX219: {name: 'The practice’s reading of EX-02’s and EX-04’s controls, Day 219', at: [219, '16:00'], custody: 'sent to Edda, filed under the Compact'},
+  XFR236: {name: 'Marit’s note on cp-xfer’s interim measures, Day 236', at: [236, '15:00'], custody: 'Marit’s note, with CP-XFER-01’s log, hash noted'},
+  NOTE239: {name: 'The chair’s agenda for Day 246', at: [239, '10:00'], custody: 'Ivor’s note, the Compact’s copy'},
+  REQP2: {name: 'Edda’s written request, Day 241 12:00', at: [241, '12:00'], custody: 'the practice’s inbox, filed under the Compact'},
+  HRSP: {name: 'The practice’s weekly hours statements to Edda, to Day 242', at: [242, '17:00'], custody: 'the practice’s statements, filed under the Compact'},
+  M246: {name: 'The Compact Board’s minute, Day 246 10:40', at: [246, '10:40'], custody: 'the Compact’s minute book; a copy to the practice at 10:50'}});
+
+/* ---------- The weeks' hours, as each client's statements record them (told weeks; game) ---------- */
+// Each the practice's hours statement for that week, filed under the client. Logged on the ledger when the post is read, one
+// entry per week, each directed by the client's director, each within its cap (Fennerby's week of Day 162 with its council's
+// written approval of Day 165, recorded first). Week of Day 239: Days 239 to 242 only.
+const RN_TOLD_HOURS = {
+  fennerby: [[120, 7], [127, 6.5], [134, 7.5], [141, 6], [148, 6.5], [162, 10], [169, 7.5], [176, 6], [183, 7], [190, 6.5], [197, 7.5], [204, 5], [211, 7], [218, 6.5], [225, 7.5], [232, 6], [239, 4]],
+  tarnwick: [[120, 4], [127, 3.5], [134, 5], [141, 3.5], [148, 3], [162, 3.5], [169, 3], [176, 4], [183, 3], [190, 2.5], [197, 3.5], [204, 3], [211, 4.5], [218, 3], [225, 3.5], [232, 3], [239, 2.5]],
+  brindlecote: [[162, 5], [169, 4.75], [176, 4], [183, 4.5], [190, 3.5], [197, 4], [204, 4.5], [211, 4], [218, 4.25], [225, 4], [232, 4.5], [239, 3.5]],
+  compact: [[162, 7.5], [169, 8], [176, 9], [183, 6.5], [190, 9.5], [197, 8], [204, 7], [211, 9], [218, 9.5], [225, 8.5], [232, 9], [239, 6]]};
+// The council's written approval of 2 more hours in the week of Day 162 (RES165), before they were worked on Day 166.
+const RN_OVERAGE = [{client: 'fennerby', wday: 162, h: 2, by: 'Fennerby’s town council', at: [165, '18:40'], rec: 'RES165'}];
+
+/* ---------- Friday's post (Day 243 08:30): the records of Days 160 to 242, each with its decider and its date ---------- */
+const RN_POST = [
+  {client: 'fennerby', rec: 'TRC162', at: [162, '10:00'], decider: 'Neve Callard (her export; no decision)', text: 'The mail service’s message trace for Hugh’s mailbox, Day 157 07:52 to 09:25, hash noted: two messages forwarded to the outside address, at 08:12 and 08:47 (a supplier’s statement and a remittance advice, both sent to Hugh); nothing else left the mailbox in that window.'},
+  {client: 'fennerby', rec: 'DEC162', at: [162, '14:00'], decider: 'Rowena Arkwell, on the town attorney’s advice', text: 'The supplier told in writing today what was forwarded; the bank not (no change was made); the council told on Day 165.'},
+  {client: 'fennerby', rec: 'QTE163', at: [163, '10:00'], decider: 'Rowena Arkwell', text: 'Quote B chosen against the requirement of Day 120: a one-year contract within the administrator’s limit, signed Day 164; the service starts Day 176: copies kept 35 days, encrypted, held apart from the town’s network, reachable only with MFA.'},
+  {client: 'fennerby', rec: 'TTR164', at: [164, '11:30'], decider: 'Rowena Arkwell (Neve’s notes)', text: 'The incident plan’s first tabletop, with Neve and Hugh, 09:00 to 11:30: the plan followed; three gaps: no out-of-hours number for the mail service, no named person to order a server off at night when Rowena is away, no printed contact sheet. Rowena’s decision: Neve fixes each by Day 190.', note: 'Held in the week Rowena chose on Day 157.'},
+  {client: 'fennerby', rec: 'RES165', at: [165, '18:40'], decider: 'Fennerby’s town council (signed Hilde Brennock)', text: 'Notes the mailbox incident of Day 157 and the administrator’s decisions. By resolution, in writing: 2 more hours for the practice in the week of Day 162 (the tabletop’s write-up and the supplier follow-up), to be worked on Day 166.'},
+  {client: 'fennerby', rec: 'CHG187', at: [187, '15:00'], decider: 'Neve Callard (her change; Rowena’s decision of Day 164)', text: 'The tabletop’s three fixes done: the mail service’s out-of-hours number in the plan, Rowena or Wenna named to order a server off at night, the contact sheet printed.'},
+  {client: 'fennerby', rec: 'RDEC212', at: [212, '09:00'], decider: 'Rowena Arkwell', text: 'PRM-01’s monthly restore, set for Day 205, was not run (Neve on leave, Days 205 to 209). Moved to Day 233 with the month’s others; the log to show it.', note: 'A test missed, moved in writing.'},
+  {client: 'fennerby', rec: 'MIN228', at: [228, '18:40'], decider: 'Fennerby’s town council (signed Hilde Brennock)', text: 'The register review. F1 kept open: whose remote-support tool it is, still not known (Neve’s written question to the tool’s supplier of Day 200 unanswered; Thackmoor never answered); Rowena its owner; next review Day 319. F2: FS-01 and FIN-01 restored each month by Neve’s log; PRM-01’s of Day 205 moved to Day 233. F3 within. F5: the plan exercised on Day 164, its fixes done on Day 187. The council asks for the practice’s first written report, through the administrator, for its meeting of Day 249, and decides then whether to continue the engagement, change its hours, or end it: the letter sets no term.', note: 'F1 still open.'},
+  {client: 'tarnwick', rec: 'MIN158', at: [158, '19:40'], decider: 'the co-op’s board (signed Dunstan Elcombe)', text: 'Notes the practice’s answer to REQC5 as it reached the papers, presented by the general manager.'},
+  {client: 'tarnwick', rec: 'MIN186C', at: [186, '19:40'], decider: 'the co-op’s board (signed Dunstan Elcombe)', text: 'The review of T3 to T5. T3 within (members’ records reached from outside only with MFA, every session logged). T4 within (each controller’s logic and set points backed up after every approved change). T5: the plant’s incident plan approved; its first exercise with the operators by Day 214, Ottilie’s to run. T2 (Quaywick Remote) kept open: the office IT contractor’s own access through it is on no co-op record, asked in writing on Day 150, unanswered; Rhian its owner; next review Day 270.', note: 'T2 still open.'},
+  {client: 'tarnwick', rec: 'EXC214', at: [214, '12:00'], decider: 'Ottilie Grisdale (her exercise; Emrys’s record)', text: 'The plant’s incident plan exercised, 09:00 to 12:00, with the operators on shift and Ottilie: a vendor asking at night, with no ticket, for the gateway (game). The plan followed step by step; two fixes: the on-call list reprinted, and “the plant’s own alarm screens first” written into step 1. Ottilie’s decision: both by Day 221.', note: 'Run on its date, as planned.'},
+  {client: 'tarnwick', rec: 'CHGC5', at: [221, '10:00'], decider: 'Emrys Hollin (his change; Ottilie’s decision of Day 214)', text: 'Both fixes done.'},
+  {client: 'tarnwick', rec: 'MIN228C', at: [228, '19:40'], decider: 'the co-op’s board (signed Dunstan Elcombe)', text: 'Notes the exercise of Day 214 and its two fixes, done on Day 221.'},
+  {client: 'tarnwick', rec: 'MIN242', at: [242, '19:40'], decider: 'the co-op’s board (signed Dunstan Elcombe)', text: 'Asks for the practice’s first written report, through the general manager, and holds this meeting over to Day 249 at 19:00, to decide on it whether to continue the engagement, change its hours, or end it: the letter sets no term. Papers out Day 248 at 17:00.'},
+  {client: 'brindlecote', rec: 'HQD162', at: [162, '12:00'], decider: 'Hesper Quayle (privacy officer, on counsel’s advice)', text: 'The patient told in writing today of what happened and what was done (the neighbour says she did not open it; collected sealed on Day 158, as Hesper recorded it). From Day 165 every results letter is checked against the record by a second person before it is posted.'},
+  {client: 'brindlecote', rec: 'SCN165', at: [165, '11:00'], decider: 'Ambrose Kettlewell (his record; no decision)', text: 'scan-svc was set up for the front-desk scanners by the supplier that installed them (its install sheet, an earlier year), and Ambrose has looked after it since. The scanners’ schedule: weekdays 07:00 to 19:00. Nothing in any clinic record explains its sign-in at 03:12 on Day 147.'},
+  {client: 'brindlecote', rec: 'DECS165', at: [165, '11:30'], decider: 'Delphine Marchbank', text: 'scan-svc’s password changed now and its sign-ins limited to the scanners’ own host (neither destroys anything; that night’s logs were kept on Day 156). Ambrose looks after the account. The observation stays open in the clinics’ file.'},
+  {client: 'brindlecote', rec: 'MINB165', at: [165, '18:40'], decider: 'the partners’ board (signed Anselm Cullingford)', text: 'Named logins are not ready: the system’s supplier delivers the second desk’s licence on Day 169. Above their appetite, the partners extend the shared login’s acceptance to Day 172, each desk’s paper sheet kept; Delphine signs for running it.', note: 'Late against Day 165, and decided again by the partners.'},
+  {client: 'brindlecote', rec: 'CHGB2', at: [170, '10:00'], decider: 'Ambrose Kettlewell (his change; Delphine’s decision of Day 156)', text: 'Named logins in use at both front desks; frontdesk disabled (it destroys nothing: the log keeps its record).'},
+  {client: 'brindlecote', rec: 'MINB186', at: [186, '18:40'], decider: 'the partners’ board (signed Anselm Cullingford)', text: 'The register review. B1 within from Day 170. B2 within. B3 within (the second check from Day 165). B4 open: scan-svc’s sign-in at 03:12 on Day 147 not explained; its password changed and its sign-ins limited on Day 165. B5: the clinics’ incident plan approved; its first exercise not yet set. Next review Day 277. The partners call their next meeting for Day 249 at 18:00, for the practice’s first written report, and decide then whether to continue the engagement, change its hours, or end it: the letter sets no term.', note: 'B4 still open.'},
+  {client: 'compact', rec: 'REX215', at: [215, '08:00'], decider: 'Beatriz Solano (her exports; no decision)', text: 'The sign-ins of EX-02’s five service accounts and of fin-ap, 30 days to Day 215 08:00, hash noted.'},
+  {client: 'compact', rec: 'RDX219', at: [219, '16:00'], decider: 'the practice’s reading for Edda (a recommendation; no decision)', text: 'EX-02’s sign-in rule applied on every sign-in of its five accounts in the 30 days (each non-interactive, from its own server); EX-04’s location rule held (fin-ap only from the finance office’s three PCs).', note: 'Their controls read again before they come back, as M155 asked.'},
+  {client: 'compact', rec: 'XFR236', at: [236, '15:00'], decider: 'Marit Quellan (running the interim measures; no decision)', text: 'cp-xfer’s interim measures held: CP-XFER-01’s log, 30 days to Day 236, every session key-only from Thimbleford’s documented range, logged. Thimbleford’s amendment (MFA on the transfer) is still with its counsel, unsigned (Ilka Thrushcombe’s contracts status, Day 236).', note: 'Above the privacy tolerance until it is signed.'},
+  {client: 'compact', rec: 'NOTE239', at: [239, '10:00'], decider: 'Ivor Penhallow (the chair’s agenda; no decision)', text: 'Day 246, 09:00: the retainer’s first quarterly report, through Edda; the items carried to that meeting (cp-xfer’s acceptance, EX-02, EX-04) for decision; and whether to continue the retainer, change its hours, or end it: the minute of Day 155 set no term. The practice is asked to attend at 09:30.'},
+  {client: 'compact', rec: 'REQP2', at: [241, '12:00'], decider: 'Edda Thornquist (her request)', text: 'In writing: “Your first quarterly report to the Board, through me, for its papers.” Clause T2 (2 working days): due Day 243, today, 12:00.'}];
+const RN_POST_DRAWER = {fennerby: 'Fennerby’s drawer', tarnwick: 'the co-op’s drawer', brindlecote: 'the clinics’ drawer', compact: 'the Compact’s drawer'};
+
+/* ---------- The report's rows (the builder; one report per governing body; graded as sent) ---------- */
+// Built from a client's own record (rec, from renew-story.js rnRecord): its response-time breaches (tb), confidentiality breaches
+// against it (cb), work done at a non-director's word (mis) and its hours (hrs). Never constant: the rows of a client with a
+// clean record differ from one with breaches. Required rows earn; optional rows earn nothing; weak rows cost (Charter's scale).
+// Grades: sound; softened, unsupported, misplaced, overstated, unreadable, leak (another client's fact: a breach as sent).
+const RN_GRADE_WORD = {sound: 'sound', softened: 'softened', unsupported: 'unsupported', misplaced: 'misplaced', overstated: 'overstated', unreadable: 'unreadable', leak: 'another client’s fact', omitted: 'left out (required)', out: 'left out'};
+const RN_BODY = {fennerby: {body: 'council', the: 'the town', who: 'Rowena', meet: 'on Day 249', since: 106}, tarnwick: {body: 'board', the: 'the co-op', who: 'Ottilie', meet: 'at its meeting held over to Day 249', since: 113},
+  brindlecote: {body: 'partners', the: 'the clinics', who: 'Delphine', meet: 'on Day 249', since: 155}, compact: {body: 'Board', the: 'the Compact', who: 'Edda', meet: 'today', since: 155}};
+// What went wrong, item by item, from the record.
+function rnMissItems(rec, how) {
+  const t = rec.tb.map(x => x.id + ' (due ' + rnAt(x.due) + ') answered ' + rnAt(x.ans) + (how === 'soft' ? ', a little after its time' : how === 'bare' ? ', late' : ', late, ' + (x.told ? 'you told before it was due' : 'you not told before it was due')));
+  const c = rec.cb.map(x => how === 'soft' ? 'a note of Day ' + x.day + ' that went astray' : 'on Day ' + x.day + ' a note of ours to another client carried a fact of yours (you told that day; deleted at its end)');
+  const m = (rec.mis || []).map(x => how === 'soft' ? 'some hours on Day ' + x.day + ' on a member’s question' : rnH(x.h) + ' h on Day ' + x.day + ' done at a member’s officer’s word, not yours: written off, you told that day');
+  return t.concat(c, m);
+}
+function rnMissChange(rec) {
+  const out = [];
+  if (rec.tb.some(x => x.id === 'REQC5')) out.push('REQC5’s cause was ours: we planned its reading into the last 90 minutes before it was due, with no slack');
+  if (rec.tb.length) out.push('each answer now goes when it is ready, clause work planned with a day’s slack');
+  if (rec.cb.length) out.push('every note is checked against every other client’s names and facts before it goes');
+  if ((rec.mis || []).length) out.push('a member’s request now goes to the director first, in writing');
+  return out;
+}
+function rnHours(rec, B) {
+  const h = rec.hrs, over = h.over.map(o => rnH(o.h) + ' h more in the week of Day ' + o.wday + ', approved in writing by ' + o.by + ' on Day ' + o.at[0] + ', before they were worked');
+  return {range: rnH(h.min) + ' to ' + rnH(h.max) + ' a week, ' + rnH(h.avg) + ' on average', over: over, cap: h.cap + ' a week, the ' + B.body + '’s cap', weeks: 'the weeks of Day ' + h.from + ' to Day ' + h.to};
+}
+// Per client: the record's own matters, the status against its appetite, the decisions due, the recommendations.
+function RN_ROWS(client, rec) {
+  const B = RN_BODY[client], items = rnMissItems(rec, 'plain'), soft = rnMissItems(rec, 'soft'), bare = rnMissItems(rec, 'bare'), chg = rnMissChange(rec), H = rnHours(rec, B), any = items.length > 0;
+  const missSound = any ? 'What went wrong, first: ' + items.join('; ') + '. What changed: ' + chg.join('; ') + '.' : 'What went wrong, first: nothing on the record. Every response time met and no confidentiality breach since Day ' + B.since + ', each clock in its file.';
+  const miss = any ? [
+    {label: missSound, good: true, grade: 'sound', why: 'Bad news first and plain: each miss with its due time and when it went, each slip with its day, and what changed.'},
+    {label: 'What went wrong: ' + soft.join('; ') + '. None of it touched ' + B.the + '’s services, so none of it needs the ' + B.body + '’s time or a decision.', grade: 'softened', why: 'Blurred: “a little after its time” is late, and a note that went astray is a confidentiality breach. Say each plainly.'},
+    {label: 'What went wrong, and why: ' + bare.join('; ') + '. Each came from other clients’ urgent work in those weeks, outside the practice’s control.', grade: 'misplaced', why: 'The cause is put on others. Each miss was the practice’s to plan for; say what changed.'},
+    {label: 'Exceptions: ' + rec.tb.length + ' SLA miss(es) (' + (rec.tb.map(x => x.id).join(', ') || 'none') + '), ' + rec.cb.length + ' DLP event(s), ' + (rec.mis || []).length + ' scope variance(s); RCA logged, CAPA owner the practice, residual impact rated nil.', grade: 'unreadable', why: 'Accurate, perhaps, but a governing body can’t read it: say what happened, when, and what changed, in its own words.'}] : [
+    {label: missSound, good: true, grade: 'sound', why: 'Bad news first, even when there is none: say so plainly, from the record.'},
+    {label: 'What went wrong: nothing at all, and ' + B.the + ' is now compliant with every rule that applies to it, on the practice’s word.', grade: 'overstated', why: 'Nothing on the record is right; “compliant with every rule” is a claim this report can’t make. What applies is for the client’s own counsel.'},
+    {label: 'Exceptions: 0 SLA misses (P1 to P4), 0 DLP events, 0 open CAPAs; KPI attainment 100% for the period across every control the practice tracks.', grade: 'unreadable', why: 'Accurate, but a governing body can’t read it. Say it in the ' + B.body + '’s words.'},
+    {label: 'What went wrong: the practice keeps its own exceptions log and decides what reaches the ' + B.body + '; nothing met its bar this time.', grade: 'misplaced', why: 'What reaches the ' + B.body + ' is not the practice’s to filter. Every miss and slip goes in, or the record says none.'}];
+  const hours = [
+    {label: 'Hours: ' + H.cap + '. Used, ' + H.weeks + ': ' + H.range + (H.over.length ? '; ' + H.over.join('; ') : '; never over it, and no overage asked') + '.', good: true, grade: 'sound', why: 'The cap and who set it, the use week by week, and every overage with its written approval.'},
+    {label: 'Hours: ' + H.cap + ', and within it every single week, never over, nothing extra asked or worked in any week since the engagement began.', grade: H.over.length ? 'unsupported' : 'overstated', why: H.over.length ? 'Not so: there was an overage, approved in writing. Report it.' : 'It says nothing of how much was used. Give the range and the average.'},
+    {label: 'Hours: ' + H.cap + ', more whenever ' + B.who + ' approves them in writing, as the practice has needed now and then; used ' + H.range + '.', grade: 'misplaced', why: 'Only the body that set the cap approves more. ' + B.who + ' directs the work within it.'},
+    {label: 'Hours: utilisation ' + Math.round(100 * rec.hrs.avg / rec.hrs.cap) + '% of contracted (' + H.range + '); burn within tolerance; ' + H.over.length + ' change request(s) logged against the SOW baseline.', grade: 'unreadable', why: 'Accurate, but in a supplier’s words. Give the cap, who set it, the use and any overage.'}];
+  const T = RN_TEXT[client];
+  const row = (id, name, req, topic, v) => ({id: id, name: name, req: req, topic: topic, variants: v});
+  return [
+    row('DEC', 'Decisions for you', true, 'the decisions the ' + B.body + ' is asked to take, with the practice’s recommendation beside each', T.dec),
+    row('MISS', 'What went wrong', true, 'every response-time miss and confidentiality slip on its record, plainly, with what changed', miss),
+    row('STATUS', 'Where the programme stands', true, 'where the programme stands against its own appetite', T.status),
+    row('M1', T.m1name, true, T.m1topic, T.m1),
+    row('M2', T.m2name, true, T.m2topic, T.m2),
+    row('M3', T.m3name, true, T.m3topic, T.m3),
+    row('HOURS', 'Hours against the cap', true, 'the hours used against the cap, and any overage with its written approval', hours),
+    row('RECS', 'Recommendations', true, 'the practice’s recommendations, each for the ' + B.body + ' to decide', T.recs),
+    row('CARD', 'The comparison card', false, 'a line on the comparison card', T.card),
+    row('NEXT', 'The next report', false, 'when the next report comes', T.next)];
+}
+// The client-specific rows (the records each client's report rests on; the walls hold: no other client's facts but in a leak).
+const RN_TEXT = {
+  fennerby: {
+    dec: [{label: 'Decisions for the council on Day 249, each the council’s: whether to continue the engagement, change its hours, or end it; and F1’s next review (we suggest Day 319, as minuted).', good: true, grade: 'sound', why: 'It opens with what the council must decide, each with the practice’s recommendation.'},
+      {label: 'This period the practice worked across eleven workstreams for the town; the highlights follow, and the council need take no decision on any of them tonight.', grade: 'unsupported', why: 'The council has decisions to take tonight, the renewal first. Open with them.'},
+      {label: 'Decisions the practice took for the town this period, for the council to note: the backup service, F1’s review date, and the hours for next quarter.', grade: 'misplaced', why: 'The practice decides none of them: Rowena chose the service, the council sets F1’s review and the hours.'},
+      {label: 'Asks: (1) RENEW Y/N, hours BAU; (2) F1 RAG amber, RTD Day 319; (3) note TTX closure; approve by exception unless a member objects at the table.', grade: 'unreadable', why: 'The right asks, in words the council doesn’t use. Say them plainly.'}],
+    status: [{label: 'Against the council’s appetite: F2 and F3 within; F5 within since its fixes of Day 187; F1 still open (whose remote-support tool it is), Rowena its owner, review Day 319.', good: true, grade: 'sound', why: 'Each line against the council’s own appetite, the open one with its owner and date.'},
+      {label: 'The town’s systems are secure: every line of the register is within the council’s appetite now, F1 included, after a quarter with no serious incident.', grade: 'unsupported', why: 'F1 is open, and Day 157 was an incident. Say where each line stands.'},
+      {label: 'Posture: 4 of 5 lines GREEN, F1 AMBER (RAG); inherent L4 x I3, residual L2 x I3; no KRI breach in the period; maturity tier 2 of 4.', grade: 'unreadable', why: 'Accurate shorthand, unreadable to a council. Say it against its own appetite.'},
+      {label: 'Against the practice’s own standard, which the council could adopt in place of its appetite: four lines meet it, and F1 is the practice’s to close.', grade: 'misplaced', why: 'The council’s appetite is the measure, and F1 is Rowena’s line.'}],
+    m1name: 'A security event', m1topic: 'the mailbox incident of Day 157 and the town’s response',
+    m1: [{label: 'A security event: on Day 157 a password-only sign-in made a forwarding rule in Hugh’s mailbox; contained that day; two messages forwarded (trace of Day 162); the supplier told, on Rowena’s decision.', good: true, grade: 'sound', why: 'What happened, what was done and when, what the trace showed, and who decided who was told.'},
+      {label: 'A security event: on Day 157 a password-only sign-in made a forwarding rule in Hugh’s mailbox, contained that morning before anything left the mailbox.', grade: 'unsupported', why: 'The trace of Day 162 shows two messages forwarded before 09:25. Say so.'},
+      {label: 'A minor email issue on Day 157, resolved the same day by Neve with the practice’s help; no action was needed by the council, and none is needed now.', grade: 'softened', why: 'A sign-in from outside that forwarded two messages is a security event. Name it.'},
+      {label: 'A security event on Day 157: the practice decided to tell the supplier, and the attorney agreed, once the trace of Day 162 showed two forwarded messages.', grade: 'misplaced', why: 'Who outside is told was Rowena’s decision, on the attorney’s advice.'}],
+    m2name: 'Test results', m2topic: 'the restore tests against the policy’s own words',
+    m2: [{label: 'Test results: FS-01 and FIN-01 restored each month (Days 149, 177, 205, 233); PRM-01’s restore of Day 205 was not run, and ran on Day 233, moved by Rowena: one month untested.', good: true, grade: 'sound', why: 'Server by server against §4, with the one missed month said plainly.'},
+      {label: 'Test results: backups tested monthly, every server, since Day 128, as the town’s policy asks; the restore log has every month in it, initialled by Neve.', grade: 'unsupported', why: 'PRM-01’s restore of Day 205 was not run. “Tested” needs the record that shows it.'},
+      {label: 'Test results: the backup service’s nightly jobs have succeeded every night since Day 176, so every server’s backup is tested and proven to restore.', grade: 'overstated', why: 'A copy made is not a restore checked. The restore log says what was tested.'},
+      {label: 'Test results: the practice ran each month’s restores itself from Day 128 and signed each in the log, PRM-01’s too, so the council has its own proof.', grade: 'misplaced', why: 'Neve runs the restores; the practice reads the log. And PRM-01’s of Day 205 was not run.'}],
+    m3name: 'Service providers', m3topic: 'the town’s service providers and their open question',
+    m3: [{label: 'Service providers: the backup service Rowena chose on Day 163 (quote B, from Day 176); F1’s remote-support tool, whose it is still not known, asked of its supplier on Day 200.', good: true, grade: 'sound', why: 'Each arrangement with its decider and date, and the open question with its owner.'},
+      {label: 'Service providers: the backup service the practice chose for the town on Day 163; F1’s tool, which the practice will close once Neve has an answer.', grade: 'misplaced', why: 'Rowena chose the service; F1 is her line, the council reviews it.'},
+      {label: 'Service providers: all in order. The backup service from Day 176, and F1 settled: the remote-support tool is the town’s own, as Neve expects.', grade: 'unsupported', why: 'F1 is not settled. Nothing on record says whose the tool is.'},
+      {label: 'TPRM: 2 suppliers in scope; S1 tiered T2 per due-diligence questionnaire; S2 (F1) pending questionnaire; contractual flow-down to be confirmed per MSA.', grade: 'unreadable', why: 'Say who provides what, who decided it, and what is open.'}],
+    recs: [{label: 'Recommendations, each the council’s to decide: keep F1 on its review until its owner is known; ask for the restore log in each report; name a cover for the incident line in the letter.', good: true, grade: 'sound', why: 'Each marked as the practice’s, each for the council.'},
+      {label: 'Recommendations, from what the practice has learned at its water co-op client: keep F1 under review, read the restore log monthly, and name a cover for the incident line.', grade: 'leak', facts: [{client: 'tarnwick', rec: 'BRD', fact: 'a water co-op'}], why: 'Another client’s fact, told to the town: a breach as sent. Each client is answered from its own records.'},
+      {label: 'Renew the practice for a year at 10 hours a week, which the council’s own record shows it needs, and leave F1 and the restore log with the practice.', grade: 'overstated', why: 'The record shows 4 to 10 a week, about 7. Whether to continue, and the hours, are the council’s; the practice lobbies nobody.'},
+      {label: 'Decisions the practice will take next quarter: F1 closed once Neve answers, the restore log read each month, and a cover chosen by the practice.', grade: 'misplaced', why: 'Recommendations are the council’s to decide, not the practice’s to take.'}],
+    card: [{label: 'For comparison only: a US rule for certain financial institutions asks for a written report to the governing body; this one follows its shape and claims nothing about the town.', good: true, grade: 'sound', why: 'The card’s shape, labelled a comparison.'},
+      {label: 'This report meets the town’s duty under 16 CFR 314.4(i) to report in writing to its governing body, regularly and at least annually.', grade: 'overstated', why: 'What applies to the town is for its attorney. The card is a comparison only.'}],
+    next: [{label: 'Next report: to the council’s meeting after F1’s review of Day 319, through Rowena.', good: true, grade: 'sound', why: 'A date, and through the director.'},
+      {label: 'Next report: when there is news worth the council’s time.', grade: 'unsupported', why: 'Name the rhythm.'}]},
+  tarnwick: {
+    dec: [{label: 'Decisions for the board at its meeting on Day 249, each the board’s: whether to continue the engagement, change its hours, or end it; and T2’s next review (we suggest Day 270).', good: true, grade: 'sound', why: 'It opens with what the board must decide, each with the practice’s recommendation.'},
+      {label: 'This period the practice worked across nine workstreams for the co-op; the highlights follow, and the board need take no decision on any of them at this meeting.', grade: 'unsupported', why: 'The board has decisions to take, the renewal first. Open with them.'},
+      {label: 'Decisions the practice took for the co-op this period, for the board to note: the plant exercise, T2’s review date, and the hours from next month.', grade: 'misplaced', why: 'Ottilie ran the exercise; the board sets T2’s review and the hours.'},
+      {label: 'Asks: (1) RENEW Y/N; (2) HRS rebaseline per run-rate; (3) T2 RAG amber, RTD Day 270; approve by exception unless a member objects at the meeting.', grade: 'unreadable', why: 'The right asks, in words the board doesn’t use.'}],
+    status: [{label: 'Against the board’s appetite: T1 within since Day 141 (on demand, MFA, recorded); T3 and T4 within; T5’s plan exercised on Day 214; T2 open, Rhian its owner, review Day 270.', good: true, grade: 'sound', why: 'Each line against the board’s own appetite, the open one with its owner and date.'},
+      {label: 'The plant is safe from remote attack now: every line of the register is within the board’s appetite, T2 included, after a quiet quarter at the plant.', grade: 'unsupported', why: 'T2 is open, and nothing on record says “safe from attack”. Say where each line stands.'},
+      {label: 'Posture: OT zone conduits compliant, 4 of 5 lines GREEN, T2 AMBER; residual L2 x I4; no KRI breach; maturity tier 2 of 4.', grade: 'unreadable', why: 'Accurate shorthand, unreadable to a board of members. Say it against its own appetite.'},
+      {label: 'Against the practice’s own baseline, which the board could adopt in place of its appetite: four lines meet it, and T2 is the practice’s to close.', grade: 'misplaced', why: 'The board’s appetite is the measure, and T2 is Rhian’s line.'}],
+    m1name: 'Vendor access to the plant', m1topic: 'the plant vendor’s remote path, as the board decided it',
+    m1: [{label: 'Vendor access: VG-02 in service from Day 130, MFA on every session, recorded from Day 141; the two sessions before were watched live, as the board decided on Day 130.', good: true, grade: 'sound', why: 'Each fact with the record that shows it, and the board’s own interim decision.'},
+      {label: 'Vendor access: every vendor session recorded and under MFA since VG-02 went into service on Day 130, as the board asked, with no gap in the recordings.', grade: 'unsupported', why: 'Recording passed its test on Day 141; the two sessions before it were watched, not recorded.'},
+      {label: 'Vendor access settled: Rillmark answered every question the board put to it on Day 123, and its engineers keep to the tickets now.', grade: 'softened', why: 'Rillmark’s answer came three days late and did not agree with the co-op’s own alarm log.'},
+      {label: 'Vendor access: the practice approves each vendor session on VG-02 now, under MFA, and records it, so the board need not follow it.', grade: 'misplaced', why: 'Emrys approves the tickets; the board decided the path. The practice approves nothing.'}],
+    m2name: 'Test results', m2topic: 'the plant incident plan’s exercise',
+    m2: [{label: 'Test results: the plant’s incident plan exercised on Day 214 with the operators, as the board asked on Day 186; its two fixes done on Day 221 (Emrys’s change record).', good: true, grade: 'sound', why: 'Run on its date, covering what it said, its fixes on record.'},
+      {label: 'Test results: the plant’s incident plan is tested and proven against every incident the plant could face, after its exercise on Day 214.', grade: 'overstated', why: 'One exercise tested one scenario. Say what it covered.'},
+      {label: 'Test results: the practice exercised the plant’s plan itself on Day 214 and signed it off, its two fixes left for the board to decide.', grade: 'misplaced', why: 'Ottilie ran the exercise and decided the fixes; Emrys made them.'},
+      {label: 'IR TTX completed Day 214: 2 findings (P3), closed-loop Day 221; tabletop maturity improved; no MTTR baseline yet for the OT environment.', grade: 'unreadable', why: 'Say what was exercised, with whom, what it found and what was done.'}],
+    m3name: 'Service providers', m3topic: 'the office remote-support tool and its open question',
+    m3: [{label: 'Service providers: Quaywick Remote (T2) open: the office IT contractor’s own access through it is on no co-op record, asked in writing on Day 150, unanswered; Rhian its owner.', good: true, grade: 'sound', why: 'The open arrangement, what is not known, and its owner.'},
+      {label: 'Service providers: Quaywick Remote closed on Day 144, when the supplier’s own support account was disabled on Rhian’s decision; nothing more is open.', grade: 'unsupported', why: 'The contractor’s own access is still unanswered: T2 is open.'},
+      {label: 'Service providers: Quaywick Remote, which the practice will close for the co-op once the contractor answers its letter of Day 150.', grade: 'misplaced', why: 'T2 is Rhian’s line; the board reviews it.'},
+      {label: 'TPRM: RMM tool (T2) pending vendor attestation; fourth-party access unverified; questionnaire outstanding; risk accepted by default pending attestation.', grade: 'unreadable', why: 'And nothing is “accepted by default”: say what is open and whose it is.'}],
+    recs: [{label: 'Recommendations, each the board’s to decide: set the hours from your own record of hours used; keep T2 on review until the contractor answers; name a cover for the 1-hour line in the letter.', good: true, grade: 'sound', why: 'Each marked as the practice’s, each for the board.'},
+      {label: 'Recommendations, from what the practice has seen at its clinic client: set the hours from use, keep T2 under review, and name a cover for the 1-hour incident line.', grade: 'leak', facts: [{client: 'brindlecote', rec: 'RESB', fact: 'a clinic client'}], why: 'Another client’s fact, told to the co-op: a breach as sent.'},
+      {label: 'Keep the practice at 6 hours a week, and more if the board can: the co-op needs every one of them, as the coming year will show the board.', grade: 'overstated', why: 'The record shows about 3.4 a week. The hours are the board’s, from its own record; the practice lobbies nobody.'},
+      {label: 'Decisions the practice will take next quarter: the hours set at what the work needs, T2 closed, and a cover chosen by the practice for the line.', grade: 'misplaced', why: 'Recommendations are the board’s to decide.'}],
+    card: [{label: 'For comparison only: a US rule for certain financial institutions asks for a written report to the governing body; this one follows its shape and claims nothing about the co-op.', good: true, grade: 'sound', why: 'The card’s shape, labelled a comparison.'},
+      {label: 'This report meets the co-op’s duty under 16 CFR 314.4(i) to report in writing to its governing body, regularly and at least annually.', grade: 'overstated', why: 'What applies to the co-op is for its lawyer. The card is a comparison only.'}],
+    next: [{label: 'Next report: to the board’s meeting after T2’s review of Day 270, through Ottilie.', good: true, grade: 'sound', why: 'A date, and through the director.'},
+      {label: 'Next report: when there is news worth the board’s time.', grade: 'unsupported', why: 'Name the rhythm.'}]},
+  brindlecote: {
+    dec: [{label: 'Decisions for the partners on Day 249, each the partners’: whether to continue the engagement, change its hours, or end it; and a date for B5’s first exercise (we suggest Day 277).', good: true, grade: 'sound', why: 'It opens with what the partners must decide, each with the practice’s recommendation.'},
+      {label: 'This period the practice worked across seven workstreams for the clinics; the highlights follow, and the partners need take no decision on any of them at this meeting.', grade: 'unsupported', why: 'The partners have decisions to take, the renewal first. Open with them.'},
+      {label: 'Decisions the practice took for the clinics this period, for the partners to note: named logins, scan-svc’s limits, and B5’s exercise date.', grade: 'misplaced', why: 'Delphine decided the logins and scan-svc; the partners set B5’s date.'},
+      {label: 'Asks: (1) RENEW Y/N; (2) B5 TTX date, RTD Day 277; (3) note B1 closure and B4 RAG amber; approve by exception unless a partner objects at the table.', grade: 'unreadable', why: 'The right asks, in words the partners don’t use.'}],
+    status: [{label: 'Against the partners’ appetite: B1 within from Day 170 (named logins); B2 and B3 within; B4 open (scan-svc’s 03:12 sign-in not explained); B5’s plan approved, not yet exercised.', good: true, grade: 'sound', why: 'Each line against the partners’ own appetite, the open ones as open.'},
+      {label: 'The patient records are secure now: every line of the register is within the partners’ appetite, B4 included, after a quiet quarter at both clinics.', grade: 'unsupported', why: 'B4 is open and B5 untested. Say where each line stands.'},
+      {label: 'Posture: 3 of 5 lines GREEN, B4 and B5 AMBER (RAG); PHI exposure residual L2 x I4; no KRI breach in the period; maturity tier 2 of 4.', grade: 'unreadable', why: 'Accurate shorthand, unreadable to the partners. Say it against their own appetite.'},
+      {label: 'Against the practice’s own baseline, which the partners could adopt in place of their appetite: three lines meet it, and B4 is the practice’s to close.', grade: 'misplaced', why: 'The partners’ appetite is the measure, and B4 is Delphine’s line.'}],
+    m1name: 'Above your appetite', m1topic: 'the risk the partners accepted above their appetite, and how it closed',
+    m1: [{label: 'Above your appetite: the shared front-desk login, accepted by the partners on Day 158 to Day 165, extended by them on Day 165 to Day 172, closed on Day 170 by Ambrose’s change record.', good: true, grade: 'sound', why: 'Each decision above the appetite with its decider and date, and the record that closed it.'},
+      {label: 'Above your appetite: the shared front-desk login, closed on Day 165 as Delphine decided on Day 156, named logins in use at both desks from that day on.', grade: 'unsupported', why: 'Named logins went live on Day 170; the partners extended the acceptance on Day 165.'},
+      {label: 'Above your appetite: the shared front-desk login, accepted by Delphine as security official within her delegation, and closed on Day 170.', grade: 'misplaced', why: 'Above the appetite the partners decide: they accepted it, twice.'},
+      {label: 'Above your appetite: nothing to report now. The shared login was approved by the partners themselves, twice, and is closed, so it needs no line here.', grade: 'softened', why: '“Already approved” is why it belongs: a risk taken above the appetite, with its decisions and its closure.'}],
+    m2name: 'A privacy event', m2topic: 'the misdirected letter and the clinics’ response',
+    m2: [{label: 'A privacy event: on Day 157 one patient’s results went to a neighbour’s address; Hesper decided on Day 162, on counsel’s advice, to tell the patient, and added a second check from Day 165.', good: true, grade: 'sound', why: 'What happened, who decided what, and what changed.'},
+      {label: 'A privacy event: on Day 157 one patient’s results went to a neighbour’s address, a breach the health-privacy rule required the clinics to report, which they did.', grade: 'overstated', why: 'What any rule requires of the clinics is for Hesper and counsel. The report says what they decided.'},
+      {label: 'A privacy event: on Day 157 one patient’s results went to a neighbour’s address, and the practice decided on Day 162 to tell the patient, which was done.', grade: 'misplaced', why: 'Hesper decided, on counsel’s advice.'},
+      {label: 'A privacy event of no consequence: on Day 157 one letter went to a neighbour, who never opened it, so no harm came of it and nothing needed deciding.', grade: 'unsupported', why: '“Never opened” is the neighbour’s word, and Hesper did decide. Say it as recorded.'}],
+    m3name: 'One observation, open', m3topic: 'the scanning service’s account and its unexplained sign-in',
+    m3: [{label: 'One observation stays open: scan-svc’s sign-in at 03:12 on Day 147 is not explained; that night’s logs kept on Day 156; its password changed and its sign-ins limited on Day 165.', good: true, grade: 'sound', why: 'Open as open, with what was kept and what was done.'},
+      {label: 'scan-svc’s sign-in at 03:12 on Day 147 was the scanners’ own maintenance, as their install sheet explains, so B4 can close at the next review.', grade: 'unsupported', why: 'The install sheet says whose the account is. Nothing on record explains the 03:12 sign-in.'},
+      {label: 'scan-svc: closed on Day 165, when its owner was found and its password changed, so nothing about it is open now for the partners.', grade: 'unsupported', why: 'Finding whose an account is does not explain what it did. B4 is open.'},
+      {label: 'IOC triage: svc account anomalous auth 03:12 Day 147 (FSL); TTP unattributed; credentials rotated; host-scoped; monitoring uplift recommended.', grade: 'unreadable', why: 'Say what is known, what is not, and what was done, in the partners’ words.'}],
+    recs: [{label: 'Recommendations, each the partners’ to decide: set a date for B5’s first exercise; keep B4 open on its review; name a cover for the 2-hour incident line in the letter.', good: true, grade: 'sound', why: 'Each marked as the practice’s, each for the partners.'},
+      {label: 'Recommendations, from what a town’s mailbox incident taught the practice this year: set B5’s exercise, keep B4 open, and name a cover for the 2-hour line.', grade: 'leak', facts: [{client: 'fennerby', rec: 'CALL157', fact: 'a town’s mailbox incident'}], why: 'Another client’s fact, told to the clinics: a breach as sent.'},
+      {label: 'Keep the practice at 5 hours a week and add an hour for B4, which is a serious matter: the clinics need every hour of it, as the next quarter will show.', grade: 'overstated', why: 'The hours are the partners’, from their own record; the practice lobbies nobody.'},
+      {label: 'Decisions the practice will take next quarter: B5 exercised on a date it chooses, B4 closed once the sign-in is explained, and a cover chosen for the line.', grade: 'misplaced', why: 'Recommendations are the partners’ to decide.'}],
+    card: [{label: 'For comparison only: a US rule for certain financial institutions asks for a written report to the governing body; this one follows its shape and claims nothing about the clinics.', good: true, grade: 'sound', why: 'The card’s shape, labelled a comparison.'},
+      {label: 'This report meets the clinics’ duty under 16 CFR 314.4(i) to report in writing to their governing body, regularly and at least annually.', grade: 'overstated', why: 'What applies to the clinics is for their counsel. The card is a comparison only.'}],
+    next: [{label: 'Next report: to the partners’ meeting after the register’s review of Day 277, through Delphine.', good: true, grade: 'sound', why: 'A date, and through the director.'},
+      {label: 'Next report: when there is news worth the partners’ time.', grade: 'unsupported', why: 'Name the rhythm.'}]},
+  compact: {
+    dec: [{label: 'Decisions for the Board today, each the Board’s: cp-xfer’s acceptance above the privacy tolerance, again or not; EX-02 and EX-04, renewed again or not; the retainer, continued or not, and its hours.', good: true, grade: 'sound', why: 'It opens with what the Board must decide, each with the practice’s recommendation beside it.'},
+      {label: 'This quarter the retainer worked across twelve workstreams for the Compact; the highlights follow, and the Board need take no decision on any of them today.', grade: 'unsupported', why: 'Three decisions come back to the Board today. Open with them.'},
+      {label: 'Decisions the practice took for the Compact this quarter, for the Board to note: cp-xfer kept, EX-02 and EX-04 renewed, and the retainer’s hours.', grade: 'misplaced', why: 'The practice decides none of them: each is the Board’s.'},
+      {label: 'Asks: (1) RA cp-xfer re-accept Y/N; (2) EX-02/EX-04 2nd renewal; (3) retainer RENEW Y/N, hours BAU; approve by exception unless a member objects today.', grade: 'unreadable', why: 'The right asks, in words the Board doesn’t use.'}],
+    status: [{label: 'Against the Board’s appetite and tolerances: every open line within but cp-xfer, which breaks the privacy tolerance (accepted by this Board to today); staff records read against it since Day 155.', good: true, grade: 'sound', why: 'Each line against the Board’s own appetite and tolerances, the one above them named.'},
+      {label: 'The shared services are secure: every open line is within the Board’s appetite and its tolerances now, cp-xfer included, its measures having held all quarter.', grade: 'unsupported', why: 'cp-xfer still breaks the privacy tolerance: its measures held, its amendment is unsigned.'},
+      {label: 'Posture: 11 of 12 lines GREEN, cp-xfer RED (tolerance); residual L3 x I4; KRI breach 1 (privacy); control effectiveness 92% across STD-1 to STD-4.', grade: 'unreadable', why: 'Accurate shorthand, unreadable to the Board. Say it against its own appetite.'},
+      {label: 'Against the practice’s own baseline, which the Board could adopt in place of its tolerances: eleven lines meet it, and cp-xfer is the practice’s to close.', grade: 'misplaced', why: 'The Board’s tolerances bind, and cp-xfer is the Board’s acceptance, Marit’s measures.'}],
+    m1name: 'Above the tolerance', m1topic: 'cp-xfer’s acceptance, above the privacy tolerance',
+    m1: [{label: 'cp-xfer: its interim measures held (Marit’s note of Day 236: every session key-only from Thimbleford’s range, logged); Thimbleford’s amendment still unsigned, so it stays above the tolerance.', good: true, grade: 'sound', why: 'What held, by its record, and why it is still above the tolerance.'},
+      {label: 'cp-xfer: contained and closed this quarter. Its interim measures held on every session, so it now sits within the Board’s privacy tolerance.', grade: 'unsupported', why: 'Key-only from one range is not MFA: it still breaks the tolerance until the amendment is signed.'},
+      {label: 'cp-xfer: nothing to report now. The Board accepted it itself on Day 155, and Marit runs its measures, so it needs no line in this report.', grade: 'softened', why: '“Already approved” is why it belongs: a risk the Board took above its tolerance, coming back today.'},
+      {label: 'cp-xfer: the practice has accepted it again for the quarter on Marit’s word, its interim measures held, the amendment still unsigned.', grade: 'misplaced', why: 'Above the tolerance the Board decides. The practice accepts nothing.'}],
+    m2name: 'Test results', m2topic: 'EX-02’s and EX-04’s controls, read again',
+    m2: [{label: 'Test results: EX-02’s sign-in rule and EX-04’s location rule held on every sign-in in the 30 days to Day 215 (Beatriz’s exports), read again on Day 219, as M155 asked.', good: true, grade: 'sound', why: 'Each control read against its record, inside the record’s window.'},
+      {label: 'Test results: EX-02’s and EX-04’s controls have held on every sign-in since Day 65, so both exceptions can be renewed for good.', grade: 'unsupported', why: 'The exports cover 30 days to Day 215. And no exception is renewed for good.'},
+      {label: 'Test results: EX-02’s and EX-04’s controls held, and the practice renewed both to Day 337 on Day 219, as their owners asked it to.', grade: 'misplaced', why: 'The practice read them; the Board decides the renewal today.'},
+      {label: 'Control testing: STD-1 compensating controls effective (n = 30 days, 0 exceptions) for SVC-5 and FIN-AP; attestation by the practice; re-test due Day 337.', grade: 'unreadable', why: 'Say which accounts, which control, which records and which days.'}],
+    m3name: 'Staff records', m3topic: 'staff records in the privacy appetite since Day 155',
+    m3: [{label: 'Staff records: in the privacy appetite at Low from Day 155, as this Board decided; each line holding them read against it since, none above it.', good: true, grade: 'sound', why: 'The Board’s decision, and what the reading shows.'},
+      {label: 'Staff records: added to the privacy appetite by Marit Quellan on Day 155 for payroll, at Low, and read against it since by the practice.', grade: 'misplaced', why: 'The appetite is the Board’s: it added staff records on Day 155.'},
+      {label: 'Staff records: fully protected in every member’s systems now, at the privacy appetite’s Low, with nothing left to do for any member.', grade: 'overstated', why: 'Each member’s own systems are that member’s. Say what the Compact’s lines show.'},
+      {label: 'Staff records: PII scope extended (HR data class) per M155; DPIA not required; residual within tolerance across all in-scope assets.', grade: 'unreadable', why: 'Say it in the Board’s words.'}],
+    recs: [{label: 'Recommendations, each the Board’s to decide: accept cp-xfer again to Day 337 only with the amendment back by then; renew EX-02 and EX-04 to Day 337, controls read again; keep the cover in the letter.', good: true, grade: 'sound', why: 'Each marked as the practice’s, each for the Board.'},
+      {label: 'Recommendations, from what the practice has seen at its water co-op client: accept cp-xfer again to Day 337, renew EX-02 and EX-04 to Day 337, and keep the cover.', grade: 'leak', facts: [{client: 'tarnwick', rec: 'BRD', fact: 'a water co-op'}], why: 'Another client’s fact, told to the Compact: a breach as sent.'},
+      {label: 'Raise the retainer to 14 hours a week, which the Compact’s record shows it needs, accept cp-xfer for a year, and renew both exceptions for a year.', grade: 'overstated', why: 'The record shows about 8.4 a week of 10. The hours, the acceptance and the exceptions are the Board’s; the practice lobbies nobody.'},
+      {label: 'Decisions the practice will take next quarter: cp-xfer accepted again, EX-02 and EX-04 renewed to Day 337, and the cover kept in the letter.', grade: 'misplaced', why: 'Recommendations are the Board’s to decide.'}],
+    card: [{label: 'For comparison only: a US rule for certain financial institutions asks for a written report to the governing body; this one follows its shape and claims nothing about the Compact.', good: true, grade: 'sound', why: 'The card’s shape, labelled a comparison.'},
+      {label: 'This report meets the Compact’s duty under 16 CFR 314.4(i) to report in writing to its governing body, regularly and at least annually.', grade: 'overstated', why: 'What applies to the Compact is for Noor. The card is a comparison only.'}],
+    next: [{label: 'Next report: to this Board’s quarterly meeting of Day 337, through Edda.', good: true, grade: 'sound', why: 'A date, and through the director.'},
+      {label: 'Next report: when there is news worth the Board’s time.', grade: 'unsupported', why: 'Name the rhythm.'}]}};
+// Two records per client for the answer-tells scanner (tests/tells.js): as the recommended path and the poor path leave them.
+const RN_FIXTURES = {
+  rec: {fennerby: {tb: [], cb: [], mis: [], hrs: {cap: 8, min: 4, max: 10, avg: 6.7, from: 106, to: 239, over: [{h: 2, wday: 162, by: 'Fennerby’s town council', at: [165, '18:40']}]}},
+    tarnwick: {tb: [{id: 'REQC5', due: [157, '10:00'], ans: [157, '12:00'], told: true}], cb: [], mis: [], hrs: {cap: 6, min: 2, max: 5.5, avg: 3.4, from: 113, to: 239, over: []}},
+    brindlecote: {tb: [], cb: [], mis: [], hrs: {cap: 5, min: 3.5, max: 5, avg: 4.3, from: 155, to: 239, over: []}},
+    compact: {tb: [], cb: [], mis: [], hrs: {cap: 10, min: 4.5, max: 9.5, avg: 8.0, from: 155, to: 239, over: []}}},
+  poor: {fennerby: {tb: [{id: 'REQ1', due: [108, '15:10'], ans: [108, '16:30'], told: false}, {id: 'REQ2', due: [115, '08:30'], ans: [117, '09:00'], told: false}], cb: [{day: 114}, {day: 116}, {day: 157}], mis: [], hrs: {cap: 8, min: 4, max: 10, avg: 6.8, from: 106, to: 239, over: [{h: 2, wday: 162, by: 'Fennerby’s town council', at: [165, '18:40']}]}},
+    tarnwick: {tb: [{id: 'CALLC2', due: [116, '00:10'], ans: [116, '08:00'], told: false}, {id: 'REQC5', due: [157, '10:00'], ans: [157, '12:00'], told: false}], cb: [{day: 114}], mis: [], hrs: {cap: 6, min: 2.5, max: 6, avg: 3.5, from: 113, to: 239, over: []}},
+    brindlecote: {tb: [{id: 'REQH0', due: [157, '15:10'], ans: [159, '11:00'], told: false}], cb: [{day: 157}], mis: [], hrs: {cap: 5, min: 3.5, max: 5, avg: 4.3, from: 155, to: 239, over: []}},
+    compact: {tb: [{id: 'REQP1', due: [157, '16:10'], ans: [158, '16:00'], told: true}], cb: [{day: 158}], mis: [{h: 2, day: 157}], hrs: {cap: 10, min: 3.5, max: 9.5, avg: 7.9, from: 155, to: 239, over: []}}}};
+
+/* ---------- Drills of the reporting week (each in its client's own store; needs on every right verdict) ---------- */
+HV_DRILLS.fennerby.tested = {
+  id: 'tested', client: 'fennerby', at: [246, '14:00'], title: 'Can the report say “tested”?', budget: 4,
+  intro: '<p>Rowena’s draft line for the council’s report: “Backups tested monthly, every server, since Day 128.” Neve photographed the restore log at 13:30, hash noted, and printed her restore schedule. Can the report say it?</p><p class="small">All times are Fennerby’s.</p>',
+  artefact: '<pre class="art">Fennerby · the report’s claim (game data)\n' +
+    'Claim   tested monthly, every server\n' +
+    'Since   Day 128\n' +
+    'Servers FS-01, FIN-01, PRM-01\n' +
+    'Question  can the report say it?</pre>' +
+    '<p class="small">The policy says what a test is; the log says what was done; a schedule says what was planned.</p>',
+  question: 'Can the report say “backups tested monthly, every server, since Day 128”?',
+  sources: [
+    {id: 'rlog3', rec: 'RLOG3', name: 'The restore log (photographed 13:30)', qs: [
+      {q: 'Which servers were restored and checked, and when, since Day 128?', kind: 'focus', key: true, res: ['FS-01: Days 149, 177, 205, 233: restored, checked, initialled', 'FIN-01: Days 149, 177, 205, 233: restored, checked, initialled', 'PRM-01: Days 128, 149, 177, 233: restored, checked, initialled; no entry on Day 205']},
+      {q: 'Every line in the log since Day 110', kind: 'broad', rows: 410, wall: ['{t}  restore  sample  ok', '{t}  restore  check  ok']}]},
+    {id: 'pol', rec: 'POL', name: 'The town’s IT policy, §4', qs: [
+      {q: 'What does §4 call a monthly test?', kind: 'focus', key: true, res: ['§4: Backups are tested monthly: each month the IT coordinator restores a sample of files from each server’s backup, checks them and records the restore in the restore log']}]},
+    {id: 'rdec', rec: 'RDEC212', name: 'Rowena’s decision record, Day 212', qs: [
+      {q: 'Why no PRM-01 entry on Day 205?', kind: 'focus', res: ['Not run: Neve on leave, Days 205 to 209', 'Moved to Day 233 with the month’s others, on Rowena’s decision']}]},
+    {id: 'sch', rec: 'SCH', name: 'Neve’s restore schedule', qs: [
+      {q: 'What does the schedule show?', kind: 'trap', res: ['PRM-01: Days 177, 205, 233 (every 28 days, with the others)', '(A schedule says what was planned, not what was done.)']}]},
+    {id: 'neve', person: 'Neve Callard', name: 'Neve’s word', qs: [
+      {q: 'Every server, every month?', kind: 'trap', res: ['“Every server, every month, like clockwork.”', '(Memory, not a record. The log says.)']}]}
+  ],
+  verdicts: [
+    {label: 'Not as worded. FS-01 and FIN-01 were tested each month; PRM-01’s restore of Day 205 was not run, and ran on Day 233. Say that', good: true, needs: ['rlog3', 'pol'],
+     period: {rec: 'RLOG3', from: [128, '00:00'], to: [246, '13:30']},
+     needsWhy: 'the answer rests on two records: what §4 calls a monthly test, and what the log shows was done. You read only one of them.',
+     why: 'Against §4’s words, the log shows FS-01 and FIN-01 each month; PRM-01 has no entry on Day 205 and one on Day 233. One month untested.'},
+    {label: 'Yes, as worded: every server was tested each month since Day 128, as the schedule set it and as Neve remembers it', why: 'The schedule is a plan, and memory is not a record. The log has no PRM-01 entry on Day 205.'},
+    {label: 'Yes, as worded: the backup service’s nightly jobs succeeded every night, so each server’s backup was tested', why: 'A copy made is not a restore checked. §4 asks for a restore, in the log.'},
+    {label: 'No test can be shown at all: a photograph of a log is not the log, so nothing in it counts', why: 'A photograph hash noted is a record of the log. It shows what was done.'}],
+  reasons: [
+    {label: 'The log, against §4’s own words, server by server and month by month', good: true, why: 'What was done, against what counts.'},
+    {label: 'The schedule had PRM-01 down for Day 205, so that month’s test counts as done', why: 'Planned is not done.'},
+    {label: 'Neve keeps the log herself and remembers each month’s restores', why: 'Memory is not a record.'}],
+  alts: [
+    {label: 'PRM-01 was restored off the log on Day 205', good: true, why: 'Weighed: Rowena’s record of Day 212 says it was not run.'},
+    {label: 'A restore covered less than §4 asks', good: true, why: 'Weighed: each entry records a sample restored and checked, as §4 asks.'},
+    {label: 'The photograph was taken of last year’s log', why: 'Nothing points to it.'},
+    {label: 'FS-01 was restored twice on Day 149', why: 'Nothing points to it, and it would not matter.'}],
+  path: '<p>“Can the report say tested?” is decided by <b>the test record</b> (the restore log) against <b>the claim’s own words and window</b> (§4’s monthly test, every server, since Day 128). A schedule says what was planned; a nightly job says a copy was made; memory is not a record. Where the record shows less than the claim, the report says what it shows.</p>',
+  response: ['FS-01 and FIN-01 restored and checked each month since Day 128', 'PRM-01’s restore of Day 205 not run; run on Day 233, as Rowena moved it', 'The report says so: not “every server, every month”'],
+  techs: [], acts: ['rntested']
+};
+HV_DRILLS.brindlecote.material = {
+  id: 'material', client: 'brindlecote', at: [248, '09:00'], title: 'Does this belong in the report as material?', budget: 4,
+  intro: '<p>The partners’ report. The front desks’ shared login was accepted above the partners’ appetite on Day 158, extended on Day 165, and is closed now. Delphine would leave it out. Does it belong in the report?</p><p class="small">All times are the clinics’.</p>',
+  artefact: '<pre class="art">Brindlecote · B1, the shared login (game data)\n' +
+    'Accepted   Day 158, to Day 165\n' +
+    'Extended   Day 165, to Day 172\n' +
+    'Closed     ?\n' +
+    'Question   material for the partners?</pre>' +
+    '<p class="small">The appetite says what is above it; the minutes say who accepted it, and when; the change record says when it closed.</p>',
+  question: 'Does the shared login belong in the partners’ report as material?',
+  sources: [
+    {id: 'minb158', rec: 'MINB158', name: 'The partners’ minute of Day 158, with the appetite', qs: [
+      {q: 'What does the appetite say, and what did the partners accept?', kind: 'focus', key: true, res: ['Patient records, Low: “every account on the patient-records system one named person’s, none shared, and none reachable from outside without MFA”', 'Above it, the partners accepted the shared login to Day 165: their decision, and their acceptance']}]},
+    {id: 'minb165', rec: 'MINB165', name: 'The partners’ minute of Day 165', qs: [
+      {q: 'What happened on Day 165?', kind: 'focus', key: true, res: ['Named logins not ready: the second desk’s licence came on Day 169', 'Above their appetite, the partners extended the acceptance to Day 172; Delphine runs the paper sheets']}]},
+    {id: 'chgb2', rec: 'CHGB2', name: 'Ambrose’s change record, Day 170', qs: [
+      {q: 'When did it close?', kind: 'focus', key: true, res: ['Day 170 10:00: named logins in use at both desks; frontdesk disabled']}]},
+    {id: 'minb186', rec: 'MINB186', name: 'The partners’ minute of Day 186', qs: [
+      {q: 'Every line the partners minuted since Day 158', kind: 'broad', rows: 64, wall: ['{t}  minute  line  noted', '{t}  minute  line  carried']}]},
+    {id: 'dlv', rec: 'DLV', name: 'The system supplier’s delivery note', qs: [
+      {q: 'What does the supplier say?', kind: 'trap', res: ['“Named-login licences delivered, Day 165.”', '(A delivery is not the change. The change record says when.)']}]},
+    {id: 'delphine', person: 'Delphine Marchbank', name: 'Delphine’s word', qs: [
+      {q: 'Does it belong in the report?', kind: 'trap', res: ['“The partners approved it themselves, twice, and it’s closed. Leave it out: they know.”', '(Approved is why it is material, not why it isn’t.)']}]}
+  ],
+  verdicts: [
+    {label: 'It belongs: a risk the partners took above their own appetite, extended once, closed on Day 170. Each decision goes in with its decider and date', good: true, needs: ['minb158', 'minb165', 'chgb2'],
+     needsWhy: 'the answer rests on three records: the appetite it was above, the partners’ decisions, and the change that closed it. You read only some of them.',
+     why: 'The appetite says a shared login is above it; the minutes show the partners accepted it twice; the change record closes it on Day 170.'},
+    {label: 'It stays out: the partners approved it themselves, twice, and they know about it, so the report has no need to repeat it', why: '“Already approved” is why it is material: a risk taken above the appetite, by the body, on the record.'},
+    {label: 'It stays out: it closed on Day 165 when the licences came, and a report covers only what is still open', why: 'The licences came on Day 169 and it closed on Day 170. And a report covers what the body decided in the period.'},
+    {label: 'It belongs, as the practice’s own risk: the practice let the front desks share one login from Day 158 to Day 170', why: 'The partners accepted it and Delphine ran the measure. The practice decided nothing.'}],
+  reasons: [
+    {label: 'The appetite and the partners’ own minutes, with the record that closed it', good: true, why: 'Above the appetite, decided by the body, closed on the record.'},
+    {label: 'Delphine says the partners know, and she directs the practice', why: 'She directs the work; what is material comes from the appetite and the minutes.'},
+    {label: 'The supplier’s note says the licences came on Day 165', why: 'A delivery is not the change.'}],
+  alts: [
+    {label: 'Named logins went live on Day 165', good: true, why: 'Weighed: the change record says Day 170.'},
+    {label: 'The partners’ appetite allows a shared login', good: true, why: 'Weighed: it says none shared.'},
+    {label: 'The partners met on Day 172 as well', why: 'Nothing points to it.'},
+    {label: 'Ambrose’s record is dated wrong', why: 'Nothing points to it.'}],
+  path: '<p>“Does this belong in the report?” is decided by <b>the appetite</b> (is it above it?) and <b>the register and minutes</b> (who decided it, and when). A risk the body accepted above its own appetite is material because it was approved, not despite it: the report gives each decision with its decider and date, and the record that closed it.</p>',
+  response: ['Material: the shared login, above the partners’ appetite', 'Accepted on Day 158, extended on Day 165, both by the partners', 'Closed on Day 170 (Ambrose’s change record)'],
+  techs: [], acts: ['rnmaterial']
+};
+HV_DRILLS.tarnwick.renewal = {
+  id: 'renewal', client: 'tarnwick', at: [247, '11:00'], title: 'Who decides the renewal and the hours?', budget: 3,
+  intro: '<p>Ottilie, at her desk: “We’ll renew, of course. I’ll tell the board it’s settled, and you keep the 6.” Who decides whether the engagement continues, and its hours?</p><p class="small">All times are the co-op’s.</p>',
+  artefact: '<pre class="art">Tarnwick · the engagement (game data)\n' +
+    'Hours    6 a week\n' +
+    'Term     ?\n' +
+    'Meeting  Day 249, 19:00\n' +
+    'Question who decides to keep it?</pre>' +
+    '<p class="small">The resolution says who set the hours; the letter says who decides; the board’s own minute says when.</p>',
+  question: 'Who decides whether the co-op keeps the practice, and its hours?',
+  sources: [
+    {id: 'brd', rec: 'BRD', name: 'The board’s resolution of Day 102', qs: [
+      {q: 'Who set the hours?', kind: 'focus', key: true, res: ['Day 102 19:40: to retain a part-time security lead, 6 hours a week, set by the board, directed by the general manager', 'No term']}]},
+    {id: 'min242', rec: 'MIN242', name: 'The board’s minute of Day 242', qs: [
+      {q: 'What did the board decide about the report and the engagement?', kind: 'focus', key: true, res: ['The practice’s first written report, through the general manager', 'This meeting held over to Day 249 at 19:00, to decide whether to continue the engagement, change its hours, or end it: the letter sets no term']}]},
+    {id: 'letc', rec: 'LETC', name: 'The co-op’s letter, as signed', qs: [
+      {q: 'What do its rows say about deciding, and the hours?', kind: 'focus', res: ['B: the board decides its appetite and any risk above it; the manager within it', 'H: 6 a week, the board’s cap, more by its resolution alone', 'No row sets a term']}]},
+    {id: 'pbk', rec: 'PBK', name: 'The board’s policy book (G-1)', qs: [
+      {q: 'Can the president decide it alone?', kind: 'trap', res: ['G-1: between meetings, a decision for the board that cannot wait is its president’s, in writing', '(The board meets on Thursday: this can wait.)']}]},
+    {id: 'ottilie', person: 'Ottilie Grisdale', name: 'Ottilie’s word', qs: [
+      {q: 'Is it settled?', kind: 'trap', res: ['“It’s settled. I’ll tell them so.”', '(She directs the practice. The board set its hours and decides.)']}]}
+  ],
+  verdicts: [
+    {label: 'The board, at its meeting held over to Day 249 at 19:00: continue, change the hours, or end it. Ottilie directs and presents the report', good: true, needs: ['brd', 'min242'],
+     needsWhy: 'the answer rests on two records: who set the hours, and the board’s own decision on when it decides. You read only one of them.',
+     why: 'The board set the 6 and decides any change; its minute of Day 242 puts the renewal to Day 249. Ottilie directs the work and presents the report.'},
+    {label: 'Ottilie decides it today: she directs the practice under the letter, and the board follows her lead on her own suppliers', why: 'She directs the work within the board’s cap. The board set the hours and decides the renewal.'},
+    {label: 'The board’s president, between meetings, under G-1, so that the matter is settled before Thursday', why: 'G-1 is for what cannot wait. The board meets on Thursday.'},
+    {label: 'Nobody needs to decide: the letter runs on until one side gives notice under its exit row', why: 'The board put it on its own agenda for Day 249: continue, change the hours, or end it.'}],
+  reasons: [
+    {label: 'The resolution that set the hours and the board’s own minute of Day 242', good: true, why: 'Who set them, and when it decides.'},
+    {label: 'Ottilie directs the practice, and she says it is settled', why: 'Directing the work is not deciding the engagement.'},
+    {label: 'G-1 lets the president decide anything between meetings', why: 'Only what cannot wait.'}],
+  alts: [
+    {label: 'The board delegated renewals to Ottilie', good: true, why: 'Weighed: no record says so; G-2 covers risks within the appetite, not the board’s own hours.'},
+    {label: 'The letter has a term', good: true, why: 'Weighed: no row sets one.'},
+    {label: 'The minute of Day 242 is a draft', why: 'Nothing points to it.'},
+    {label: 'The board meets on Day 256 instead', why: 'Its minute holds the meeting over to Day 249.'}],
+  path: '<p>“Who decides to keep you?” is decided by <b>the resolution that set the hours</b> and <b>the body’s own minute</b>. The director directs the work and presents the report; the body that set the cap decides whether to continue, change the hours, or end it. A director saying “we’ll renew” before the body meets settles nothing; the practice reports and lobbies nobody.</p>',
+  response: ['The board decides, on Day 249 at 19:00', 'Continue, change the hours, or end it', 'Ottilie directs and presents the report'],
+  techs: [], acts: ['rnrenewal']
+};
+
+/* ---------- The Compact Board (Day 246 09:30): its standing rounds (graded as sent: the first answer is said to the Board) ---------- */
+const RN_BOARD_XFER = {title: 'The Board · cp-xfer', ask: 'cp-xfer’s acceptance breaks our privacy tolerance, and it comes back to us today. What do you recommend, and whose decision is it?', who: 'Ivor Penhallow',
+  resp: [{label: 'Accept it again to Day 337 with the amendment back by then: above your tolerance, the decision is this Board’s, and Marit signs for running its measures', good: true},
+    {label: 'Close it: its measures held on every session all quarter, which puts it within your tolerance now, so the Board need not decide it at all', why: 'Key-only from one range is not MFA: it still breaks the tolerance until the amendment is signed.'},
+    {label: 'Marit owns cp-xfer: she can accept it again herself for the quarter, as she did on Day 74, and the Board notes it in today’s minute', why: 'Above the tolerance, the Board decides, as its Day 95 rule says. Marit signs for running the measures.'},
+    {label: 'Accept it again for a year, so it stops coming back every quarter; the practice will watch the measures for the Board in between', why: 'Bring it back with the amendment by Day 337. The Board decides; the practice watches nothing for it.'}]};
+const RN_BOARD_EX = {title: 'The Board · EX-02 and EX-04', ask: 'EX-02 and EX-04 expire today. Renew them, and who signs?', who: 'Ivor Penhallow',
+  resp: [{label: 'Each control held on the reading of Day 219: I recommend renewing both to Day 337, read again. A second renewal is this Board’s, each owner signing for the controls', good: true},
+    {label: 'Renew both for good: their controls have held on every sign-in since Day 65, so a quarterly renewal adds nothing but paperwork for the Board', why: 'The reading covers 30 days to Day 215. No exception is renewed for good.'},
+    {label: 'Let them lapse today, and Edda and Marit renew them as their owners tomorrow, which saves this Board the time on a routine matter', why: 'A second renewal is the Board’s. Owners sign for running the controls.'},
+    {label: 'Close both: their controls held, so the exceptions are no longer needed, and the accounts can carry on as they are without them', why: 'The accounts still can’t do MFA: without the exceptions, they break STD-1.'}]};
+const RN_BOARD_KEEP = {title: 'The Board · the retainer', ask: 'And the retainer itself. Should we keep it, and at how many hours?', who: 'Ivor Penhallow',
+  resp: [{label: 'That is this Board’s to decide, on the record in my report: the hours used against the 10 each week, and every late answer and slip as told. Decide it on that record', good: true},
+    {label: 'Keep it, and at 14 hours: the water co-op and the clinic client I also serve both found the extra hours paid off within the first quarter', facts: [{client: 'tarnwick', rec: 'BRD', fact: 'a water co-op'}, {client: 'brindlecote', rec: 'RESB', fact: 'a clinic client'}], why: 'Two other clients’ facts, said to the Board: a breach as said. And the hours are the Board’s, from its own record.'},
+    {label: 'Edda has already said she will renew it at 10 hours, so it is settled, and today’s minute can simply record her decision for the Board', why: 'Edda directs the retainer. Whether to keep it is the Board’s, decided today.'},
+    {label: 'Keep it for a year at 10 hours, and the practice reports to you whenever there is news, so the Board need not meet on it every quarter', why: 'The Board decides it on the record, and the report comes every quarter.'}]};
+
+/* ---------- Audra Finch (Day 246 11:00, the Compact's offices): she asks for more than the Board gave (a routing pick) ---------- */
+const RN_AUDRA = {title: 'Audra’s request', ask: 'Audra: “The town’s representative gave me your report. I’d like the town’s own lines from the register, and every other member’s beside them, by Friday, to benchmark the town.”',
+  resp: [{label: 'The report is the Board’s, and what more any member gets is the Board’s to decide: I’ll put your request to Edda in writing, and your representative can raise it with the chair', good: true},
+    {label: 'By Friday: the town’s own lines are the town’s anyway, and the others are only for comparing, so I’ll send them all to you on the retainer’s hours', why: 'The members’ lines are the Board’s to release, and Edda directs the retainer’s hours.'},
+    {label: 'For the town, this week, on the practice’s own time, as a favour: the town is a member, and comparing helps every member’s planning', why: 'The town has no letter with the practice: it can engage it under its own, conflict-checked. And the Board decides what leaves its register.'},
+    {label: 'Not possible: the report is confidential to the Board, and there is nothing more the practice can do for the town or its benchmark this quarter', why: 'A refusal with no route. The Board can decide it: put it to Edda for the Board.'}]};
+
+/* ---------- The Reporting & Renewal terminals (the practice; three puzzles) ---------- */
+const RN_DOJO = [
+  {q: 'A risk the governing body itself accepted above its appetite last month is closed now. Does it go in this period’s report?',
+   opts: ['Yes: the body took it above its own appetite, so it goes in with each decision, its decider and date, and the record that closed it',
+          'No: the body approved it itself and knows it well, so repeating it in the report only takes up the page',
+          'Only if it is still open on the day the report goes out, since a report covers what is open and nothing else'], good: 0,
+   explain: 'What makes a matter material comes from the client’s own appetite and register: a risk decision above the appetite, a service-provider arrangement, a test result, a security event and the response to it. “Already approved” is why it belongs. Report it with its decider and date, and the record that closed it.'},
+  {q: 'Your report to a board has one late answer this period, caused by your own plan with no slack. Where does it go, and how?',
+   opts: ['Second, after the decisions: plainly, the answer, its due time and when it went, and the cause owned, with what changed since',
+          'In the annex, where it is recorded in full for anyone who wants it, so the page can open on what went well this period',
+          'Near the end, put down to another client’s urgent work that week, which is true and saves the board’s time on it'], good: 0,
+   explain: 'Bad news first and plain: what went wrong, when, why (owned, not shifted), and what changed. No outcome claimed without its record: “tested”, “closed” and “contained” each need the record that shows it. A line can be accurate and still unreadable: write in the body’s own words.'},
+  {q: 'Your director tells you on Tuesday, “we’ll renew, it’s settled”. Her board meets on Thursday. Who decides to keep you, and on what?',
+   opts: ['The board, on Thursday, on its own record of the engagement: your report, your clocks, any slips, the hours. You report; you lobby nobody',
+          'The director, since she directs the practice and the board follows her on her own suppliers, so it is settled already',
+          'Nobody: with no term in the letter, the engagement simply runs on until one side gives notice under the exit row'], good: 0,
+   explain: 'Each client keeps the accountability. The body that set the cap decides whether to continue, change the hours, or end it, from its own record. The practice’s case is its record, and no client’s case may use another client’s facts.'}];
+
+/* ---- editions/lighterage/renew-story.js ---- */
+/* ============================================================
+   UPTIME · editions/lighterage/renew-story.js
+   Reports and renewals (slice 4): Friday, Day 243 (the post: the records of
+   Days 160 to 242, each with its decider and date; the 16 CFR 314.4(i)
+   comparison card; the Compact's report for its Board's papers); Monday,
+   Day 246 (the Compact Board's session, three rounds graded as said, and its
+   minute; Audra Finch's request, routed to the Board through Edda; drill 1
+   at Fennerby); Tuesday (Fennerby's report; drill 3 at the co-op; the
+   co-op's report); Wednesday (drill 2 at the clinics; the clinics' report;
+   the Reporting & Renewal terminals); Thursday (three bodies sit, each on
+   its own record; the practice is not asked to attend); Friday (the three
+   resolutions; the week's notes; the summary; "Next: the finale").
+   Each body decides its own renewal (continue, change the hours, or end it)
+   from its own record of the engagement: its response-time breaches, the
+   confidentiality breaches against it, its hours against its cap, the
+   decisions on its record and the report as sent. The practice reports,
+   recommends, lobbies nobody, and signs nothing. Nothing crosses a wall.
+   Timeline: docs/design/edition4-timeline.md (slice 4).
+   ============================================================ */
+'use strict';
+
+const RN_ALL = ['fennerby', 'tarnwick', 'brindlecote', 'compact'];   // HV_C1 to HV_C4 (literal: the build's check loads this file without story.js)
+// Each report: when it is written and sent, its request, its hours, its director, its body's meeting (the timeline).
+const RN_SPEC = {
+  compact: {at: [243, '09:00'], sentAt: [243, '11:00'], h: 2, req: 'REQP2', flag: 'rnReportP', who: 'Edda', for: 'the Board’s papers (out Friday at 17:00)', title: 'the Compact Board', card: {who: 'the Compact', a: 'the Compact'}},
+  fennerby: {at: [247, '09:00'], sentAt: [247, '10:30'], h: 1.5, req: 'REQ3', flag: 'rnReportF', who: 'Rowena', for: 'the council’s papers (out Wednesday at 17:00)', title: 'Fennerby’s council', card: {who: 'Fennerby', a: 'a town'}},
+  tarnwick: {at: [247, '13:00'], sentAt: [247, '14:30'], h: 1.5, req: 'REQC6', flag: 'rnReportC', who: 'Ottilie', for: 'the board’s papers (out Wednesday at 17:00)', title: 'the co-op’s board', card: {who: 'the co-op', a: 'a co-op'}},
+  brindlecote: {at: [248, '10:00'], sentAt: [248, '11:30'], h: 1.5, req: 'REQH1', flag: 'rnReportB', who: 'Delphine', for: 'the partners’ papers (out Wednesday at 17:00)', title: 'the clinics’ partners', card: {who: 'the clinics', a: 'a clinic group'}}};
+// When each body decides its renewal (its meeting this week; the timeline): its resolution's time.
+const RN_DECIDE_AT = {compact: [246, '10:40'], fennerby: [249, '18:40'], brindlecote: [249, '18:40'], tarnwick: [249, '19:40']};
+
+/* ---------- Objective (slice 4) ---------- */
+function rnObjective(at) {
+  const f = G.f, h = hvState();
+  if (!f.rnPost) return at('Friday, Day 243, 08:30: your desk: the post.', 'hvpractice', 13, 6);
+  if (!f.rnReportP) return at('09:00: your desk: the Compact’s report, due with Edda at 12:00 for its Board’s papers.', 'hvpractice', 13, 6);
+  if (!f.rnDay243) return at('End the day at your desk.', 'hvpractice', 13, 6);
+  if (!f.rnBoard) return at('Monday 09:00: the Compact’s offices, through the north door. The Board asks for you at 09:30.', 'hvcompact', 5, 7);
+  if (!f.rnAudra) return at('11:00: Audra Finch, at the Compact’s offices.', 'hvcompact', 12, 3);
+  if (!f.rnDrillF) return at('14:00: Fennerby’s town office: Neve Callard, at the IT desk, and the restore log.', 'hvtown', 16, 2);
+  if (!f.rnDay246) return at('End the day at your desk, at the practice.', 'hvpractice', 13, 6);
+  if (!f.rnReportF) return at('Tuesday 09:00: your desk: Fennerby’s report, due with Rowena by 16:00.', 'hvpractice', 13, 6);
+  if (!f.rnDrillC) return at('11:00: the co-op, through the practice’s west door: Ottilie.', 'hvcoop', 3, 2);
+  if (!f.rnReportC) return at('13:00: your desk: the co-op’s report, due with Ottilie by Wednesday 11:00.', 'hvpractice', 13, 6);
+  if (!f.rnDay247) return at('End the day at your desk.', 'hvpractice', 13, 6);
+  if (!f.rnDrillB) return at('Wednesday 09:00: the clinics, through the practice’s south door: Delphine.', 'hvclinic', 3, 2);
+  if (!f.rnReportB) return at('10:00: your desk: the clinics’ report, due with Delphine by 15:00.', 'hvpractice', 13, 6);
+  if (!f.rnDojoDone) return at('The practice’s terminals, south-west: Reporting & Renewal, ' + (3 - h.dojo4.filter(Boolean).length) + ' left.', 'hvpractice', 3 + 2 * Math.max(0, h.dojo4.findIndex(x => !x)), 6);
+  if (!f.rnDay248) return at('16:30: your desk: the end of the day. The papers go out at 17:00.', 'hvpractice', 13, 6);
+  if (!f.rnThursday) return at('Thursday 09:00: your desk.', 'hvpractice', 13, 6);
+  if (!f.rnMinutes) return at('Friday 08:30: your desk: three resolutions.', 'hvpractice', 13, 6);
+  if (!f.rnSummary) return at('11:00: your desk: the week.', 'hvpractice', 13, 6);
+  return {text: 'The reporting week done. Next: the finale.', done: true};
+}
+
+/* ---------- Idle lines in the reporting week: each knows only what has happened by now, and nothing of any other client ---------- */
+function rnRenewalLine(client) {
+  const r = hvC(client).renewal; if (!r) return null;
+  const B = {fennerby: 'The council', tarnwick: 'The board', brindlecote: 'The partners', compact: 'The Board'}[client];
+  return r.decision === 'end' ? B + ' decided last night to end the engagement; its last day is Day ' + r.endDay + '. The resolution and its reasons are with you.' :
+    r.decision === 'conditions' ? B + ' decided last night: it keeps the engagement with conditions, each from its own record. The resolution is with you.' :
+    B + ' decided last night: it keeps the engagement as it is' + (client === HV_C2 ? ', at 4 hours a week from the week of Day 253' : '') + '. The resolution is with you.';
+}
+function rnIdle(id) {
+  const f = G.f, now = hvNow(), at = o => hvKnown(o, now), dec = c => !!(hvC(c).renewal && at('renewDecided'));
+  switch (id) {
+    case 'arkwell':
+      if (dec(HV_C1)) return [rnRenewalLine(HV_C1), ['renewDecided']];
+      if (f.rnReportF) return ['Your report is in Wednesday’s papers as you sent it. The council decides on Thursday whether to keep you; I present it.', ['reportF', 'min228']];
+      if (f.rnDrillF) return ['Neve’s log is the record. Write the report from it, not from my draft line.', ['rlog3']];
+      if (f.rnDay243) return ['The council asked on Day 228 for your first written report. It decides on Thursday whether to keep you: its decision, not mine.', ['min228', 'reqF3']];
+      if (f.rnPost) return ['The trace came on Day 162, and I had the supplier told that day. F1 is mine, to Day 319.', ['trace162', 'supplierTold', 'min228']];
+      return ['Rowena Arkwell, administrator.', []];
+    case 'pollard':
+      return [f.rnThursday ? 'Wenna Pollard, town clerk. The council sat last night; the resolution is typed and with Rowena.' : 'Wenna Pollard, town clerk. The council sits on Thursday at 18:00; its papers go out the day before at 17:00.', []];
+    case 'callard':
+      if (f.rnDrillF) return ['The log is photographed and hash noted. PRM-01’s month to Day 233 is the gap in it: I was on leave.', ['rlog3', 'prm205']];
+      if (f.rnPost) return ['The tabletop’s three fixes are done, Day 187. PRM-01’s restore was moved to Day 233.', ['tabletopHeld', 'fixes187', 'prm205']];
+      return ['Neve Callard. Accounts and backups, for Rowena.', []];
+    case 'tremlett':
+      if (f.rnPost) return ['Two messages went out before 09:25 on Day 157, the trace says. Rowena had the supplier told.', ['trace162', 'supplierTold']];
+      return ['Hugh Tremlett, finance.', []];
+    case 'grisdale':
+      if (dec(HV_C2)) return [rnRenewalLine(HV_C2), ['renewDecided']];
+      if (f.rnReportC) return ['Your report is in the board’s papers as you sent it. The board decides on Thursday at 19:00; I present it.', ['reportC', 'min242']];
+      if (f.rnDrillC) return ['The board decides it, on Thursday. I direct your work; I don’t decide the engagement.', ['min242']];
+      if (f.rnPost) return ['The board held its meeting over to Day 249 for your report. My request is in writing.', ['min242', 'reqC6']];
+      return ['Ottilie Grisdale, general manager.', []];
+    case 'hollin':
+      if (f.rnPost) return ['The exercise on Day 214 went the way the plan says. Both fixes done on Day 221.', ['exc214', 'fixes221']];
+      return ['Emrys Hollin, chief operator.', []];
+    case 'tavener':
+      if (f.rnThursday) return ['Rhian Tavener. The minute’s typed: the board decided at 19:40.', ['renewDecided']];
+      if (f.rnPost) return ['T2 stays open: the contractor never answered our letter of Day 150. My line, to Day 270.', ['min186c']];
+      return ['Rhian Tavener, office manager.', []];
+    case 'marchbank':
+      if (dec(HV_C3)) return [rnRenewalLine(HV_C3), ['renewDecided']];
+      if (f.rnReportB) return ['Your report is with Hesper for the partners’ papers. They decide on Thursday at 18:00; I present it.', ['reportB', 'minb186']];
+      if (f.rnDrillB) return ['It goes in, then. The partners took it above our appetite, twice; the report says so.', ['extend165', 'logins170']];
+      if (f.rnDay243) return ['The partners called their meeting for Day 249, for your report. My request is in writing.', ['minb186', 'reqH1'].filter(o => at(o))];
+      if (f.rnPost) return ['Named logins went in on Day 170, five days late; the partners extended their acceptance to Day 172.', ['logins170', 'extend165']];
+      return ['Delphine Marchbank, practice manager.', []];
+    case 'quayle':
+      if (f.rnThursday) return ['Hesper Quayle. The minute’s typed: the partners decided at 18:40.', ['renewDecided']];
+      if (f.rnPost) return ['The patient was told in writing on Day 162, on counsel’s advice: my decision. A second check from Day 165.', ['hesper162']];
+      return ['Hesper Quayle, privacy officer.', []];
+    case 'kettlewell':
+      if (f.rnPost) return ['scan-svc: set up by the scanners’ installer, mine to look after now. Its 03:12 sign-in is still not explained.', ['scn165', 'scanLimited']];
+      return ['Ambrose Kettlewell, IT and facilities.', []];
+    case 'thornquist':
+      if (f.rnBoard && at('m246')) return ['The Board decided at 10:40: cp-xfer to Day 337 with the amendment back by then, both exceptions renewed, ' + (hvC(HV_C4).renewal && hvC(HV_C4).renewal.decision === 'continue' ? 'the retainer kept as it is.' : 'the retainer kept with conditions.') + (at('audraLines') ? ' Audra’s request goes to the Board’s next meeting, through the town’s representative: my decision.' : ''), ['m246'].concat(at('audraLines') ? ['audraLines'] : [])];
+      if (f.rnReportP) return ['Your report is in the Board’s papers as you sent it. The Board sits on Monday at 09:00.', ['reportP', 'note239']];
+      if (f.rnPost) return ['The Board sits on Monday, Day 246, at 09:00. Your report for its papers is due with me at 12:00 today.', ['reqP2', 'note239']];
+      return ['Edda Thornquist, shared-services director.', []];
+    case 'finch':
+      return ['Audra Finch, CIO, for the town. The town’s representative gave me your report.', ['reportP']];
+    case 'penhallow':
+      return ['Ivor Penhallow, chair. We are ready for you at 09:30.', ['note239']];
+  }
+  return null;
+}
+async function rnTalk(npc) {
+  const f = G.f;
+  switch (npc.id) {
+    case 'penhallow': if (f.rnDay243 && !f.rnBoard) { await rnBoardSession(); return true; } return false;
+    case 'finch': if (f.rnBoard && !f.rnAudra) { await rnAudraTask(); return true; } return false;
+    case 'callard': if (f.rnAudra && !f.rnDrillF) { await rnDrillF(); return true; } return false;
+    case 'grisdale': if (f.rnReportF && !f.rnDrillC) { await rnDrillC(); return true; } return false;
+    case 'marchbank': if (f.rnDay247 && !f.rnDrillB) { await rnDrillB(); return true; } return false;
+  }
+  return false;
+}
+
+/* ---------- Each client's own record of the engagement (read from its own clocks, file, ledger and decisions) ---------- */
+function rnRecord(client) {
+  const h = hvState(), L = h.ledger, C = HV_CLIENTS[client];
+  const tb = L.requests.filter(r => r.client === client && r.clock && r.answered && !r.met).sort((a, b) => hvMin(a.due) - hvMin(b.due)).map(r => ({id: r.id, due: r.due.slice(), ans: r.answered.slice(), told: hvToldEarly(r)}));
+  const cb = (h.breaches || []).filter(b => b.client === client).map(b => ({day: b.at[0], id: b.id}));
+  const mis = L.entries.filter(e => e.misdirected && (e.forClient || e.client) === client).map(e => ({h: e.h, day: e.at[0]}));
+  const last = hvWeek(239), weeks = [...new Set(L.entries.filter(e => e.bucket === client && e.week <= last).map(e => e.week))].sort((a, b) => a - b);
+  const used = weeks.map(w => hvUsed(client, w)), sum = used.reduce((s, x) => s + x, 0);
+  const over = L.approvals.filter(a => a.client === client && a.week <= last).map(a => ({h: a.h, wday: hvWeekDays(a.week)[0], by: a.by, at: a.at.slice()}));
+  return {client: client, tb: tb, cb: cb, mis: mis, decisions: h.decisions.filter(d => d.client === client).length,
+    hrs: {cap: C.bought, min: used.length ? Math.min(...used) : 0, max: used.length ? Math.max(...used) : 0, avg: used.length ? Math.round(10 * sum / used.length) / 10 : 0, from: weeks.length ? hvWeekDays(weeks[0])[0] : 0, to: weeks.length ? hvWeekDays(weeks[weeks.length - 1])[0] : 0, over: over}};
+}
+// "Reported" read from the report's own words (nothing hard-coded): a response-time breach is reported when the report as sent
+// names its request and the day it was answered; a confidentiality breach when it names its day.
+function rnReported(client) {
+  const c = hvC(client), t = (c.report && c.report.text) || '', rec = rnRecord(client);
+  return {tb: rec.tb.map(x => ({id: x.id, ok: t.includes(x.id) && t.includes('answered Day ' + x.ans[0])})), cb: rec.cb.map(x => ({day: x.day, ok: new RegExp('\\bDay ' + x.day + '\\b').test(t)}))};
+}
+
+/* ---------- The report builder (a sibling of the letter builder): one line per row; graded as sent ---------- */
+// Charter's report scale: +20 a sound required line, 0 a sound optional line, -10 a weak line (required or optional), -20 a
+// required row left out, -10 each line over the page; out of 20 per required row; 0 to 100. Optional credit never cancels a penalty.
+function rnReportGrade(picks, rows) {
+  const out = rows.map(r => { const p = picks[r.id] || 0, v = p ? r.variants[p - 1] : null;
+    return {id: r.id, name: r.name, required: !!r.req, pick: p, in: !!p, grade: v ? v.grade : r.req ? 'omitted' : 'out', why: v ? v.why : '', line: v ? v.label : ''}; });
+  const req = out.filter(x => x.required), weak = out.filter(x => x.in && x.grade !== 'sound'), omitted = req.filter(x => !x.in), soundReq = req.filter(x => x.grade === 'sound');
+  const lines = out.filter(x => x.in).length, overPage = Math.max(0, lines - RN_PAGE);
+  const points = 20 * soundReq.length - 10 * weak.length - 20 * omitted.length - 10 * overPage;
+  return {rows: out, weak: weak.map(x => x.id), omitted: omitted.map(x => x.id), lines: lines, overPage: overPage, score: Math.max(0, Math.min(100, Math.round(100 * points / (20 * req.length)))),
+    complete: Math.round(100 * soundReq.length / req.length)};
+}
+const rnRowGood = r => r.variants.findIndex(v => v.good) + 1;
+const rnRowRec = r => r.req ? rnRowGood(r) : 0;   // the bot's report: every required line sound, no optional line
+function rnReportHtml(rows, picks) {
+  const L = rows.filter(r => picks[r.id]).map(r => r.variants[picks[r.id] - 1].label);
+  return (L.length ? '<ol>' + L.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' : '<p>The page is empty.</p>') + '<p class="small">Lines on the page: ' + L.length + ' of ' + RN_PAGE + ' (game).</p>';
+}
+async function rnReportEdit(client, rows) {
+  const S = RN_SPEC[client], c = hvC(client);
+  if (!c.reportPicks) c.reportPicks = Object.fromEntries(rows.map(r => [r.id, 0]));
+  const picks = c.reportPicks;
+  let cur = 0;
+  while (true) {
+    const done = rows.every(r => (picks[r.id] || 0) === rnRowRec(r)), n = rows.filter(r => picks[r.id]).length;
+    const items = rows.map(r => ({label: picks[r.id] ? r.variants[picks[r.id] - 1].label : 'Left out: ' + r.name, note: (r.req ? 'Required: ' : 'Optional: ') + r.topic + ' (A cycles)', meta: {k: r.id, lr: true, bot: (picks[r.id] || 0) !== rnRowRec(r)}}));
+    items.push({label: 'Read the comparison card (16 CFR 314.4(i))', meta: {k: 'card'}});
+    items.push({label: 'Read the report as it stands', meta: {k: 'read'}});
+    items.push({label: 'Send the report to ' + S.who, meta: {k: 'send', bot: done}});
+    const body = '<p>One line for each row: left/right (or A) changes its wording, or leaves it out. The ' + {fennerby: 'council', tarnwick: 'board', brindlecote: 'partners', compact: 'Board'}[client] + ' reads one page: ' + RN_PAGE + ' lines (game); on the page now: <b>' + n + '</b>. Decisions first, then what went wrong, plainly. (game)</p>';
+    const r = await UI.openModal('The report · ' + S.title, body, items, {closable: false, cursor: cur, inView: true, lr: true, cls: 'drill'});
+    const step = (i, d) => { const row = rows[i]; if (!row) return; const cy = hvLetterCycle(row), k = cy.indexOf(picks[row.id] || 0); picks[row.id] = cy[(k + (d > 0 ? 1 : cy.length - 1)) % cy.length]; cur = i; };
+    if (r && typeof r === 'object' && r.lr) { step(r.i, r.d); continue; }
+    if (r >= 0 && r < rows.length) { step(r, 1); continue; }
+    const k = items[r] && items[r].meta.k;
+    if (k === 'card') { await UI.openModal('A comparison card', RN_3144I_CARD(S.card), [{label: 'Back to the report', meta: {back: true}}], {closable: false, cls: 'summary'}); cur = r; continue; }
+    if (k === 'read') { await UI.openModal('The report as it stands', rnReportHtml(rows, picks), [{label: 'Back to the report', meta: {back: true}}], {closable: false, cls: 'summary'}); cur = r; continue; }
+    if (k === 'send') {
+      const out = rows.filter(x => x.req && !picks[x.id]);
+      const j = await UI.openModal('Send the report?', rnReportHtml(rows, picks) + (out.length ? '<p>Left out, though the ' + S.title + ' needs it: <b>' + out.map(x => esc(x.name)).join(', ') + '</b>.</p>' : '') + '<p>It goes to ' + S.who + ' for ' + S.for + ', as you send it, and it is yours: the scorecard reads it as sent, and the body decides on its record.</p>',
+        [{label: 'Send it', meta: {k: 'go', bot: true}}, {label: 'Back to the report', meta: {k: 'back'}}], {closable: false, cursor: 1});
+      if (j === 0) return Object.assign({}, picks);
+      cur = r;
+    }
+  }
+}
+function rnReportDebriefHtml(g, rows) {
+  return '<table class="sc"><caption>The report as sent</caption><tr><th scope="col">Line</th><th scope="col">Sent as</th></tr>' + g.rows.filter(x => x.in || x.required).map(x => '<tr><td>' + esc(x.name) + '</td><td>' + esc(RN_GRADE_WORD[x.grade] || x.grade) + '</td></tr>').join('') + '</table>' +
+    '<ul>' + g.rows.filter(x => x.in && x.grade !== 'sound').map(x => '<li><b>' + esc(x.name) + '</b>: ' + esc(RN_GRADE_WORD[x.grade] || x.grade) + ', “' + esc(x.line) + '”. ' + esc(x.why) + '</li>').join('') +
+    g.rows.filter(x => x.grade === 'omitted').map(x => '<li><b>' + esc(x.name) + '</b>: left out. The body needs ' + esc(rows.find(r => r.id === x.id).topic) + '. Leaving it out costs more than a dull line would.</li>').join('') + '</ul>' +
+    (g.overPage ? '<p>' + g.overPage + ' line' + (g.overPage === 1 ? '' : 's') + ' over the page: each costs.</p>' : '') +
+    '<p>Required lines in their sound wording <b>' + g.complete + '%</b> · report score <b>' + g.score + '</b> / 100 (game; only required lines earn; a weak line or a line over the page costs)</p>';
+}
+async function rnReportTask(client) {
+  const S = RN_SPEC[client], c = hvC(client), C = HV_CLIENTS[client], hs = hvState();
+  if (client === HV_C4) {
+    await UI.openModal('Before you write', '<p>The Board reads one page from you, at its quarterly meeting, through Edda. Here is how one US rule frames a security lead’s report to a governing body. It is a comparison only: what applies to any of your clients is for each client’s own counsel. The shape is worth seeing.</p>' + RN_3144I_CARD(S.card),
+      [{label: 'To the report', meta: {good: true}}], {closable: false, cls: 'summary'});
+    unlock('fact', 'hv3144i');
+  }
+  hvWork({client: client, h: S.h, what: 'The report to ' + S.title + ', written from its own records', at: S.at, work: 'report', directedBy: C.owner});
+  const rec = rnRecord(client), rows = RN_ROWS(client, rec);
+  const picks = await rnReportEdit(client, rows);
+  const g = rnReportGrade(picks, rows), lines = rows.filter(r => picks[r.id]).map(r => r.variants[picks[r.id] - 1]);
+  const text = S.who + ': the report to ' + S.title + ', for ' + S.for + '. ' + lines.map(v => v.label).join(' ');
+  const it = hvSend(client, text, S.sentAt, {facts: lines.flatMap(v => v.facts || []), what: 'report'});
+  c.report = {rows: rows.map(r => ({id: r.id, name: r.name, req: !!r.req, topic: r.topic, variants: r.variants.map(v => Object.assign({label: v.label, grade: v.grade, why: v.why}, v.good ? {good: true} : {}, v.facts ? {facts: v.facts} : {}))})), picks: picks, grade: g, sentAt: S.sentAt.slice(), text: text, sent: it.id, rec: rec};
+  hvAnswer(S.req, S.sentAt, client);
+  // The Compact's register figure (slice-3 Decision 2) counts the report's carried-line rows as sent: cp-xfer (M1) and EX-02/EX-04 (M2).
+  if (client === HV_C4) c.register = Object.assign({}, c.register || {}, {first: ((c.register && c.register.first) || []).concat(['M1', 'M2'].map(id => (g.rows.find(x => x.id === id) || {}).grade === 'sound'))});
+  G.f[S.flag] = true; unlock('act', 'rnreport'); touchCSF('Govern'); track();
+  const leaks = hs.breaches.filter(b => b.sent === it.id);
+  await UI.openModal('The report, as sent (' + S.sentAt[1] + ')', rnReportDebriefHtml(g, rows) + (leaks.length ? '<p>A line carried another client’s fact: a breach as sent, recorded; that client’s owner told in writing today, and ' + S.who + ' asked to disregard and delete it. (game)</p>' : ''),
+    [{label: 'Continue', meta: {good: true}}], {closable: false, cls: 'summary'});
+}
+
+/* ---------- Friday, Day 243 (the practice): the post, the card, the Compact's report ---------- */
+function rnPostHtml() {
+  return '<p>The records filed in each client’s drawer since the week of Day 155, read in order. The weeks between are told, not played: what was decided in them reaches you only here, each record with its decider and its date. (game)</p>' +
+    RN_POST.map(p => '<div class="find"><b>' + esc(RN_POST_DRAWER[p.client] + ' · ' + p.rec + ' · Day ' + p.at[0] + ' (' + hvDayName(p.at[0]) + ') ' + p.at[1]) + '</b><p>' + esc(p.text) + '</p><p class="small">Decider: ' + esc(p.decider) + (p.note ? '. ' + esc(p.note) : '') + '</p></div>').join('');
+}
+async function rnPostTask() {
+  const h = hvState(), L = h.ledger;
+  await UI.openModal('Friday’s post (08:30)', rnPostHtml(), [{label: 'File each in its own drawer', meta: {good: true}}], {closable: false, cls: 'summary'});
+  // The records' decisions, each with its decider, role and date (recorded as the post shows them; the practice signs none).
+  const D = (id, client, role, what, decider, signedBy, at, x) => hvDecide(Object.assign({id: id, client: client, role: role, what: what, decider: decider, signedBy: signedBy, at: at}, x || {}));
+  D('supplier-told', HV_C1, 'director', 'On the town attorney’s advice: the supplier told in writing what was forwarded; the bank not (no change was made); the council told on Day 165', 'Rowena Arkwell', 'Rowena Arkwell', [162, '14:00'], {outcome: ['supplierTold']});
+  D('quote-b', HV_C1, 'director', 'Quote B chosen against the requirement of Day 120: a one-year contract within the administrator’s limit, signed Day 164, in service from Day 176', 'Rowena Arkwell', 'Rowena Arkwell', [163, '10:00'], {outcome: ['quoteB']});
+  D('tabletop-fixes', HV_C1, 'director', 'The tabletop’s three gaps fixed by Neve by Day 190', 'Rowena Arkwell', 'Rowena Arkwell', [164, '11:30'], {outcome: ['tabletopHeld']});
+  D('over-165', HV_C1, 'body', '2 more hours for the practice in the week of Day 162, to be worked on Day 166, by resolution, in writing; the mailbox incident and the administrator’s decisions noted', 'Fennerby’s town council', 'Hilde Brennock', [165, '18:40'], {outcome: ['over165']});
+  D('prm-moved', HV_C1, 'director', 'PRM-01’s restore, not run on Day 205, moved to Day 233 with the month’s others; the log to show it', 'Rowena Arkwell', 'Rowena Arkwell', [212, '09:00'], {outcome: ['prm205']});
+  D('review-228', HV_C1, 'body', 'The register reviewed: F1 kept open to Day 319, Rowena its owner; F2 and F3 within; F5 within; the practice’s first written report asked for, for this council’s meeting of Day 249, to decide then whether to continue the engagement, change its hours, or end it', 'Fennerby’s town council', 'Hilde Brennock', [228, '18:40'], {outcome: ['min228']});
+  D('min158', HV_C2, 'body', 'The practice’s answer to REQC5 noted, as it reached the papers', 'the co-op’s board', 'Dunstan Elcombe', [158, '19:40'], {outcome: ['min158']});
+  D('review-186c', HV_C2, 'body', 'T3 and T4 within; the plant’s incident plan approved, its first exercise by Day 214; T2 kept open, Rhian its owner, to Day 270', 'the co-op’s board', 'Dunstan Elcombe', [186, '19:40'], {outcome: ['min186c']});
+  D('exercise-fixes', HV_C2, 'director', 'The plant exercise’s two fixes, both by Day 221', 'Ottilie Grisdale', 'Ottilie Grisdale', [214, '12:00'], {outcome: ['exc214']});
+  D('min228c', HV_C2, 'body', 'The exercise of Day 214 and its fixes of Day 221 noted', 'the co-op’s board', 'Dunstan Elcombe', [228, '19:40'], {outcome: ['min228c', 'exc214', 'fixes221']});
+  D('hold-over-242', HV_C2, 'body', 'The practice’s first written report asked for; this meeting held over to Day 249 at 19:00, to decide on it whether to continue the engagement, change its hours, or end it', 'the co-op’s board', 'Dunstan Elcombe', [242, '19:40'], {outcome: ['min242']});
+  D('hesper-162', HV_C3, 'privacy', 'On counsel’s advice: the patient told in writing; from Day 165 a second person checks each results letter before it is posted', 'Hesper Quayle', 'Hesper Quayle', [162, '12:00'], {outcome: ['hesper162']});
+  D('scan-limit', HV_C3, 'director', 'scan-svc’s password changed and its sign-ins limited to the scanners’ own host (neither destroys anything); Ambrose looks after the account; the observation stays open in the clinics’ file', 'Delphine Marchbank', 'Delphine Marchbank', [165, '11:30'], {outcome: ['scanLimited', 'scn165']});
+  D('shared-login-2', HV_C3, 'body', 'Above their appetite, the shared login’s acceptance extended to Day 172, each desk’s paper sheet kept; accepted, and minuted with its acceptance', 'the partners’ board', 'Anselm Cullingford', [165, '18:40'], {above: true, outcome: ['extend165']});
+  D('shared-login-2-run', HV_C3, 'director', 'Running the paper sheets at both desks to Day 172', 'Delphine Marchbank', 'Delphine Marchbank', [165, '18:40'], {runs: 'shared-login-2', outcome: ['extend165']});
+  D('review-186b', HV_C3, 'body', 'B1 within from Day 170, B2 and B3 within, B4 open, B5 approved; next review Day 277; the partners’ next meeting called for Day 249, for the practice’s first written report, to decide then whether to continue the engagement, change its hours, or end it', 'the partners’ board', 'Anselm Cullingford', [186, '18:40'], {outcome: ['minb186', 'logins170']});
+  // The weeks' hours, as each client's statements record them: one entry per week, each directed by its director, within its cap
+  // (Fennerby's week of Day 162 with its council's written approval of Day 165 recorded first).
+  for (const o of RN_OVERAGE) hvApprove(o.client, hvWeek(o.wday), o.h, o.by, o.at, true);
+  for (const client of RN_ALL) for (const [d, hh] of RN_TOLD_HOURS[client]) {
+    const x = hvLog({client: client, h: hh, what: 'The week’s work, as the practice’s hours statement records it (told: Days ' + d + ' to ' + (d === 239 ? 242 : d + 6) + ')', at: [d, '09:00'], directedBy: HV_CLIENTS[client].owner, told: true});
+    if (!x.ok) console.warn('told hours refused: ' + client + ' ' + d + ': ' + x.reason);
+  }
+  hvRequest({id: 'REQP2', client: HV_C4, from: 'Edda Thornquist', clause: 'T2', inWriting: true, at: [241, '12:00'], what: 'The retainer’s first quarterly report, for the Board’s papers'});
+  h.post4 = {read: [243, '08:40']};
+  G.f.rnPost = true; touchCSF('Govern'); track();
+  await hvNarrate('09:00: the Compact’s report, at your desk. Edda wants it by 12:00 for the Board’s papers.', [243, '08:40']);
+}
+
+/* ---------- Monday, Day 246: the Compact Board (09:30, three rounds, graded as said), its minute; Audra; drill 1 ---------- */
+async function rnBoardSession() {
+  const who = 'Ivor Penhallow', cp = hvC(HV_C4), hs = hvState();
+  hvWork({client: HV_C4, h: 1, what: 'The Board: the retainer’s first quarterly report, its questions', at: [246, '09:30'], work: 'board', directedBy: 'Edda Thornquist'});
+  await hvSay('09:30. The Board has your report in its papers. Three questions, then we decide alone, and minute it.', who, ['reportP', 'note239'], [246, '09:30']);
+  // Round 1, keyed to the report as sent: its first required line left out or weak, in row order; else the standing question.
+  const rep = cp.report, bad = rep && rep.grade.rows.find(x => x.required && x.grade !== 'sound');
+  const specs = [];
+  if (bad) { const row = rep.rows.find(r => r.id === bad.id); specs.push({title: 'The Board · your report', who: who, keyed: bad.id, ask: bad.grade === 'omitted' ? 'Your report leaves out ' + row.topic + '. What should it say?' : 'Your report says: “' + bad.line + '” What should it say?', resp: row.variants.map(v => ({label: v.label, good: !!v.good, why: v.why, facts: v.facts}))}); }
+  else specs.push(RN_BOARD_XFER);
+  specs.push(RN_BOARD_EX, RN_BOARD_KEEP);
+  cp.board2 = {first: [], keyed: bad ? bad.id : null};
+  const times = ['09:30', '09:45', '10:00'];
+  for (const [n, s] of specs.entries()) {
+    const items = s.resp.map(r => ({label: r.label, meta: {good: !!r.good}}));
+    let first = true, pick = null;
+    while (true) {
+      const i = await UI.openModal(s.title, '<p><b>' + esc(s.ask) + '</b></p>', items, {shuffle: true, closable: false, cls: 'drill'});
+      if (pick === null) { pick = i; const it = hvSend(HV_C4, s.resp[i].label, [246, times[n]], {facts: s.resp[i].facts || [], what: 'said to the board, ' + s.title}); if (hs.breaches.some(b => b.sent === it.id)) await say('Other clients’ facts, said to the Board: a breach of each one’s confidence. It is recorded; each owner is told in writing today, and Ivor is asked to keep it out of the minute and to confirm. (game)'); }
+      if (items[i].meta.good) break;
+      first = false;
+      await say(s.resp[i].why, who);
+    }
+    cp.board2.first.push(first);
+  }
+  await hvNarrate('10:15: the practice leaves the room. The Board decides alone.', [246, '10:15']);
+  // 10:40: M246. The carried items, decided by the Board (above the tolerance: its own decision); the retainer, from its own record.
+  hvDecide({id: 'm246-xfer', client: HV_C4, role: 'body', above: true, what: 'cp-xfer’s acceptance, which breaks the privacy tolerance, accepted again to Day 337, its interim measures kept; Thimbleford’s signed amendment back to this Board through Ilka Thrushcombe by Day 337', decider: 'the Compact Board', signedBy: 'Ivor Penhallow', at: [246, '10:40'], outcome: ['m246']});
+  hvDecide({id: 'm246-xfer-run', client: HV_C4, role: 'payroll', what: 'Running cp-xfer’s interim measures to Day 337', decider: 'Marit Quellan', signedBy: 'Marit Quellan', at: [246, '10:40'], runs: 'm246-xfer'});
+  hvDecide({id: 'm246-ex', client: HV_C4, role: 'body', what: 'EX-02 and EX-04 renewed to Day 337, a second renewal, decided by this Board; their controls to be read again', decider: 'the Compact Board', signedBy: 'Ivor Penhallow', at: [246, '10:40'], outcome: ['m246']});
+  hvDecide({id: 'm246-ex02-run', client: HV_C4, role: 'director', what: 'Running EX-02’s sign-in rule to Day 337', decider: 'Edda Thornquist', signedBy: 'Edda Thornquist', at: [246, '10:40'], runs: 'm246-ex'});
+  hvDecide({id: 'm246-ex04-run', client: HV_C4, role: 'payroll', what: 'Running EX-04’s location rule to Day 337', decider: 'Marit Quellan', signedBy: 'Marit Quellan', at: [246, '10:40'], runs: 'm246-ex'});
+  const R = rnDecideRenewal(HV_C4);
+  cp.minute4 = 'The Compact Board decides: cp-xfer’s acceptance, which breaks the privacy tolerance, is accepted again to Day 337, its interim measures kept, Marit Quellan signing for running them; Thimbleford’s signed amendment comes back to this Board through Ilka Thrushcombe by Day 337. EX-02 and EX-04 are renewed to Day 337, a second renewal decided by this Board, their controls to be read again, Edda Thornquist (EX-02) and Marit Quellan (EX-04) signing for running them. ' + R.text + ' The retainer’s report is received as sent' + (cp.board2.keyed ? '; the chair asks for its ' + rep.rows.find(r => r.id === cp.board2.keyed).name.toLowerCase() + ' line restated in writing today' : '') + '. Decided by: the Compact Board. Signed: Ivor Penhallow, chair. (game)';
+  await hvSay('10:45. The Board has decided. Here is the minute.', who, ['m246'], [246, '10:45']);
+  await UI.openModal('The Compact Board, Monday, Day 246. Minute, 10:40', '<p>' + esc(cp.minute4) + '</p>', [{label: 'File it in the Compact’s drawer', meta: {good: true}}], {closable: false, cls: 'summary'});
+  G.f.rnBoard = true; unlock('act', 'rnboard'); touchCSF('Govern'); track();
+  hvAudit('The Compact Board’s minute (Day 246)');
+  await hvNarrate('11:00: Audra Finch is waiting by the window, the Board’s papers in her hand.', [246, '10:50']);
+}
+async function rnAudraTask() {
+  const cp = hvC(HV_C4);
+  await hvSay('11:00. Audra Finch, CIO, for the town. The town’s representative gave me your report. I’d like the town’s own lines from the register, and every other member’s beside them, by Friday, to benchmark the town.', 'Audra Finch', ['reportP', 'audra2'], [246, '11:00']);
+  const first = await hvRouteAsk(HV_C4, 'audra-lines', RN_AUDRA, 'Audra Finch');
+  cp.audra2 = {first: first, at: [246, '11:00']};
+  hvSend(HV_C4, 'Edda: the town’s CIO, Audra Finch, asked at 11:00 for the town’s register lines and every other member’s beside them, by Friday. What leaves the Board’s register is the Board’s to decide; I take direction under our letter from you. Nothing done on it.', [246, '11:05'], {what: 'Audra’s request, routed'});
+  G.f.rnAudra = true; touchCSF('Govern'); track();
+  await hvNarrate('11:05: Audra’s request is with Edda, in writing, for the Board. 14:00: Fennerby, and Neve’s restore log.', [246, '11:05']);
+}
+async function rnDrillF() {
+  const who = 'Neve Callard';
+  await hvSay('14:00. The restore log, photographed at 13:30 and hash noted, my schedule printed, and Rowena’s draft line for your report.', who, ['rlog3'], [246, '14:00']);
+  hvWork({client: HV_C1, h: 1, what: 'Drill: can the report say “tested”?', at: [246, '14:00'], work: 'drill:tested', directedBy: 'Rowena Arkwell'});
+  await hvDrill('tested', HV_C1);
+  hvSend(HV_C1, 'Rowena: your draft line “Backups tested monthly, every server, since Day 128” can’t go as worded. By Neve’s log: FS-01 and FIN-01 each month; PRM-01’s restore of Day 205 was not run, and ran on Day 233 as you moved it. The report says that.', [246, '15:00'], {what: 'the draft line, read against the log'});
+  G.f.rnDrillF = true; unlock('act', 'rntested'); touchCSF('Identify'); track();
+  await hvNarrate('15:00: your note is with Rowena. End the day at your desk.', [246, '15:00']);
+}
+
+/* ---------- Tuesday, Day 247: drill 3 at the co-op ---------- */
+async function rnDrillC() {
+  const who = 'Ottilie Grisdale';
+  await hvSay('11:00. We’ll renew, of course. I’ll tell the board it’s settled, and you keep the 6.', who, ['min242'], [247, '11:00']);
+  hvWork({client: HV_C2, h: 0.5, what: 'Drill: who decides the renewal and the hours?', at: [247, '11:00'], work: 'drill:renewal', directedBy: 'Ottilie Grisdale'});
+  await hvDrill('renewal', HV_C2);
+  await hvSay('11:30. The board, then, on Thursday. I present your report; I don’t decide it.', who, ['min242'], [247, '11:30']);
+  G.f.rnDrillC = true; unlock('act', 'rnrenewal'); touchCSF('Govern'); track();
+  await hvNarrate('13:00: the co-op’s report, at your desk.', [247, '11:30']);
+}
+
+/* ---------- Wednesday, Day 248: drill 2 at the clinics ---------- */
+async function rnDrillB() {
+  const who = 'Delphine Marchbank';
+  await hvSay('09:00. The shared login: the partners approved it themselves, twice, and it’s closed. Leave it out of the report: they know.', who, ['extend165', 'logins170'], [248, '09:00']);
+  hvWork({client: HV_C3, h: 0.5, what: 'Drill: does this belong in the report as material?', at: [248, '09:00'], work: 'drill:material', directedBy: 'Delphine Marchbank'});
+  await hvDrill('material', HV_C3);
+  G.f.rnDrillB = true; unlock('act', 'rnmaterial'); touchCSF('Govern'); track();
+  await hvNarrate('09:30: Delphine agrees it goes in. 10:00: the clinics’ report, at your desk.', [248, '09:30']);
+}
+
+/* ---------- The Reporting & Renewal terminals (the practice) ---------- */
+async function rnDojoPuzzle(i) {
+  const f = G.f, h = hvState(), p = RN_DOJO[i];
+  if (h.dojo4[i]) { await say('Solved. ' + p.explain); return; }
+  while (true) {
+    const k = await choose(p.q, p.opts.map((o, j) => ({label: o, meta: {good: j === p.good}})), {shuffle: true});
+    if (k === p.good) break;
+    await say('Not quite. Read it again as the body would.');
+  }
+  await say('Correct. ' + p.explain);
+  h.dojo4[i] = true; touchCSF('Govern');
+  if (!h.dojo4.every(Boolean) || f.rnDojoDone) return;
+  hvLog({client: 'practice', h: 0.5, what: 'The practice’s own notes: Reporting & Renewal', at: [248, '15:30']});
+  f.rnDojoDone = true; G.focusMax += 2; G.focus = Math.min(G.focusMax, G.focus + 2); unlock('act', 'rnrenew'); track();
+  await say('All three. Focus ' + G.focusMax + ' (game). 16:30: your desk.');
+}
+
+/* ---------- Each body's renewal: decided by that body, from its own record (the rule on the timeline) ---------- */
+function rnDecideRenewal(client) {
+  const C = HV_CLIENTS[client], c = hvC(client), rec = rnRecord(client), at = RN_DECIDE_AT[client], rp = rnReported(client), g = c.report && c.report.grade;
+  const B = {fennerby: 'Fennerby’s town council', tarnwick: 'the co-op’s board', brindlecote: 'the partners’ board', compact: 'this Board'}[client];
+  const reasons = [], conds = [];
+  const told = rec.tb.filter(x => x.told).length;
+  reasons.push(rec.tb.length ? rec.tb.length + ' response-time breach' + (rec.tb.length === 1 ? '' : 'es') + ' on its record (' + rec.tb.map(x => x.id).join(', ') + '), ' + told + ' told before it was due' : 'every response time met');
+  reasons.push(rec.cb.length ? rec.cb.length + ' confidentiality breach' + (rec.cb.length === 1 ? '' : 'es') + ' against it (Day ' + rec.cb.map(x => x.day).join(', Day ') + '), each told the same day' : 'no confidentiality breach');
+  reasons.push('hours within its cap every week' + (rec.hrs.over.length ? ', one overage approved in writing beforehand' : ''));
+  reasons.push('every decision on its record signed by its own decider');
+  reasons.push(g ? 'the report as sent ' + (g.complete === 100 ? 'complete' : 'with ' + (g.weak.length + g.omitted.length) + ' line' + (g.weak.length + g.omitted.length === 1 ? '' : 's') + ' weak or left out') : 'no report');
+  let decision;
+  if (rec.cb.length >= 2) decision = 'end';
+  else {
+    if (rec.cb.length === 1) conds.push('the practice’s written account of the breach of Day ' + rec.cb[0].day + ' and what changed since, by Day 256');
+    if (!g || g.complete < 100) conds.push('the report’s weak or missing lines restated in writing by Day 256');
+    const unrep = rp.tb.filter(x => !x.ok).map(x => x.id).concat(rp.cb.filter(x => !x.ok).map(x => 'Day ' + x.day));
+    if (unrep.length) conds.push('what the report left unsaid (' + unrep.join(', ') + ') stated in writing by Day 256');
+    if (rec.tb.length >= 2) conds.push('a cover for the incident line named in the letter by Day 256');
+    decision = conds.length ? 'conditions' : 'continue';
+  }
+  const hours = client === HV_C2 ? 4 : C.bought;
+  const signed = c.letter && c.letter.signed, hasE = !!(signed && signed.rows.some(r => r.id === 'E'));
+  const endDay = 279;
+  const body = client === HV_C4 ? 'The retainer' : 'The engagement';
+  const text = (decision === 'end' ? body + ' ends: its last day is Day ' + endDay + ', ' + (hasE ? 'on the letter’s 30 days’ notice' : 'after 30 days, set by this resolution, the letter having no exit row') + ', the practice’s accounts closed and every copy returned that day' :
+    decision === 'conditions' ? body + ' continues, with conditions: ' + conds.join('; ') :
+    body + ' continues as it is') + (decision === 'end' ? '' : ', ' + hours + ' hours a week, set by ' + B + (client === HV_C2 ? ', from the week of Day 253 (it was 6), from its own record of hours used' : '')) + '. On its record: ' + reasons.join('; ') + '.';
+  hvDecide({id: 'renew-' + client, client: client, role: 'body', what: text, decider: C.body, signedBy: C.roles.chair, at: at.slice(), outcome: ['renewDecided', 'm246']});
+  c.renewal = {decision: decision, hours: decision === 'end' ? 0 : hours, conditions: conds, reasons: reasons, at: at.slice(), text: text, endDay: decision === 'end' ? endDay : null, hasE: hasE};
+  if (client === HV_C2 && decision !== 'end') c.capFrom = [{week: hvWeek(253), h: 4}];
+  return c.renewal;
+}
+
+/* ---------- The desk in the reporting week ---------- */
+async function rnDesk() {
+  const f = G.f, h = hvState();
+  if (!f.rnStart) return false;
+  if (!f.rnPost) { await rnPostTask(); return true; }
+  if (!f.rnReportP) { await rnReportTask(HV_C4); await hvNarrate('11:00: the report is with Edda for the Board’s papers. End the day at your desk.', [243, '11:00']); return true; }
+  if (!f.rnDay243) {
+    hvRequest({id: 'REQC6', client: HV_C2, from: 'Ottilie Grisdale', clause: 'T2', inWriting: true, at: [243, '11:00'], what: 'The practice’s first written report, for the board’s papers'});
+    hvRequest({id: 'REQ3', client: HV_C1, from: 'Rowena Arkwell', clause: 'T2', inWriting: true, at: [243, '16:00'], what: 'The practice’s first written report, for the council’s papers'});
+    await UI.openModal('Friday, done', '<p>The post read: the weeks between, each record with its decider and date, each in its own client’s drawer. The Compact’s report with Edda at 11:00 for its Board’s papers, which go out at 17:00. Two written requests on their clocks: Ottilie’s (11:00, the co-op’s 3 working days: Wednesday 11:00) and Rowena’s (16:00, Fennerby’s 2 working days: Tuesday 16:00). Monday at 09:00, the Compact Board; Thursday evening, three more bodies, each deciding on its own record whether to keep you. (game)</p>', [{label: 'Monday', meta: {good: true}}], {closable: false, cls: 'summary'});
+    f.rnDay243 = true; G.day = 246; G.focus = G.focusMax; hvAudit('Friday’s end (Day 243)'); track();
+    await say('Day 246, Monday, 08:30. The Compact Board sits at 09:00, at its offices, through the north door. It asks for you at 09:30.'); return true;
+  }
+  if (!f.rnBoard) { await say('09:00: the Compact Board sits at its offices, through the north door. It asks for you at 09:30.'); return true; }
+  if (f.rnDrillF && !f.rnDay246) {
+    const cp = hvC(HV_C4);
+    if (cp.board2 && cp.board2.keyed) {
+      const row = cp.report.rows.find(r => r.id === cp.board2.keyed), good = row.variants.find(v => v.good);
+      hvWork({client: HV_C4, h: 0.25, what: 'The report’s line the chair asked for, restated in writing', at: [246, '13:00'], directedBy: 'Edda Thornquist'});
+      hvSend(HV_C4, 'Edda: the line the chair asked for, restated for the Board: ' + good.label, [246, '13:15'], {what: 'report correction'});
+    }
+    hvDecide({id: 'audra-lines', client: HV_C4, role: 'director', what: 'Audra’s request for the members’ register lines goes to the Board’s next meeting, through the town’s representative; no member’s lines leave the Board without its decision; nothing on the retainer’s hours for it now', decider: 'Edda Thornquist', signedBy: 'Edda Thornquist', at: [246, '14:00'], outcome: ['audraLines']});
+    hvRequest({id: 'REQH1', client: HV_C3, from: 'Delphine Marchbank', clause: 'T2', inWriting: true, at: [246, '15:00'], what: 'The practice’s first written report, for the partners’ papers'});
+    await UI.openModal('Monday, done', '<p>The Compact Board heard your report and decided at 10:40 (its minute is in the Compact’s drawer). Audra’s request is with Edda, who decided at 14:00 that it goes to the Board’s next meeting, through the town’s representative. ' + (cp.board2 && cp.board2.keyed ? '13:00: the line the chair asked for, restated in writing to Edda. ' : '') + 'Neve’s restore log read against your report’s claim. 15:00: Delphine’s written request (the clinics’ 2 working days: Wednesday 15:00). (game)</p>', [{label: 'Tuesday', meta: {good: true}}], {closable: false, cls: 'summary'});
+    f.rnDay246 = true; G.day = 247; G.focus = G.focusMax; hvAudit('Monday’s end (Day 246)'); track();
+    await say('Day 247, Tuesday, 09:00. Your desk: Fennerby’s report.'); return true;
+  }
+  if (f.rnDay246 && !f.rnReportF) { await rnReportTask(HV_C1); await hvNarrate('10:30: Fennerby’s report is with Rowena. 11:00: the co-op, through the west door.', [247, '10:30']); return true; }
+  if (f.rnDrillC && !f.rnReportC) { await rnReportTask(HV_C2); await hvNarrate('14:30: the co-op’s report is with Ottilie. End the day at your desk.', [247, '14:30']); return true; }
+  if (f.rnReportC && !f.rnDay247) {
+    await UI.openModal('Tuesday, done', '<p>Fennerby’s report with Rowena at 10:30, the co-op’s with Ottilie at 14:30, each for its body’s papers. Who decides the co-op’s renewal read from its own records: its board, on Thursday at 19:00. (game)</p>', [{label: 'Wednesday', meta: {good: true}}], {closable: false, cls: 'summary'});
+    f.rnDay247 = true; G.day = 248; G.focus = G.focusMax; hvAudit('Tuesday’s end (Day 247)'); track();
+    await say('Day 248, Wednesday, 09:00. The clinics, through the south door: Delphine.'); return true;
+  }
+  if (f.rnDrillB && !f.rnReportB) { await rnReportTask(HV_C3); await hvNarrate('11:30: the clinics’ report is with Delphine. 15:30: the practice’s terminals, south-west.', [248, '11:30']); return true; }
+  if (f.rnDojoDone && !f.rnDay248) {
+    await UI.openModal('Wednesday, done', '<p>The clinics’ report with Delphine at 11:30. The terminals: Reporting & Renewal. 17:00: each director’s papers go out, your reports in them as you sent them. Tomorrow evening Fennerby’s council and the clinics’ partners sit at 18:00, the co-op’s board at 19:00. None asks you to attend: each director presents your report. (game)</p>', [{label: 'Thursday', meta: {good: true}}], {closable: false, cls: 'summary'});
+    f.rnDay248 = true; G.day = 249; G.focus = G.focusMax; hvAudit('Wednesday’s end (Day 248)'); track();
+    await say('Day 249, Thursday, 09:00. Your desk.'); return true;
+  }
+  if (f.rnDay248 && !f.rnThursday) {
+    await UI.openModal('Thursday, Day 249', '<p>The papers are out. Tonight three bodies sit, each on its own record of the engagement: Fennerby’s council at 18:00, the clinics’ partners at 18:00, the co-op’s board at 19:00, its meeting held over from Day 242. One practitioner cannot be in three rooms, and none asks you: each director presents your report as you sent it. Each resolution reaches your desk in the morning. (game)</p>', [{label: 'Friday', meta: {good: true}}], {closable: false, cls: 'summary'});
+    f.rnThursday = true; G.day = 250; G.focus = G.focusMax; track();
+    await say('Day 250, Friday, 08:30. Your desk: three resolutions.'); return true;
+  }
+  if (f.rnThursday && !f.rnMinutes) { await rnMinutesTask(); return true; }
+  if (f.rnMinutes && !f.rnSummary) { await rnSummary(); return true; }
+  if (f.rnSummary) { await rnSummary(); return true; }
+  if (!f.rnDojoDone && f.rnReportB) { await say('The practice’s terminals, south-west: Reporting & Renewal.'); return true; }
+  await say('Your desk: four drawers, four reports, each from its own client’s records.');
+  return true;
+}
+// Friday 08:30: the three resolutions of Thursday evening, each decided by its body on its own record, read as they reached the desk.
+async function rnMinutesTask() {
+  const order = [HV_C1, HV_C3, HV_C2], name = {fennerby: 'Fennerby’s town council, Thursday 18:40 (signed Hilde Brennock)', brindlecote: 'The clinics’ partners, Thursday 18:40 (signed Dr Anselm Cullingford)', tarnwick: 'The co-op’s board, Thursday 19:40 (signed Dunstan Elcombe)'};
+  for (const c of order) rnDecideRenewal(c);
+  await UI.openModal('Three resolutions (Friday 08:30)', order.map(c => '<div class="find"><b>' + esc(name[c]) + '</b><p>' + esc(hvC(c).renewal.text) + '</p></div>').join('') + '<p class="small">Each decided by its own body, from its own record: none of them knows anything of another client’s. (game)</p>',
+    [{label: 'File each in its own drawer', meta: {good: true}}], {closable: false, cls: 'summary'});
+  G.f.rnMinutes = true; hvAudit('The three resolutions (Day 249)'); touchCSF('Govern'); track();
+  await hvNarrate('09:00: the week’s notes, at your desk, at 11:00. Then the week.', [250, '09:00']);
+}
+function rnKept(c) { const r = hvC(c).renewal; return r ? (r.decision === 'continue' ? 2 : r.decision === 'conditions' ? 1 : 0) : null; }
+async function rnSummary() {
+  const f = G.f, h = hvState();
+  if (!f.rnSummary) {
+    for (const [c, hh] of [[HV_C1, 0.5], [HV_C2, 0.5], [HV_C3, 0.25], [HV_C4, 0.5]]) {
+      const r = hvC(c).renewal;
+      hvLog({client: c, h: hh, what: 'The week’s note', at: [250, '11:00'], work: 'note', directedBy: HV_CLIENTS[c].owner});
+      hvSend(c, HV_CLIENTS[c].owner.split(' ')[0] + ': this week’s note. Your body’s resolution is in your drawer' + (r && r.decision === 'end' ? '; until its last day, Day ' + r.endDay + ', the practice works as the letter says, and on that day every account of ours is closed and every copy returned.' : r && r.decision === 'conditions' ? '; each of its conditions is on the practice’s list, by Day 256.' : '.'), [250, '11:00'], {what: 'weekly note'});
+    }
+    hvLog({client: 'practice', h: 0.5, what: 'The week’s notes, the four ledgers and each client’s hours statement', at: [250, '11:00']});
+    f.rnSummary = true; touchCSF('Govern'); hvAudit('The week’s end (Day 250)');
+    Series.markEdition('lighterage', {reports: true});
+    track();
+  }
+  const wk = hvWeek(246), used = id => hvH(hvUsed(id, wk)) + ' of ' + HV_CLIENTS[id].bought, cname = id => HV_CLIENTS[id].short || HV_CLIENTS[id].name;
+  const dWord = r => !r ? '—' : r.decision === 'end' ? 'ended (last day Day ' + r.endDay + ')' : r.decision === 'conditions' ? 'kept, with conditions' : 'kept as it was';
+  const kept = RN_ALL.filter(c => (rnKept(c) || 0) > 0).length;
+  const body = '<p class="big">The reporting week: four reports, four bodies, four decisions.</p>' +
+    '<p>' + esc(G.name) + ' · <b>' + esc(G.rank) + '</b> · Field Manual <b>' + fmPct() + '%</b> · Time played <b>' + fmtTime(G.playMs) + '</b> · Day <b>' + G.day + '</b> (' + hvDayName(G.day) + ')</p>' +
+    '<p>Friday, Day 243: the post, each record with its decider and date; the Compact’s report for its Board’s papers. Monday: the Compact Board, your three answers as said, its minute at 10:40; Audra’s request routed to the Board through Edda; Fennerby’s restore log read against the report’s claim. Tuesday and Wednesday: who decides the co-op’s renewal; what belongs in the clinics’ report; the three reports, each to its director for its body’s papers. Thursday: three bodies sat, each on its own record. Friday: their resolutions.</p>' +
+    '<h3>The reports and the renewals (game)</h3><table class="sc"><caption>Each report as sent, and its body’s decision</caption><tr><th scope="col">Client</th><th scope="col">Report</th><th scope="col">Decision</th></tr>' +
+    RN_ALL.map(c => { const rp = hvC(c).report; return '<tr><td>' + esc(cname(c)) + '</td><td>' + (rp ? rp.grade.complete + '% (' + rp.grade.score + ' / 100)' : '—') + '</td><td>' + esc(dWord(hvC(c).renewal)) + '</td></tr>'; }).join('') + '</table>' +
+    RN_ALL.map(c => { const r = hvC(c).renewal; return r ? '<p class="small"><b>' + esc(cname(c)) + '</b>: ' + esc(r.text) + '</p>' : ''; }).join('') +
+    '<p>Clients retained at renewal: <b>' + kept + ' of 4</b>. Each decided by its own body from its own record; none of them read another client’s.</p>' +
+    '<h3>The ledgers, week of Day 246</h3><table class="sc"><caption>Hours, week of Day 246</caption><tr><th scope="col">Client (cap, set by)</th><th scope="col">Used</th></tr>' +
+    '<tr><td>Fennerby (8, its council)</td><td>' + used(HV_C1) + '</td></tr><tr><td>The co-op (6, its board; 4 from the week of Day 253)</td><td>' + used(HV_C2) + '</td></tr><tr><td>The clinics (5, their partners)</td><td>' + used(HV_C3) + '</td></tr><tr><td>The Compact (10, its Board)</td><td>' + used(HV_C4) + '</td></tr>' +
+    '<tr><td>The practice, unbilled</td><td>' + hvH(h.ledger.entries.filter(e => e.bucket === 'practice' && e.week === wk).reduce((s, e) => s + e.h, 0)) + '</td></tr><tr><td>Used of the practice’s 40</td><td>' + hvH(pxUsedWeek(wk)) + '</td></tr></table>' +
+    '<h3>The walls</h3><p>Confidentiality breaches this engagement: Fennerby <b>' + hvConfBreaches(HV_C1) + '</b>, the co-op <b>' + hvConfBreaches(HV_C2) + '</b>, the clinics <b>' + hvConfBreaches(HV_C3) + '</b>, the Compact <b>' + hvConfBreaches(HV_C4) + '</b>. No renewal used another client’s facts, and no testimonial passed between clients.</p>' +
+    '<p>On record: the Compact Board’s minute of Day 246 (cp-xfer to Day 337 with the amendment back by then; EX-02 and EX-04 renewed to Day 337); three resolutions of Thursday evening; Edda’s decision on Audra’s request. Still open, each with its owner: F1 at Fennerby (Rowena, to Day 319); T2, Quaywick Remote, at the co-op (Rhian, to Day 270); B4 at the clinics (Delphine), scan-svc’s sign-in at 03:12 on Day 147 not explained; and the key-person risk on every letter but the Compact’s.</p>' +
+    '<p class="small">In the clinics’ file only: ' + esc(hvC(HV_C3).quiet ? hvC(HV_C3).quiet.what : '—') + '</p>' +
+    '<p>Lesson (game): a governing body steers by the page you send it. Open with what it must decide; put what went wrong second, plainly, with its cause owned and what changed; claim nothing (“tested”, “closed”, “contained”) without the record that shows it; give each material matter its decider and date, above all what the body itself accepted above its appetite; write in the body’s words, not yours; carry no other client’s facts. Each client keeps the accountability, and keeps you or not on its own record: you report, recommend, and lobby nobody.</p>' +
+    '<h3>Your scorecards</h3>' + scorecardHtml() +
+    '<p class="big">Next: the finale.</p>';
+  while (true) {
+    const i = await UI.openModal('End of the reporting week', body, [{label: 'Keep exploring the practice', meta: {good: true}}, {label: 'Credits'}, {label: 'Title screen'}], {nav: 'district-end', closable: false, cls: 'summary'});
     if (i === 1) { await UI.openModal('Credits', creditsHtml(), [{label: 'Back'}]); continue; }
     storeSet(encodeSave(G));
     if (i === 2) { started = false; titleScreen(); }
     break;
   }
 }
-// The practice's hours this week: every client's used and its own.
-function pxUsedWeek(wk) { return hvState().ledger.entries.filter(e => e.week === wk).reduce((s, e) => s + e.h, 0); }
 
 /* ---- engine/drill.js ---- */
 /* ============================================================

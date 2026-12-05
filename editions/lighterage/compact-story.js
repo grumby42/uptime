@@ -460,7 +460,7 @@ async function pxDesk() {
   }
   if (f.bcDrillC && !f.pxThursday) { await pxThursdayTask(); return true; }
   if (f.bcPartners && !f.pxSummary) { G.day = 159; await pxSummary(); return true; }
-  if (f.pxSummary) { await pxSummary(); return true; }
+  if (f.pxSummary && !f.rnStart) { await pxSummary(); return true; }
   return false;
 }
 // Thursday at the desk: Fennerby's quotes (Rowena's plan, told), and Edda's reading on the path where it went late.
@@ -518,10 +518,13 @@ async function pxSummary() {
     '<h3>Your scorecards</h3>' + scorecardHtml() +
     '<p class="big">Next: reports and renewals.</p>';
   while (true) {
-    const i = await UI.openModal('End of the week of Day 155', body, [{label: 'Keep exploring the practice', meta: {good: true}}, {label: 'Credits'}, {label: 'Title screen'}], {nav: 'district-end', closable: false, cls: 'summary'});
+    // Slice 4: the first choice opens the reporting week (the Compact's papers on Friday, Day 243).
+    const i = await UI.openModal('End of the week of Day 155', body, [{label: 'Keep exploring the next week', meta: {good: true}}, {label: 'Credits'}, {label: 'Title screen'}], {nav: 'district-end', closable: false, cls: 'summary'});
     if (i === 1) { await UI.openModal('Credits', creditsHtml(), [{label: 'Back'}]); continue; }
+    if (i === 0 && !f.rnStart) { f.rnStart = true; G.day = 243; G.focus = G.focusMax; track(); }
     storeSet(encodeSave(G));
     if (i === 2) { started = false; titleScreen(); }
+    else await say('Day 243, Friday, 08:30. The practice: the post, and the Compact’s papers.');
     break;
   }
 }

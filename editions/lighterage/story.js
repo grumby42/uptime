@@ -46,7 +46,8 @@ function newState(seed) {
     targets: {hvLetter: 100, hvSigned: 100, hvHours: 8, hvWaste: 0, hvOwned: 100, hvCouncil: 100, hvOut: 0, hvBreaches: 0, hvConf: 0,
       cpLetter: 100, cpSigned: 100, cpHours: 6, cpWaste: 0, cpOwned: 100, cpBoard: 100, cpBreaches: 0, cpConf: 0, cpAdvice: 100, cpWalls: 100, hvReq2: 100,
       bcLetter: 100, bcSigned: 100, bcHours: 5, bcWaste: 0, bcOwned: 100, bcBoard: 100, bcBreaches: 0, bcConf: 0,
-      rcLetter: 100, rcSigned: 100, rcAdvice: 100, rcRegister: 100, rcHours: 10, rcBreaches: 0, rcConf: 0, pxUtil: 100, pxTriage: 100, pxTold: 100},
+      rcLetter: 100, rcSigned: 100, rcAdvice: 100, rcRegister: 100, rcHours: 10, rcBreaches: 0, rcConf: 0, pxUtil: 100, pxTriage: 100, pxTold: 100,
+      hvReport: 100, hvKept: 2, cpReport: 100, cpKept: 2, bcReport: 100, bcKept: 2, rcReport: 100, rcKept: 2, rcBoard: 100, pxRetained: 4},
     mfaSet: [], fm: {}, csf: {}, brief: {}, pcs: {}, dojo: [false, false, false],
     fpWeight: 50, queue: 0, steps: 0, auto: false, autoReview: false, playMs: 0,
     hv: null
@@ -129,6 +130,13 @@ function hvMetricsFor(client) {
   if (client === 'compact') o.rcAdvice = c.advice && c.advice.length ? hvFirstPct(c.advice) : null;
   // Fix pass (M-3, Decision 2): the carried lines' status in Edda's reading, each first pick as sent.
   if (client === 'compact') o.rcRegister = c.register && c.register.first && c.register.first.length ? hvFirstPct(c.register.first) : null;
+  // Slice 4: the report as sent (required lines in their sound wording) and the body's renewal decision (2 kept as it was, 1 kept with
+  // conditions, 0 not kept); the Compact Board's three rounds as said. Each earned from play; shown from the reporting week on.
+  if (G.f && G.f.rnStart) {
+    o[p + 'Report'] = c.report && c.report.grade ? c.report.grade.complete : null;
+    o[p + 'Kept'] = c.renewal ? (c.renewal.decision === 'continue' ? 2 : c.renewal.decision === 'conditions' ? 1 : 0) : null;
+    if (client === 'compact') o.rcBoard = c.board2 && c.board2.first && c.board2.first.length ? hvFirstPct(c.board2.first) : null;
+  }
   return o;
 }
 // Slice 3: the practice's own figures (the week of Day 155): its hours used against its 40; its own triage first picks (the
@@ -139,7 +147,9 @@ function pxMetrics() {
   const missed = on && G.f.pxReqC5 ? pxMissed() : [];
   return {pxUtil: on && G.f.pxPost ? Math.round(100 * pxUsedWeek(wk) / HV_PRACTICE_CAP) : null,
     pxTriage: t && t.picks && t.picks.length ? hvFirstPct(t.picks) : null,
-    pxTold: G.f && G.f.pxReqC5 ? (missed.length ? hvFirstPct(missed.map(m => m.told)) : 100) : null};
+    pxTold: G.f && G.f.pxReqC5 ? (missed.length ? hvFirstPct(missed.map(m => m.told)) : 100) : null,
+    // Slice 4: the clients retained at renewal (kept as they were, or with conditions), once every body has decided.
+    pxRetained: G.f && G.f.rnMinutes ? ['fennerby', 'tarnwick', 'brindlecote', 'compact'].filter(c => { const r = h.c && h.c[c] && h.c[c].renewal; return r && r.decision !== 'end'; }).length : null};
 }
 function editionMetricVals() { return Object.assign(hvMetricsFor(HV_C1), hvMetricsFor(HV_C2), G.f && G.f.pxStart ? Object.assign(hvMetricsFor('brindlecote'), hvMetricsFor('compact'), pxMetrics()) : {}); }
 const EDITION_METRICS = [
@@ -181,15 +191,27 @@ const EDITION_METRICS = [
   {k: 'rcConf', c: 'compact', label: 'Confidentiality breaches', unit: '', higher: false},
   {k: 'pxUtil', c: 'practice', label: 'The practice’s week: hours used of its 40', unit: '%', higher: false},
   {k: 'pxTriage', c: 'practice', label: 'Triage right first time (your order, your note, the routing, the week)', unit: '%', higher: true},
-  {k: 'pxTold', c: 'practice', label: 'Missed clauses whose client was told early', unit: '%', higher: true}
+  {k: 'pxTold', c: 'practice', label: 'Missed clauses whose client was told early', unit: '%', higher: true},
+  // Slice 4: the reports and the renewals (shown from the reporting week on).
+  {k: 'hvReport', c: 'fennerby', label: 'Report: required lines sound (as sent)', unit: '%', higher: true, when: () => !!G.f.rnStart},
+  {k: 'hvKept', c: 'fennerby', label: 'Kept at renewal (the council’s decision)', unit: '', higher: true, when: () => !!G.f.rnStart},
+  {k: 'cpReport', c: 'tarnwick', label: 'Report: required lines sound (as sent)', unit: '%', higher: true, when: () => !!G.f.rnStart},
+  {k: 'cpKept', c: 'tarnwick', label: 'Kept at renewal (the board’s decision)', unit: '', higher: true, when: () => !!G.f.rnStart},
+  {k: 'bcReport', c: 'brindlecote', label: 'Report: required lines sound (as sent)', unit: '%', higher: true, when: () => !!G.f.rnStart},
+  {k: 'bcKept', c: 'brindlecote', label: 'Kept at renewal (the partners’ decision)', unit: '', higher: true, when: () => !!G.f.rnStart},
+  {k: 'rcReport', c: 'compact', label: 'Report: required lines sound (as sent)', unit: '%', higher: true, when: () => !!G.f.rnStart},
+  {k: 'rcBoard', c: 'compact', label: 'Board answered right first time', unit: '%', higher: true, when: () => !!G.f.rnStart},
+  {k: 'rcKept', c: 'compact', label: 'Kept at renewal (the Board’s decision)', unit: '', higher: true, when: () => !!G.f.rnStart},
+  {k: 'pxRetained', c: 'practice', label: 'Clients retained at renewal (of 4)', unit: '', higher: true, when: () => !!G.f.rnStart}
 ];
 const HV_SLICE1_METRICS = ['hvLetter', 'hvSigned', 'hvHours', 'hvWaste', 'hvOwned', 'hvCouncil', 'hvOut', 'hvBreaches'];
 // One table per client (each under its own heading; a client not yet engaged shows no table).
 const HV_CLIENT_TITLE = {fennerby: 'Client 1: Fennerby', tarnwick: 'Client 2: the Tarnwick co-op', brindlecote: 'Client 3: the Brindlecote clinics', compact: 'The Compact (retainer)'};
+const HV_KEPT_WORD = ['not kept', 'kept with conditions', 'kept as it was'];
 function hvClientScoreHtml(client, v) {
   const c = hvC(client), C = HV_CLIENTS[client], wk = hvWeek(Math.max(106, G.day)), cap = hvCap(client, wk), p = HV_PREFIX[client];
-  const fmt = (d, x) => x === null || x === undefined ? '—' : (d.k === p + 'Hours' ? hvH(x) + ' of ' + (Number.isInteger(cap) ? cap : hvH(cap)) : d.k === p + 'Waste' ? hvH(x) : x) + d.unit;
-  const tgt = d => d.k === p + 'Hours' ? '≤ ' + C.bought + ' h' : d.k === p + 'Waste' ? '0 h' : d.higher ? '≥ 100%' : '0';
+  const fmt = (d, x) => x === null || x === undefined ? '—' : d.k === p + 'Kept' ? HV_KEPT_WORD[x] : (d.k === p + 'Hours' ? hvH(x) + ' of ' + (Number.isInteger(cap) ? cap : hvH(cap)) : d.k === p + 'Waste' ? hvH(x) : x) + d.unit;
+  const tgt = d => d.k === p + 'Hours' ? '≤ ' + C.bought + ' h' : d.k === p + 'Waste' ? '0 h' : d.k === p + 'Kept' ? HV_KEPT_WORD[2] : d.higher ? '≥ 100%' : '0';
   // "Best" for the hours used is meaningless (the week's lowest reading is Monday's): shown as "—" (N-2).
   const rows = METRICS.filter(d => d.c === client && (!d.when || d.when())).map(d => { const tr = G.track[d.k] || {}; return '<tr><td>' + d.label + '</td><td><b>' + fmt(d, v[d.k]) + '</b></td><td>' + (d.k === p + 'Hours' ? '—' : fmt(d, tr.best)) + '</td><td>' + tgt(d) + '</td></tr>'; }).join('');
   return '<h3>' + HV_CLIENT_TITLE[client] + '</h3><table class="sc score"><caption>' + HV_CLIENT_TITLE[client] + ': scorecard</caption><tr><th scope="col">Metric</th><th scope="col">Now</th><th scope="col">Best</th><th scope="col">Target</th></tr>' + rows + '</table>' +
@@ -203,7 +225,7 @@ function hvClientScoreHtml(client, v) {
 function editionScorecard() {
   const v = metricVals(), h = hvState(), wk = hvWeek(Math.max(106, G.day));
   const pw = hvPracticeWeek(wk);
-  const px = G.f.pxStart ? '<h3>The practice’s own week</h3><table class="sc score"><caption>The practice’s own week: scorecard</caption><tr><th scope="col">Metric</th><th scope="col">Now</th><th scope="col">Target</th></tr>' + METRICS.filter(d => d.c === 'practice').map(d => '<tr><td>' + d.label + '</td><td><b>' + (v[d.k] === null || v[d.k] === undefined ? '—' : v[d.k] + d.unit) + '</b></td><td>' + (d.k === 'pxUtil' ? '≤ 100%' : '≥ 100%') + '</td></tr>').join('') + '</table>' : '';
+  const px = G.f.pxStart ? '<h3>The practice’s own week</h3><table class="sc score"><caption>The practice’s own week: scorecard</caption><tr><th scope="col">Metric</th><th scope="col">Now</th><th scope="col">Target</th></tr>' + METRICS.filter(d => d.c === 'practice' && (!d.when || d.when())).map(d => '<tr><td>' + d.label + '</td><td><b>' + (v[d.k] === null || v[d.k] === undefined ? '—' : v[d.k] + d.unit) + '</b></td><td>' + (d.k === 'pxUtil' ? '≤ 100%' : d.k === 'pxRetained' ? '4' : '≥ 100%') + '</td></tr>').join('') + '</table>' : '';
   return hvClientScoreHtml(HV_C1, v) + (G.f.cpCall ? hvClientScoreHtml(HV_C2, v) : '') + (G.f.bcCall ? hvClientScoreHtml('brindlecote', v) : '') + (G.f.pxMinute ? hvClientScoreHtml('compact', v) : '') + px +
     '<p>Scored on your advice as sent: the letters you drafted, your first pick for each decision’s decider, the hours your work took, your first answers on each register and to each governing body, when your answers went, and what your notes carried across the walls.</p>' +
     '<h3>The practice’s week (Days ' + hvWeekDays(wk)[0] + ' to ' + hvWeekDays(wk)[1] + ')</h3><table class="sc"><caption>The practice’s hours this week</caption><tr><th scope="col">Hours</th><th scope="col">This week</th></tr>' +
@@ -212,7 +234,7 @@ function editionScorecard() {
     (h.carry ? '<p class="small">Carried: Charter ' + (h.carry.chDone ? 'finished' : h.carry.ch === 'none' ? 'not played here' : 'not finished') + (h.carry.chBadges.length ? ' · Charter badges ' + h.carry.chBadges.join(', ') : '') + ' · suspicion file ' + qtCount() + ' notes.</p>' : '') +
     '<p class="small">Every number here is a game model (game). Objective: ' + esc(objective().text) + '</p>';
 }
-function peekExtra() { return {hvSummary: !!(G.f && G.f.pxSummary), hvWeek2: !!(G.f && G.f.cpSummary), hvWeek1: !!(G.f && G.f.hvSummary), hv: G.hv ? JSON.parse(JSON.stringify(G.hv)) : null, now: hvNow(), series: Series.load().editions['lighterage'] || null}; }
+function peekExtra() { return {hvSummary: !!(G.f && G.f.rnSummary), hvWeek3: !!(G.f && G.f.pxSummary), hvWeek2: !!(G.f && G.f.cpSummary), hvWeek1: !!(G.f && G.f.hvSummary), hv: G.hv ? JSON.parse(JSON.stringify(G.hv)) : null, now: hvNow(), series: Series.load().editions['lighterage'] || null}; }
 
 /* ---------- Intro (new game) ---------- */
 async function introScript() {
@@ -248,6 +270,7 @@ function objective() {
   if (!f.hvSigned) return at('13:30: your desk: Rowena calls back about the letter.', 'hvpractice', 13, 6);
   if (!f.hvPlan) return at('15:30: your desk: the first 30 days, within the hours bought.', 'hvpractice', 13, 6);
   if (!f.hvDay106) return at('End the day at your desk.', 'hvpractice', 13, 6);
+  if (f.pxSummary && f.rnStart) return rnObjective(at);
   if (f.cpSummary && f.pxStart) return pxObjective(at);
   if (f.hvSummary && f.cpStart) return cpObjective(at);
   return hvObjective(at);
@@ -264,6 +287,8 @@ async function hvSay(text, who, knows, at) {
 // The idle line for each person, from the flags: [text, knows]. tests/lighterage.js reads it at every step.
 function hvIdle(id) {
   const f = G.f;
+  // Slice 4: in the reporting week every person speaks from Friday's post and the week itself (rnIdle).
+  if (f.rnStart) { const w = rnIdle(id); if (w) return w; }
   // Slice 3: in the week of Day 155 every earlier client's person speaks from the post and the week itself (pxWeek3Idle).
   if (f.pxStart) { const w = pxWeek3Idle(id); if (w) return w; }
   switch (id) {
@@ -352,6 +377,7 @@ function interact() {
 }
 async function talk(npc) {
   const f = G.f, who = npc.name;
+  if (f.rnStart && await rnTalk(npc)) return;   // slice 4: the reporting week
   switch (npc.id) {
     case 'arkwell':
       if (f.hvDay106 && !f.hvAppetite) { await hvAppetiteTask(); return; }
@@ -555,6 +581,7 @@ async function hvDesk() {
     f.hvDay106 = true; G.day = 107; G.focus = G.focusMax; hvAudit('Monday’s end (Day 106)'); track();
     await say('Day 107, Tuesday, 09:00. Fennerby’s town office, through the east door: Rowena, and the town’s appetite.'); return;
   }
+  if (await rnDesk()) return;
   if (await townDesk()) return;
   if (await pxDesk()) return;
   if (await coopDesk()) return;

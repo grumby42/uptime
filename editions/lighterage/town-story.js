@@ -265,6 +265,7 @@ async function hvRegisterTask() {
 async function hvDojoPuzzle(i) {
   const f = G.f, h = hvState();
   if (i < 0) return;
+  if (f.rnReportB) return rnDojoPuzzle(i);   // slice 4: Reporting & Renewal
   if (f.pxReading) return pxDojoPuzzle(i);   // slice 3: Triage & Directing Owners
   if (f.cpRegister) return cpDojoPuzzle(i);   // slice 2: Walls & Conflicts
   if (!f.hvRegister) { await say('A training terminal: “Engagement & Accountability”. Your own notes, for a quiet hour.'); return; }
