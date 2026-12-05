@@ -1,0 +1,2722 @@
+{
+ "edition": "lighterage",
+ "mode": "desktop",
+ "finished": true,
+ "seconds": 162,
+ "iterations": 1706,
+ "errors": [],
+ "requests": [],
+ "saveReloadTuesday": {
+  "restored": true,
+  "exportRoundTrip": true,
+  "day": 107,
+  "map": "hvtown",
+  "x": 15,
+  "y": 2
+ },
+ "saveReloadWednesday": {
+  "restored": true,
+  "exportRoundTrip": true,
+  "day": 108,
+  "map": "hvtown",
+  "x": 13,
+  "y": 5
+ },
+ "saveReloadCoop": {
+  "restored": true,
+  "exportRoundTrip": true,
+  "day": 114,
+  "map": "hvcoop",
+  "x": 14,
+  "y": 2
+ },
+ "saveReloadClinics": {
+  "restored": true,
+  "exportRoundTrip": true,
+  "day": 156,
+  "map": "hvclinic",
+  "x": 4,
+  "y": 2
+ },
+ "saveReloadTriage": {
+  "restored": true,
+  "exportRoundTrip": true,
+  "day": 157,
+  "map": "hvpractice",
+  "x": 12,
+  "y": 6
+ },
+ "letter": {
+  "grade": {
+   "score": 100,
+   "complete": 100,
+   "weak": [],
+   "omitted": []
+  },
+  "corrected": []
+ },
+ "plan": {
+  "sel": {
+   "p1": true,
+   "p2": true,
+   "p3": true,
+   "p4": true,
+   "p5": true,
+   "p6": true,
+   "p7": true,
+   "p8": true,
+   "p9": true,
+   "q1": false,
+   "q2": false,
+   "q3": false
+  },
+  "hours": 27,
+  "out": [],
+  "missing": [],
+  "logged": true
+ },
+ "ledger": {
+  "entries": [
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 2,
+    "what": "Fennerby’s engagement letter, drafted (before signature)",
+    "at": [
+     106,
+     "10:00"
+    ],
+    "week": 15
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1,
+    "what": "The first-30-days plan",
+    "at": [
+     106,
+     "15:30"
+    ],
+    "week": 15,
+    "work": "plan"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1.5,
+    "what": "The town’s appetite statement, drafted with Rowena",
+    "at": [
+     107,
+     "09:00"
+    ],
+    "week": 15,
+    "work": "appetite"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1,
+    "what": "Drill: does Thackmoor still have access?",
+    "at": [
+     107,
+     "10:30"
+    ],
+    "week": 15,
+    "work": "drill:access"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1,
+    "what": "Drill: is “backups tested monthly” true?",
+    "at": [
+     107,
+     "14:00"
+    ],
+    "week": 15,
+    "work": "drill:restore"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "Drill: who directs the practice today?",
+    "at": [
+     108,
+     "09:00"
+    ],
+    "week": 15,
+    "work": "drill:directs"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "The councillor’s quote: the practice’s view, in writing",
+    "at": [
+     108,
+     "11:00"
+    ],
+    "week": 15,
+    "work": "directive"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "The town’s first risk register",
+    "at": [
+     108,
+     "14:00"
+    ],
+    "week": 15,
+    "work": "register"
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.5,
+    "what": "The practice’s own notes: Engagement & Accountability",
+    "at": [
+     108,
+     "15:30"
+    ],
+    "week": 15
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "The council’s papers: the draft statement, the register and the letter’s summary, to Wenna for 17:00",
+    "at": [
+     108,
+     "16:30"
+    ],
+    "week": 15,
+    "work": "papers"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1,
+    "what": "The council’s session",
+    "at": [
+     109,
+     "18:00"
+    ],
+    "week": 15,
+    "work": "council"
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.5,
+    "what": "The week’s notes, the ledger and Fennerby’s hours statement",
+    "at": [
+     110,
+     "09:00"
+    ],
+    "week": 15
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 2,
+    "what": "The co-op’s engagement letter, drafted (before signature)",
+    "at": [
+     113,
+     "10:00"
+    ],
+    "week": 16
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1.5,
+    "what": "Fennerby’s backup requirement, drafted for Rowena",
+    "at": [
+     113,
+     "15:30"
+    ],
+    "week": 16,
+    "work": "requirement"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 1,
+    "what": "The co-op’s appetite statement, drafted with Ottilie",
+    "at": [
+     114,
+     "09:00"
+    ],
+    "week": 16,
+    "work": "appetite"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 1.5,
+    "what": "Drill: was Sunday’s vendor session approved? (the 90-day log, the plant’s own records)",
+    "at": [
+     114,
+     "10:30"
+    ],
+    "week": 16,
+    "work": "drill:session"
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.5,
+    "what": "The practice’s own conflict check (drill): may it use what it knows elsewhere?",
+    "at": [
+     114,
+     "14:00"
+    ],
+    "week": 16
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 0.5,
+    "what": "Drill: who decides the always-on path?",
+    "at": [
+     115,
+     "09:00"
+    ],
+    "week": 16,
+    "work": "drill:decides"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 0.5,
+    "what": "The plant vendor’s path: the practice’s recommendation",
+    "at": [
+     115,
+     "11:00"
+    ],
+    "week": 16,
+    "work": "vendorpath"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 0.5,
+    "what": "The co-op’s first risk register",
+    "at": [
+     115,
+     "14:00"
+    ],
+    "week": 16,
+    "work": "register"
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.5,
+    "what": "The practice’s own notes: Walls & Conflicts",
+    "at": [
+     115,
+     "15:30"
+    ],
+    "week": 16
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 0.25,
+    "what": "The board’s papers: the draft appetite, the register, the letter’s summary, the vendor path, to Rhian for 17:00",
+    "at": [
+     115,
+     "16:30"
+    ],
+    "week": 16,
+    "work": "papers"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 0.25,
+    "what": "The incident line: a call back to Emrys",
+    "at": [
+     115,
+     "23:20"
+    ],
+    "week": 16,
+    "work": "incident"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 2,
+    "what": "The plan, p7: who holds the town’s data: its suppliers, from its own contracts (2 h this week)",
+    "at": [
+     116,
+     "10:00"
+    ],
+    "week": 16,
+    "work": "plan:p7"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 2,
+    "what": "The plan, p5: a one-page incident plan: contacts, and who may order a server off out of hours (2 h this week)",
+    "at": [
+     116,
+     "13:00"
+    ],
+    "week": 16,
+    "work": "plan:p5"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 1,
+    "what": "The board’s session",
+    "at": [
+     116,
+     "19:00"
+    ],
+    "week": 16,
+    "work": "board"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "The week’s note to Rowena",
+    "at": [
+     117,
+     "09:00"
+    ],
+    "week": 16,
+    "work": "note"
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.5,
+    "what": "The week’s notes, the two ledgers and each client’s hours statement",
+    "at": [
+     117,
+     "09:00"
+    ],
+    "week": 16
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 2,
+    "what": "The clinics’ engagement letter, drafted (before signature)",
+    "at": [
+     155,
+     "09:30"
+    ],
+    "week": 22
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 2,
+    "what": "The Compact’s retainer letter, drafted (before signature)",
+    "at": [
+     155,
+     "12:00"
+    ],
+    "week": 22
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 1,
+    "what": "The clinics’ appetite statement, drafted with Delphine",
+    "at": [
+     156,
+     "09:00"
+    ],
+    "week": 22,
+    "work": "appetite",
+    "directedBy": "Delphine Marchbank"
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 0.5,
+    "what": "Drill: who is the clinics’ security official?",
+    "at": [
+     156,
+     "10:00"
+    ],
+    "week": 22,
+    "work": "drill:official",
+    "directedBy": "Delphine Marchbank"
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 0.75,
+    "what": "Drill: can anyone outside the clinics’ staff open patient records?",
+    "at": [
+     156,
+     "10:45"
+    ],
+    "week": 22,
+    "work": "drill:access",
+    "directedBy": "Delphine Marchbank"
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 1,
+    "what": "Edda’s reading (REQP1): the registers, handed over at her desk",
+    "at": [
+     156,
+     "13:00"
+    ],
+    "week": 22,
+    "work": "reading:1",
+    "directedBy": "Edda Thornquist"
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 0.5,
+    "what": "The clinics’ first risk register",
+    "at": [
+     156,
+     "14:30"
+    ],
+    "week": 22,
+    "work": "register",
+    "directedBy": "Delphine Marchbank"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.25,
+    "what": "The incident line: a call back to Hugh",
+    "at": [
+     157,
+     "08:50"
+    ],
+    "week": 22,
+    "directedBy": "Rowena Arkwell"
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.25,
+    "what": "A note to Ottilie: her reading will be late",
+    "at": [
+     157,
+     "08:55"
+    ],
+    "week": 22
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "The incident: the advice, and the decisions with Rowena and Hugh",
+    "at": [
+     157,
+     "09:10"
+    ],
+    "week": 22,
+    "directedBy": "Rowena Arkwell"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1,
+    "what": "Drill: what happened in Hugh’s mailbox?",
+    "at": [
+     157,
+     "09:30"
+    ],
+    "week": 22,
+    "directedBy": "Rowena Arkwell"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 1.5,
+    "what": "Drill (REQC5): was every vendor session on VG-02 ticketed, under MFA and recorded?",
+    "at": [
+     157,
+     "10:30"
+    ],
+    "week": 22,
+    "work": "drill:vg02",
+    "directedBy": "Ottilie Grisdale"
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 2,
+    "what": "Edda’s reading (REQP1): every open line against the Board’s tolerances",
+    "at": [
+     157,
+     "13:00"
+    ],
+    "week": 22,
+    "work": "reading:2",
+    "directedBy": "Edda Thornquist"
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.5,
+    "what": "The practice’s own notes: Triage & Directing Owners",
+    "at": [
+     157,
+     "15:30"
+    ],
+    "week": 22
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 0.25,
+    "what": "The partners’ papers: the draft appetite, the register, the letter’s summary, to Hesper for 17:00",
+    "at": [
+     157,
+     "16:30"
+    ],
+    "week": 22,
+    "work": "papers",
+    "directedBy": "Delphine Marchbank"
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 0.5,
+    "what": "Drill: a misdirected letter: who decides what next?",
+    "at": [
+     158,
+     "09:00"
+    ],
+    "week": 22,
+    "work": "drill:misdirect",
+    "directedBy": "Delphine Marchbank"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 3.5,
+    "what": "The quotes read against the requirement, for Rowena (her plan of Day 138)",
+    "at": [
+     158,
+     "10:00"
+    ],
+    "week": 22,
+    "work": "quotes",
+    "directedBy": "Rowena Arkwell"
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 1,
+    "what": "The partners’ session",
+    "at": [
+     158,
+     "18:00"
+    ],
+    "week": 22,
+    "work": "partners",
+    "directedBy": "Delphine Marchbank"
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 1,
+    "what": "Beatriz’s MFA summary for the town’s accounts (counts, no names), read for accuracy (Edda’s decision)",
+    "at": [
+     159,
+     "10:00"
+    ],
+    "week": 22,
+    "directedBy": "Edda Thornquist"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "The week’s note",
+    "at": [
+     159,
+     "11:00"
+    ],
+    "week": 22,
+    "work": "note",
+    "directedBy": "Rowena Arkwell"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 0.5,
+    "what": "The week’s note",
+    "at": [
+     159,
+     "11:00"
+    ],
+    "week": 22,
+    "work": "note",
+    "directedBy": "Ottilie Grisdale"
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 0.25,
+    "what": "The week’s note",
+    "at": [
+     159,
+     "11:00"
+    ],
+    "week": 22,
+    "work": "note",
+    "directedBy": "Delphine Marchbank"
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 0.5,
+    "what": "The week’s note",
+    "at": [
+     159,
+     "11:00"
+    ],
+    "week": 22,
+    "work": "note",
+    "directedBy": "Edda Thornquist"
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.5,
+    "what": "The week’s notes, the four ledgers and each client’s hours statement",
+    "at": [
+     159,
+     "11:00"
+    ],
+    "week": 22
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 7,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 120 to 126)",
+    "at": [
+     120,
+     "09:00"
+    ],
+    "week": 17,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 6.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 127 to 133)",
+    "at": [
+     127,
+     "09:00"
+    ],
+    "week": 18,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 7.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 134 to 140)",
+    "at": [
+     134,
+     "09:00"
+    ],
+    "week": 19,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 6,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 141 to 147)",
+    "at": [
+     141,
+     "09:00"
+    ],
+    "week": 20,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 6.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 148 to 154)",
+    "at": [
+     148,
+     "09:00"
+    ],
+    "week": 21,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 10,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 162 to 168)",
+    "at": [
+     162,
+     "09:00"
+    ],
+    "week": 23,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 7.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 169 to 175)",
+    "at": [
+     169,
+     "09:00"
+    ],
+    "week": 24,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 6,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 176 to 182)",
+    "at": [
+     176,
+     "09:00"
+    ],
+    "week": 25,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 7,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 183 to 189)",
+    "at": [
+     183,
+     "09:00"
+    ],
+    "week": 26,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 6.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 190 to 196)",
+    "at": [
+     190,
+     "09:00"
+    ],
+    "week": 27,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 7.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 197 to 203)",
+    "at": [
+     197,
+     "09:00"
+    ],
+    "week": 28,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 204 to 210)",
+    "at": [
+     204,
+     "09:00"
+    ],
+    "week": 29,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 7,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 211 to 217)",
+    "at": [
+     211,
+     "09:00"
+    ],
+    "week": 30,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 6.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 218 to 224)",
+    "at": [
+     218,
+     "09:00"
+    ],
+    "week": 31,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 7.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 225 to 231)",
+    "at": [
+     225,
+     "09:00"
+    ],
+    "week": 32,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 6,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 232 to 238)",
+    "at": [
+     232,
+     "09:00"
+    ],
+    "week": 33,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 4,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 239 to 242)",
+    "at": [
+     239,
+     "09:00"
+    ],
+    "week": 34,
+    "directedBy": "Rowena Arkwell",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 4,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 120 to 126)",
+    "at": [
+     120,
+     "09:00"
+    ],
+    "week": 17,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 3.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 127 to 133)",
+    "at": [
+     127,
+     "09:00"
+    ],
+    "week": 18,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 134 to 140)",
+    "at": [
+     134,
+     "09:00"
+    ],
+    "week": 19,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 3.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 141 to 147)",
+    "at": [
+     141,
+     "09:00"
+    ],
+    "week": 20,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 3,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 148 to 154)",
+    "at": [
+     148,
+     "09:00"
+    ],
+    "week": 21,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 3.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 162 to 168)",
+    "at": [
+     162,
+     "09:00"
+    ],
+    "week": 23,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 3,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 169 to 175)",
+    "at": [
+     169,
+     "09:00"
+    ],
+    "week": 24,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 4,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 176 to 182)",
+    "at": [
+     176,
+     "09:00"
+    ],
+    "week": 25,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 3,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 183 to 189)",
+    "at": [
+     183,
+     "09:00"
+    ],
+    "week": 26,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 2.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 190 to 196)",
+    "at": [
+     190,
+     "09:00"
+    ],
+    "week": 27,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 3.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 197 to 203)",
+    "at": [
+     197,
+     "09:00"
+    ],
+    "week": 28,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 3,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 204 to 210)",
+    "at": [
+     204,
+     "09:00"
+    ],
+    "week": 29,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 4.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 211 to 217)",
+    "at": [
+     211,
+     "09:00"
+    ],
+    "week": 30,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 3,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 218 to 224)",
+    "at": [
+     218,
+     "09:00"
+    ],
+    "week": 31,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 3.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 225 to 231)",
+    "at": [
+     225,
+     "09:00"
+    ],
+    "week": 32,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 3,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 232 to 238)",
+    "at": [
+     232,
+     "09:00"
+    ],
+    "week": 33,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 2.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 239 to 242)",
+    "at": [
+     239,
+     "09:00"
+    ],
+    "week": 34,
+    "directedBy": "Ottilie Grisdale",
+    "told": true
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 162 to 168)",
+    "at": [
+     162,
+     "09:00"
+    ],
+    "week": 23,
+    "directedBy": "Delphine Marchbank",
+    "told": true
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 4.75,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 169 to 175)",
+    "at": [
+     169,
+     "09:00"
+    ],
+    "week": 24,
+    "directedBy": "Delphine Marchbank",
+    "told": true
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 4,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 176 to 182)",
+    "at": [
+     176,
+     "09:00"
+    ],
+    "week": 25,
+    "directedBy": "Delphine Marchbank",
+    "told": true
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 4.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 183 to 189)",
+    "at": [
+     183,
+     "09:00"
+    ],
+    "week": 26,
+    "directedBy": "Delphine Marchbank",
+    "told": true
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 3.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 190 to 196)",
+    "at": [
+     190,
+     "09:00"
+    ],
+    "week": 27,
+    "directedBy": "Delphine Marchbank",
+    "told": true
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 4,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 197 to 203)",
+    "at": [
+     197,
+     "09:00"
+    ],
+    "week": 28,
+    "directedBy": "Delphine Marchbank",
+    "told": true
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 4.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 204 to 210)",
+    "at": [
+     204,
+     "09:00"
+    ],
+    "week": 29,
+    "directedBy": "Delphine Marchbank",
+    "told": true
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 4,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 211 to 217)",
+    "at": [
+     211,
+     "09:00"
+    ],
+    "week": 30,
+    "directedBy": "Delphine Marchbank",
+    "told": true
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 4.25,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 218 to 224)",
+    "at": [
+     218,
+     "09:00"
+    ],
+    "week": 31,
+    "directedBy": "Delphine Marchbank",
+    "told": true
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 4,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 225 to 231)",
+    "at": [
+     225,
+     "09:00"
+    ],
+    "week": 32,
+    "directedBy": "Delphine Marchbank",
+    "told": true
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 4.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 232 to 238)",
+    "at": [
+     232,
+     "09:00"
+    ],
+    "week": 33,
+    "directedBy": "Delphine Marchbank",
+    "told": true
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 3.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 239 to 242)",
+    "at": [
+     239,
+     "09:00"
+    ],
+    "week": 34,
+    "directedBy": "Delphine Marchbank",
+    "told": true
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 7.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 162 to 168)",
+    "at": [
+     162,
+     "09:00"
+    ],
+    "week": 23,
+    "directedBy": "Edda Thornquist",
+    "told": true
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 8,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 169 to 175)",
+    "at": [
+     169,
+     "09:00"
+    ],
+    "week": 24,
+    "directedBy": "Edda Thornquist",
+    "told": true
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 9,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 176 to 182)",
+    "at": [
+     176,
+     "09:00"
+    ],
+    "week": 25,
+    "directedBy": "Edda Thornquist",
+    "told": true
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 6.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 183 to 189)",
+    "at": [
+     183,
+     "09:00"
+    ],
+    "week": 26,
+    "directedBy": "Edda Thornquist",
+    "told": true
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 9.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 190 to 196)",
+    "at": [
+     190,
+     "09:00"
+    ],
+    "week": 27,
+    "directedBy": "Edda Thornquist",
+    "told": true
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 8,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 197 to 203)",
+    "at": [
+     197,
+     "09:00"
+    ],
+    "week": 28,
+    "directedBy": "Edda Thornquist",
+    "told": true
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 7,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 204 to 210)",
+    "at": [
+     204,
+     "09:00"
+    ],
+    "week": 29,
+    "directedBy": "Edda Thornquist",
+    "told": true
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 9,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 211 to 217)",
+    "at": [
+     211,
+     "09:00"
+    ],
+    "week": 30,
+    "directedBy": "Edda Thornquist",
+    "told": true
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 9.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 218 to 224)",
+    "at": [
+     218,
+     "09:00"
+    ],
+    "week": 31,
+    "directedBy": "Edda Thornquist",
+    "told": true
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 8.5,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 225 to 231)",
+    "at": [
+     225,
+     "09:00"
+    ],
+    "week": 32,
+    "directedBy": "Edda Thornquist",
+    "told": true
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 9,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 232 to 238)",
+    "at": [
+     232,
+     "09:00"
+    ],
+    "week": 33,
+    "directedBy": "Edda Thornquist",
+    "told": true
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 6,
+    "what": "The week’s work, as the practice’s hours statement records it (told: Days 239 to 242)",
+    "at": [
+     239,
+     "09:00"
+    ],
+    "week": 34,
+    "directedBy": "Edda Thornquist",
+    "told": true
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 2,
+    "what": "The report to the Compact Board, written from its own records",
+    "at": [
+     243,
+     "09:00"
+    ],
+    "week": 34,
+    "work": "report",
+    "directedBy": "Edda Thornquist"
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 1,
+    "what": "The Board: the retainer’s first quarterly report, its questions",
+    "at": [
+     246,
+     "09:30"
+    ],
+    "week": 35,
+    "work": "board",
+    "directedBy": "Edda Thornquist"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1,
+    "what": "Drill: can the report say “tested”?",
+    "at": [
+     246,
+     "14:00"
+    ],
+    "week": 35,
+    "work": "drill:tested",
+    "directedBy": "Rowena Arkwell"
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 1.5,
+    "what": "The report to Fennerby’s council, written from its own records",
+    "at": [
+     247,
+     "09:00"
+    ],
+    "week": 35,
+    "work": "report",
+    "directedBy": "Rowena Arkwell"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 0.5,
+    "what": "Drill: who decides the renewal and the hours?",
+    "at": [
+     247,
+     "11:00"
+    ],
+    "week": 35,
+    "work": "drill:renewal",
+    "directedBy": "Ottilie Grisdale"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 1.5,
+    "what": "The report to the co-op’s board, written from its own records",
+    "at": [
+     247,
+     "13:00"
+    ],
+    "week": 35,
+    "work": "report",
+    "directedBy": "Ottilie Grisdale"
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 0.5,
+    "what": "Drill: does this belong in the report as material?",
+    "at": [
+     248,
+     "09:00"
+    ],
+    "week": 35,
+    "work": "drill:material",
+    "directedBy": "Delphine Marchbank"
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 1.5,
+    "what": "The report to the clinics’ partners, written from its own records",
+    "at": [
+     248,
+     "10:00"
+    ],
+    "week": 35,
+    "work": "report",
+    "directedBy": "Delphine Marchbank"
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.5,
+    "what": "The practice’s own notes: Reporting & Renewal",
+    "at": [
+     248,
+     "15:30"
+    ],
+    "week": 35
+   },
+   {
+    "client": "fennerby",
+    "bucket": "fennerby",
+    "h": 0.5,
+    "what": "The week’s note",
+    "at": [
+     250,
+     "11:00"
+    ],
+    "week": 35,
+    "work": "note",
+    "directedBy": "Rowena Arkwell"
+   },
+   {
+    "client": "tarnwick",
+    "bucket": "tarnwick",
+    "h": 0.5,
+    "what": "The week’s note",
+    "at": [
+     250,
+     "11:00"
+    ],
+    "week": 35,
+    "work": "note",
+    "directedBy": "Ottilie Grisdale"
+   },
+   {
+    "client": "brindlecote",
+    "bucket": "brindlecote",
+    "h": 0.25,
+    "what": "The week’s note",
+    "at": [
+     250,
+     "11:00"
+    ],
+    "week": 35,
+    "work": "note",
+    "directedBy": "Delphine Marchbank"
+   },
+   {
+    "client": "compact",
+    "bucket": "compact",
+    "h": 0.5,
+    "what": "The week’s note",
+    "at": [
+     250,
+     "11:00"
+    ],
+    "week": 35,
+    "work": "note",
+    "directedBy": "Edda Thornquist"
+   },
+   {
+    "client": "practice",
+    "bucket": "practice",
+    "h": 0.5,
+    "what": "The week’s notes, the four ledgers and each client’s hours statement",
+    "at": [
+     250,
+     "11:00"
+    ],
+    "week": 35
+   }
+  ],
+  "approvals": [
+   {
+    "client": "fennerby",
+    "week": 23,
+    "h": 2,
+    "by": "Fennerby’s town council",
+    "at": [
+     165,
+     "18:40"
+    ],
+    "inWriting": true
+   }
+  ],
+  "requests": [
+   {
+    "id": "REQ1",
+    "client": "fennerby",
+    "from": "Rowena Arkwell",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     106,
+     "15:10"
+    ],
+    "what": "Three questions",
+    "clock": true,
+    "due": [
+     108,
+     "15:10"
+    ],
+    "answered": [
+     108,
+     "09:45"
+    ],
+    "told": null,
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "CALL2",
+    "client": "fennerby",
+    "from": "Morwenna Bly",
+    "at": [
+     108,
+     "08:40"
+    ],
+    "what": "Start on the purchase she wants approved",
+    "clock": false,
+    "due": null,
+    "answered": [
+     108,
+     "09:45"
+    ],
+    "told": null,
+    "passedTo": "Wenna Pollard",
+    "met": null
+   },
+   {
+    "id": "REQ2",
+    "client": "fennerby",
+    "from": "Rowena Arkwell",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     113,
+     "08:30"
+    ],
+    "what": "The backup service’s requirement",
+    "clock": true,
+    "due": [
+     115,
+     "08:30"
+    ],
+    "answered": [
+     113,
+     "17:00"
+    ],
+    "told": null,
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "REQC0",
+    "client": "tarnwick",
+    "from": "Ottilie Grisdale",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     113,
+     "15:10"
+    ],
+    "what": "Two questions",
+    "clock": true,
+    "due": [
+     116,
+     "15:10"
+    ],
+    "answered": [
+     115,
+     "09:45"
+    ],
+    "told": null,
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "REQC1",
+    "client": "tarnwick",
+    "from": "Ottilie Grisdale",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     114,
+     "14:00"
+    ],
+    "what": "Assess Quaywick",
+    "clock": true,
+    "due": [
+     117,
+     "14:00"
+    ],
+    "answered": [
+     114,
+     "14:30"
+    ],
+    "told": null,
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "CALLC2",
+    "client": "tarnwick",
+    "from": "Emrys Hollin",
+    "clause": "T1",
+    "at": [
+     115,
+     "23:10"
+    ],
+    "what": "The incident line: a vendor call asking for a window with no ticket",
+    "clock": true,
+    "due": [
+     116,
+     "00:10"
+    ],
+    "answered": [
+     115,
+     "23:20"
+    ],
+    "told": "Ottilie Grisdale",
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "REQC5",
+    "client": "tarnwick",
+    "from": "Ottilie Grisdale",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     152,
+     "10:00"
+    ],
+    "evidenceAt": [
+     157,
+     "08:00"
+    ],
+    "what": "The reading of VG-02’s first four weeks, for the board’s papers",
+    "clock": true,
+    "due": [
+     157,
+     "10:00"
+    ],
+    "answered": [
+     157,
+     "12:00"
+    ],
+    "told": null,
+    "passedTo": null,
+    "met": false
+   },
+   {
+    "id": "REQH0",
+    "client": "brindlecote",
+    "from": "Delphine Marchbank",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     155,
+     "15:10"
+    ],
+    "what": "Two questions",
+    "clock": true,
+    "due": [
+     157,
+     "15:10"
+    ],
+    "answered": [
+     156,
+     "11:50"
+    ],
+    "told": null,
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "REQP1",
+    "client": "compact",
+    "from": "Edda Thornquist",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     155,
+     "16:10"
+    ],
+    "what": "The first reading of the registers",
+    "clock": true,
+    "due": [
+     157,
+     "16:10"
+    ],
+    "answered": [
+     157,
+     "15:00"
+    ],
+    "told": null,
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "CALL157",
+    "client": "fennerby",
+    "from": "Hugh Tremlett",
+    "clause": "T1",
+    "at": [
+     157,
+     "08:40"
+    ],
+    "what": "The incident line: a forwarding rule in his mailbox, and a bank-change email before the 11:00 run",
+    "clock": true,
+    "due": [
+     157,
+     "10:40"
+    ],
+    "answered": [
+     157,
+     "08:50"
+    ],
+    "told": "Rowena Arkwell",
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "CALLA",
+    "client": "compact",
+    "from": "Audra Finch",
+    "at": [
+     157,
+     "09:00"
+    ],
+    "what": "The town’s cyber-insurance questionnaire: four hours today",
+    "clock": false,
+    "due": null,
+    "answered": null,
+    "told": null,
+    "passedTo": "Edda Thornquist"
+   },
+   {
+    "id": "REQP2",
+    "client": "compact",
+    "from": "Edda Thornquist",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     241,
+     "12:00"
+    ],
+    "what": "The retainer’s first quarterly report, for the Board’s papers",
+    "clock": true,
+    "due": [
+     243,
+     "12:00"
+    ],
+    "answered": [
+     243,
+     "11:00"
+    ],
+    "told": null,
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "REQC6",
+    "client": "tarnwick",
+    "from": "Ottilie Grisdale",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     243,
+     "11:00"
+    ],
+    "what": "The practice’s first written report, for the board’s papers",
+    "clock": true,
+    "due": [
+     248,
+     "11:00"
+    ],
+    "answered": [
+     247,
+     "14:30"
+    ],
+    "told": null,
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "REQ3",
+    "client": "fennerby",
+    "from": "Rowena Arkwell",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     243,
+     "16:00"
+    ],
+    "what": "The practice’s first written report, for the council’s papers",
+    "clock": true,
+    "due": [
+     247,
+     "16:00"
+    ],
+    "answered": [
+     247,
+     "10:30"
+    ],
+    "told": null,
+    "passedTo": null,
+    "met": true
+   },
+   {
+    "id": "REQH1",
+    "client": "brindlecote",
+    "from": "Delphine Marchbank",
+    "clause": "T2",
+    "inWriting": true,
+    "at": [
+     246,
+     "15:00"
+    ],
+    "what": "The practice’s first written report, for the partners’ papers",
+    "clock": true,
+    "due": [
+     248,
+     "15:00"
+    ],
+    "answered": [
+     248,
+     "11:30"
+    ],
+    "told": null,
+    "passedTo": null,
+    "met": true
+   }
+  ]
+ },
+ "routes": [
+  {
+   "client": "fennerby",
+   "key": "appetite",
+   "first": true
+  },
+  {
+   "client": "fennerby",
+   "key": "disable",
+   "first": true
+  },
+  {
+   "client": "fennerby",
+   "key": "restore",
+   "first": true
+  },
+  {
+   "client": "fennerby",
+   "key": "purchase",
+   "first": true
+  },
+  {
+   "client": "fennerby",
+   "key": "requirement",
+   "first": true
+  },
+  {
+   "client": "fennerby",
+   "key": "fweek",
+   "first": true
+  }
+ ],
+ "decisions": [
+  "letter:Rowena Arkwell@106 15:00",
+  "plan:Rowena Arkwell@106 16:00",
+  "disable:Rowena Arkwell@107 11:40",
+  "rotate:Rowena Arkwell@107 11:40",
+  "restore:Rowena Arkwell@107 15:10",
+  "defer-quote:Wenna Pollard@108 11:20",
+  "hours-108:Wenna Pollard@108 11:25",
+  "purchase:Rowena Arkwell@109 09:00",
+  "appetite:Hilde Brennock@109 18:40",
+  "carry:Hilde Brennock@109 18:40",
+  "gateway-off:Dunstan Elcombe@113 09:40",
+  "rotate-c:Dunstan Elcombe@113 09:40",
+  "letter-c:Ottilie Grisdale@113 15:00",
+  "maint2-off:Dunstan Elcombe@114 11:40",
+  "ask-rillmark:Ottilie Grisdale@114 11:40",
+  "conflict-route:Ottilie Grisdale@114 14:40",
+  "ews-rule:Dunstan Elcombe@115 11:15",
+  "emergency-path:Dunstan Elcombe@115 11:15",
+  "emergency-own:Ottilie Grisdale@115 11:20",
+  "replace:Ottilie Grisdale@115 11:20",
+  "night-call:Ottilie Grisdale@116 09:00",
+  "appetite-c:Dunstan Elcombe@116 19:40",
+  "interim-noted:Dunstan Elcombe@116 19:40",
+  "always-on:Dunstan Elcombe@116 19:40",
+  "gap:Dunstan Elcombe@116 19:40",
+  "gap-run:Ottilie Grisdale@116 19:40",
+  "outside:Dunstan Elcombe@116 19:40",
+  "requirement:Rowena Arkwell@120 16:00",
+  "ril-filed:Ottilie Grisdale@123 14:00",
+  "gap2:Dunstan Elcombe@130 19:40",
+  "gap2-run:Ottilie Grisdale@130 19:40",
+  "review-137:Hilde Brennock@137 18:40",
+  "plan-2:Rowena Arkwell@138 09:00",
+  "gap-end:Dunstan Elcombe@144 19:40",
+  "m155-staff:Ivor Penhallow@155 10:40",
+  "m155-xfer:Ivor Penhallow@155 10:40",
+  "m155-ex02:Ivor Penhallow@155 10:40",
+  "m155-ex04:Ivor Penhallow@155 10:40",
+  "m155-xfer-run:Marit Quellan@155 10:40",
+  "m155-ex04-run:Marit Quellan@155 10:40",
+  "m155-ex02-run:Edda Thornquist@155 10:40",
+  "letter-b:Delphine Marchbank@155 15:00",
+  "letter-p:Edda Thornquist@155 16:00",
+  "locum-off:Delphine Marchbank@156 11:40",
+  "named-logins:Delphine Marchbank@156 11:40",
+  "scan-check:Delphine Marchbank@156 11:55",
+  "mail-contain:Rowena Arkwell@157 09:10",
+  "hold-bank:Hugh Tremlett@157 09:10",
+  "reqc5-time:Ottilie Grisdale@157 09:20",
+  "mail-path:Rowena Arkwell@157 10:30",
+  "defer-tabletop:Rowena Arkwell@157 10:40",
+  "audra-ask:Edda Thornquist@157 10:45",
+  "mis-route:Hesper Quayle@158 09:20",
+  "appetite-b:Anselm Cullingford@158 18:40",
+  "shared-login:Anselm Cullingford@158 18:40",
+  "shared-login-run:Delphine Marchbank@158 18:40",
+  "supplier-told:Rowena Arkwell@162 14:00",
+  "quote-b:Rowena Arkwell@163 10:00",
+  "tabletop-fixes:Rowena Arkwell@164 11:30",
+  "over-165:Hilde Brennock@165 18:40",
+  "prm-moved:Rowena Arkwell@212 09:00",
+  "review-228:Hilde Brennock@228 18:40",
+  "min158:Dunstan Elcombe@158 19:40",
+  "review-186c:Dunstan Elcombe@186 19:40",
+  "exercise-fixes:Ottilie Grisdale@214 12:00",
+  "min228c:Dunstan Elcombe@228 19:40",
+  "hold-over-242:Dunstan Elcombe@242 19:40",
+  "hesper-162:Hesper Quayle@162 12:00",
+  "scan-limit:Delphine Marchbank@165 11:30",
+  "shared-login-2:Anselm Cullingford@165 18:40",
+  "shared-login-2-run:Delphine Marchbank@165 18:40",
+  "review-186b:Anselm Cullingford@186 18:40",
+  "m246-xfer:Ivor Penhallow@246 10:40",
+  "m246-xfer-run:Marit Quellan@246 10:40",
+  "m246-ex:Ivor Penhallow@246 10:40",
+  "m246-ex02-run:Edda Thornquist@246 10:40",
+  "m246-ex04-run:Marit Quellan@246 10:40",
+  "renew-compact:Ivor Penhallow@246 10:40",
+  "audra-lines:Edda Thornquist@246 14:00",
+  "renew-fennerby:Hilde Brennock@249 18:40",
+  "renew-brindlecote:Anselm Cullingford@249 18:40",
+  "renew-tarnwick:Dunstan Elcombe@249 19:40"
+ ],
+ "needs": {
+  "met": 5,
+  "total": 5
+ },
+ "council": {
+  "first": [
+   true,
+   true,
+   true
+  ]
+ },
+ "appetite": {
+  "levels": {
+   "avail": "Moderate",
+   "privacy": "Low",
+   "fin": "Moderate"
+  },
+  "tol": {
+   "avail": "no town service down more than 1 working day, the paper forms covering it meanwhile",
+   "privacy": "no system holding residents’ records reachable from outside without MFA, and every such session logged",
+   "fin": "no single loss above $10k without the council’s decision, and no payment detail changed without a call-back on a known number"
+  },
+  "first": [
+   true,
+   true,
+   true
+  ],
+  "draftAt": [
+   107,
+   "10:30"
+  ],
+  "approvedBy": "Fennerby’s town council",
+  "approvedAt": [
+   109,
+   "18:40"
+  ]
+ },
+ "register": {
+  "owners": {
+   "F1": "Rowena Arkwell",
+   "F2": "Rowena Arkwell",
+   "F3": "Hugh Tremlett",
+   "F4": "Wenna Pollard",
+   "F5": "Rowena Arkwell"
+  },
+  "review": {
+   "F1": 137,
+   "F2": 137,
+   "F3": 137,
+   "F4": 137,
+   "F5": 137
+  },
+  "first": [
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "audit": [
+  {
+   "label": "Monday’s end (Day 106)",
+   "day": 107,
+   "bad": []
+  },
+  {
+   "label": "Tuesday’s end (Day 107)",
+   "day": 108,
+   "bad": []
+  },
+  {
+   "label": "Wednesday’s end (Day 108)",
+   "day": 109,
+   "bad": []
+  },
+  {
+   "label": "Fennerby: the council’s resolution (Day 109)",
+   "day": 109,
+   "bad": []
+  },
+  {
+   "label": "Fennerby: the week’s end (Day 110)",
+   "day": 110,
+   "bad": []
+  },
+  {
+   "label": "Monday’s end (Day 113)",
+   "day": 114,
+   "bad": []
+  },
+  {
+   "label": "Tuesday’s end (Day 114)",
+   "day": 115,
+   "bad": []
+  },
+  {
+   "label": "Wednesday’s end (Day 115)",
+   "day": 116,
+   "bad": []
+  },
+  {
+   "label": "The co-op: the board’s resolution (Day 116)",
+   "day": 116,
+   "bad": []
+  },
+  {
+   "label": "The week’s end (Day 117)",
+   "day": 117,
+   "bad": []
+  },
+  {
+   "label": "Monday’s end (Day 155)",
+   "day": 156,
+   "bad": []
+  },
+  {
+   "label": "Tuesday’s end (Day 156)",
+   "day": 157,
+   "bad": []
+  },
+  {
+   "label": "Wednesday’s end (Day 157)",
+   "day": 158,
+   "bad": []
+  },
+  {
+   "label": "The clinics: the partners’ resolution (Day 158)",
+   "day": 158,
+   "bad": []
+  },
+  {
+   "label": "The week’s end (Day 159)",
+   "day": 159,
+   "bad": []
+  },
+  {
+   "label": "Friday’s end (Day 243)",
+   "day": 246,
+   "bad": []
+  },
+  {
+   "label": "The Compact Board’s minute (Day 246)",
+   "day": 246,
+   "bad": []
+  },
+  {
+   "label": "Monday’s end (Day 246)",
+   "day": 247,
+   "bad": []
+  },
+  {
+   "label": "Tuesday’s end (Day 247)",
+   "day": 248,
+   "bad": []
+  },
+  {
+   "label": "Wednesday’s end (Day 248)",
+   "day": 249,
+   "bad": []
+  },
+  {
+   "label": "The three resolutions (Day 249)",
+   "day": 250,
+   "bad": []
+  },
+  {
+   "label": "The week’s end (Day 250)",
+   "day": 250,
+   "bad": []
+  }
+ ],
+ "dojo": [
+  true,
+  true,
+  true
+ ],
+ "coop": {
+  "letter": 100,
+  "routes": [
+   {
+    "client": "tarnwick",
+    "key": "first",
+    "first": true
+   },
+   {
+    "client": "tarnwick",
+    "key": "appetite",
+    "first": true
+   },
+   {
+    "client": "tarnwick",
+    "key": "maint2",
+    "first": true
+   }
+  ],
+  "needs": {
+   "met": 4,
+   "total": 4
+  },
+  "council": {
+   "first": [
+    true,
+    true,
+    true
+   ]
+  },
+  "conflict": {
+   "first": "decline",
+   "ok": true,
+   "route": "decline",
+   "declinedAt": [
+    114,
+    "14:30"
+   ]
+  },
+  "night": {
+   "first": "now",
+   "at": [
+    115,
+    "23:20"
+   ],
+   "text": "23:20, Day 115: you call Emrys back. Our own screens show no alarm, so no window; he rings Rillmark back on the contract’s number at 23:30; it goes in the log. Ottilie is told."
+  },
+  "file": [
+   {
+    "type": "observation",
+    "id": "maint2",
+    "at": [
+     114,
+     "11:30"
+    ]
+   }
+  ],
+  "quiet": {
+   "what": "maint2: a local account on VG-01, created in 2020 by an account no longer on the list; no sign-in in the 90 days kept; no owner in any co-op record; disabled on the board president’s interim decision. Not explained.",
+   "at": [
+    114,
+    "11:30"
+   ],
+   "linked": null
+  },
+  "firstAdvice": {
+   "first": "contain",
+   "ok": true
+  },
+  "minuteNotes": [
+   "gateway-off",
+   "rotate-c",
+   "maint2-off",
+   "ews-rule",
+   "emergency-path"
+  ]
+ },
+ "practiceDrill": {
+  "wall": {
+   "score": 100,
+   "verdictOk": true,
+   "supported": true,
+   "keys": 2,
+   "broad": 0,
+   "trap": 0,
+   "client": "practice",
+   "read": "practice",
+   "wrote": "practice"
+  }
+ },
+ "clinics": {
+  "letter": 100,
+  "routes": [
+   {
+    "client": "brindlecote",
+    "key": "appetite",
+    "first": true
+   },
+   {
+    "client": "brindlecote",
+    "key": "access",
+    "first": true
+   },
+   {
+    "client": "brindlecote",
+    "key": "scan",
+    "first": true
+   }
+  ],
+  "needs": {
+   "met": 4,
+   "total": 4
+  },
+  "council": {
+   "first": [
+    true,
+    true,
+    true
+   ]
+  },
+  "answers": {
+   "1": {
+    "k": "send",
+    "at": [
+     156,
+     "10:30"
+    ]
+   },
+   "2": {
+    "k": "send",
+    "at": [
+     156,
+     "11:50"
+    ]
+   }
+  },
+  "quiet": {
+   "what": "scan-svc: the scanning service’s account signed in to the file server at 03:12 on Day 147, a Sunday, when no scan job runs (the file server’s own sign-in log, FSL); no owner in any clinic record. Not explained.",
+   "at": [
+    156,
+    "11:50"
+   ],
+   "linked": null
+  },
+  "register": {
+   "owners": {
+    "B1": "Delphine Marchbank",
+    "B2": "Delphine Marchbank",
+    "B3": "Hesper Quayle",
+    "B4": "Delphine Marchbank",
+    "B5": "Delphine Marchbank"
+   },
+   "review": {
+    "B1": 186,
+    "B2": 186,
+    "B3": 186,
+    "B4": 186,
+    "B5": 186
+   },
+   "first": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "appetite": {
+   "levels": {
+    "records": "Low",
+    "service": "Moderate",
+    "fin": "Moderate"
+   },
+   "tol": {
+    "records": "every account on the patient-records system one named person’s, none shared, and none reachable from outside without MFA",
+    "service": "neither clinic without its appointment list for more than half a working day, paper covering it meanwhile",
+    "fin": "no payment detail changed without a call-back on a known number"
+   },
+   "first": [
+    true,
+    true,
+    true
+   ],
+   "draftAt": [
+    156,
+    "10:00"
+   ],
+   "approvedBy": "the partners’ board",
+   "approvedAt": [
+    158,
+    "18:40"
+   ]
+  }
+ },
+ "compact": {
+  "letter": 100,
+  "routes": [
+   {
+    "client": "compact",
+    "key": "audra",
+    "first": true
+   },
+   {
+    "client": "compact",
+    "key": "audra-lines",
+    "first": true
+   }
+  ],
+  "audra": {
+   "first": "edda",
+   "route": "edda",
+   "at": [
+    157,
+    "09:00"
+   ],
+   "decidedAt": [
+    157,
+    "10:45"
+   ]
+  },
+  "reading": {
+   "first": "read",
+   "sentAt": [
+    157,
+    "15:00"
+   ]
+  },
+  "advice": [
+   true
+  ]
+ },
+ "triage": {
+  "first": "hugh",
+  "ok": true,
+  "at": [
+   157,
+   "08:45"
+  ],
+  "picks": [
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "dojo3": [
+  true,
+  true,
+  true
+ ],
+ "dojo4": [
+  true,
+  true,
+  true
+ ],
+ "reports": {
+  "fennerby": {
+   "complete": 100,
+   "score": 100,
+   "sentAt": [
+    247,
+    "10:30"
+   ],
+   "renewal": "continue",
+   "hours": 8
+  },
+  "tarnwick": {
+   "complete": 100,
+   "score": 100,
+   "sentAt": [
+    247,
+    "14:30"
+   ],
+   "renewal": "continue",
+   "hours": 4
+  },
+  "brindlecote": {
+   "complete": 100,
+   "score": 100,
+   "sentAt": [
+    248,
+    "11:30"
+   ],
+   "renewal": "continue",
+   "hours": 5
+  },
+  "compact": {
+   "complete": 100,
+   "score": 100,
+   "sentAt": [
+    243,
+    "11:00"
+   ],
+   "renewal": "continue",
+   "hours": 10
+  }
+ },
+ "board2": [
+  true,
+  true,
+  true
+ ],
+ "audra2": {
+  "first": true,
+  "at": [
+   246,
+   "11:00"
+  ]
+ },
+ "drills4": {
+  "tested": true,
+  "renewal": true,
+  "material": true
+ },
+ "saveReloadReports": {
+  "restored": true,
+  "exportRoundTrip": true,
+  "day": 247,
+  "map": "hvpractice",
+  "x": 14,
+  "y": 6
+ },
+ "walls": {
+  "sent": 41,
+  "breaches": [],
+  "consents": [],
+  "moves": []
+ },
+ "noHorizontalScroll": true,
+ "hscroll": {
+  "sw": 1280,
+  "iw": 1280
+ },
+ "seriesLighterage": {
+  "started": true,
+  "client1": true,
+  "client2": true,
+  "client3": true,
+  "reports": true
+ },
+ "final": {
+  "day": 250,
+  "rank": "Fractional CISO",
+  "fm": 95,
+  "metrics": {
+   "closed": 0,
+   "acc": null,
+   "tta": null,
+   "esc": null,
+   "evid": null,
+   "uptime": 99.95,
+   "mfa": 0,
+   "patch": 0,
+   "hvLetter": 100,
+   "hvSigned": 100,
+   "hvHours": 3,
+   "hvWaste": 0,
+   "hvOwned": 100,
+   "hvCouncil": 100,
+   "hvOut": 0,
+   "hvBreaches": 0,
+   "hvConf": 0,
+   "hvReq2": 100,
+   "hvReport": 100,
+   "hvKept": 2,
+   "cpLetter": 100,
+   "cpSigned": 100,
+   "cpHours": 2.5,
+   "cpWaste": 0,
+   "cpOwned": 100,
+   "cpBoard": 100,
+   "cpBreaches": 1,
+   "cpConf": 0,
+   "cpAdvice": 100,
+   "cpWalls": 100,
+   "cpReport": 100,
+   "cpKept": 2,
+   "bcLetter": 100,
+   "bcSigned": 100,
+   "bcHours": 2.25,
+   "bcWaste": 0,
+   "bcOwned": 100,
+   "bcBoard": 100,
+   "bcBreaches": 0,
+   "bcConf": 0,
+   "bcReport": 100,
+   "bcKept": 2,
+   "rcLetter": 100,
+   "rcSigned": 100,
+   "rcHours": 1.5,
+   "rcBreaches": 0,
+   "rcConf": 0,
+   "rcAdvice": 100,
+   "rcRegister": 100,
+   "rcReport": 100,
+   "rcKept": 2,
+   "rcBoard": 100,
+   "pxUtil": 26,
+   "pxTriage": 100,
+   "pxTold": 100,
+   "pxRetained": 4
+  },
+  "objective": {
+   "text": "The reporting week done. Next: the finale.",
+   "done": true
+  }
+ },
+ "stats": {
+  "battles": 0,
+  "says": 225,
+  "steps": 826,
+  "shots": {
+   "hvpractice": 1,
+   "card": 1,
+   "letter": 1,
+   "plan": 1,
+   "hvtown": 1,
+   "hvcouncil": 1,
+   "resolution": 1,
+   "hvend": 1,
+   "hvcoop": 1,
+   "hvclinic": 1,
+   "hvcompact": 1,
+   "report": 1
+  },
+  "alertTechs": {}
+ }
+}
