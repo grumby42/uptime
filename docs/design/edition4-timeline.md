@@ -780,7 +780,7 @@ The Compact (store `compact`):
 ---
 
 # Slice 4 as fixed (review_lighterage4.md)
-Written 2026-12-05 22:50 UTC (`date -u`), before any game change of the fix pass (base 3c5b282, build ARCD-20261205-2216Z at bf4989f). Every line of the slice-4 section above that this section changes is marked "[superseded: as fixed, X]" where it stands (19 lines); the rest stands. Everything is (game) unless marked [Charter] (grepped from editions/charter/ and quoted exactly). No new real-world fact; no new name (the Board's chair keeps its minute: no secretary is invented).
+Written 2026-12-05 22:46 UTC (`date -u`), before any game change of the fix pass (base 3c5b282, build ARCD-20261205-2216Z at bf4989f). Every line of the slice-4 section above that this section changes is marked "[superseded: as fixed, X]" where it stands (19 lines); the rest stands. Everything is (game) unless marked [Charter] (grepped from editions/charter/ and quoted exactly). No new real-world fact; no new name (the Board's chair keeps its minute: no secretary is invented).
 
 ## Recalled exactly (B-1, N-11)
 - [Charter] suppliers-data.js, Thimbleford Payroll: "Collects the pay file from CP-XFER-01, the Compact’s transfer server, through its own account, cp-xfer, every other Thursday at 06:00." and "Every member’s staff: names, pay and bank details. One account on our side: cp-xfer."
