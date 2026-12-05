@@ -26,7 +26,15 @@ for i, m in enumerate(muts):
     else:
         if suite == 'lighterage':
             subprocess.run(['python3', 'tools/build.py', 'lighterage'], cwd=W, capture_output=True)
-            r = subprocess.run(['node', 'tests/lighterage.js'], cwd=W, capture_output=True, text=True, env=dict(os.environ, UPTIME_OUT=W + '/out', UPTIME_FAILFAST='1'))
+            # Slice 4: a 20-minute cap per run (the whole suite takes about 8): a mutation that hangs the played runs fails the suite.
+            try:
+                r = subprocess.run(['node', 'tests/lighterage.js'], cwd=W, capture_output=True, text=True, env=dict(os.environ, UPTIME_OUT=W + '/out', UPTIME_FAILFAST='1'), timeout=1200)
+            except subprocess.TimeoutExpired:
+                subprocess.run(['pkill', '-f', W + '/'], capture_output=True)
+                res.append([name, 1, ['TIMEOUT after 1200 s (the suite hung)']])
+                for p, o in origs.items(): open(p, 'w', encoding='utf-8').write(o)
+                json.dump(res, open(M + '/results-%d.json' % w, 'w'), indent=1, ensure_ascii=False)
+                continue
             t = r.stdout; i0 = t.find('{')
             try: d = json.loads(t[i0:]); fails = [k for k, v in d['results'].items() if v != 'ok']
             except Exception: fails = ['CRASH ' + (r.stderr or t)[-300:]]

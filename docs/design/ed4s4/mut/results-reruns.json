@@ -1,0 +1,24 @@
+[
+ [
+  "s4 summary: the wrong next (rerun after the summary check read the closing line itself, not the modal's objective footer)",
+  1,
+  [
+   "recommended run, slice 4: the summary (... “Next: the finale”) failed"
+  ]
+ ],
+ [
+  "s4 tells: semicolons in four right answers only (the three-list version is inside the lone-mark rule's 2 sd + 1 tolerance)",
+  1,
+  [
+   "FAIL Lighterage: no punctuation tell (P:semicolon lone 4/4)"
+  ]
+ ],
+ [
+  "s4 tells: “our” and “ours” in wrong answers only (the first version left “our” in three right answers, inside the rule)",
+  1,
+  [
+   "FAIL Lighterage (slice 2 fix pass, M-10): no word sits only ... in right answers or in wrong ones",
+   "FAIL Lighterage (slice 4): the report and renewal family"
+  ]
+ ]
+]

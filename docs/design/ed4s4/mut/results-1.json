@@ -1,0 +1,1347 @@
+[
+ [
+  "hours: no refusal before signature",
+  1,
+  [
+   "ledger: before the letter’s signature a client’s work is refused (the practice’s own time); the practice’s own time logs; town work refused "
+  ]
+ ],
+ [
+  "hours: approvals ignored in the cap",
+  1,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only by the body that set it, Fennerby’s counc"
+  ]
+ ],
+ [
+  "hours: weeks start on Sunday",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "approval: verbal approval accepted",
+  1,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only by the body that set it, Fennerby’s counc"
+  ]
+ ],
+ [
+  "delegation: ignores its day",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "clauses: T2 counts weekends",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "clauses: anyone starts a T2 clock",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "wall: other client's drill builds",
+  1,
+  [
+   "the evidence store’s walls (M-8): every Fennerby drill builds from its store; a stub second client’s drill builds from its own store and its"
+  ]
+ ],
+ [
+  "wall: later-dated record accepted",
+  1,
+  [
+   "the evidence store’s walls (M-8): every Fennerby drill builds from its store; a stub second client’s drill builds from its own store and its"
+  ]
+ ],
+ [
+  "letter: weak lines cost nothing",
+  1,
+  [
+   "letter grading as sent: the required rows are D, B, H, T1, T2, X and C, the optional R, E and A (m-10), each row one sound wording and weak "
+  ]
+ ],
+ [
+  "letter: weak required row signed as written",
+  1,
+  [
+   "the letter as the town signs it: every required row in its sound wording (B and T2 put right at signing), the sound optional row kept, the w"
+  ]
+ ],
+ [
+  "routing: retries count as first",
+  1,
+  [
+   "per-client state (M-8): a stub second client with the same drill and route names as Fennerby: its drill result, routes, needs and signed % s"
+  ]
+ ],
+ [
+  "invariant: over-hours not checked",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s hours, a week over without the council’s a"
+  ]
+ ],
+ [
+  "invariant: practice may decide",
+  1,
+  [
+   "decisions: the invariant catches a decision decided or signed by the practice, one recorded before its time, one signed by a councillor, the"
+  ]
+ ],
+ [
+  "invariant: appetite approver not checked",
+  1,
+  [
+   "decisions: the invariant catches a decision decided or signed by the practice, one recorded before its time, one signed by a councillor, the"
+  ]
+ ],
+ [
+  "invariant: lines' timing not checked",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "clock: delegation outcome on Day 107 morning",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "plan: out-of-scope items approved",
+  1,
+  [
+   "played: a plan over the 32 hours is refused (the council set them; more is its to decide, not Rowena’s); a plan within them with an out-of-s"
+  ]
+ ],
+ [
+  "council: practice signs the appetite",
+  1,
+  [
+   "played: one decider per decision, a Fennerby person or its council each time, never the practice (Wenna’s two decisions of Wednesday, defer-"
+  ]
+ ],
+ [
+  "M-1 approval: the owner may approve",
+  1,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only by the body that set it, Fennerby’s counc"
+  ]
+ ],
+ [
+  "M-1 invariant: an approval by the owner passes",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s hours, a week over without the council’s a"
+  ]
+ ],
+ [
+  "M-1 letter: the administrator's approval is the sound H",
+  1,
+  [
+   "letter grading as sent: the required rows are D, B, H, T1, T2, X and C, the optional R, E and A (m-10), each row one sound wording and weak "
+  ]
+ ],
+ [
+  "M-1 plan: Rowena approves more than 32",
+  1,
+  [
+   "TIMEOUT after 1200 s (the suite hung)"
+  ]
+ ],
+ [
+  "M-2 a query runs whatever the week can spare",
+  1,
+  [
+   "played (M-1, M-2): drill 1’s two traps cost 0.25 h each against the week’s spare; the broad query meets “Over what the week can spare”: aski"
+  ]
+ ],
+ [
+  "M-2 waste not counted",
+  1,
+  [
+   "ledger: the week’s committed work (7.5 h of the 8) and what it can spare (0.5 h); the plan logged leaves 6.5 committed; a trap query (0.25 h"
+  ]
+ ],
+ [
+  "M-2 council metric fixed at 100",
+  1,
+  [
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the client’s decider 20% (first picks: appe"
+  ]
+ ],
+ [
+  "M-2 held answers sent on time",
+  1,
+  [
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the client’s decider 20% (first picks: appe"
+  ]
+ ],
+ [
+  "M-2 the over-hours pick not recorded",
+  1,
+  [
+   "played (M-1, M-2): drill 1’s two traps cost 0.25 h each against the week’s spare; the broad query meets “Over what the week can spare”: aski"
+  ]
+ ],
+ [
+  "M-7 T1 from anyone",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "m-3 the delegation replaces the owner",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "M-8 invariant: read/wrote stores not compared",
+  1,
+  [
+   "per-client state (M-8): a stub second client with the same drill and route names as Fennerby: its drill result, routes, needs and signed % s"
+  ]
+ ],
+ [
+  "M-8 routes keyed by key alone",
+  1,
+  [
+   "per-client state (M-8): a stub second client with the same drill and route names as Fennerby: its drill result, routes, needs and signed % s"
+  ]
+ ],
+ [
+  "M-8 one owner's consent is enough",
+  1,
+  [
+   "moving a fact between clients (M-8): refused for a personal record (PRM-01’s residents’ records) even with both consents, refused with one o"
+  ]
+ ],
+ [
+  "M-8 save not migrated",
+  1,
+  [
+   "CRASH ading 'letter')\n    at eval (eval at evaluate (:311:30), <anonymous>:246:58)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at"
+  ]
+ ],
+ [
+  "M-6 lines checked by their tags only",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "M-6 the mayor in the chamber all week",
+  1,
+  [
+   "Wednesday: Rowena away (not at the town office), Wenna acting under the 17:10 delegation (directing only: spending stays with Rowena); REQ1’"
+  ]
+ ],
+ [
+  "M-3 the council told no sign-in at all",
+  1,
+  [
+   "DFIR (M-3, M-4): the sign-in records (SIG, exported 10:00) are a key source drill 1 needs, and show tm-backup’s nightly sign-ins; every coun"
+  ]
+ ],
+ [
+  "M-4 no rotation decision",
+  1,
+  [
+   "played: one decider per decision, a Fennerby person or its council each time, never the practice (Wenna’s two decisions of Wednesday, defer-"
+  ]
+ ],
+ [
+  "M-4 the tenant question dropped",
+  1,
+  [
+   "DFIR (M-3, M-4): the sign-in records (SIG, exported 10:00) are a key source drill 1 needs, and show tm-backup’s nightly sign-ins; every coun"
+  ]
+ ],
+ [
+  "N-1 straight quote marks back",
+  1,
+  [
+   "the comparison card quotes 16 CFR 314.4(a) as fetched (its opening with the defined term in curly marks as on LII (N-1), “may be employed by"
+  ]
+ ],
+ [
+  "walls: facts never counted as a leak",
+  1,
+  [
+   "the walls (slice 2), a leak in each direction re-created and caught by the invariant: a note to the co-op naming Fennerby, a note to Fennerb"
+  ]
+ ],
+ [
+  "walls: a breach not filed in the affected client's file",
+  1,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach of Fennerby’s confidence, filed in Fenne"
+  ]
+ ],
+ [
+  "walls: the notice names the other client",
+  1,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach of Fennerby’s confidence, filed in Fenne"
+  ]
+ ],
+ [
+  "invariant: an unrecorded leak passes",
+  1,
+  [
+   "the walls (slice 2), a leak in each direction re-created and caught by the invariant: a note to the co-op naming Fennerby, a note to Fennerb"
+  ]
+ ],
+ [
+  "invariant: a breach unfiled passes",
+  1,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach of Fennerby’s confidence, filed in Fenne"
+  ]
+ ],
+ [
+  "invariant: consents checked in one file only",
+  1,
+  [
+   "consents (slice 2): one given by phone is refused; each owner’s written consent is recorded in BOTH engagement files (own in its own, “the o"
+  ]
+ ],
+ [
+  "invariant: moves not checked in both files",
+  1,
+  [
+   "personal records never move (slice 2): MBR (the co-op’s members) and PRM (Fennerby’s residents) refused both ways even with both written con"
+  ]
+ ],
+ [
+  "consents: a phoned consent accepted",
+  1,
+  [
+   "consents (slice 2): one given by phone is refused; each owner’s written consent is recorded in BOTH engagement files (own in its own, “the o"
+  ]
+ ],
+ [
+  "moves: recorded in the source's file only",
+  1,
+  [
+   "CRASH (reading 'file')\n    at eval (eval at evaluate (:311:30), <anonymous>:67:98)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at"
+  ]
+ ],
+ [
+  "co-op: T1 is 2 hours",
+  1,
+  [
+   "two clients’ clocks and ledgers in the same days (slice 2): REQ2 (Fennerby’s T2, 2 working days) due Day 115 08:30; REQC0 (the co-op’s T2, 3"
+  ]
+ ],
+ [
+  "clocks: every client on Fennerby's clauses",
+  1,
+  [
+   "two clients’ clocks and ledgers in the same days (slice 2): REQ2 (Fennerby’s T2, 2 working days) due Day 115 08:30; REQC0 (the co-op’s T2, 3"
+  ]
+ ],
+ [
+  "co-op: 8 hours bought",
+  1,
+  [
+   "two clients’ clocks and ledgers in the same days (slice 2): REQ2 (Fennerby’s T2, 2 working days) due Day 115 08:30; REQC0 (the co-op’s T2, 3"
+  ]
+ ],
+ [
+  "co-op: the chief operator may own a risk",
+  1,
+  [
+   "decider routing (slice 2): the invariant catches a co-op decision by its chief operator (not the decider of record), a risk above the appeti"
+  ]
+ ],
+ [
+  "routing: above the appetite, anyone may decide",
+  1,
+  [
+   "decider routing (slice 2): the invariant catches a co-op decision by its chief operator (not the decider of record), a risk above the appeti"
+  ]
+ ],
+ [
+  "conflict: a wrong first reply never sent",
+  1,
+  [
+   "played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence, recorded in Fennerby’s file, Rowena to"
+  ]
+ ],
+ [
+  "consent: the request to Rowena never sent",
+  1,
+  [
+   "played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence, recorded in Fennerby’s file, Rowena to"
+  ]
+ ],
+ [
+  "consent: Ottilie's consent never given",
+  1,
+  [
+   "played, slice 2 (the walls, as sent): the reply naming Fennerby is a breach of Fennerby’s confidence, recorded in Fennerby’s file, Rowena to"
+  ]
+ ],
+ [
+  "night: the call back always on time",
+  1,
+  [
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due Day 116 00:10: one breach); the board’s r"
+  ]
+ ],
+ [
+  "requirement: held, it still goes at 17:00 on Monday",
+  1,
+  [
+   "played, slice 2: the co-op’s west door locked until its letter is signed; Fennerby’s requirement held to Friday (REQ2 late: a breach of Fenn"
+  ]
+ ],
+ [
+  "requirement: decided in this slice by the practice",
+  1,
+  [
+   "recommended run, slice 2 (fix pass, M-1, M-2, M-4, M-5): decider routing: before the appetite exists, every decision on the plant is the boa"
+  ]
+ ],
+ [
+  "recall: the card leaves one out",
+  1,
+  [
+   "the recalled Town Hall strings (slice 2): each of the 6 quotations on the vendor-path card (on demand, a ticket, MFA, a recorded session, th"
+  ]
+ ],
+ [
+  "observation: not kept in the co-op's file",
+  1,
+  [
+   "recommended run, slice 2 (Tuesday): both clients’ clocks run in the same days, each from its own trigger and clause (REQ2, Fennerby’s T2, du"
+  ]
+ ],
+ [
+  "timing: the gateway's outcome later than Ottilie's decision",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s hours, a week over without the council’s a"
+  ]
+ ],
+ [
+  "timing: Rowena's consent known before 09:30",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "walls: Emrys names Fennerby's contractor",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "scorecard: the co-op's response-time breaches fixed",
+  1,
+  [
+   "played, slice 2: the scorecards as sent: Fennerby (routing 17%, hours 8.0 of 8 this week, 2.0 that decided nothing, 2 response-time breaches"
+  ]
+ ],
+ [
+  "M-1: containment after the appetite, on Tuesday",
+  1,
+  [
+   "played, slice 2 (the night and the board): the call back held to 08:00 is late (the co-op’s T1 due Day 116 00:10: one breach); the board’s r"
+  ]
+ ],
+ [
+  "M-1: the first advice not asked",
+  1,
+  [
+   "played, slice 2 (M-1, M-2, M-5), on the poor path too: the gateway off between approved windows decided at Day 113 09:40, by the board’s pre"
+  ]
+ ],
+ [
+  "M-2: the gap without supervised sessions",
+  1,
+  [
+   "recommended run, slice 2 (fix pass, M-1, M-2, M-4, M-5): decider routing: before the appetite exists, every decision on the plant is the boa"
+  ]
+ ],
+ [
+  "M-3: the 30-day export",
+  1,
+  [
+   "what the board is told (fix pass, M-3, m-9): the compare names logic and set points against the backup after TK-311; the gateway’s log is al"
+  ]
+ ],
+ [
+  "M-3: the plant’s own records not a key query",
+  1,
+  [
+   "what the board is told (fix pass, M-3, m-9): the compare names logic and set points against the backup after TK-311; the gateway’s log is al"
+  ]
+ ],
+ [
+  "M-4: the emergency path dropped from the recommendation",
+  1,
+  [
+   "the emergency path (fix pass, M-4): Town Hall’s sign-off for that path recalled exactly; the right recommendation names the emergency path t"
+  ]
+ ],
+ [
+  "M-4: the night without the plant’s own screens",
+  1,
+  [
+   "the emergency path (fix pass, M-4): Town Hall’s sign-off for that path recalled exactly; the right recommendation names the emergency path t"
+  ]
+ ],
+ [
+  "M-4: the recall without the sign-off for the path",
+  1,
+  [
+   "the recalled Town Hall strings (slice 2): each of the 6 quotations on the vendor-path card (on demand, a ticket, MFA, a recorded session, th"
+  ]
+ ],
+ [
+  "M-5: the plant-before-the-appetite rule off",
+  1,
+  [
+   "the co-op’s documents decide before an appetite exists (fix pass, M-1, M-5): a decision on the plant’s safe running before the board approve"
+  ]
+ ],
+ [
+  "M-5: the minute-notes rule off",
+  1,
+  [
+   "the co-op’s documents decide before an appetite exists (fix pass, M-1, M-5): a decision on the plant’s safe running before the board approve"
+  ]
+ ],
+ [
+  "M-6: facts in words never found",
+  1,
+  [
+   "leaks by inference (fix pass, M-6): with no name and no tag, a note to the co-op saying another client of the practice uses Quaywick, or des"
+  ]
+ ],
+ [
+  "M-6: declining not a right reply",
+  1,
+  [
+   "the conflict prompt’s grading (slice 2; fix pass, M-6, m-8, m-13): the two right replies (decline, a conflict cited without describing it an"
+  ]
+ ],
+ [
+  "M-7: the client it reached never asked to disregard",
+  1,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach of Fennerby’s confidence, filed in Fenne"
+  ]
+ ],
+ [
+  "M-7: no BRN in the affected client’s store",
+  1,
+  [
+   "the walls (slice 2): sent through the practice’s own sending, the same leak is recorded as a breach of Fennerby’s confidence, filed in Fenne"
+  ]
+ ],
+ [
+  "M-7: the co-op’s letter without the notice duty",
+  1,
+  [
+   "the notice duty in writing (fix pass, M-7), and the conflict in its own sense (m-13), round 2’s day (N-4), the board table (N-2): each lette"
+  ]
+ ],
+ [
+  "M-8: Neve's week-1 line carried into week 2",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "M-8: the 08:00 path credits the practice’s call",
+  1,
+  [
+   "played, slice 2: the scorecards as sent: Fennerby (routing 17%, hours 8.0 of 8 this week, 2.0 that decided nothing, 2 response-time breaches"
+  ]
+ ],
+ [
+  "M-8: decisions’ words not read",
+  1,
+  [
+   "outcome timing (slice 2 fix pass, M-8): the walk covers the recommended, poor and decline paths, and the check catches each class re-created"
+  ]
+ ],
+ [
+  "M-8: the requirement draft known as sent on every path",
+  1,
+  [
+   "outcome timing (slice 2 fix pass, M-8): the walk covers the recommended, poor and decline paths, and the check catches each class re-created"
+  ]
+ ],
+ [
+  "M-9: the card built by replacing Fennerby’s again",
+  1,
+  [
+   "the co-op’s comparison card (fix pass, m-7): built from parameters, it makes no claim about what applies to the co-op, says “for a co-op”, a"
+  ]
+ ],
+ [
+  "m-1: the weekly note asks for no record",
+  1,
+  [
+   "recommended run, slice 2: the summary (both ledgers: Fennerby 6.0 of 8 with the plan’s week-2 items, the co-op 5.5 of 6; no breach; both con"
+  ]
+ ],
+ [
+  "m-3: the conflict reply not scored",
+  1,
+  [
+   "played, slice 2: the scorecards as sent: Fennerby (routing 17%, hours 8.0 of 8 this week, 2.0 that decided nothing, 2 response-time breaches"
+  ]
+ ],
+ [
+  "m-4: drill 2 billed to the co-op",
+  1,
+  [
+   "played, slice 2: the scorecards as sent: Fennerby (routing 17%, hours 8.0 of 8 this week, 2.0 that decided nothing, 2 response-time breaches"
+  ]
+ ],
+ [
+  "m-5: Rowena consents after a breach",
+  1,
+  [
+   "played, slice 2 (m-5): after Tuesday’s breach of her confidence Rowena declines in writing at 09:30 on Wednesday (in both files); nothing mo"
+  ]
+ ],
+ [
+  "m-6: the consent without the product-fault clause",
+  1,
+  [
+   "recommended run, slice 2: the summary (both ledgers: Fennerby 6.0 of 8 with the plan’s week-2 items, the co-op 5.5 of 6; no breach; both con"
+  ]
+ ],
+ [
+  "m-11: the lawyer never asked about outside notice",
+  1,
+  [
+   "CRASH ined (reading 'decider')\n    at /tmp/claude-0/-home-claude/421336b5-c366-50f1-a250-50a96efa96de/scratchpad/hv4-mut-w1/tests/lighterage"
+  ]
+ ],
+ [
+  "m-13: the decline reply without “no tie”",
+  1,
+  [
+   "the notice duty in writing (fix pass, M-7), and the conflict in its own sense (m-13), round 2’s day (N-4), the board table (N-2): each lette"
+  ]
+ ],
+ [
+  "N-1: Emrys saw it on Sunday",
+  1,
+  [
+   "recommended run, slice 2: the summary (both ledgers: Fennerby 6.0 of 8 with the plan’s week-2 items, the co-op 5.5 of 6; no breach; both con"
+  ]
+ ],
+ [
+  "N-4: round 2 without the day",
+  1,
+  [
+   "the notice duty in writing (fix pass, M-7), and the conflict in its own sense (m-13), round 2’s day (N-4), the board table (N-2): each lette"
+  ]
+ ],
+ [
+  "N-7: register owners counted in routing again",
+  1,
+  [
+   "played, slice 2: the scorecards as sent: Fennerby (routing 17%, hours 8.0 of 8 this week, 2.0 that decided nothing, 2 response-time breaches"
+  ]
+ ],
+ [
+  "N-9: maint2 not asked of Rillmark",
+  1,
+  [
+   "recommended run, slice 2: the summary (both ledgers: Fennerby 6.0 of 8 with the plan’s week-2 items, the co-op 5.5 of 6; no breach; both con"
+  ]
+ ],
+ [
+  "M-10: 'both' in right answers only",
+  1,
+  [
+   "FAIL Lighterage: no length tell at either end — in each district and overall, the right answer is the longest in no more lists than chance ("
+  ]
+ ],
+ [
+  "M-10: 'resolution' in right answers only",
+  2,
+  [
+   "FAIL Lighterage: no lone-feature tell (the same rule as Crossroads and Charter); strongest leans: hv-prologue that right 4/6 (chance 1.6), i",
+   "FAIL Lighterage (slice 2 fix pass, M-10): no word sits only, or all but once, in right answers or in wrong ones beyond chance (n>=4, lean 70"
+  ]
+ ],
+ [
+  "M-10: 'only' in right answers",
+  1,
+  [
+   "FAIL Lighterage stays within 35–65% on every Crossroads and Charter group and its own (hours, client, letter, practice, writing, town), n>=3"
+  ]
+ ],
+ [
+  "control: no mutation (lighterage)",
+  0,
+  []
+ ],
+ [
+  "s3 ledger: the Compact’s cap raisable by Edda",
+  1,
+  [
+   "slice 3, four clients: Fennerby 8 (its council), the co-op 6 (its board), the Brindlecote clinics 5 (the partners’ board, Delphine Marchbank"
+  ]
+ ],
+ [
+  "s3 ledger: the Compact’s retainer in effect before Edda signs",
+  1,
+  [
+   "slice 3, four clients: Fennerby 8 (its council), the co-op 6 (its board), the Brindlecote clinics 5 (the partners’ board, Delphine Marchbank"
+  ]
+ ],
+ [
+  "s3 committed: a deferred item still counted",
+  1,
+  [
+   "slice 3, committed work: Fennerby’s plan for the week of Day 155 (the quotes 3.5, the tabletop 2.5, the note 0.5) is 6.5 h, and 4.0 once Row"
+  ]
+ ],
+ [
+  "s3 clock: Audra may call the Compact’s incident line",
+  1,
+  [
+   "slice 3, every clock from its own trigger: REQC5 (the co-op’s T2, 3 working days from Friday Day 152 10:00) due Wednesday Day 157 10:00; REQ"
+  ]
+ ],
+ [
+  "s3 clock: the clinics’ T2 at 3 working days",
+  1,
+  [
+   "slice 3, every clock from its own trigger: REQC5 (the co-op’s T2, 3 working days from Friday Day 152 10:00) due Wednesday Day 157 10:00; REQ"
+  ]
+ ],
+ [
+  "s3 directions: misdirected work not checked",
+  1,
+  [
+   "slice 3, directions (one directing owner per engagement): the invariant catches work on the Compact’s hours at Audra’s word not recorded as "
+  ]
+ ],
+ [
+  "s3 directions: Audra’s work not recorded as misdirected",
+  1,
+  [
+   "played, slice 3 (Audra at her word): 2 h of the Compact’s hours at her word, recorded as misdirected, Edda told in writing at 15:00 the same"
+  ]
+ ],
+ [
+  "s3 directions: Audra’s request not routed (no clock passed to Edda)",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "s3 decisions: the gap kept open by Ottilie, above the appetite",
+  1,
+  [
+   "played, slice 3 (Audra at her word): 2 h of the Compact’s hours at her word, recorded as misdirected, Edda told in writing at 15:00 the same"
+  ]
+ ],
+ [
+  "s3 decisions: Audra’s request decided by the practice",
+  1,
+  [
+   "recommended run, slice 3: the invariant (ledger, walls, directions, decisions, outcome timing) is clean at every one of the 23 steps of the "
+  ]
+ ],
+ [
+  "s3 walls: the clinics’ name not a leak",
+  1,
+  [
+   "slice 3, the walls with four clients: a note to the Compact naming Brindlecote, one to the clinics naming Edda (by her full name, or her fir"
+  ]
+ ],
+ [
+  "s3 walls: “a clinic client” not a leak",
+  1,
+  [
+   "slice 3 fix pass (M-4): “told early” is read from the first late note’s words and time, for every request with a clock: the right note to Ot"
+  ]
+ ],
+ [
+  "s3 walls: the clinics’ patient records may move",
+  1,
+  [
+   "slice 3, personal records never move (PTR, the clinics’ patient records; MEMS, the Compact’s member staff list), even with both owners’ writ"
+  ]
+ ],
+ [
+  "s3 walls: the partners’ secretary not asked",
+  1,
+  [
+   "played, slice 3 (Audra at her word): 2 h of the Compact’s hours at her word, recorded as misdirected, Edda told in writing at 15:00 the same"
+  ]
+ ],
+ [
+  "s3 timing: Ottilie’s thin-path line says the reading came",
+  1,
+  [
+   "outcome timing (slice 3): the walk covers the week of Day 155 on four paths (Ottilie told early; told with two other clients’ facts; given a"
+  ]
+ ],
+ [
+  "s3 timing: the containment sign removed",
+  1,
+  [
+   "slice 3, outcome timing: each class re-created is caught (Delphine saying locum2 is off before 11:45; Neve reporting the rule removed at 09:"
+  ]
+ ],
+ [
+  "s3 timing: the clinics’ drill step before Delphine’s scan decision",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "s3 triage: Ottilie told early scored wrong",
+  1,
+  [
+   "played, slice 3: the scorecards as sent: the clinics (letter below 100, routing 0%, hours 5.0 of 5, 0.25 that decided nothing, owners and re"
+  ]
+ ],
+ [
+  "s3 triage: Rowena may approve the over-run",
+  1,
+  [
+   "played, slice 3 (Fennerby’s week after the incident): a trap query in the mailbox drill takes a quarter-hour that decided nothing; asking Ro"
+  ]
+ ],
+ [
+  "s3 triage: REQC5 answered on time",
+  1,
+  [
+   "played, slice 3: the scorecards as sent: the clinics (letter below 100, routing 0%, hours 5.0 of 5, 0.25 that decided nothing, owners and re"
+  ]
+ ],
+ [
+  "s3 scorecard: hours fixed for every client",
+  1,
+  [
+   "played: the scorecard on the advice as sent (M-2, m-6): letter complete 43%; decisions routed to the client’s decider 20% (first picks: appe"
+  ]
+ ],
+ [
+  "s3 scorecard: told early fixed at 100",
+  1,
+  [
+   "played, slice 3: the scorecards as sent: the clinics (letter below 100, routing 0%, hours 5.0 of 5, 0.25 that decided nothing, owners and re"
+  ]
+ ],
+ [
+  "s3 scorecard: the Compact’s advice fixed at 100",
+  1,
+  [
+   "played, slice 3: the scorecards as sent: the clinics (letter below 100, routing 0%, hours 5.0 of 5, 0.25 that decided nothing, owners and re"
+  ]
+ ],
+ [
+  "s3 quiet: the observation linked",
+  1,
+  [
+   "recommended run, slice 3 (Tuesday, the Quiet Thread): one observation (scan-svc at 03:12 on Day 147), in the clinics’ file only, unlinked, w"
+  ]
+ ],
+ [
+  "s3 doors: the Compact open before its letter is signed",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "s3 facts: a categorical claim about the clinics",
+  1,
+  [
+   "slice 3, the health-privacy card: 45 CFR 160.103 (“Covered entity means:” and part (3)), 164.308(a)(2) and 164.530(a)(1)(i) quoted exactly a"
+  ]
+ ],
+ [
+  "s3 letter: the clinics’ C loses the notice duty",
+  1,
+  [
+   "slice 3, the two new letters graded as sent: required rows D, B, H, T1, T2, X and C (the clinics’ optional R, E and A; the Compact’s R, E, A"
+  ]
+ ],
+ [
+  "s3 letter: optional K earns credit",
+  1,
+  [
+   "slice 3, the two new letters graded as sent: required rows D, B, H, T1, T2, X and C (the clinics’ optional R, E and A; the Compact’s R, E, A"
+  ]
+ ],
+ [
+  "s3 tells: the right reading made the longest by far",
+  3,
+  [
+   "FAIL Lighterage: no name or record tell — any named character, Rowena, Wenna, Hugh, Neve, Councillor Bly, the mayor, the deciders together, ",
+   "FAIL Lighterage (slice 3 fix pass, M-5): no single list gives its right answer away by length: in every single-answer list of three or more ",
+   "FAIL Lighterage (slice 3 fix pass, M-5): the triage-week family (12 lists: the order, the note, Audra, Fennerby’s week, Edda’s reading and i"
+  ]
+ ],
+ [
+  "s3 tells: a lone “Yes” opener on the right answer",
+  2,
+  [
+   "FAIL Lighterage (slice 2 fix pass, M-10): no reported word (only, operator, every, now, compare, risk, owner, council and the rest of EXTRA)",
+   "FAIL Lighterage (slice 2 fix pass, M-10): no list’s right answer is its only option opening “Yes”, “No” or “Nothing”, and the lone opener is"
+  ]
+ ],
+ [
+  "M-1 the post not read by the invariant",
+  1,
+  [
+   "slice 3 fix pass (M-1): timed narration and Monday’s post know nothing before its time: “the clinics’ first day” narrated at 08:30 Monday, “"
+  ]
+ ],
+ [
+  "M-1 the clinics’ sign removed",
+  1,
+  [
+   "slice 3 fix pass (M-1): timed narration and Monday’s post know nothing before its time: “the clinics’ first day” narrated at 08:30 Monday, “"
+  ]
+ ],
+ [
+  "M-1 Monday 11:00 narration knows the retainer",
+  1,
+  [
+   "played, slice 3 (Audra at her word): 2 h of the Compact’s hours at her word, recorded as misdirected, Edda told in writing at 15:00 the same"
+  ]
+ ],
+ [
+  "M-2 the summary’s cause line removed",
+  1,
+  [
+   "recommended run, slice 3 fix pass (M-2, N-10): REQC5’s evidence exists from Wednesday 08:00 (Emrys’s exports, ROTA); between then and its du"
+  ]
+ ],
+ [
+  "M-2 ROTA not in the co-op’s store",
+  1,
+  [
+   "slice 3 fix pass (minors): REQC5’s text gives Emrys’s first shift back (ROTA, in the co-op’s store) (M-2); dojo puzzle 2 and the Field Manua"
+  ]
+ ],
+ [
+  "M-3 the minute’s decisions not recorded",
+  1,
+  [
+   "recommended run, slice 3 fix pass (M-3): M155’s decisions on the carried lines (staff records, cp-xfer above the appetite, EX-02, EX-04) by "
+  ]
+ ],
+ [
+  "M-3 cp-xfer’s acceptance decided by Edda",
+  1,
+  [
+   "played, slice 3 (Audra at her word): 2 h of the Compact’s hours at her word, recorded as misdirected, Edda told in writing at 15:00 the same"
+  ]
+ ],
+ [
+  "M-4 told early hard-coded false but for REQC5",
+  1,
+  [
+   "played, slice 3: the scorecards as sent: the clinics (letter below 100, routing 0%, hours 5.0 of 5, 0.25 that decided nothing, owners and re"
+  ]
+ ],
+ [
+  "M-4 a note carrying another client’s facts credited",
+  1,
+  [
+   "slice 3 fix pass (M-4): “told early” is read from the first late note’s words and time, for every request with a clock: the right note to Ot"
+  ]
+ ],
+ [
+  "M-4 the accepts rule off",
+  1,
+  [
+   "slice 3 fix pass (M-4): a decision that accepts a time accepts only one that a note to that client offered before it (Ottilie’s “13:00” with"
+  ]
+ ],
+ [
+  "M-4 the REQP1 note offers no time",
+  1,
+  [
+   "played, slice 3 (Audra at her word): 2 h of the Compact’s hours at her word, recorded as misdirected, Edda told in writing at 15:00 the same"
+  ]
+ ],
+ [
+  "M-5 the note’s right answer the longest by far",
+  2,
+  [
+   "FAIL Lighterage (slice 3 fix pass, M-5): no single list gives its right answer away by length: in every single-answer list of three or more ",
+   "FAIL Lighterage (slice 3 fix pass, M-5): the triage-week family (12 lists: the order, the note, Audra, Fennerby’s week, Edda’s reading and i"
+  ]
+ ],
+ [
+  "M-5 “unsaid” back in three wrong answers",
+  2,
+  [
+   "FAIL Lighterage stays within 35–65% on every Crossroads and Charter group and its own (hours, client, letter, practice, writing, town), n>=3",
+   "FAIL Lighterage (slice 2 fix pass, M-10): no reported word (only, operator, every, now, compare, risk, owner, council and the rest of EXTRA)"
+  ]
+ ],
+ [
+  "M-5 partners’ round 1 right answer far the longest again",
+  2,
+  [
+   "FAIL Lighterage stays within 35–65% on every Crossroads and Charter group and its own (hours, client, letter, practice, writing, town), n>=3",
+   "FAIL Lighterage (slice 3 fix pass, M-5): no single list gives its right answer away by length: in every single-answer list of three or more "
+  ]
+ ],
+ [
+  "M-6 the log-window check removed",
+  1,
+  [
+   "slice 3 fix pass (M-6): each slice-3 drill whose verdict asserts a period names its log, and the log covers it (locum2: EHL, the 90-day log,"
+  ]
+ ],
+ [
+  "M-7 the password-only path never closed",
+  1,
+  [
+   "recommended run, slice 3 fix pass (M-7, N-3): Hugh’s call names no creation time; the mailbox drill read every town mailbox’s sign-ins (TSI)"
+  ]
+ ],
+ [
+  "M-7 the summary says contained with the path open",
+  1,
+  [
+   "recommended run, slice 3 fix pass (M-7, N-3): Hugh’s call names no creation time; the mailbox drill read every town mailbox’s sign-ins (TSI)"
+  ]
+ ],
+ [
+  "N-1 the charge rule off",
+  1,
+  [
+   "slice 3 fix pass (N-1, test strength 5): misdirected work charged to the Compact’s own hours without Edda’s decision is caught, and clean wi"
+  ]
+ ],
+ [
+  "N-2 the role rule off",
+  1,
+  [
+   "slice 3 fix pass (N-2): from Day 155 every decision names its role and its decider holds it: a decision with no role, the director’s decided"
+  ]
+ ],
+ [
+  "N-4 that night’s logs not kept",
+  1,
+  [
+   "recommended run, slice 3 fix pass (N-4, N-6, N-9, N-12, N-14): that night’s logs exported (scan-check at 11:55, Ambrose’s export record in t"
+  ]
+ ],
+ [
+  "N-5 the appetite option names the Compact again",
+  1,
+  [
+   "slice 3 fix pass (minors): REQC5’s text gives Emrys’s first shift back (ROTA, in the co-op’s store) (M-2); dojo puzzle 2 and the Field Manua"
+  ]
+ ],
+ [
+  "N-7 the council route dropped from Fennerby’s week",
+  1,
+  [
+   "slice 3 fix pass (minors): REQC5’s text gives Emrys’s first shift back (ROTA, in the co-op’s store) (M-2); dojo puzzle 2 and the Field Manua"
+  ]
+ ],
+ [
+  "N-9 the facts note states “unopened” as fact",
+  1,
+  [
+   "recommended run, slice 3 fix pass (N-4, N-6, N-9, N-12, N-14): that night’s logs exported (scan-check at 11:55, Ambrose’s export record in t"
+  ]
+ ],
+ [
+  "N-10 Edda’s decision back at 10:30 (the said log runs backwards)",
+  1,
+  [
+   "recommended run, slice 3 (Wednesday, the clocks): Ottilie’s reading answered at 12:00 (late against 10:00: a breach of the co-op’s T2, earne"
+  ]
+ ],
+ [
+  "N-11 scorecard tables without captions",
+  1,
+  [
+   "recommended run, slice 3 fix pass (N-11): the summary modal is a dialog named by its own title (aria-labelledby), focus on the title; every "
+  ]
+ ],
+ [
+  "N-13 Audra in the Compact’s offices all week",
+  1,
+  [
+   "slice 3 fix pass (minors): REQC5’s text gives Emrys’s first shift back (ROTA, in the co-op’s store) (M-2); dojo puzzle 2 and the Field Manua"
+  ]
+ ],
+ [
+  "N-14 row A silent on patient records",
+  1,
+  [
+   "slice 3 fix pass (minors): REQC5’s text gives Emrys’s first shift back (ROTA, in the co-op’s store) (M-2); dojo puzzle 2 and the Field Manua"
+  ]
+ ],
+ [
+  "TS-5 untagged client work not read",
+  1,
+  [
+   "slice 3 fix pass (N-1, test strength 5): misdirected work charged to the Compact’s own hours without Edda’s decision is caught, and clean wi"
+  ]
+ ],
+ [
+  "TS-7 MEMS movable",
+  1,
+  [
+   "slice 3, personal records never move (PTR, the clinics’ patient records; MEMS, the Compact’s member staff list), even with both owners’ writ"
+  ]
+ ],
+ [
+  "TS-9 REQH0 held to Friday counted on time",
+  1,
+  [
+   "played, slice 3 (the clinics): REQH0’s answers held to Friday’s note are late (a breach of the clinics’ T2); one trap query takes their 0.25"
+  ]
+ ],
+ [
+  "TS-10 164.530 misquoted",
+  1,
+  [
+   "slice 3, the health-privacy card: 45 CFR 160.103 (“Covered entity means:” and part (3)), 164.308(a)(2) and 164.530(a)(1)(i) quoted exactly a"
+  ]
+ ],
+ [
+  "TS-11 the clinics’ appetite approved by the Compact Board",
+  1,
+  [
+   "played, slice 3 (Audra at her word): 2 h of the Compact’s hours at her word, recorded as misdirected, Edda told in writing at 15:00 the same"
+  ]
+ ],
+ [
+  "s4 timing: Monday’s narration knows the council keeps you",
+  1,
+  [
+   "played, slice 4: drills and terminals as played (a trap query in each drill took a quarter-hour that decided nothing; each wrong verdict exp"
+  ]
+ ],
+ [
+  "s4 timing: Edda speaks of the Board’s minute before it sits",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "s4 timing: a post record dated after the post",
+  1,
+  [
+   "slice 4: Friday’s post holds Days 158 (the co-op’s Thursday minute, after the week of Day 155 ended for the practice) to 242 only, each reco"
+  ]
+ ],
+ [
+  "s4 report: weak lines cost nothing",
+  1,
+  [
+   "slice 4: the report’s scale, Charter’s (only required lines earn: every required line sound 100; a sound optional line adds nothing; a weak "
+  ]
+ ],
+ [
+  "s4 report: lines over the page free",
+  1,
+  [
+   "slice 4: the report’s scale, Charter’s (only required lines earn: every required line sound 100; a sound optional line adds nothing; a weak "
+  ]
+ ],
+ [
+  "s4 report: the record’s misses not read",
+  1,
+  [
+   "recommended run, slice 4: four reports, every required line sound (100) and none over the page, each sent to its director on its time (the C"
+  ]
+ ],
+ [
+  "s4 report: the overage left out of the hours row",
+  1,
+  [
+   "slice 4: the required lines are derived from the client’s own record (each miss with its request, due time and the day it was answered, each"
+  ]
+ ],
+ [
+  "s4 report: the report answers no request",
+  1,
+  [
+   "played, slice 4: four reports as sent with weak lines, each graded below 100 on Charter’s scale (the Compact’s, Fennerby’s, the co-op’s, the"
+  ]
+ ],
+ [
+  "s4 report: the card misquoted",
+  1,
+  [
+   "slice 4: no sound line, round answer or puzzle answer claims what applies to any client; the 16 CFR 314.4(i) card says “comparison only” and"
+  ]
+ ],
+ [
+  "s4 walls: the report’s facts not carried (a leak unrecorded)",
+  0,
+  []
+ ],
+ [
+  "s4 walls: the retainer round’s lobbying names no fact",
+  1,
+  [
+   "slice 4: the Board’s rounds and Audra’s: one right answer each, every wrong one explained; the retainer round’s lobbying option carries both"
+  ]
+ ],
+ [
+  "s4 board: cp-xfer accepted by Edda",
+  1,
+  [
+   "played, slice 4 (the Compact Board): round 1 keyed to the report’s first weak required line (its decisions), each round answered wrong first"
+  ]
+ ],
+ [
+  "s4 board: the minute drops EX-04",
+  1,
+  [
+   "recommended run, slice 4 (the Compact Board, Monday 09:30): three rounds right first time; its minute at 10:40 recalls the carried items as "
+  ]
+ ],
+ [
+  "s4 audra: the members’ lines decided by Audra",
+  1,
+  [
+   "played, slice 4: drills and terminals as played (a trap query in each drill took a quarter-hour that decided nothing; each wrong verdict exp"
+  ]
+ ],
+ [
+  "s4 renewal: a weak report brings no condition",
+  1,
+  [
+   "slice 4: the renewal rule, each body from its own record: a clean record and a complete report continue; one confidentiality breach keeps it"
+  ]
+ ],
+ [
+  "s4 renewal: the new cap ignored",
+  1,
+  [
+   "recommended run, slice 4 (the renewals): each body decides on its own record: Fennerby’s council and the clinics’ partners at 18:40 and the "
+  ]
+ ],
+ [
+  "s4 renewal: the council decides on Wednesday",
+  1,
+  [
+   "recommended run, slice 4 (the renewals): each body decides on its own record: Fennerby’s council and the clinics’ partners at 18:40 and the "
+  ]
+ ],
+ [
+  "s4 renewal: a decision cites another client",
+  1,
+  [
+   "played, slice 4 (the renewals, each body on its own record): Fennerby’s council ends the engagement (two or more confidentiality breaches ag"
+  ]
+ ],
+ [
+  "s4 renewal: kept fixed at its best",
+  1,
+  [
+   "played, slice 4 (the renewals, each body on its own record): Fennerby’s council ends the engagement (two or more confidentiality breaches ag"
+  ]
+ ],
+ [
+  "s4 drill: “renewal” needs the resolution alone",
+  1,
+  [
+   "slice 4: the three drills build, each in its own client’s store, needs on every right verdict; “tested” claims Day 128 to 13:30 on Day 246 a"
+  ]
+ ],
+ [
+  "s4 drill: “tested” asserts no period",
+  1,
+  [
+   "slice 4: the three drills build, each in its own client’s store, needs on every right verdict; “tested” claims Day 128 to 13:30 on Day 246 a"
+  ]
+ ],
+ [
+  "s4 recall: the partners’ tolerance misrecalled",
+  1,
+  [
+   "slice 4: recalled exactly: §4 of the town’s policy (town-data.js) in the “tested” drill; the partners’ tolerance for patient records (BC_APP"
+  ]
+ ],
+ [
+  "s4 hours: a told week over the council’s cap",
+  1,
+  [
+   "recommended run, slice 4 (Friday’s post, Day 243 08:30): Days 158 to 242 only as records, each with its decider and date (the supplier told "
+  ]
+ ],
+ [
+  "s4 series: the reports record not kept",
+  1,
+  [
+   "played, slice 4: drills and terminals as played (a trap query in each drill took a quarter-hour that decided nothing; each wrong verdict exp"
+  ]
+ ],
+ [
+  "s4 tells: a right report row the longest by far",
+  2,
+  [
+   "FAIL Lighterage (slice 3 fix pass, M-5): no single list gives its right answer away by length: in every single-answer list of three or more ",
+   "FAIL Lighterage (slice 4): the report and renewal family (54 lists: the report’s rows, the Board’s standing rounds, Audra, the three puzzles"
+  ]
+ ],
+ [
+  "s4 tells: “unsaid” in three wrong answers",
+  2,
+  [
+   "FAIL Lighterage stays within 35–65% on every Crossroads and Charter group and its own (hours, client, letter, practice, writing, town), n>=3",
+   "FAIL Lighterage (slice 4): the report and renewal family (54 lists: the report’s rows, the Board’s standing rounds, Audra, the three puzzles"
+  ]
+ ],
+ [
+  "s4 tells: “whatever” in three wrong answers",
+  1,
+  [
+   "FAIL Lighterage stays within 35–65% on every Crossroads and Charter group and its own (hours, client, letter, practice, writing, town), n>=3"
+  ]
+ ],
+ [
+  "s4 tells: semicolons in three right answers only",
+  0,
+  []
+ ],
+ [
+  "s4 tells: “ours” in wrong answers only",
+  0,
+  []
+ ]
+]
