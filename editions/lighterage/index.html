@@ -236,7 +236,7 @@ body.portrait.bigtext #panel{font-size:17px}
 </div>
 <div id="modal" role="dialog" aria-modal="true"></div>
 <script>
-const BUILD_ID = 'ARCD-20261205-1042Z', BUILD_TS = '2026-12-05 10:42 UTC';
+const BUILD_ID = 'ARCD-20261205-2216Z', BUILD_TS = '2026-12-05 22:16 UTC';
 /* ---- engine/core-data.js ---- */
 /* ============================================================
    UPTIME · engine/core-data.js
@@ -1722,7 +1722,7 @@ const NPCS = [
   // Fix pass (N-13): the town's CIO, visiting Edda on Wednesday only (her request is Edda's to decide); not one of the Compact's.
   {id: 'finch', name: 'Audra Finch', role: 'chief information officer, the town (a member of the Compact), visiting Edda', map: 'hvcompact', x: 12, y: 3, dir: 'left', pal: 'finch', cond: G => (!!G.f.pxTriage && !G.f.pxDay157) || (!!G.f.rnBoard && !G.f.rnAudra)},
   // Slice 4: the chair at the Board's table on Monday, Day 246, for the quarterly meeting (until its minute).
-  {id: 'penhallow', name: 'Ivor Penhallow', role: 'chair of the Compact Board', map: 'hvcompact', x: 5, y: 7, dir: 'down', pal: 'penhallow', cond: G => !!G.f.rnDay243 && !G.f.rnBoard}
+  {id: 'penhallow', name: 'Ivor Penhallow', role: 'chair of the Compact Board', map: 'hvcompact', x: 11, y: 6, dir: 'down', pal: 'penhallow', cond: G => !!G.f.rnDay243 && !G.f.rnBoard}
 ];
 
 /* ---------- No ATT&CK technique and no wild alerts (the engine's alert tables stay empty) ---------- */
@@ -7300,7 +7300,7 @@ function rnObjective(at) {
   if (!f.rnPost) return at('Friday, Day 243, 08:30: your desk: the post.', 'hvpractice', 13, 6);
   if (!f.rnReportP) return at('09:00: your desk: the Compact’s report, due with Edda at 12:00 for its Board’s papers.', 'hvpractice', 13, 6);
   if (!f.rnDay243) return at('End the day at your desk.', 'hvpractice', 13, 6);
-  if (!f.rnBoard) return at('Monday 09:00: the Compact’s offices, through the north door. The Board asks for you at 09:30.', 'hvcompact', 5, 7);
+  if (!f.rnBoard) return at('Monday 09:00: the Compact’s offices, through the north door. The Board asks for you at 09:30.', 'hvcompact', 11, 6);
   if (!f.rnAudra) return at('11:00: Audra Finch, at the Compact’s offices.', 'hvcompact', 12, 3);
   if (!f.rnDrillF) return at('14:00: Fennerby’s town office: Neve Callard, at the IT desk, and the restore log.', 'hvtown', 16, 2);
   if (!f.rnDay246) return at('End the day at your desk, at the practice.', 'hvpractice', 13, 6);
