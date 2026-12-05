@@ -231,7 +231,7 @@ const NPCS = [
   // Fix pass (N-13): the town's CIO, visiting Edda on Wednesday only (her request is Edda's to decide); not one of the Compact's.
   {id: 'finch', name: 'Audra Finch', role: 'chief information officer, the town (a member of the Compact), visiting Edda', map: 'hvcompact', x: 12, y: 3, dir: 'left', pal: 'finch', cond: G => (!!G.f.pxTriage && !G.f.pxDay157) || (!!G.f.rnBoard && !G.f.rnAudra)},
   // Slice 4: the chair at the Board's table on Monday, Day 246, for the quarterly meeting (until its minute).
-  {id: 'penhallow', name: 'Ivor Penhallow', role: 'chair of the Compact Board', map: 'hvcompact', x: 5, y: 7, dir: 'down', pal: 'penhallow', cond: G => !!G.f.rnDay243 && !G.f.rnBoard}
+  {id: 'penhallow', name: 'Ivor Penhallow', role: 'chair of the Compact Board', map: 'hvcompact', x: 11, y: 6, dir: 'down', pal: 'penhallow', cond: G => !!G.f.rnDay243 && !G.f.rnBoard}
 ];
 
 /* ---------- No ATT&CK technique and no wild alerts (the engine's alert tables stay empty) ---------- */

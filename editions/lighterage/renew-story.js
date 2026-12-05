@@ -35,7 +35,7 @@ function rnObjective(at) {
   if (!f.rnPost) return at('Friday, Day 243, 08:30: your desk: the post.', 'hvpractice', 13, 6);
   if (!f.rnReportP) return at('09:00: your desk: the Compact’s report, due with Edda at 12:00 for its Board’s papers.', 'hvpractice', 13, 6);
   if (!f.rnDay243) return at('End the day at your desk.', 'hvpractice', 13, 6);
-  if (!f.rnBoard) return at('Monday 09:00: the Compact’s offices, through the north door. The Board asks for you at 09:30.', 'hvcompact', 5, 7);
+  if (!f.rnBoard) return at('Monday 09:00: the Compact’s offices, through the north door. The Board asks for you at 09:30.', 'hvcompact', 11, 6);
   if (!f.rnAudra) return at('11:00: Audra Finch, at the Compact’s offices.', 'hvcompact', 12, 3);
   if (!f.rnDrillF) return at('14:00: Fennerby’s town office: Neve Callard, at the IT desk, and the restore log.', 'hvtown', 16, 2);
   if (!f.rnDay246) return at('End the day at your desk, at the practice.', 'hvpractice', 13, 6);
