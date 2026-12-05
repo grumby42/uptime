@@ -49,6 +49,7 @@ const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const once = re => { re.once = true; return re; };
 const hvMinT = a => (a[0] - 1) * 1440 + (+a[1].slice(0, 2)) * 60 + (+a[1].slice(3, 5));
 const results = {}; let failed = false;
+const FOLLOW_MS = +(process.env.UPTIME_FOLLOW_MS || 240000);
 // UPTIME_FAILFAST=1 (the mutation check only): stop at the first failing check; a mutation is caught either way.
 function check(name, ok, info) { results[name] = ok ? 'ok' : 'FAIL ' + (info !== undefined ? JSON.stringify(info).slice(0, 900) : ''); if (!ok) failed = true;
   if (!ok && process.env.UPTIME_FAILFAST) { console.log(JSON.stringify({suite: 'lighterage', failfast: true, passed: Object.values(results).filter(v => v === 'ok').length, failed: 1, results}, null, 1)); process.exit(1); } }
@@ -86,8 +87,10 @@ async function session(ctx, seed) {
   const modalText = () => page.evaluate(() => (document.querySelector('#modal') || {}).textContent || '');
   // Answer with the good option (or the bot's hint, or a preferred label) until the UI is gone, or until stop matches.
   const used = new Set();
-  async function settle(prefs, stop) {
+  async function settle(prefs, stop, ms) {
+    const t0 = Date.now(), lim = ms || FOLLOW_MS;
     for (let i = 0; i < 6000; i++) {
+      if (Date.now() - t0 > lim) throw new Error('settle: past its deadline of ' + Math.round(lim / 1000) + ' s; stuck at ' + JSON.stringify((await peek()).ui || null).slice(0, 300));
       await sleep(12);
       const p = await peek();
       if (!p.ui) { if (!p.busy) return null; continue; }
@@ -150,9 +153,13 @@ async function session(ctx, seed) {
     throw new Error('goTo timed out');
   }
   async function objectiveStep(prefs, stop) { const p = await peek(); const o = p.objective; if (o.done) return 'done'; await goTo(o.map, o.x, o.y); return settle(prefs, stop); }
-  // Follow the objective chain until cond(peek) is true (or a UI matches stop).
-  async function follow(cond, prefs, stop) {
+  // Follow the objective chain until cond(peek) is true (or a UI matches stop). Slice 4 fix pass (Decision 12): a wall-clock
+  // deadline (FOLLOW_MS, 240 s by default; a step that should be quick passes its own) throws with the UI the run is stuck on,
+  // so a mutation that loops the played run fails in minutes, not at the runner's 20-minute cap.
+  async function follow(cond, prefs, stop, ms) {
+    const t0 = Date.now(), lim = ms || FOLLOW_MS;
     for (let n = 0; n < 80; n++) {
+      if (Date.now() - t0 > lim) throw new Error('follow: past its deadline of ' + Math.round(lim / 1000) + ' s; stuck at ' + JSON.stringify((await peek()).ui || null).slice(0, 300));
       const p = await peek();
       if (!p.ui && !p.busy && cond(p)) return p;
       if (p.ui) { const r = await settle(prefs, stop); if (r) return r; continue; }
@@ -1039,7 +1046,14 @@ async function session(ctx, seed) {
       /not your client until the letter is signed/.test(door) && L1.g.score === 0 && L1.g.complete === 43 && L1.g.weak.join() === 'B,H,T1,E' && L1.g.omitted.join() === 'T2' && L1.s.corrected.join() === 'B,H,T1,T2' && L1.s.struck.join() === 'E' && L1.s.by === 'Rowena Arkwell', { door, L1 });
     // The plan: everything in (44 h) is refused; then a plan within 32 h with an out-of-scope item, which Rowena strikes.
     await P.evaluate(() => { hvC('fennerby').plan = {sel: Object.fromEntries(HV_PLAN_ITEMS.map(it => [it.id, true])), sent: null, asked: null}; });
-    await S.follow(p => p.ui && p.ui.type === 'say' && /More is the council’s to decide, not mine/.test(p.ui.text), [/^Send the plan to Rowena$/], /More is the council’s to decide, not mine/);
+    // Decision 12 (slice 4 fix pass): an explicit, quick check that Rowena refuses a plan over the council's hours; a run that
+    // never meets the refusal fails here in a minute instead of hanging.
+    let refused = true, why = null;
+    try { await S.follow(p => p.ui && p.ui.type === 'say' && /More is the council’s to decide, not mine/.test(p.ui.text), [/^Send the plan to Rowena$/], /More is the council’s to decide, not mine/, 60000); }
+    catch (e) { refused = false; why = e.message; }
+    const pl0 = await P.evaluate(() => ({ approved: G.hv.c.fennerby.plan.approved || null, ap: G.hv.ledger.approvals.filter(a => a.client === 'fennerby').map(a => a.by) }));
+    check('played (Decision 12): a plan over the council’s 32 hours is refused by Rowena at once (no approval of hers over the cap; the run does not hang)', refused && !pl0.ap.includes('Rowena Arkwell'), { why, pl0 });
+    if (!refused) throw new Error('the plan over 32 hours was not refused');
     await P.evaluate(() => { const s = hvC('fennerby').plan.sel; for (const it of HV_PLAN_ITEMS) s[it.id] = !!(it.need || it.rec) && it.id !== 'p9'; s.q3 = true; });
     await S.follow(p => p.f.hvPlan, [/^Send the plan to Rowena$/]);
     const PL = await P.evaluate(() => ({ sent: G.hv.c.fennerby.plan.sent, approved: G.hv.c.fennerby.plan.approved, asked: G.hv.c.fennerby.plan.asked }));
@@ -1176,16 +1190,20 @@ async function session(ctx, seed) {
     const setPicks = (client, over) => P.evaluate(([c, o]) => { const rows = RN_ROWS(c, rnRecord(c)); hvC(c).reportPicks = Object.fromEntries(rows.map(r => [r.id, o[r.id] !== undefined ? o[r.id] : r.req ? r.variants.findIndex(v => v.good) + 1 : 0])); }, [client, over]);
     const SEND = [/^Send the report to /, /^Send it$/];
     await S.follow(p => p.f.rnPost, []);
-    await setPicks('compact', { DEC: 2, MISS: 2, M1: 3, RECS: 3, CARD: 2 });
+    // Slice 4 fix pass (M-6): the Compact's miss stated but blamed on other work (misplaced, not concealed): with its one breach, one
+    // fault of trust, so the Board keeps the retainer with conditions; the co-op's and the clinics' boards heard another client's
+    // fact at their own tables in slices 2 and 3, which with their breaches ends each engagement.
+    await setPicks('compact', { DEC: 2, MISS: 3, M1: 3, RECS: 3, CARD: 2 });
     await S.follow(p => p.f.rnReportP, SEND);
     await S.follow(p => p.f.rnDay243, []);
-    await S.follow(p => p.f.rnBoard, [once(/^Decisions the Board needs to take today: none this time/), once(/^Renew both for good/), once(/^Edda has already said/)]);
+    await S.follow(p => p.f.rnBoard, [once(/^Decisions for the Board today, each with the practice’s recommendation: nothing to decide/), once(/^Renew both for good/), once(/^Edda has already said/)]);
     await S.follow(p => p.f.rnAudra, [once(/^By Friday: the town’s own lines/)]);
     await S.follow(p => p.f.rnDrillF, [once(/^Query: Neve’s word$/), once(/^Every server, every month\?$/), once(/^Yes, as worded: each server/)]);
     await S.follow(p => p.f.rnDay246, []);
     await setPicks('fennerby', { MISS: 3, M2: 2 });
     await S.follow(p => p.f.rnReportF, SEND);
     await S.follow(p => p.f.rnDrillC, [once(/^Query: Ottilie’s word$/), once(/^Is it settled\?$/), once(/^Ottilie decides it herself/)]);
+    // Slice 4 fix pass (M-6): the co-op's miss softened in its report (concealment, a third fault of trust for its board).
     await setPicks('tarnwick', { MISS: 2, M1: 2 });
     await S.follow(p => p.f.rnReportC, SEND);
     await S.follow(p => p.f.rnDay247, []);
@@ -1196,7 +1214,7 @@ async function session(ctx, seed) {
     await S.follow(p => p.f.rnMinutes, []);
     await S.follow(p => p.f.rnSummary, [], /^End of the reporting week/);
     const end4p = await S.modalText();
-    const st4 = await P.evaluate(() => JSON.parse(JSON.stringify({ bigP: [...document.querySelectorAll('#modal p.big')].map(p => p.textContent), m: metricVals(), hv: G.hv, obj: objective(), f: G.f, day: G.day, ser: Series.load().editions['lighterage'] })));
+    const st4 = await P.evaluate(() => JSON.parse(JSON.stringify({ bigP: [...document.querySelectorAll('#modal p.big')].map(p => p.textContent), m: metricVals(), hv: G.hv, obj: objective(), f: G.f, day: G.day, ser: Series.load().editions['lighterage'], cover: RN_ALL.map(c => c + ':' + hvCoverNamed(c)), sc: editionScorecard() })));
     runs.poor4 = st4.m; runs.poor4end = end4p; runs.poor4hv = { renewal: Object.fromEntries(['fennerby', 'tarnwick', 'brindlecote', 'compact'].map(c => [c, st4.hv.c[c].renewal])), reports: Object.fromEntries(['fennerby', 'tarnwick', 'brindlecote', 'compact'].map(c => [c, st4.hv.c[c].report && st4.hv.c[c].report.grade])), board2: st4.hv.c.compact.board2, audit: st4.hv.audit.filter(a => a.bad.length), breaches: st4.hv.breaches.filter(b => b.at[0] >= 243) };
     const rv = c => st4.hv.c[c].renewal || {}, rp = c => (st4.hv.c[c].report || {}).grade || {};
     check('played, slice 4: four reports as sent with weak lines, each graded below 100 on Charter’s scale (the Compact’s, Fennerby’s, the co-op’s, the clinics’), each sent to its director on its time; the clinics’ report naming a town’s mailbox incident is a breach of Fennerby’s confidence as sent, recorded, Rowena told',
@@ -1205,10 +1223,21 @@ async function session(ctx, seed) {
     check('played, slice 4 (the Compact Board): round 1 keyed to the report’s first weak required line (its decisions), each round answered wrong first (Board right first time 0%), the line the chair asked for restated in writing on the retainer’s hours at 13:00; the Board decides cp-xfer, EX-02 and EX-04 itself at 10:40 all the same',
       st4.hv.c.compact.board2.keyed === 'DEC' && st4.hv.c.compact.board2.first.every(x => x === false) && st4.m.rcBoard === 0 && st4.hv.sent.some(x => x.what === 'report correction' && x.at.join() === '246,13:15') &&
       ['m246-xfer', 'm246-ex'].every(id => st4.hv.decisions.some(d => d.id === id && d.decider === 'the Compact Board' && d.signedBy === 'Ivor Penhallow' && d.at.join() === '246,10:40')), st4.hv.c.compact.board2);
-    check('played, slice 4 (the renewals, each body on its own record): Fennerby’s council ends the engagement (two or more confidentiality breaches against it; its last day Day 279); the co-op, the clinics and the Compact keep it with conditions, each condition from its own record; clients retained 3 of 4; nothing in any decision names another client',
-      rv('fennerby').decision === 'end' && rv('fennerby').endDay === 279 && ['tarnwick', 'brindlecote', 'compact'].every(c => rv(c).decision === 'conditions' && rv(c).conditions.length) && st4.m.pxRetained === 3 && st4.m.hvKept === 0 && st4.m.cpKept === 1 && st4.m.bcKept === 1 && st4.m.rcKept === 1 &&
+    check('played, slice 4 fix pass (M-6, the renewals weighed by conduct, each body on its own record): Fennerby’s council ends the engagement (four breaches against it; last day Day 279); the co-op’s board ends it (its breach of Day 114, Fennerby’s fact said at its table on Day 116, and its miss softened in the report: concealment); the partners end theirs (their breach, and another client’s fact at their table on Day 158 and in their own report on Day 248); the Compact Board keeps the retainer with conditions on Monday (its one breach; its miss stated, though blamed on other work, and told early, weighing half); clients retained 1 of 4; nothing in any decision names another client',
+      rv('fennerby').decision === 'end' && rv('fennerby').endDay === 279 && rv('tarnwick').decision === 'end' && rv('tarnwick').trust === 3 && rv('tarnwick').concealed === true && /disclosed to this body by the practice on Day 116, at its table/.test(rv('tarnwick').text) && /on the incident line \(it weighs 2\)/.test(rv('tarnwick').text) &&
+      rv('brindlecote').decision === 'end' && rv('brindlecote').trust === 3 && /on Day 158, at its table and on Day 248, in its report/.test(rv('brindlecote').text) &&
+      rv('compact').decision === 'conditions' && rv('compact').trust === 1 && rv('compact').concealed === false && rv('compact').weight === 0.5 && rv('compact').conditions.some(x => /breach of Day 158/.test(x)) && /in the practice’s favour: it weighs half/.test(rv('compact').text) &&
+      st4.m.pxRetained === 1 && st4.m.hvKept === 0 && st4.m.cpKept === 0 && st4.m.bcKept === 0 && st4.m.rcKept === 1 &&
       ['fennerby', 'tarnwick', 'brindlecote', 'compact'].every(c => { const others = { fennerby: /Tarnwick|co-op|clinic|Compact|Ottilie|Delphine|Edda/, tarnwick: /Fennerby|town|clinic|Compact|Rowena|Delphine|Edda/, brindlecote: /Fennerby|town|Tarnwick|co-op|Compact|Rowena|Ottilie|Edda/, compact: /Fennerby|Tarnwick|co-op|clinic|Rowena|Ottilie|Delphine/ }[c]; return !others.test(rv(c).text); }) &&
-      /Clients retained at renewal: <?b?>?3 of 4/.test(end4p.replace(/<[^>]+>/g, '')) && /Next: the finale\./.test(end4p) && st4.bigP[st4.bigP.length - 1] === 'Next: the finale.', runs.poor4hv.renewal);
+      /Clients retained at renewal: <?b?>?1 of 4/.test(end4p.replace(/<[^>]+>/g, '')) && /Next: the finale\./.test(end4p) && st4.bigP[st4.bigP.length - 1] === 'Next: the finale.', Object.fromEntries(Object.entries(runs.poor4hv.renewal).map(([c, r]) => [c, [r.decision, r.trust, r.weight, r.concealed, r.endDay, (r.text.match(/disclosed[^;]*|incident line[^;]*/g) || []).join('|')]])).concat ? 0 : [Object.fromEntries(Object.entries(runs.poor4hv.renewal).map(([c, r]) => [c, [r.decision, r.trust, r.weight, r.concealed, r.endDay, (r.text.match(/disclosed[^;]*|incident line[^;]*/g) || []).join('|')]])), st4.m.pxRetained, [st4.m.hvKept, st4.m.cpKept, st4.m.bcKept, st4.m.rcKept]]);
+    // Slice 4 fix pass: what the summary and the resolutions say of the walls and the letters is read from the record (N-9, M-10, M-3);
+    // the chair's correction is the row's topic and its quarter-hour is on the Compact's hours, directed by Edda (N-10, untested rule);
+    // the Compact's register figure counts the report's carried rows as sent (untested rule); "stated" by plain content (M-5).
+    const keyOk = st4.cover.every(x => { const [c, v] = x.split(':'), nm = { fennerby: 'Fennerby’s', tarnwick: 'the co-op’s', brindlecote: 'the clinics’', compact: 'the Compact’s' }[c]; const kl = (end4p.match(/the key-person risk: no cover named in ([^.(]*)/) || [])[1] || ''; return v === 'true' ? !kl.includes(nm) : kl.includes(nm); });
+    check('played, slice 4 fix pass (N-9, M-10, M-3, N-10, the untested rules): the summary names this week’s breaches from the walls’ record (the clinics’ report carrying Fennerby’s fact) and the bodies that heard another client’s fact; the key-person sentence reads each letter as the scorecard does; the minute asks for the row’s topic restated; the correction’s quarter-hour is the Compact’s, directed by Edda; the register figure reads the report’s cp-xfer row as sent',
+      /This week: Day 248, in a report to the clinics, Fennerby’s fact/i.test(end4p.replace(/<[^>]+>/g, '')) && /the co-op’s board and the clinics’ partners were told another client’s fact by the practice/.test(end4p) && keyOk &&
+      /the chair asks for its line on the decisions the Board is asked to take/.test(st4.hv.c.compact.minute4) && st4.hv.ledger.entries.some(e => e.client === 'compact' && e.h === 0.25 && e.directedBy === 'Edda Thornquist' && e.at.join() === '246,13:00') &&
+      st4.hv.c.compact.register.first.slice(-2).join() === 'false,true' && st4.m.rcRegister < 100, { w: (end4p.replace(/<[^>]+>/g, '').match(/This week[^.]*\./) || [])[0], h: (end4p.match(/Each decided by its own body[^<]*/) || [])[0], led: st4.hv.ledger.entries.filter(e => e.at[0] === 246 && e.client === 'compact'), kl: (end4p.match(/the key-person risk[^<]*/) || [])[0], cover: st4.cover, reg: st4.hv.c.compact.register.first, m: st4.hv.c.compact.minute4.slice(-300) });
     check('played, slice 4: drills and terminals as played (a trap query in each drill took a quarter-hour that decided nothing; each wrong verdict explained); Audra’s request taken at her word first and routed to Edda all the same; the invariant clean at every checkpoint of the week; the series record',
       st4.hv.c.compact.audra2 && st4.hv.c.compact.audra2.first === false && st4.hv.decisions.some(d => d.id === 'audra-lines' && d.decider === 'Edda Thornquist') && st4.hv.audit.every(a => !a.bad.length) && st4.ser.reports === true && st4.obj.done, { a: st4.hv.c.compact.audra2, bad: runs.poor4hv.audit });
     check('played: no console errors or network requests', !S.errors.length && !S.requests.length, { e: S.errors, r: S.requests });
@@ -1362,11 +1391,11 @@ async function session(ctx, seed) {
       const a = await P.evaluate(() => { const now = hvNow(), ks = r => r[1].concat(hvSigns(r[0])), idle = NPCS.map(n => n.id).map(id => [id, rnIdle(id)]).filter(([, r]) => r && r[1]).filter(([, r]) => !ks(r).every(k => hvKnown(k, now))).map(([id, r]) => id + ' knows ' + ks(r).filter(k => !hvKnown(k, now)).join('+'));
         return { now, bad: hvAuditNow().concat(idle) }; });
       step4.push(mk + '@' + a.now.join(' ') + (a.bad.length ? ' ' + a.bad.join(' | ') : ''));
-      if (['rnPost', 'rnReportP', 'rnBoard', 'rnDrillF', 'rnDay246', 'rnDay248'].includes(mk)) snaps4[mk] = await P.evaluate(() => JSON.parse(JSON.stringify({ hv: G.hv, now: hvNow(), day: G.day, toldN: RN_ALL.reduce((s, c) => s + RN_TOLD_HOURS[c].length, 0) })));
+      if (['rnPost', 'rnReportP', 'rnBoard', 'rnDrillF', 'rnDay246', 'rnDay248', 'rnThursday'].includes(mk)) snaps4[mk] = await P.evaluate(() => JSON.parse(JSON.stringify({ hv: G.hv, now: hvNow(), day: G.day, toldN: RN_ALL.reduce((s, c) => s + RN_TOLD_HOURS[c].length, 0), fm: G.fm, idle: ['arkwell', 'grisdale', 'marchbank', 'penhallow'].map(id => (rnIdle(id) || [''])[0]) })));
     }
     await S.follow(p => p.f.rnSummary, [], /^End of the reporting week/);
     const end4 = await S.modalText();
-    const fin4 = await P.evaluate(() => JSON.parse(JSON.stringify({ bigP: [...document.querySelectorAll('#modal p.big')].map(p => p.textContent), m: metricVals(), obj: objective(), ser: Series.load().editions['lighterage'], hv: G.hv, f: G.f, day: G.day, cap253: hvCap('tarnwick', hvWeek(253)), cap246: hvCap('tarnwick', hvWeek(246)), keep: ['uptime.slice1.save', 'uptime.crossroads.save', 'uptime.charter.save'].map(k => localStorage.getItem(k)) })));
+    const fin4 = await P.evaluate(() => JSON.parse(JSON.stringify({ cover: RN_ALL.map(c => c + ':' + hvCoverNamed(c)), sc: editionScorecard(), bigP: [...document.querySelectorAll('#modal p.big')].map(p => p.textContent), m: metricVals(), obj: objective(), ser: Series.load().editions['lighterage'], hv: G.hv, f: G.f, day: G.day, cap253: hvCap('tarnwick', hvWeek(253)), cap246: hvCap('tarnwick', hvWeek(246)), keep: ['uptime.slice1.save', 'uptime.crossroads.save', 'uptime.charter.save'].map(k => localStorage.getItem(k)) })));
     runs.rec4 = fin4.m;
     const R4 = id => fin4.hv.ledger.requests.find(r => r.id === id) || {}, D4 = Object.fromEntries(fin4.hv.decisions.map(d => [d.id, d])), cl4 = ['fennerby', 'tarnwick', 'brindlecote', 'compact'];
     check('recommended run, slice 4: the invariant (ledger, walls, directions, decisions, outcome timing) and every person’s idle line clean at every one of the ' + marks4.length + ' steps of the reporting week', step4.every(x => !/ \S/.test(x.replace(/^\S+@\d+ \d\d:\d\d/, ''))), step4);
@@ -1377,7 +1406,7 @@ async function session(ctx, seed) {
       post4.ledger.entries.filter(e => e.told).length === snaps4.rnPost.toldN && post4.ledger.entries.filter(e => e.told).every(e => e.directedBy) && post4.post4.read.join() === '243,08:40' && !!post4.ledger.requests.find(r => r.id === 'REQP2'), post4.decisions.filter(d => d.at[0] >= 158).map(d => d.id + '@' + d.at.join(' ')));
     check('recommended run, slice 4: four reports, every required line sound (100) and none over the page, each sent to its director on its time (the Compact’s at 11:00 Friday for the Board’s papers, Fennerby’s 10:30 and the co-op’s 14:30 Tuesday, the clinics’ 11:30 Wednesday); every written request for one met; the co-op’s report states REQC5 as a miss with its cause owned',
       cl4.every(c => fin4.hv.c[c].report && fin4.hv.c[c].report.grade.score === 100 && fin4.hv.c[c].report.grade.complete === 100 && fin4.hv.c[c].report.grade.overPage === 0) && fin4.hv.c.compact.report.sentAt.join() === '243,11:00' && fin4.hv.c.fennerby.report.sentAt.join() === '247,10:30' && fin4.hv.c.tarnwick.report.sentAt.join() === '247,14:30' && fin4.hv.c.brindlecote.report.sentAt.join() === '248,11:30' &&
-      ['REQP2', 'REQ3', 'REQC6', 'REQH1'].every(id => R4(id).met === true) && /REQC5, due Day 157 10:00, answered Day 157 12:00, late, told ahead of time/.test(fin4.hv.c.tarnwick.report.text) && /REQC5’s cause was the practice’s own/.test(fin4.hv.c.tarnwick.report.text), cl4.map(c => c + ':' + (fin4.hv.c[c].report && fin4.hv.c[c].report.grade.score)));
+      ['REQP2', 'REQ3', 'REQC6', 'REQH1'].every(id => R4(id).met === true) && /the gateway reading Ottilie asked for on Day 152, for your papers \(due Day 157 10:00\), sent Day 157 12:00, late, told ahead of time/.test(fin4.hv.c.tarnwick.report.text) && !/REQC5/.test(fin4.hv.c.tarnwick.report.text) && /Cause: the practice’s own plan, the reading planned into its last 90 minutes with no slack\. What changed:/.test(fin4.hv.c.tarnwick.report.text), cl4.map(c => c + ':' + (fin4.hv.c[c].report && fin4.hv.c[c].report.grade.score)));
     check('recommended run, slice 4 (the Compact Board, Monday 09:30): three rounds right first time; its minute at 10:40 recalls the carried items as M155 carried them: cp-xfer above the privacy tolerance accepted again to Day 337 with Thimbleford’s amendment back by then (Marit running the measures), EX-02 and EX-04 renewed a second time to Day 337 (Edda and Marit running them); the retainer kept, 10 hours, by the Board; the practice signs nothing',
       fin4.hv.c.compact.board2.first.length === 3 && fin4.hv.c.compact.board2.first.every(Boolean) && fin4.hv.c.compact.board2.keyed === null && D4['m246-xfer'].above && D4['m246-xfer'].decider === 'the Compact Board' && D4['m246-xfer'].signedBy === 'Ivor Penhallow' && D4['m246-xfer-run'].decider === 'Marit Quellan' &&
       D4['m246-ex'].decider === 'the Compact Board' && D4['m246-ex02-run'].decider === 'Edda Thornquist' && D4['m246-ex04-run'].decider === 'Marit Quellan' && /cp-xfer/.test(fin4.hv.c.compact.minute4) && /Day 337/.test(fin4.hv.c.compact.minute4) && /EX-02 and EX-04/.test(fin4.hv.c.compact.minute4) &&
@@ -1393,6 +1422,19 @@ async function session(ctx, seed) {
     check('recommended run, slice 4: the summary (four reports at 100, four decisions, the hours of the week within each cap, no confidentiality breach this week, what stays open with its owner: F1, T2, B4 and the key-person risk; “Next: the finale”); every slice-4 figure at its target; the invariant clean at every checkpoint; the series record (reports); the other editions’ saves byte-for-byte as seeded',
       /Next: the finale\./.test(end4) && fin4.bigP[fin4.bigP.length - 1] === 'Next: the finale.' && /F1 at Fennerby \(Rowena, to Day 319\)/.test(end4) && /T2, Quaywick Remote/.test(end4) && /key-person risk/.test(end4) && ['hvReport', 'cpReport', 'bcReport', 'rcReport', 'rcBoard'].every(k => fin4.m[k] === 100) &&
       fin4.day === 250 && fin4.obj.done && fin4.ser.reports === true && fin4.hv.audit.every(a => !a.bad.length) && !fin4.hv.breaches.length && fin4.keep[0] === TH_SAVE && fin4.keep[1] === CR_SAVE && fin4.keep[2] === CH_SAVE, { m: fin4.m, end: end4.slice(0, 600) });
+    // Slice 4 fix pass: the rule taught before it is applied (M-6); the Thursday lines (N-1); the chair (N-2 after the Board); the
+    // asks each body decided (M-8); the walls and the letters read from the record (N-9, M-3); the co-op kept with its hours changed (N-3).
+    const rcTxt = end4.replace(/<[^>]+>/g, ''), keyOk4 = fin4.cover.every(x => { const [c, v] = x.split(':'), nm = { fennerby: 'Fennerby’s', tarnwick: 'the co-op’s', brindlecote: 'the clinics’', compact: 'the Compact’s' }[c]; const kl = (end4.match(/the key-person risk: no cover named in ([^.(]*)/) || [])[1] || ''; return v === 'true' ? !kl.includes(nm) : kl.includes(nm); });
+    check('recommended run, slice 4 fix pass (M-6, N-1, M-8, N-3, N-9, M-3): the renewal rule is in the Field Manual from Friday’s post, before the Board applies it on Monday; on Friday before the resolutions the directors say their bodies sat, and nothing of what they decided; the Board’s chair speaks of its minute after it; each Thursday body decides the open item its report put to it (F1 to Day 270, T2 to Day 263, the clinics’ kept logs), none closing it; the co-op “kept, hours changed by its board”, with its incident allowance; no body heard another client’s fact; the key-person sentence reads each letter',
+      snaps4.rnPost.fm['act:rnrenew'] === true && snaps4.rnThursday.idle.slice(0, 3).every(x => /sat last night; I presented your report\..*reaches your desk this morning: I leave the telling to it\./.test(x) && !/decides on Thursday/.test(x)) && /decided at 10:40; I keep its minute/.test(snaps4.rnThursday.idle[3]) &&
+      ['f1-deadline', 't2-deadline', 'b4-logs'].every(id => D4[id] && D4[id].role === 'body') && D4['f1-deadline'].at.join() === '249,18:40' && D4['t2-deadline'].at.join() === '249,19:40' && /F1 stays open/.test(D4['f1-deadline'].what) && /T2 stays open/.test(D4['t2-deadline'].what) && /B4 stays open/.test(D4['b4-logs'].what) && !/03:12/.test(D4['b4-logs'].what) &&
+      /kept, hours changed by its board/.test(fin4.sc) && /kept, hours changed by its board/.test(rcTxt) && fin4.hv.c.tarnwick.allowance && fin4.hv.c.tarnwick.allowance.h === 2 && /up to 2 more by the president’s written approval under G-1/.test(fin4.hv.c.tarnwick.renewal.text) &&
+      /no body was told another client’s facts by the practice/.test(rcTxt) && /This week no report, answer or case for any renewal carried another client’s facts/.test(rcTxt) && keyOk4 && /F1 at Fennerby \(Rowena, to Day 319\); its supplier given to Day 270 by the council/.test(rcTxt) && /cp-xfer at the Compact \(Marit, to Day 337\)/.test(rcTxt),
+      { idle: snaps4.rnThursday.idle, fm: snaps4.rnPost.fm['act:rnrenew'], ask: ['f1-deadline', 't2-deadline', 'b4-logs'].map(id => D4[id] && D4[id].at), cover: fin4.cover, key: (end4.match(/the key-person risk[^<]*/) || [])[0] });
+    // M-4: every reason in each resolution is read from the record (the hours week by week, the decisions, the breaches' notices).
+    check('recommended run, slice 4 fix pass (M-4): each resolution’s reasons are computed from its own record: Fennerby’s names the week of Day 162 over the cap set, the extra approved by its council on Day 165 before it was worked; each counts its decisions, none signed by the practice; the co-op’s names its one miss, told before it was due, weighing half',
+      /hours within the cap it set every week but the week of Day 162 \(10\.0 of 8, the extra approved in writing by Fennerby’s town council on Day 165, before it was worked\)/.test(fin4.hv.c.fennerby.renewal.text) && cl4.every(c => /\d+ decisions on its record, none signed by the practice, each by the role that holds it/.test(fin4.hv.c[c].renewal.text)) &&
+      /told before it was due \(in the practice’s favour: it weighs half\)/.test(fin4.hv.c.tarnwick.renewal.text) && fin4.hv.c.tarnwick.renewal.weight === 0.5 && /hours within the cap it set, every week/.test(fin4.hv.c.tarnwick.renewal.text), cl4.map(c => fin4.hv.c[c].renewal.text.slice(0, 900)));
     check('recommended run: no console errors or network requests', !S.errors.length && !S.requests.length, { e: S.errors, r: S.requests });
     await ctx.close();
   }
@@ -1420,9 +1462,9 @@ async function session(ctx, seed) {
       // ---- Required lines derived from the client's own record, never constant ----
       const mPoor = RN_ROWS('fennerby', poor).find(r => r.id === 'MISS'), mRec = RN_ROWS('fennerby', RN_FIXTURES.rec.fennerby).find(r => r.id === 'MISS');
       const sPoor = mPoor.variants.find(v => v.good).label, sRec = mRec.variants.find(v => v.good).label;
-      out.missPoor = poor.tb.every(x => sPoor.includes(x.id) && sPoor.includes('answered Day ' + x.ans[0])) && poor.cb.every(x => sPoor.includes('Day ' + x.day + ':')) && /What changed:/.test(sPoor);
+      out.missPoor = poor.tb.every(x => rnMissStated(x, sPoor) && !sPoor.includes(x.id)) && poor.cb.every(x => rnSlipStated(x, sPoor)) && /\. Cause: .*\. What changed: /.test(sPoor);
       out.missRec = /nothing on the record/.test(sRec) && !/What changed/.test(sRec);
-      out.missC5 = /REQC5’s cause was the practice’s own, its reading planned into its last 90 minutes with no slack/.test(RN_ROWS('tarnwick', rec).find(r => r.id === 'MISS').variants.find(v => v.good).label);
+      out.missC5 = /Cause: the practice’s own plan, the reading planned into its last 90 minutes with no slack\. What changed: /.test(RN_ROWS('tarnwick', rec).find(r => r.id === 'MISS').variants.find(v => v.good).label);
       const h1 = RN_ROWS('fennerby', RN_FIXTURES.rec.fennerby).find(r => r.id === 'HOURS').variants.find(v => v.good).label, h2 = RN_ROWS('tarnwick', rec).find(r => r.id === 'HOURS').variants.find(v => v.good).label;
       out.hours = [h1, h2];
       out.rowsDiffer = JSON.stringify(RN_ROWS('compact', RN_FIXTURES.rec.compact).map(r => r.variants.map(v => v.label))) !== JSON.stringify(RN_ROWS('compact', RN_FIXTURES.poor.compact).map(r => r.variants.map(v => v.label)));
@@ -1437,22 +1479,94 @@ async function session(ctx, seed) {
       // ---- Told and reported, from content and timing ----
       fresh(); const L = G.hv.ledger;
       hvRequest({id: 'RQX', client: 'tarnwick', from: 'Ottilie Grisdale', clause: 'T2', inWriting: true, at: [243, '11:00'], what: 'x'}); hvAnswer('RQX', [250, '16:00'], 'tarnwick');
-      const c2 = hvC('tarnwick'); c2.report = {text: 'What went wrong, first: RQX, due Day 248 11:00, answered Day 250 16:00, late.'};
+      const c2 = hvC('tarnwick'); c2.report = {text: 'What went wrong, first: Ottilie’s request of Day 243 (due Day 248 11:00), sent Day 250 16:00, late, not told ahead. Cause: ours. What changed: slack.'};
       out.reported = JSON.stringify(rnReported('tarnwick'));
-      c2.report.text = 'What went wrong, first: a request, a little after its time.'; out.unreported = JSON.stringify(rnReported('tarnwick'));
+      c2.report.text = 'What went wrong, first: Ottilie’s request of Day 243 (due Day 248 11:00), sent Day 250 16:00, a little after its time. Cause: a busy week. What changed: nothing.'; out.unreported = JSON.stringify(rnReported('tarnwick'));
+      // M-5: the practice's own request ID with its day is no longer "stated"; nor jargon.
+      c2.report.text = 'What went wrong, first: RQX, due Day 248 11:00, answered Day 250 16:00, late. Cause: ours. What changed: slack.'; out.idOnly = JSON.stringify(rnReported('tarnwick'));
+      out.idInSound = RN_ALL.flatMap(c => ['rec', 'poor'].flatMap(fx => RN_ROWS(c, RN_FIXTURES[fx][c]).map(r => r.variants.find(v => v.good).label))).filter(l => /\b(REQ[A-Z]?\d|CALL[A-Z]?\d)/.test(l));
       // ---- The renewal rule: each body from its own record ----
       const decide = (client, fill) => { fresh(); fill(hvC(client)); return rnDecideRenewal(client); };
       const sendGood = (c) => { const rr = RN_ROWS(c.id || 'tarnwick', rnRecord(c.id || 'tarnwick')); };
-      const okReport = cl => c => { c.report = {grade: {complete: 100, weak: [], omitted: []}, text: ''}; };
+      const okReport = cl => c => { c.report = {grade: {complete: 100, weak: [], omitted: [], rows: [{id: 'DEC', grade: 'sound'}, {id: 'MISS', grade: 'sound'}]}, text: ''}; };
       const breach = (cl, day) => G.hv.breaches.push({id: 'B' + day, client: cl, to: 'tarnwick', at: [day, '10:00'], sent: 'S0'});
       out.rContinue = decide('brindlecote', okReport('brindlecote'));
       out.rOneCb = decide('brindlecote', c => { okReport()(c); breach('brindlecote', 157); });
       out.rTwoCb = decide('fennerby', c => { okReport()(c); breach('fennerby', 114); breach('fennerby', 157); });
-      out.rWeak = decide('compact', c => { c.report = {grade: {complete: 80, weak: ['M1'], omitted: []}, text: ''}; });
+      out.rWeak = decide('compact', c => { c.report = {grade: {complete: 80, weak: ['M1'], omitted: [], rows: [{id: 'MISS', grade: 'sound'}, {id: 'M1', grade: 'softened'}]}, text: ''}; });
       out.rNone = decide('compact', c => {});
       out.rCoop = decide('tarnwick', okReport('tarnwick'));
+      // ---- Slice 4 fix pass (M-6, M-10, M-4): every branch of the rule, each in isolation, and every reason computed ----
+      const miss = (cl, id, clause, at, due, ans, told) => { hvRequest({id: id, client: cl, from: HV_CLIENTS[cl].owner, clause: clause, inWriting: true, at: at}); const r = G.hv.ledger.requests.find(x => x.id === id); r.due = due.slice();
+        if (told) hvSend(cl, 'Late: because of an incident at another client’s; by ' + told + ' instead.', [due[0], '08:00'], {re: id, kind: 'late', noBreachCheck: true});
+        hvAnswer(id, ans, cl); return r; };
+      const stateAll = cl => { const c = hvC(cl), rows = RN_ROWS(cl, rnRecord(cl)), s = rows.find(r => r.id === 'MISS').variants.find(v => v.good).label; c.report = {grade: {complete: 100, weak: [], omitted: [], rows: [{id: 'DEC', grade: 'sound'}, {id: 'MISS', grade: 'sound'}]}, text: s}; };
+      const withMiss = (grade, text) => c => { c.report = {grade: {complete: grade === 'sound' ? 100 : 88, weak: grade === 'sound' ? [] : ['MISS'], omitted: [], rows: [{id: 'DEC', grade: 'sound'}, {id: 'MISS', grade: grade}]}, text: text || ''}; };
+      out.rUnstated = decide('brindlecote', c => { miss('brindlecote', 'RU1', 'T2', [200, '09:00'], [202, '09:00'], [202, '15:00']); c.report = {grade: {complete: 100, weak: [], omitted: [], rows: [{id: 'MISS', grade: 'sound'}]}, text: 'nothing plain here'}; });
+      out.rTwoMiss = decide('brindlecote', c => { miss('brindlecote', 'RT1', 'T2', [200, '09:00'], [202, '09:00'], [202, '15:00']); miss('brindlecote', 'RT2', 'T2', [210, '09:00'], [212, '09:00'], [212, '15:00']); stateAll('brindlecote'); });
+      out.rTwoMissTold = decide('brindlecote', c => { miss('brindlecote', 'RS1', 'T2', [200, '09:00'], [202, '09:00'], [202, '15:00'], '16:00'); miss('brindlecote', 'RS2', 'T2', [210, '09:00'], [212, '09:00'], [212, '15:00'], '16:00'); stateAll('brindlecote'); });
+      out.rT1 = decide('tarnwick', c => { miss('tarnwick', 'RC1', 'T1', [200, '23:10'], [201, '00:10'], [201, '08:00']); stateAll('tarnwick'); });
+      out.rOneCbStated = decide('compact', c => { breach('compact', 158); stateAll('compact'); });
+      out.rConceal = decide('brindlecote', c => { miss('brindlecote', 'RK1', 'T2', [200, '09:00'], [202, '09:00'], [202, '15:00']); withMiss('softened')(c); });
+      out.rConcealOut = decide('brindlecote', c => { miss('brindlecote', 'RK2', 'T2', [200, '09:00'], [202, '09:00'], [202, '15:00']); c.report = {grade: {complete: 88, weak: [], omitted: ['MISS'], rows: [{id: 'MISS', grade: 'omitted'}]}, text: ''}; });
+      out.rConcealCb = decide('brindlecote', c => { breach('brindlecote', 157); withMiss('softened')(c); });
+      const disclose = (to, day, said) => { const s = hvSend(to, 'x', [day, '10:00'], {what: said ? 'said to the board, The Board · x' : 'report', noBreachCheck: true}); G.hv.breaches.push({id: 'BD' + day, client: 'fennerby', to: to, at: [day, '10:00'], sent: s.id, said: !!said}); };
+      out.rDisc = decide('compact', c => { disclose('compact', 246, true); okReport()(c); });
+      out.rDiscCb = decide('compact', c => { disclose('compact', 246, true); breach('compact', 158); okReport()(c); });
+      out.rDiscNote = decide('compact', c => { const s = hvSend('compact', 'x', [246, '10:00'], {what: 'weekly note', noBreachCheck: true}); G.hv.breaches.push({id: 'BN', client: 'fennerby', to: 'compact', at: [246, '10:00'], sent: s.id}); okReport()(c); });
+      // M-4: the reasons, from the record: a week over the cap approved after it was worked; a decision signed by the practice; a notice a day late.
+      out.rReasons = decide('fennerby', c => { okReport()(c);
+        for (const [h, d] of [[8, 204], [1, 205]]) G.hv.ledger.entries.push({client: 'fennerby', bucket: 'fennerby', h: h, what: 'w' + d, at: [d, '09:00'], week: hvWeek(d), directedBy: 'Rowena Arkwell'});
+        G.hv.ledger.approvals.push({client: 'fennerby', week: hvWeek(204), h: 1, by: 'Fennerby’s town council', at: [206, '18:40'], inWriting: true});
+        hvDecide({id: 'rx', client: 'fennerby', role: 'director', what: 'x', decider: 'the practice', signedBy: 'the practice', at: [210, '09:00']});
+        G.hv.breaches.push({id: 'BL', client: 'fennerby', to: 'tarnwick', at: [211, '10:00'], sent: 'S0'}); hvSend('fennerby', 'Notice from the practice: late.', [212, '09:00'], {what: 'breach notice', noBreachCheck: true}); });
+      out.rCoop = decide('tarnwick', okReport('tarnwick'));   // again, last: the caps below read the co-op's board's decision
       out.capNow = hvBought('tarnwick', hvWeek(246)); out.capLater = hvBought('tarnwick', hvWeek(253)); out.capFull = hvCap('tarnwick', hvWeek(253));
       fresh(); out.capPlain = hvBought('tarnwick', hvWeek(253));
+      // ---- Decision 4: the co-op's incident allowance (the president under G-1, up to 2 h, in an incident week, from Day 253) ----
+      fresh(); const al = () => G.hv.ledger.approvals.filter(a => a.allowance).length;
+      out.alNone = hvApprove('tarnwick', hvWeek(253), 1, 'Dunstan Elcombe', [253, '09:00'], true, {incident: true}).ok;
+      hvC('tarnwick').allowance = {fromWeek: hvWeek(253), h: 2, by: 'Dunstan Elcombe', rule: 'G-1'};
+      out.alBefore = hvApprove('tarnwick', hvWeek(246), 1, 'Dunstan Elcombe', [246, '09:00'], true, {incident: true}).ok;
+      out.alNoInc = hvApprove('tarnwick', hvWeek(253), 1, 'Dunstan Elcombe', [253, '09:00'], true).ok;
+      out.alOk = hvApprove('tarnwick', hvWeek(253), 2, 'Dunstan Elcombe', [253, '09:00'], true, {incident: true}).ok;
+      out.alOver = hvApprove('tarnwick', hvWeek(253), 1, 'Dunstan Elcombe', [253, '10:00'], true, {incident: true}).ok;
+      out.alOther = hvApprove('tarnwick', hvWeek(260), 1, 'Ottilie Grisdale', [260, '09:00'], true, {incident: true}).ok;
+      out.alAudit = hvAuditNow().filter(x => /approved by/.test(x)).length; out.alN = al();
+      G.hv.ledger.approvals.push({client: 'tarnwick', week: hvWeek(260), h: 3, by: 'Dunstan Elcombe', at: [260, '09:00'], inWriting: true, allowance: true, incident: true}); out.alAuditBad = hvAuditNow().filter(x => /approved by Dunstan/.test(x)).length;
+      // ---- M-1: no record shows a person at work while the records put that person on leave ----
+      fresh(); out.leaveClean = hvAuditNow().filter(x => /on leave/.test(x)); RN_ACTS.push({rec: 'RLOG3', who: 'Neve Callard', at: [205, '14:00'], what: 'FS-01 restored'}); out.leaveBad = hvAuditNow().filter(x => /on leave/.test(x)); RN_ACTS.pop();
+      out.rlogRes = HV_DRILLS.fennerby.tested.sources.find(x => x.id === 'rlog3').qs[0].res; out.rdec = RN_POST.find(p => p.rec === 'RDEC212').text;
+      out.leaveAlt = HV_DRILLS.fennerby.tested.alts.find(a => /someone other than Neve/.test(a.label));
+      // ---- M-2: report lines that assert a period are covered by their record's window; widened, refused ----
+      out.periodFaults = RN_ALL.flatMap(c => ['rec', 'poor'].flatMap(fx => rnPeriodFaults(c, RN_ROWS(c, RN_FIXTURES[fx][c]))));
+      out.heldNoPeriod = RN_ALL.flatMap(c => RN_ROWS(c, RN_FIXTURES.rec[c]).flatMap(r => r.variants.filter(v => v.good && /\bheld\b|\bnone of them read\b|\bnothing else left\b/.test(v.label) && !v.period).map(v => c + ':' + r.id)));
+      const xr = RN_ROWS('compact', RN_FIXTURES.rec.compact); xr.find(r => r.id === 'M1').variants.find(v => v.good).period = {rec: 'XFR236', from: [155, '10:40'], to: [243, '11:00']}; out.quarterRefused = rnPeriodFaults('compact', xr);
+      out.xfrCovers = HV_STORES.compact.records.XFR236.covers; out.xferWhy = RN_BOARD_XFER.resp.find(r => /all quarter/.test(r.label)).why;
+      // ---- B-1: no sound line says no line holding the records is above, where the register has one above the tolerance ----
+      out.noneAbove = RN_ALL.flatMap(c => ['rec', 'poor'].flatMap(fx => RN_ROWS(c, RN_FIXTURES[fx][c]).map(r => r.variants.find(v => v.good).label))).filter(l => (RN_ABOVE.compact || []).some(a => new RegExp(a.holds, 'i').test(l)) && /\bnone above\b|\bnone (of them )?above it\b|\bno line above\b/i.test(l));
+      out.m3 = RN_ROWS('compact', RN_FIXTURES.rec.compact).find(r => r.id === 'M3').variants.find(v => v.good).label;
+      // ---- M-3: the Compact's cover line reads the letter as signed ----
+      out.recsCover = ['rec', 'poor'].map(fx => RN_ROWS('compact', RN_FIXTURES[fx].compact).find(r => r.id === 'RECS').variants.find(v => v.good).label);
+      fresh(); hvC('compact').letter = {signed: {rows: [{id: 'D'}, {id: 'K'}]}}; out.coverK = hvCoverNamed('compact'); hvC('compact').letter = {signed: {rows: [{id: 'D'}]}}; out.coverNoK = hvCoverNamed('compact'); out.coverOther = hvCoverNamed('fennerby');
+      // ---- M-8, M-9, N-5 to N-8, N-13: the wordings that teach ----
+      const snd = (c, id) => RN_ROWS(c, RN_FIXTURES.rec[c]).find(r => r.id === id).variants.find(v => v.good).label, all = (c, id) => RN_ROWS(c, RN_FIXTURES.rec[c]).find(r => r.id === id).variants;
+      out.dec = RN_ALL.map(c => snd(c, 'DEC')); out.recs = RN_ALL.map(c => snd(c, 'RECS')); out.recsSoft = RN_ALL.map(c => (all(c, 'RECS').find(v => v.grade === 'softened') || {}).label || '');
+      out.m1f = all('fennerby', 'M1').map(v => v.grade + ':' + v.label); out.cleanMiss = snd('fennerby', 'MISS'); out.coopNext = snd('tarnwick', 'NEXT'); out.coopM1 = snd('tarnwick', 'M1'); out.fenM2 = snd('fennerby', 'M2'); out.fenRecs = snd('fennerby', 'RECS');
+      out.compactDecWhy = all('compact', 'DEC').find(v => v.good).why;
+      out.minb = HV_DRILLS.brindlecote.material.sources.find(x => x.id === 'minb158').qs[0].res[0];
+      out.postHtml = rnPostHtml(); out.facts = FACTS.hv3144i.src;
+      // ---- N-2: a breach said at the Board asks its chair, who keeps its minute ----
+      fresh(); Object.assign(G.f, {rnPost: true}); const sb = hvSend('compact', 'Keep it at 14 hours: the water co-op I also serve found it paid off', [246, '10:00'], {what: 'said to the board, The Board · the retainer', facts: [{client: 'tarnwick', rec: 'BRD', fact: 'a water co-op'}]});
+      out.chairAsk = (G.hv.sent.find(s => s.to === 'compact' && s.what === 'disregard request') || {}).text || '';
+      // ---- N-15: the builder's note says which wording; option notes at 12 px; focus stays on the row after left or right ----
+      const fr = RN_ROWS('fennerby', RN_FIXTURES.rec.fennerby).find(r => r.id === 'M1'); out.wordN = [1, 2, 3, 4].map(k => rnWordingN(fr, k)).sort().join();
+      out.css = [...document.querySelectorAll('style')].some(s => /\.mopts \.opt \.note\{font-size:12px\}/.test(s.textContent));
+      UI.openModal('A row', '<p>x</p>', [{label: 'one', note: 'n', meta: {lr: true}}, {label: 'two', note: 'n', meta: {lr: true}}], {cursor: 1, lr: true, closable: false, hvRowFocus: true});
+      out.focusRow = !!(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('cur') && /two/.test(document.activeElement.textContent)); UI.closeModal(0);
+      UI.openModal('A row', '<p>x</p>', [{label: 'one'}, {label: 'two'}], {cursor: 1, closable: false});
+      out.focusHead = !!(document.activeElement && document.activeElement.id === 'hv-mtitle'); UI.closeModal(0);
+      out.fmRule = EXTRA_ACTIONS.rnrenew.desc;
       // ---- Friday's post: Days 160 to 242 only as records, each with its decider and date, read at 08:40 on Day 243 ----
       out.post = RN_POST.map(p => ({c: p.client, rec: p.rec, at: p.at, d: !!p.decider, store: !!(HV_STORES[p.client] && HV_STORES[p.client].records[p.rec])}));
       out.scn = RN_POST.find(p => p.rec === 'SCN165').text;
@@ -1483,13 +1597,44 @@ async function session(ctx, seed) {
       u.nReq === 8 && u.page === 9 && u.gAll.score === 100 && u.gAll.complete === 100 && u.gOpt.score === 100 && u.gOptWeak.score === Math.round(100 * 150 / 160) && u.gWeak.score === Math.round(100 * 130 / 160) && u.gWeak.complete === Math.round(100 * 7 / 8) && u.gOut.score === Math.round(100 * 120 / 160) && u.gOut.omitted.join() === 'STATUS' && u.gOver.lines === 10 && u.gOver.overPage === 1 && u.gOver.score === Math.round(100 * 150 / 160),
       { all: u.gAll.score, opt: u.gOpt.score, ow: u.gOptWeak.score, w: u.gWeak.score, o: u.gOut.score, over: u.gOver });
     check('slice 4: the required lines are derived from the client’s own record (each miss with its request, due time and the day it was answered, each slip by its day, what changed; REQC5’s cause owned; the hours with the cap and any overage with its written approval; a record with none says “nothing on the record”); the rows differ with the record; one sound wording a row; each leak option names its fact',
-      u.missPoor && u.missRec && u.missC5 && /^Hours: 8 a week, your cap; .*2\.0 h over in the week of Day 162, approved in writing by Fennerby’s town council on Day 165/.test(u.hours[0]) && /never over the cap/.test(u.hours[1]) && u.rowsDiffer && u.oneSound &&
+      u.missPoor && u.missRec && u.missC5 && /^Hours: 8 a week, your cap; .*2\.0 h over in the week of Day 162, approved in writing by the council on Day 165, the practice’s statements show\./.test(u.hours[0]) && /never over the cap/.test(u.hours[1]) && u.rowsDiffer && u.oneSound &&
       u.leaks.length === 8 && u.leaks.every(x => !x.split(':')[2].split(',').includes(x.split(':')[0])), { hours: u.hours, leaks: u.leaks });
     check('slice 4: no sound line, round answer or puzzle answer claims what applies to any client; the 16 CFR 314.4(i) card says “comparison only” and makes no claim, and its quote is exactly facts_ed4.md’s', !u.applies.length && /comparison only/.test(u.card) && /makes no claim about what applies to the co-op/.test(u.card) && u.quote.every(q => fx.includes(q.replace(/’/g, '’'))) && u.quote.every(q => u.card.includes(q.replace(/'/g, '&#39;')) || u.card.includes(q)), { applies: u.applies, q: u.quote.filter(q => !fx.includes(q)) });
     check('slice 4: “reported” read from the report’s words (a miss is reported when the report names its request and the day it was answered; blurred, it is not)', /"ok":true/.test(u.reported) && /"ok":false/.test(u.unreported), { r: u.reported, n: u.unreported });
     check('slice 4: the renewal rule, each body from its own record: a clean record and a complete report continue; one confidentiality breach keeps it with a written account by Day 256; two end it (last day Day 279, the letter’s notice or 30 days by resolution); a weak report or none brings conditions; the co-op’s board continues at 4 hours from the week of Day 253 (its own record of hours used), the cap from then 4, before then 6',
       u.rContinue.decision === 'continue' && u.rOneCb.decision === 'conditions' && /breach of Day 157/.test(u.rOneCb.conditions.join()) && u.rTwoCb.decision === 'end' && u.rTwoCb.endDay === 279 && u.rWeak.decision === 'conditions' && u.rNone.decision === 'conditions' &&
       u.rCoop.decision === 'continue' && u.rCoop.hours === 4 && u.capNow === 6 && u.capLater === 4 && u.capFull === 4 && u.capPlain === 6, { c: u.rContinue.decision, one: u.rOneCb, two: u.rTwoCb.decision, w: u.rWeak.decision, n: u.rNone.decision, coop: u.rCoop.hours, caps: [u.capNow, u.capLater, u.capFull, u.capPlain] });
+    const has = (s, re) => re.test(s);
+    check('slice 4 fix pass (M-6, M-10): the renewal rule, branch by branch, each in isolation: a complete report with a miss it does not state plainly brings conditions; two stated misses bring conditions, and told early each weighs half (continue); one miss on the incident line weighs 2 (conditions, a cover named); one breach with every miss stated brings conditions; a miss softened or left out is concealment (conditions alone; with a breach, two faults of trust: the end); another client’s confidence disclosed to this body at its table is a fault of trust (conditions alone; with a breach, the end), a note to its director is not',
+      u.rUnstated.decision === 'conditions' && u.rUnstated.conditions.some(x => /did not state plainly/.test(x)) && u.rTwoMiss.decision === 'conditions' && u.rTwoMiss.weight === 2 && u.rTwoMissTold.decision === 'continue' && u.rTwoMissTold.weight === 1 && /in the practice’s favour: it weighs half/.test(u.rTwoMissTold.text) &&
+      u.rT1.decision === 'conditions' && u.rT1.weight === 2 && u.rT1.conditions.some(x => /cover for the incident line/.test(x)) && u.rOneCbStated.decision === 'conditions' && u.rOneCbStated.trust === 1 &&
+      u.rConceal.decision === 'conditions' && u.rConceal.concealed && /softened what went wrong: concealment/.test(u.rConceal.text) && u.rConcealOut.concealed && u.rConcealCb.decision === 'end' && u.rConcealCb.trust === 2 &&
+      u.rDisc.decision === 'conditions' && u.rDisc.trust === 1 && /disclosed to this body by the practice on Day 246, at its table/.test(u.rDisc.text) && u.rDiscCb.decision === 'end' && u.rDiscNote.trust === 0 && u.rDiscNote.decision === 'continue',
+      { un: u.rUnstated.conditions, two: [u.rTwoMiss.decision, u.rTwoMiss.weight], told: [u.rTwoMissTold.decision, u.rTwoMissTold.weight], t1: [u.rT1.decision, u.rT1.weight], cb: u.rOneCbStated.decision, con: [u.rConceal.decision, u.rConcealOut.concealed, u.rConcealCb.decision], disc: [u.rDisc.decision, u.rDiscCb.decision, u.rDiscNote.decision] });
+    check('slice 4 fix pass (M-4): each reason in a resolution is computed from the record: a week over the cap set names its use and that the extra was approved after it was worked; a decision signed by the practice is counted; a breach told the next day is not “told the same day”',
+      /the week of Day 204 \(9\.0 of 8, the extra approved in writing by Fennerby’s town council on Day 206, after it was worked\)/.test(u.rReasons.text) && /1 signed by the practice/.test(u.rReasons.text) && /0 told the same day, 1 later/.test(u.rReasons.text) && /hours within the cap it set, every week/.test(u.rContinue.text) && /0 decisions on its record, none signed by the practice/.test(u.rContinue.text), u.rReasons.text);
+    check('slice 4 fix pass (M-5): a miss is stated by its plain content (what was asked, by whom and when, its due time, when it went, late, a cause and what changed), not by the practice’s request ID: the ID with its day is not stated, a blurred line is not, and no sound wording carries a request ID',
+      /"ok":true/.test(u.reported) && /"ok":false/.test(u.unreported) && /"ok":false/.test(u.idOnly) && !u.idInSound.length, { r: u.reported, n: u.unreported, id: u.idOnly, s: u.idInSound });
+    check('slice 4 fix pass (Decision 4): the co-op’s incident allowance: the president’s written approval holds only once the board has set it, from the week of Day 253, in an incident week, up to 2 hours; anyone else, or more, is refused, and the invariant reads it the same way',
+      u.alNone === false && u.alBefore === false && u.alNoInc === false && u.alOk === true && u.alOver === false && u.alOther === false && u.alAudit === 0 && u.alN === 1 && u.alAuditBad >= 1, { n: u.alNone, b: u.alBefore, i: u.alNoInc, ok: u.alOk, o: u.alOver, x: u.alOther, a: u.alAudit, bad: u.alAuditBad });
+    check('slice 4 fix pass (M-1): no record shows a person at work while the records put that person on leave: the restore log, entry by entry with times and initials, has FS-01’s and FIN-01’s restores of Day 205 that morning, before Neve’s leave began at noon; an entry moved into her leave is caught; RDEC212 says so, and the drill weighs “someone other than Neve”',
+      !u.leaveClean.length && u.leaveBad.length === 1 && u.rlogRes.some(x => /^FS-01: .*Day 205 09:10.*initialled NC/.test(x)) && u.rlogRes.some(x => /^PRM-01: .*no entry on Day 205/.test(x)) && /Neve’s leave began at noon/.test(u.rdec) && /at 09:10 and 10:30/.test(u.rdec) && u.leaveAlt && u.leaveAlt.good, { l: u.leaveBad, res: u.rlogRes, r: u.rdec });
+    check('slice 4 fix pass (M-2): every report line that asserts a period is covered by its record’s window (XFR236: Day 206 15:00 to Day 236 15:00), and every sound “held” line carries one; the cp-xfer line claimed for the quarter is refused; the Board’s round-1 why says the 30 days are not the quarter',
+      !u.periodFaults.length && !u.heldNoPeriod.length && u.quarterRefused.length === 1 && JSON.stringify(u.xfrCovers) === '[[206,"15:00"],[236,"15:00"]]' && /the 30 days to Day 236, which are not the quarter/.test(u.xferWhy), { f: u.periodFaults, h: u.heldNoPeriod, q: u.quarterRefused });
+    const chSup = fs.readFileSync(path.resolve(__dirname, '../editions/charter/suppliers-data.js'), 'utf8'), chTol = fs.readFileSync(path.resolve(__dirname, '../editions/charter/prologue-data.js'), 'utf8');
+    check('slice 4 fix pass (B-1): cp-xfer holds every member’s staff records (Charter, recalled exactly) and is above the privacy tolerance on every path, so no sound line says no line holding staff records is above it; the Compact’s staff-records line names cp-xfer above the tolerance',
+      chSup.includes('Every member’s staff: names, pay and bank details. One account on our side: cp-xfer.') && chTol.includes('no system holding personal records reachable from outside without MFA, and every such session logged') && !u.noneAbove.length && /all within but cp-xfer, the payroll transfer, above the tolerance/.test(u.m3), { n: u.noneAbove, m3: u.m3 });
+    check('slice 4 fix pass (M-3): the Compact’s recommendations read the retainer letter as signed: “keep the letter’s cover” only where row K was signed, “a cover named” where it was not; hvCoverNamed reads row K (the other letters have none)',
+      /keep the letter’s cover/.test(u.recsCover[0]) && !/keep the letter’s cover/.test(u.recsCover[1]) && /a cover named for the 1-hour line/.test(u.recsCover[1]) && u.coverK === true && u.coverNoK === false && u.coverOther === false, u.recsCover);
+    check('slice 4 fix pass (M-8, Decision 10): no report asks its body to decide what it has already minuted: the council is asked F1’s supplier’s deadline (Day 270), the board the contractor’s (Day 263), the partners whether their kept logs are reviewed (nothing explains 03:12), the Board cp-xfer with a fallback at Day 337; every sound recommendation names a day and an owner; “kept unchanged”, with no action, is graded softened',
+      /F1’s supplier has to Day 270 to answer/.test(u.dec[0]) && !/Day 319/.test(u.dec[0]) && /IT contractor has to Day 263 to answer/.test(u.dec[1]) && !/Day 270/.test(u.dec[1]) && /logs kept from the night of Day 147 are reviewed/.test(u.dec[2]) && !/03:12/.test(u.dec[2]) && /if still unsigned then, an MFA path or suspension/.test(u.dec[3]) &&
+      u.recs.every(x => /Day \d+/.test(x) && /\b(Neve|Rowena|Rhian|Delphine|Marit|Edda)\b/.test(x)) && u.recsSoft.every(x => /kept unchanged until then/.test(x)), { dec: u.dec, recs: u.recs });
+    check('slice 4 fix pass (M-9, N-5, N-6, N-7, N-8, N-12, N-13): the mailbox line says what the session read is not on any record (the old line, bounded by the trace, graded unsupported); the clean record’s line names no “astray”; a cause before what changed; the co-op’s next report four times a year and its vendor path the board’s decision of Day 116; the Compact’s decisions line carries its recommendations; drill 2 shows the appetite and its tolerance; the fact’s source is the stored copy; Fennerby’s test line and recommendations name the one-working-day requirement',
+      /what the session read is not on any record/.test(u.m1f.find(x => /^sound:/.test(x))) && u.m1f.some(x => /^unsupported:.*so nothing else was read or lost/.test(x)) && !/astray/.test(u.cleanMiss) && /no confidentiality breach and no late answer/.test(u.cleanMiss) && /four times a year/.test(u.coopNext) && /the board decided on Day 116/.test(u.coopM1) &&
+      /recommendation beside it/.test(u.compactDecWhy) && /^Patient records: the appetite \(Low\) and its tolerance/.test(u.minb) && /stored copy dated 4 December 2026/.test(u.facts) && /no whole server timed against your one working day/.test(u.fenM2) && /whole-server restore of PRM-01 timed against your one working day, Neve by Day 277/.test(u.fenRecs), { m1: u.m1f, c: u.cleanMiss, n: u.coopNext, minb: u.minb });
+    check('slice 4 fix pass (M-6 taught, N-2, N-4, N-15): the Field Manual’s “Reporting and renewal” states how each body weighs the renewal; Friday’s post shows each client’s hours statements and the rule; a breach said at the Board asks Ivor as its chair, who keeps its minute; the builder’s note gives the wording’s number; option notes at 12 px; after left or right the focus is on the row, otherwise on the title',
+      /faults of trust/.test(u.fmRule) && /two or more end the engagement/.test(u.fmRule) && /weighs 2/.test(u.fmRule) && /HRSF · the practice’s weekly hours statements/.test(u.postHtml) && /week of Day 162: 10\.0 \(2\.0 of them approved by Fennerby’s town council on Day 165, worked on Day 166\)/.test(u.postHtml) && /How each body weighs its renewal/.test(u.postHtml) &&
+      /^Ivor, as the Board’s chair, who keeps its minute: please keep out of the minute/.test(u.chairAsk) && u.wordN === '1,2,3,4' && u.css && u.focusRow && u.focusHead && fs.readFileSync(path.resolve(__dirname, '../editions/lighterage/town-story.js'), 'utf8').includes("(/s$/.test(HV_CLIENTS[cl].name) ? '’' : '’s')"), { ask: u.chairAsk, w: u.wordN, css: u.css, f: [u.focusRow, u.focusHead] });
     check('slice 4: Friday’s post holds Days 158 (the co-op’s Thursday minute, after the week of Day 155 ended for the practice) to 242 only, each record with its decider and its day, each in its own client’s store; scan-svc’s record of Day 165 names its owner and schedule and does not explain the 03:12 sign-in, and no other client’s store or drill mentions it',
       u.post.length >= 20 && u.post.every(p => p.at[0] >= 158 && p.at[0] <= 242 && p.d && p.store) && /Nothing in any clinic record explains its sign-in at 03:12/.test(u.scn) && /install sheet/.test(u.scn) && /07:00 to 19:00/.test(u.scn) && !u.scnElse, u.post.filter(p => !(p.at[0] >= 158 && p.at[0] <= 242 && p.d && p.store)));
     check('slice 4: the three drills build, each in its own client’s store, needs on every right verdict; “tested” claims Day 128 to 13:30 on Day 246 and is refused when the restore log covers less; a drill opened for another client is refused (the wall)',

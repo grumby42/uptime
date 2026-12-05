@@ -912,6 +912,43 @@ const hvRepMedianFails = hvRepFam.filter(L => L.items.filter(x => x.good).length
   return {at: path.basename(L.file) + ':' + L.line + ' (' + L.top + (L.row ? ' ' + L.row : '') + ')', g, med, ok: Math.abs(g / med - 1) <= 0.10};
 }).filter(x => !x.ok);
 const hvRepLen = lenEnds(hvRepFam), hvRepAvoid = rankAvoid(hvRepFam);
+// ---- Lighterage slice 4 fix pass (review_lighterage4 M-7, Decision 11; enforced for Lighterage only) ----
+// (1) Voice phrases: the slice-4 rewording made the practice's own voice a tell ("as the practice reads", "we suggest",
+// "Recommendations, ours" each in the right answer only), which the one-word lone-feature rule could not see (n=3, or two words
+// counted together). So in the report and renewal family every 2- and 3-word voice frame (a phrase of voice words, the practice, we,
+// us, our, ours, I, my, me, suggest, recommend, and function words only) that only one option of a list carries is counted: it fails
+// when it is right in 70% or more of n >= 3 such lists, or wrong in 90% or more of n >= 5, beyond chance by 1.5 sd + 0.5.
+// (2) Lone first person: in each Lighterage district and overall, the lone first-person mark (we, us, our, ours) is no better
+// than chance either way (the lone-mark rule); and in the report and renewal family no list has exactly one option in the
+// first person. (3) Decision 11, the multi-answer twin of the slice-3 per-list length rule: in every Lighterage list with two or
+// more right options and at least one wrong, the right ones are not all longer than every wrong one.
+// The earlier editions are not read by these rules: their report lines and rank-avoidance block are unchanged.
+const VOICE = new Set(['practice', 'we', 'us', 'our', 'ours', 'i', 'i’ll', 'i’m', 'i’d', 'my', 'me', 'suggest', 'suggests', 'suggested', 'recommend', 'recommends', 'recommended', 'recommendation', 'recommendations']);
+// A voice frame is a phrase made only of voice words and function words ("as the practice", "we suggest", "recommendations ours",
+// "for the practice"): the formula a reader learns to spot, not the substance next to it.
+const FRAME = new Set(['the', 'a', 'an', 'as', 'of', 'to', 'for', 'by', 'from', 'with', 'in', 'on', 'at', 'into', 'each', 'its', 'it', 'this', 'that', 'is', 'are', 'was', 'be', 'and', 'or', 'not', 'no', 'own', 'all', 'every', 'any', 'so', 'then', 'which', 'who', 'what']);
+const PH_N = 3, PH_RIGHT = 0.70, PH_WN = 5, PH_WRONG = 0.90, PH_K = 1.5, PH_C = 0.5;
+function voicePhrases(Ls) {
+  const T = {};
+  for (const L of Ls) {
+    if (L.key === 'cards') continue;
+    // Phrases are read within a clause (split at : ; , . and dashes), so a row's shared lead never splices onto its substance.
+    const F = L.items.map(x => { const s = new Set();
+      for (const cl of x.label.toLowerCase().replace(/'/g, '’').split(/[:;,.—–]/)) { const w = (cl.match(/[a-z0-9]+(’[a-z]+)?/g) || []).map(x => x.replace(/’s$/, ''));   // “the practice’s” is “the practice”
+        for (let i = 0; i + 1 < w.length; i++) for (const n of [2, 3]) { const g = w.slice(i, i + n); if (g.length === n && g.some(x => VOICE.has(x)) && g.every(x => VOICE.has(x) || FRAME.has(x))) s.add(g.join(' ')); } }
+      return s; });
+    const cnt = {}; F.forEach(f => f.forEach(k => { cnt[k] = (cnt[k] || 0) + 1; }));
+    const p = L.items.filter(x => x.good).length / L.items.length;
+    F.forEach((f, i) => f.forEach(k => { if (cnt[k] !== 1) return; const r = T[k] || (T[k] = {k, n: 0, hit: 0, exp: 0, v: 0}); r.n++; r.exp += p; r.v += p * (1 - p); if (L.items[i].good) r.hit++; }));
+  }
+  return Object.values(T).map(r => { const rate = r.hit / r.n, m = PH_K * Math.sqrt(r.v) + PH_C;
+    return Object.assign(r, {rate, fail: (r.n >= PH_N && rate >= PH_RIGHT && r.hit - r.exp > m) || (r.n >= PH_WN && 1 - rate >= PH_WRONG && r.exp - r.hit > m)}); });
+}
+const FIRST = /\b(we|us|our|ours)\b/i;
+const hvPh = voicePhrases(hvRepFam), hvPhFails = hvPh.filter(r => r.fail).map(r => '“' + r.k + '” ' + (r.rate >= 0.5 ? 'right ' + r.hit : 'wrong ' + (r.n - r.hit)) + '/' + r.n + ' (chance ' + (r.rate >= 0.5 ? r.exp : r.n - r.exp).toFixed(1) + ')');
+const hvFirst = HV_DISTRICTS.concat(['hv-all']).map(s => Object.assign({s}, lone(hvListsIn(s), FIRST)));
+const hvFirstList = hvRepFam.filter(L => L.items.filter(x => FIRST.test(x.label)).length === 1).map(L => path.basename(L.file) + ':' + L.line + (L.row ? ' ' + L.row : ''));
+const hvMultiLong = hvGraded.filter(L => { const g = L.items.filter(x => x.good), b = L.items.filter(x => !x.good); return g.length >= 2 && b.length >= 1 && Math.min(...g.map(x => x.label.length)) > Math.max(...b.map(x => x.label.length)); }).map(L => path.basename(L.file) + ':' + L.line + ' rights ' + L.items.filter(x => x.good).map(x => x.label.length).join('/') + ' wrongs ' + L.items.filter(x => !x.good).map(x => x.label.length).join('/'));
 if (report && hvOpts.length) {
   console.log('\nLighterage (' + hvGraded.length + ' graded lists, ' + hvOpts.length + ' options)\n' + 'word'.padEnd(18) + HV_DISTRICTS.concat(['hv-all']).map(s => s.padEnd(19)).join(''));
   for (const [name, re] of CR_WORDS.concat(HV_GROUPS)) console.log(name.padEnd(18) + HV_DISTRICTS.concat(['hv-all']).map(s => fmt(stat(hvScope(s), re)).padEnd(19)).join(''));
@@ -935,6 +972,12 @@ if (report && hvOpts.length) {
   console.log('outliers (right > 1.5x the longest wrong, or < 2/3 of the shortest): ' + (hvStand.length ? hvStand.join('; ') : 'none'));
   console.log('hv-report family: ' + hvRepFam.length + ' lists (' + hvReportRows.length + ' report rows); longest ' + hvRepLen.lg + ' (chance ' + hvRepLen.exp.toFixed(1) + '), shortest ' + hvRepLen.sh + ' (chance ' + hvRepLen.expSh.toFixed(1) + '); ' + raFmt('extremes', hvRepAvoid).trim() + '; right within 10% of the median: ' + (hvRepMedianFails.length ? 'NOT ' + hvRepMedianFails.map(x => x.at + ' ' + x.g + ' vs ' + x.med).join('; ') : 'every list'));
   console.log('hv-triage family: ' + hvTriage.length + ' lists; longest ' + hvTriLen.lg + ' (chance ' + hvTriLen.exp.toFixed(1) + '), shortest ' + hvTriLen.sh + ' (chance ' + hvTriLen.expSh.toFixed(1) + '); ' + raFmt('extremes', hvTriAvoid).trim() + '; right within 10% of the median: ' + (hvMedianFails.length ? 'NOT ' + hvMedianFails.map(x => x.at + ' ' + x.g + ' vs ' + x.med).join('; ') : 'every list'));
+  console.log('\nLighterage voice and first person (enforced since the slice-4 fix pass)');
+  console.log('voice phrases (lone, report family): ' + (hvPhFails.length ? 'FAIL ' + hvPhFails.join('; ') : 'none beyond chance; strongest ' + hvPh.filter(r => r.n >= PH_N).sort((a, b) => (b.hit - b.exp) - (a.hit - a.exp)).slice(0, 4).map(r => '“' + r.k + '” ' + r.hit + '/' + r.n + ' (chance ' + r.exp.toFixed(1) + ')').join(', ')));
+  console.log('lone first person: ' + hvFirst.map(x => x.s + ' ' + loneFmt(x) + (x.ok ? '' : ' OUT')).join(', ') + '; report-family lists with one first-person option: ' + (hvFirstList.join('; ') || 'none'));
+  console.log('multi-answer lists, every right longer than every wrong: ' + (hvMultiLong.join('; ') || 'none'));
+  // The other end, report only (Decision 11 asked for the longer end; these lists predate it, BACKLOG.md).
+  console.log('multi-answer lists, every right shorter than every wrong (report only): ' + (hvGraded.filter(L => { const g = L.items.filter(x => x.good), b = L.items.filter(x => !x.good); return g.length >= 2 && b.length >= 1 && Math.max(...g.map(x => x.label.length)) < Math.min(...b.map(x => x.label.length)); }).map(L => path.basename(L.file) + ':' + L.line).join('; ') || 'none'));
 }
 if (report) {
   // The earlier editions, measured by the same two checks, report only (slice-2 fix pass); printed here so the report's earlier
@@ -1008,6 +1051,9 @@ if (hvFiles.length) checks.push(
   ['Lighterage (slice 3 fix pass, M-5): no single list gives its right answer away by length: in every single-answer list of three or more the right answer is at most 1.5 times the longest wrong option and at least two thirds of the shortest (' + (hvStand.join('; ') || 'none') + ')', !hvStand.length],
   ['Lighterage (slice 3 fix pass, M-5): the triage-week family (' + hvTriage.length + ' lists: the order, the note, Audra, Fennerby’s week, Edda’s reading and its carried lines, the three puzzles) passes the length checks as a family: the right answer the longest in ' + hvTriLen.lg + ' (at most ' + Math.ceil(hvTriLen.exp) + '), the shortest in ' + hvTriLen.sh + ' (at most ' + (Math.ceil(hvTriLen.expSh) + 1) + '), at an extreme in ' + hvTriAvoid.hit + ' (floor ' + hvTriAvoid.floor.toFixed(1) + '), and in each list within 10% of its median length (' + (hvMedianFails.map(x => x.at + ' ' + x.g + ' vs ' + x.med).join('; ') || 'every list') + ')', hvTriage.length >= 12 && hvTriLen.ok && hvTriAvoid.ok && !hvMedianFails.length],
   ['Lighterage (slice 4): the report builder’s rows are scanned, built by the game’s own RN_ROWS for each client’s two fixture records (' + hvReportRows.length + ' distinct row lists, each with exactly one sound wording), and the source fragments they come from are not read twice', hvReportRows.length >= 40 && hvReportRows.every(L => L.items.filter(x => x.good).length === 1) && !hvGraded.some(L => /renew-data\.js$/.test(L.file) && ['RN_TEXT', 'miss', 'hours'].includes(L.top))],
+  ['Lighterage (slice 4 fix pass, M-7): no voice phrase gives the answer away: no 2- or 3-word phrase holding the practice’s voice (the practice, we, us, our, ours, I, my, me, suggest, recommend) that only one option of a report-family list carries is right in 70% of n>=' + PH_N + ' lists or wrong in 90% of n>=' + PH_WN + ' beyond chance (' + PH_K + ' sd + ' + PH_C + ') (' + (hvPhFails.join('; ') || 'none') + ')', !hvPhFails.length],
+  ['Lighterage (slice 4 fix pass, M-7): the lone first-person mark (we, us, our, ours) is no better than chance either way in any district or overall (' + hvFirst.map(x => x.s + ' ' + loneFmt(x)).join(', ') + '), and no report-family list has exactly one option in the first person (' + (hvFirstList.join('; ') || 'none') + ')', hvFirst.every(x => x.ok) && !hvFirstList.length],
+  ['Lighterage (slice 4 fix pass, Decision 11): in no list with two or more right options are the right ones all longer than every wrong one (' + (hvMultiLong.join('; ') || 'none') + ')', !hvMultiLong.length],
   ['Lighterage (slice 4): the report and renewal family (' + hvRepFam.length + ' lists: the report’s rows, the Board’s standing rounds, Audra, the three puzzles) passes the length checks as a family: the right answer the longest in ' + hvRepLen.lg + ' (at most ' + Math.ceil(hvRepLen.exp) + '), the shortest in ' + hvRepLen.sh + ' (at most ' + (Math.ceil(hvRepLen.expSh) + 1) + '), at an extreme in ' + hvRepAvoid.hit + ' (floor ' + hvRepAvoid.floor.toFixed(1) + '), and in each list within 10% of its median length (' + (hvRepMedianFails.map(x => x.at + ' ' + x.g + ' vs ' + x.med).join('; ') || 'every list') + ')', hvRepFam.length >= 45 && hvRepLen.ok && hvRepAvoid.ok && !hvRepMedianFails.length]);
 if (warns.length) console.log('WARN thin margin (outside ' + Math.round((1 - WARN) * 100) + '–' + WARN * 100 + '%, not a failure):\n  ' + warns.join('\n  '));
 for (const [n, ok] of checks) console.log((ok ? 'PASS ' : 'FAIL ') + n);

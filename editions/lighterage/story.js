@@ -208,9 +208,14 @@ const HV_SLICE1_METRICS = ['hvLetter', 'hvSigned', 'hvHours', 'hvWaste', 'hvOwne
 // One table per client (each under its own heading; a client not yet engaged shows no table).
 const HV_CLIENT_TITLE = {fennerby: 'Client 1: Fennerby', tarnwick: 'Client 2: the Tarnwick co-op', brindlecote: 'Client 3: the Brindlecote clinics', compact: 'The Compact (retainer)'};
 const HV_KEPT_WORD = ['not kept', 'kept with conditions', 'kept as it was'];
+// Fix pass (N-3): a body that kept the engagement but changed its hours did not keep it "as it was".
+const hvKeptWord = (client, x) => x === 2 && hvC(client).renewal && hvC(client).renewal.hours !== HV_CLIENTS[client].bought ? 'kept, hours changed by its ' + HV_CLIENTS[client].body.replace(/^.*’s /, '').replace(/^the /, '') : HV_KEPT_WORD[x];
+// Fix pass (M-3): whether a client's signed letter names a cover for its incident line (only the retainer has row K: the
+// Compact's own on-call leads). The scorecard, the report's rows and the summary all read it here.
+function hvCoverNamed(client) { const c = hvC(client); return !!(c && c.letter && c.letter.signed && c.letter.signed.rows.some(r => r.id === 'K')); }
 function hvClientScoreHtml(client, v) {
   const c = hvC(client), C = HV_CLIENTS[client], wk = hvWeek(Math.max(106, G.day)), cap = hvCap(client, wk), p = HV_PREFIX[client];
-  const fmt = (d, x) => x === null || x === undefined ? '—' : d.k === p + 'Kept' ? HV_KEPT_WORD[x] : (d.k === p + 'Hours' ? hvH(x) + ' of ' + (Number.isInteger(cap) ? cap : hvH(cap)) : d.k === p + 'Waste' ? hvH(x) : x) + d.unit;
+  const fmt = (d, x) => x === null || x === undefined ? '—' : d.k === p + 'Kept' ? hvKeptWord(client, x) : (d.k === p + 'Hours' ? hvH(x) + ' of ' + (Number.isInteger(cap) ? cap : hvH(cap)) : d.k === p + 'Waste' ? hvH(x) : x) + d.unit;
   const tgt = d => d.k === p + 'Hours' ? '≤ ' + C.bought + ' h' : d.k === p + 'Waste' ? '0 h' : d.k === p + 'Kept' ? HV_KEPT_WORD[2] : d.higher ? '≥ 100%' : '0';
   // "Best" for the hours used is meaningless (the week's lowest reading is Monday's): shown as "—" (N-2).
   const rows = METRICS.filter(d => d.c === client && (!d.when || d.when())).map(d => { const tr = G.track[d.k] || {}; return '<tr><td>' + d.label + '</td><td><b>' + fmt(d, v[d.k]) + '</b></td><td>' + (d.k === p + 'Hours' ? '—' : fmt(d, tr.best)) + '</td><td>' + tgt(d) + '</td></tr>'; }).join('');
@@ -220,7 +225,7 @@ function hvClientScoreHtml(client, v) {
     // same way; the Compact's letter may name the cover it already has (its own on-call leads; no new firm).
     (client === HV_C2 ? ' A key-person risk, stated: the co-op’s 1-hour call back, day and night, rests on one practitioner, and the letter names no cover. (game)' :
      client === 'brindlecote' ? ' A key-person risk, stated: the clinics’ 2-hour call back rests on one practitioner, and the letter names no cover. (game)' :
-     client === 'compact' ? ' A key-person risk, stated: the Compact’s 1-hour call back rests on one practitioner' + (c.letter && c.letter.signed && c.letter.signed.rows.some(r => r.id === 'K') ? '; the letter names the Compact’s own on-call leads as cover. (game)' : ', and the letter names no cover. (game)') : '') + '</p>';
+     client === 'compact' ? ' A key-person risk, stated: the Compact’s 1-hour call back rests on one practitioner' + (hvCoverNamed(client) ? '; the letter names the Compact’s own on-call leads as cover. (game)' : ', and the letter names no cover. (game)') : '') + '</p>';
 }
 function editionScorecard() {
   const v = metricVals(), h = hvState(), wk = hvWeek(Math.max(106, G.day));
@@ -620,11 +625,15 @@ async function hvLedgerView() {
       if (m && head) {
         head.id = 'hv-mtitle'; head.setAttribute('tabindex', '-1');
         if (title) { m.setAttribute('aria-labelledby', 'hv-mtitle'); m.removeAttribute('aria-label'); } else { m.removeAttribute('aria-labelledby'); m.setAttribute('aria-label', 'Lighterage'); }
-        if (!m.querySelector('textarea, input') && head.focus) head.focus({preventScroll: true});
+        // Slice 4 fix pass (N-15): after a left or right press in the report builder, the focus stays on the row that changed.
+        const row = o && o.hvRowFocus ? m.querySelector('.mopts .opt.cur') : null;
+        if (row) { row.setAttribute('tabindex', '-1'); row.focus({preventScroll: true}); }
+        else if (!m.querySelector('textarea, input') && head.focus) head.focus({preventScroll: true});
       }
     } catch (e) { /* never block a modal */ }
     return p;
   };
   UI.hvA11y = true;
-  try { const st = document.createElement('style'); st.textContent = 'body.touch .mopts .opt{min-height:44px}body.touch #popts .opt{min-height:44px}'; document.head.appendChild(st); } catch (e) { /* no DOM */ }
+  // Slice 4 fix pass (N-15): option notes at 12 px (the summary's floor), not .78em of 15 px.
+  try { const st = document.createElement('style'); st.textContent = 'body.touch .mopts .opt{min-height:44px}body.touch #popts .opt{min-height:44px}.mopts .opt .note{font-size:12px}'; document.head.appendChild(st); } catch (e) { /* no DOM */ }
 })();

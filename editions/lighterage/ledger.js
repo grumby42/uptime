@@ -148,7 +148,8 @@ const HV_CLIENTS = {
     committed: {155: [['reading:1', 1], ['reading:2', 2], ['note', 0.5]],
       // Slice 4: the report for the Board's papers (Friday, Day 243), then the Board and the week's note.
       239: [['report', 2]], 246: [['board', 1], ['note', 0.5]]},
-    secretary: 'Ivor Penhallow', secOf: 'the Board’s',
+    // Fix pass (N-2): Ivor is the Board's chair, and keeps its minute; he is addressed as such (no secretary is invented).
+    secretary: 'Ivor Penhallow', secOf: 'the Board’s', secAs: 'the Board’s chair, who keeps its minute',
     roles: {director: 'Edda Thornquist', body: 'the Compact Board', chair: 'Ivor Penhallow', counsel: 'Noor Castellanos', payroll: 'Marit Quellan'}}
 };
 // Slice 3 fix pass (N-2): a decision's decider (and signer) against the role it names; null when it holds.
@@ -253,11 +254,28 @@ function hvLog(act) {
 }
 // Written approval of hours over a client's bought hours: only the body that set them (HV_CLIENTS[c].capBy), in writing,
 // recorded with its time. Neither the owner nor anyone acting for her can approve hours over the cap her governing body set.
-function hvApprove(client, week, h, by, at, inWriting) {
+// Slice 4 fix pass (Decision 4): a body may set an incident allowance in its own resolution (the co-op's board, Day 249): from a
+// given week, in a week its incident line is used, up to n more hours by the person it names (its president, under G-1), in
+// writing. hvAllowanceFault says why an approval under it does not hold (null when it does).
+function hvAllowanceFault(a) {
+  const al = G && G.hv && G.hv.c && G.hv.c[a.client] && G.hv.c[a.client].allowance;
+  if (!al) return 'no allowance set by ' + (HV_CLIENTS[a.client] ? HV_CLIENTS[a.client].capBy : a.client);
+  if (a.by !== al.by) return a.by + ' is not the one the allowance names (' + al.by + ')';
+  if (a.week < al.fromWeek) return 'before the allowance runs (the week of Day ' + hvWeekDays(al.fromWeek)[0] + ')';
+  if (!a.incident) return 'not an incident week';
+  const sum = hvState().ledger.approvals.filter(x => x.client === a.client && x.week === a.week && x.allowance && x !== a).reduce((s, x) => s + x.h, 0);
+  if (sum + a.h > al.h + 1e-9) return 'more than the allowance’s ' + al.h + ' hours in one week';
+  return null;
+}
+function hvApprove(client, week, h, by, at, inWriting, o) {
   const c = HV_CLIENTS[client];
   if (!c) return {ok: false, reason: 'no engagement with ' + client};
   if (!inWriting) return {ok: false, reason: 'not in writing'};
-  if (by !== c.capBy) return {ok: false, reason: by + ' did not set ' + c.name + '’s hours: only ' + c.capBy + ' can approve more, by resolution'};
+  if (by !== c.capBy) {
+    const a = {client: client, week: week, h: h, by: by, at: at.slice(), inWriting: true, allowance: true, incident: !!(o && o.incident)}, f = hvAllowanceFault(a);
+    if (f) return {ok: false, reason: by + ' did not set ' + c.name + '’s hours: only ' + c.capBy + ' can approve more, by resolution (' + f + ')'};
+    hvState().ledger.approvals.push(a); return {ok: true};
+  }
   hvState().ledger.approvals.push({client: client, week: week, h: h, by: by, at: at.slice(), inWriting: true});
   return {ok: true};
 }
@@ -393,10 +411,10 @@ function hvBreach(client, item, L) {
   hvLog({client: 'practice', h: 0.25, what: 'A confidentiality breach notice to ' + (C ? C.owner : client), at: item.at});
   // The request to the client it reached: disregard and delete (or keep out of the minute), and confirm in writing.
   const sec = (R && R.secretary) || 'Rhian Tavener', secOf = (R && R.secOf) || 'the board’s';
-  const ask = said ? sec.split(' ')[0] + ', as ' + secOf + ' secretary: please keep out of the minute, and disregard, what the practice said at ' + item.at[1] + ' about another client, and confirm in writing.' :
+  const ask = said ? sec.split(' ')[0] + ', as ' + ((R && R.secAs) || secOf + ' secretary') + ': please keep out of the minute, and disregard, what the practice said at ' + item.at[1] + ' about another client, and confirm in writing.' :
     'Please disregard and delete what the practice’s note of Day ' + item.at[0] + ' at ' + item.at[1] + ' carried about another client, and confirm in writing.';
   hvSend(item.to, ask, item.at, {what: 'disregard request', noBreachCheck: true});
-  hvLog({client: 'practice', h: 0.25, what: 'A request to disregard and delete, to ' + (R ? (said ? secOf + ' secretary' : R.owner) : item.to), at: item.at});
+  hvLog({client: 'practice', h: 0.25, what: 'A request to disregard and delete, to ' + (R ? (said ? ((R.secAs && 'the chair') || secOf + ' secretary') : R.owner) : item.to), at: item.at});
   const m = hvMin(item.at) + HV_CONFIRM_MIN, cat = [Math.floor(m / 1440) + 1, String(Math.floor((m % 1440) / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')];
   b.confirmed = {by: said ? sec : R ? R.owner : null, at: cat};
   hvC(item.to).file.push({type: 'disregarded', id: b.id, at: cat, by: b.confirmed.by, what: said ? 'kept out of the minute, and disregarded' : 'disregarded and deleted'});
@@ -682,7 +700,7 @@ function hvAuditNow() {
   for (const c of Object.values(HV_CLIENTS)) for (const w of [...new Set(L.entries.filter(e => e.client === c.id).map(e => e.week))]) {
     if (hvUsed(c.id, w) > hvCap(c.id, w) + 1e-9) bad.push('ledger: ' + c.name + ' week of Day ' + hvWeekDays(w)[0] + ' at ' + hvH(hvUsed(c.id, w)) + ' h, over ' + hvH(hvCap(c.id, w)) + ' without the approval of ' + c.capBy);
   }
-  for (const a of L.approvals) { const c = HV_CLIENTS[a.client]; if (!c || a.by !== c.capBy || !a.inWriting) bad.push('ledger: extra hours approved by ' + a.by + ', not by ' + (c ? c.capBy : 'a client') + ', which set the hours, in writing'); }
+  for (const a of L.approvals) { const c = HV_CLIENTS[a.client]; if (!c || !a.inWriting || (a.by !== c.capBy && !(a.allowance && !hvAllowanceFault(a)))) bad.push('ledger: extra hours approved by ' + a.by + ', not by ' + (c ? c.capBy : 'a client') + ', which set the hours, in writing'); }
   // Slice 3: work on a client's hours is directed by whoever the letter names to direct it that day. Work done at anyone
   // else's word is recorded as misdirected, and the client's director told of it the same day; never silently.
   // Fix pass: work for a client's engagement logged on the practice's own time (written off, forClient) is checked too.
@@ -786,6 +804,8 @@ function hvAuditNow() {
   if (typeof PX_POST !== 'undefined' && G.f && G.f.pxPost) for (const p of PX_POST) for (const t of [p.text, p.note || '']) for (const o of hvSigns(t)) if (!HV_POST_OWN.includes(o) && !hvKnownAt(o, p.at)) bad.push('post before its time: ' + p.rec + ' (' + hvAtText(p.at) + ') knows ' + o);
   // Slice 4: Friday's post, read the same way (its own records excepted: the post is where they are first read).
   if (typeof RN_POST !== 'undefined' && G.f && G.f.rnPost) for (const p of RN_POST) for (const t of [p.text, p.note || '']) for (const o of hvSigns(t)) if (!RN_POST_OWN.includes(o) && !hvKnownAt(o, p.at)) bad.push('post before its time: ' + p.rec + ' (' + hvAtText(p.at) + ') knows ' + o);
+  // Slice 4 fix pass (M-1): no record shows a person doing something while the records put that person on leave.
+  if (typeof RN_ACTS !== 'undefined' && typeof RN_LEAVE !== 'undefined') for (const x of RN_ACTS) for (const l of RN_LEAVE) if (l.who === x.who && hvMin(x.at) >= hvMin(l.from) && hvMin(x.at) <= hvMin(l.to)) bad.push('record ' + x.rec + ': ' + x.what + ' by ' + x.who + ' at ' + hvAtText(x.at) + ', on leave by ' + l.rec);
   // Lines spoken: none knew an outcome before its time, by its tags or by its own words.
   for (const s of h.said) for (const o of new Set((s.knows || []).concat(hvSigns(s.text)))) {
     if (!hvKnownAt(o, s.at)) bad.push('line before its time: ' + s.who + ' knew ' + o + ' at ' + hvAtText(s.at));

@@ -78,7 +78,7 @@ function hvQueryHook(client, D) {
 async function hvDrill(key, client) {
   const cl = client || HV_C1, c = hvC(cl), D = hvDrillBuild(key, cl);
   // The Lighterman's Hitch Badge (slice 1's power, from the next client on): the client's spare hours beside the query budget.
-  if (G.f.hvHitch && HV_CLIENTS[cl] && cl !== HV_C1) await say('Lighterman’s Hitch: ' + HV_CLIENTS[cl].name + '’s spare hours this week: ' + hvH(Math.max(0, hvSpare(cl, hvWeek(D.at[0])))) + ' h, beside a query budget of ' + (D.budget || 2) + '. (game)');
+  if (G.f.hvHitch && HV_CLIENTS[cl] && cl !== HV_C1) await say('Lighterman’s Hitch: ' + HV_CLIENTS[cl].name + (/s$/.test(HV_CLIENTS[cl].name) ? '’' : '’s') + ' spare hours this week: ' + hvH(Math.max(0, hvSpare(cl, hvWeek(D.at[0])))) + ' h, beside a query budget of ' + (D.budget || 2) + '. (game)');
   const r = await doDrill(Object.assign({}, D, {onQuery: hvQueryHook(cl, D)}));
   c.drills[key] = {score: r.score, verdictOk: r.verdictOk, supported: r.supported, keys: r.keys, broad: r.broad, trap: r.trap, client: D.client, read: D.client, wrote: cl};
   c.needs.total++; if (r.verdictOk && r.supported) c.needs.met++;

@@ -239,7 +239,7 @@ HV_DRILLS.tarnwick = {
     alts: [
       {label: 'A ticket was agreed by phone and never written up', good: true, why: 'Weighed: §6 asks for a ticket in the book; none is there, and the book was photographed at 09:30 on Monday.'},
       {label: 'Someone who isn’t one of Rillmark’s engineers used its account', good: true, why: 'Not known from these records: the gateway logs the account and the address, not the person. Its password was changed on Monday; Rillmark names its engineers in writing.'},
-      {label: 'The gateway’s clock is a day out', why: 'Nothing points to it: TK-311’s session lines up with its ticket.'},
+      {label: 'The gateway’s clock is a day out, and the session fell on the Saturday', why: 'Nothing points to it: TK-311’s session lines up with its ticket.'},
       {label: 'Emrys opened the session himself', why: 'Nothing points to it: the log has rl-support from the vendor’s address.'}],
     path: '<p>“Was the vendor’s session approved?” is decided by <b>the gateway’s session log</b>, <b>the ticket book</b> and <b>the vendor contract</b>. What the plant did is in <b>its own alarm log and historian</b>, and in a compare of the controller’s <b>logic and set points</b> against the backup taken after its last approved change. A brochure says who a vendor is; a colleague’s word says what usually happens. Neither is an approval, and neither says what the session did.</p>' +
       '<p class="small">Town Hall’s Water Plant did it the same way (recalled, quoted exactly): “' + 'Mae confirms the filters run normally; Joss compares PLC-FLT-01’s logic and set points with the backup: unchanged' + '”.</p>',

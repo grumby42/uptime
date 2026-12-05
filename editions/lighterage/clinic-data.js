@@ -259,7 +259,7 @@ HV_DRILLS.brindlecote = {
     alts: [
       {label: 'The locum’s account was used after Day 96', good: true, why: 'Weighed: no sign-in after Day 96 16:50 in the 90-day log, which covers every day since she left.'},
       {label: 'Someone outside used the shared login', good: true, why: 'Not known from these records: the log has the login and the desk, not the person.'},
-      {label: 'The user list is out of date', why: 'Nothing points to it: it was exported at 10:30 today.'},
+      {label: 'The user list is out of date, from before the locum left', why: 'Nothing points to it: it was exported at 10:30 today.'},
       {label: 'A partner shares her own login', why: 'Nothing points to it.'}],
     path: '<p>“Can anyone outside open our records?” is decided by <b>the user list</b> (what is enabled), <b>the leavers’ list</b> (who should not be) and <b>the sign-in log</b> (what was used). A brochure says what a product can do; a colleague’s “more or less” is the question, not the answer. A shared login means the log can’t name the person.</p>',
     response: ['locum2: enabled, unused since Day 96 by the 90-day log: disable it now (it destroys nothing; the list and the log keep their record)', 'frontdesk: one login for two desks: named logins, the partners deciding the gap until then', 'Whether anyone must be told of anything: Hesper’s, with the clinics’ counsel'],

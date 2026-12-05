@@ -59,13 +59,14 @@ function rnRenewalLine(client) {
   const B = {fennerby: 'The council', tarnwick: 'The board', brindlecote: 'The partners', compact: 'The Board'}[client];
   return r.decision === 'end' ? B + ' decided last night to end the engagement; its last day is Day ' + r.endDay + '. The resolution and its reasons are with you.' :
     r.decision === 'conditions' ? B + ' decided last night: it keeps the engagement with conditions, each from its own record. The resolution is with you.' :
-    B + ' decided last night: it keeps the engagement as it is' + (client === HV_C2 ? ', at 4 hours a week from the week of Day 253' : '') + '. The resolution is with you.';
+    B + ' decided last night: it keeps the engagement' + (client === HV_C2 ? ', at 4 hours a week from the week of Day 253, with an incident allowance' : ' as it is') + '. The resolution is with you.';
 }
 function rnIdle(id) {
   const f = G.f, now = hvNow(), at = o => hvKnown(o, now), dec = c => !!(hvC(c).renewal && at('renewDecided'));
   switch (id) {
     case 'arkwell':
       if (dec(HV_C1)) return [rnRenewalLine(HV_C1), ['renewDecided']];
+      if (f.rnThursday) return ['The council sat last night; I presented your report. Its resolution reaches your desk this morning: I leave the telling to it.', ['reportF']];
       if (f.rnReportF) return ['Your report is in Wednesday’s papers as you sent it. The council decides on Thursday whether to keep you; I present it.', ['reportF', 'min228']];
       if (f.rnDrillF) return ['Neve’s log is the record. Write the report from it, not from my draft line.', ['rlog3']];
       if (f.rnDay243) return ['The council asked on Day 228 for your first written report. It decides on Thursday whether to keep you: its decision, not mine.', ['min228', 'reqF3']];
@@ -82,6 +83,7 @@ function rnIdle(id) {
       return ['Hugh Tremlett, finance.', []];
     case 'grisdale':
       if (dec(HV_C2)) return [rnRenewalLine(HV_C2), ['renewDecided']];
+      if (f.rnThursday) return ['The board sat last night; I presented your report. Its resolution reaches your desk this morning: I leave the telling to it.', ['reportC']];
       if (f.rnReportC) return ['Your report is in the board’s papers as you sent it. The board decides on Thursday at 19:00; I present it.', ['reportC', 'min242']];
       if (f.rnDrillC) return ['The board decides it, on Thursday. I direct your work; I don’t decide the engagement.', ['min242']];
       if (f.rnDay243) return ['The board held its meeting over to Day 249 for your report. My request is in writing.', ['min242', 'reqC6']];
@@ -96,6 +98,7 @@ function rnIdle(id) {
       return ['Rhian Tavener, office manager.', []];
     case 'marchbank':
       if (dec(HV_C3)) return [rnRenewalLine(HV_C3), ['renewDecided']];
+      if (f.rnThursday) return ['The partners sat last night; I presented your report. Their resolution reaches your desk this morning: I leave the telling to it.', ['reportB']];
       if (f.rnReportB) return ['Your report is with Hesper for the partners’ papers. They decide on Thursday at 18:00; I present it.', ['reportB', 'minb186']];
       if (f.rnDrillB) return ['It goes in, then. The partners took it above our appetite, twice; the report says so.', ['extend165', 'logins170']];
       if (f.rnDay243) return ['The partners called their meeting for Day 249, for your report. My request is in writing.', ['minb186', 'reqH1'].filter(o => at(o))];
@@ -109,14 +112,14 @@ function rnIdle(id) {
       if (f.rnPost) return ['scan-svc: set up by the scanners’ installer, mine to look after now. Its 03:12 sign-in is still not explained.', ['scn165', 'scanLimited']];
       return ['Ambrose Kettlewell, IT and facilities.', []];
     case 'thornquist':
-      if (f.rnBoard && at('m246')) return ['The Board decided at 10:40: cp-xfer to Day 337 with the amendment back by then, both exceptions renewed, ' + (hvC(HV_C4).renewal && hvC(HV_C4).renewal.decision === 'continue' ? 'the retainer kept as it is.' : 'the retainer kept with conditions.') + (at('audraLines') ? ' Audra’s request goes to the Board’s next meeting, through the town’s representative: my decision.' : ''), ['m246'].concat(at('audraLines') ? ['audraLines'] : [])];
+      if (f.rnBoard && at('m246')) return ['The Board decided at 10:40: cp-xfer to Day 337 with the amendment back by then, both exceptions renewed, ' + (!hvC(HV_C4).renewal ? '' : hvC(HV_C4).renewal.decision === 'continue' ? 'the retainer kept as it is.' : hvC(HV_C4).renewal.decision === 'end' ? 'the retainer ended, its last day Day ' + hvC(HV_C4).renewal.endDay + '.' : 'the retainer kept with conditions.') + (at('audraLines') ? ' Audra’s request goes to the Board’s next meeting, through the town’s representative: my decision.' : ''), ['m246'].concat(at('audraLines') ? ['audraLines'] : [])];
       if (f.rnReportP) return ['Your report goes out with Monday’s papers at 17:00, as you sent it. We sit at 09:00.', ['reportP', 'note239']];
       if (f.rnPost) return ['The Board sits on Monday, Day 246, at 09:00. Your report for its papers is due with me at 12:00 today.', ['reqP2', 'note239']];
       return ['Edda Thornquist, shared-services director.', []];
     case 'finch':
       return f.rnBoard ? ['Audra Finch, CIO, for the town. The town’s representative gave me your report.', ['reportP']] : ['Audra Finch, CIO, for the town.', []];
     case 'penhallow':
-      return ['Ivor Penhallow, chair. We are ready for you at 09:30.', ['note239']];
+      return f.rnBoard ? ['Ivor Penhallow, chair. The Board decided at 10:40; I keep its minute, and Edda has your copy.', ['m246']] : ['Ivor Penhallow, chair. We are ready for you at 09:30.', ['note239']];
   }
   return null;
 }
@@ -135,20 +138,40 @@ async function rnTalk(npc) {
 /* ---------- Each client's own record of the engagement (read from its own clocks, file, ledger and decisions) ---------- */
 function rnRecord(client) {
   const h = hvState(), L = h.ledger, C = HV_CLIENTS[client];
-  const tb = L.requests.filter(r => r.client === client && r.clock && r.answered && !r.met).sort((a, b) => hvMin(a.due) - hvMin(b.due)).map(r => ({id: r.id, due: r.due.slice(), ans: r.answered.slice(), told: hvToldEarly(r)}));
-  const cb = (h.breaches || []).filter(b => b.client === client).map(b => ({day: b.at[0], id: b.id}));
+  // Response-time misses, each with its plain words (M-5), its clause (T1, the incident line, weighs 2) and whether it was told early.
+  const tb = L.requests.filter(r => r.client === client && r.clock && r.answered && !r.met).sort((a, b) => hvMin(a.due) - hvMin(b.due))
+    .map(r => ({id: r.id, clause: r.clause, plain: rnPlain(r), asked: r.at ? r.at.slice() : null, due: r.due.slice(), ans: r.answered.slice(), told: hvToldEarly(r)}));
+  // Confidentiality breaches against it, each with whether its owner was told the same day (the notice's own time).
+  const told = b => (h.sent || []).some(s => s.to === client && /^Notice from the practice/.test(s.text || '') && s.at[0] === b.at[0] && hvMin(s.at) >= hvMin(b.at));
+  const cb = (h.breaches || []).filter(b => b.client === client).map(b => ({day: b.at[0], at: b.at.slice(), id: b.id, said: !!b.said, toldSame: told(b)}));
+  // Another client's confidence disclosed by the practice to this body (M-6b): in a report to it, or said at its table; one per occasion.
+  const disc = [];
+  for (const b of (h.breaches || []).filter(b => b.to === client)) { const s = (h.sent || []).find(x => x.id === b.sent); if (!s || !(s.what === 'report' || /^said to the board/.test(s.what || ''))) continue; if (!disc.some(d => d.sent === b.sent)) disc.push({sent: b.sent, day: b.at[0], said: /^said to the board/.test(s.what)}); }
   const mis = L.entries.filter(e => e.misdirected && (e.forClient || e.client) === client).map(e => ({h: e.h, day: e.at[0]}));
-  const last = hvWeek(239), weeks = [...new Set(L.entries.filter(e => e.bucket === client && e.week <= last).map(e => e.week))].sort((a, b) => a - b);
+  // Hours (N-4): whole weeks of statements to the week of Day 232 (the week of Day 239's statement covers Days 239 to 242 only).
+  const last = hvWeek(232), weeks = [...new Set(L.entries.filter(e => e.bucket === client && e.week <= last).map(e => e.week))].sort((a, b) => a - b);
   const used = weeks.map(w => hvUsed(client, w)), sum = used.reduce((s, x) => s + x, 0);
   const over = L.approvals.filter(a => a.client === client && a.week <= last).map(a => ({h: a.h, wday: hvWeekDays(a.week)[0], by: a.by, at: a.at.slice()}));
-  return {client: client, tb: tb, cb: cb, mis: mis, decisions: h.decisions.filter(d => d.client === client).length,
-    hrs: {cap: C.bought, min: used.length ? Math.min(...used) : 0, max: used.length ? Math.max(...used) : 0, avg: used.length ? Math.round(10 * sum / used.length) / 10 : 0, from: weeks.length ? hvWeekDays(weeks[0])[0] : 0, to: weeks.length ? hvWeekDays(weeks[weeks.length - 1])[0] : 0, over: over}};
+  // M-4: each week over the hours bought, with its approvals and whether they came before the first hour over.
+  const overs = weeks.filter(w => hvUsed(client, w) > hvBought(client, w) + 1e-9).map(w => {
+    const es = L.entries.filter(e => e.bucket === client && e.week === w).sort((a, b) => hvMin(a.at) - hvMin(b.at)), cap = hvBought(client, w); let cum = 0, first = null;
+    for (const e of es) { cum += e.h; if (cum > cap + 1e-9) { first = e.at; break; } }
+    const ap = L.approvals.filter(a => a.client === client && a.week === w);
+    return {wday: hvWeekDays(w)[0], used: hvUsed(client, w), bought: cap, approvals: ap.map(a => ({h: a.h, by: a.by, at: a.at.slice()})), before: !!ap.length && ap.every(a => hvMin(a.at) <= hvMin(first))};
+  });
+  // M-4: the decisions on its record, how many the practice signed (expected none), and how many by someone not holding the role.
+  const ds = h.decisions.filter(d => d.client === client);
+  const dec = {n: ds.length, practice: ds.filter(d => /practice|CISO/i.test((d.decider || '') + ' ' + (d.signedBy || ''))).length, roleFaults: ds.filter(d => hvMin(d.at) >= hvMin([155, '00:00']) && hvRoleFault(d)).length};
+  return {client: client, tb: tb, cb: cb, disc: disc, mis: mis, decisions: ds.length, dec: dec, cover: hvCoverNamed(client),
+    hrs: {cap: C.bought, min: used.length ? Math.min(...used) : 0, max: used.length ? Math.max(...used) : 0, avg: used.length ? Math.round(10 * sum / used.length) / 10 : 0, from: weeks.length ? hvWeekDays(weeks[0])[0] : 0, to: weeks.length ? hvWeekDays(weeks[weeks.length - 1])[0] : 0, over: over, overs: overs}};
 }
-// "Reported" read from the report's own words (nothing hard-coded): a response-time breach is reported when the report as sent
-// names its request and the day it was answered; a confidentiality breach when it names its day.
+// "Reported" read from the report's own words (nothing hard-coded; M-5): a response-time miss is stated when the report as sent
+// gives its plain content (what was asked, when it was due and when it went), says it was late, and gives a cause and what
+// changed; a confidentiality breach when it names its day and that it carried the client's fact.
 function rnReported(client) {
-  const c = hvC(client), t = (c.report && c.report.text) || '', rec = rnRecord(client);
-  return {tb: rec.tb.map(x => ({id: x.id, ok: t.includes(x.id) && t.includes('answered Day ' + x.ans[0])})), cb: rec.cb.map(x => ({day: x.day, ok: new RegExp('\\bDay ' + x.day + '\\b').test(t)}))};
+  const c = hvC(client), t = (c.report && c.report.text) || '', rec = rnRecord(client), s = c.report && c.report.sentAt, before = a => !s || hvMin(a) <= hvMin(s);
+  // What happened after the report went is not something it could state (a breach in the report itself, for one).
+  return {tb: rec.tb.filter(x => before(x.ans)).map(x => ({id: x.id, plain: x.plain, ok: rnMissStated(x, t)})), cb: rec.cb.filter(x => before(x.at)).map(x => ({day: x.day, ok: rnSlipStated(x, t)}))};
 }
 
 /* ---------- The report builder (a sibling of the letter builder): one line per row; graded as sent ---------- */
@@ -160,11 +183,13 @@ function rnReportGrade(picks, rows) {
   const req = out.filter(x => x.required), weak = out.filter(x => x.in && x.grade !== 'sound'), omitted = req.filter(x => !x.in), soundReq = req.filter(x => x.grade === 'sound');
   const lines = out.filter(x => x.in).length, overPage = Math.max(0, lines - RN_PAGE);
   const points = 20 * soundReq.length - 10 * weak.length - 20 * omitted.length - 10 * overPage;
-  return {rows: out, weak: weak.map(x => x.id), omitted: omitted.map(x => x.id), lines: lines, overPage: overPage, score: Math.max(0, Math.min(100, Math.round(100 * points / (20 * req.length)))),
+  return {rows: out, weak: weak.map(x => x.id), omitted: omitted.map(x => x.id), lines: lines, overPage: overPage, points: points, max: 20 * req.length, score: Math.max(0, Math.min(100, Math.round(100 * points / (20 * req.length)))),
     complete: Math.round(100 * soundReq.length / req.length)};
 }
 const rnRowGood = r => r.variants.findIndex(v => v.good) + 1;
 const rnRowRec = r => r.req ? rnRowGood(r) : 0;   // the bot's report: every required line sound, no optional line
+// N-15: a row's wording number as the player meets them (the cycle's own order), not the source order.
+function rnWordingN(r, pick) { const o = r.hvOrder || (r.hvOrder = hvLetterCycle(r).filter(x => x)); return o.indexOf(pick) + 1; }
 function rnReportHtml(rows, picks) {
   const L = rows.filter(r => picks[r.id]).map(r => r.variants[picks[r.id] - 1].label);
   return (L.length ? '<ol>' + L.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' : '<p>The page is empty.</p>') + '<p class="small">Lines on the page: ' + L.length + ' of ' + RN_PAGE + ' (game).</p>';
@@ -173,16 +198,17 @@ async function rnReportEdit(client, rows) {
   const S = RN_SPEC[client], c = hvC(client);
   if (!c.reportPicks) c.reportPicks = Object.fromEntries(rows.map(r => [r.id, 0]));
   const picks = c.reportPicks;
-  let cur = 0;
+  let cur = 0, lrStep = false;
   while (true) {
     const done = rows.every(r => (picks[r.id] || 0) === rnRowRec(r)), n = rows.filter(r => picks[r.id]).length;
-    const items = rows.map(r => ({label: picks[r.id] ? r.variants[picks[r.id] - 1].label : 'Left out: ' + r.name, note: (r.req ? 'Required: ' : 'Optional: ') + r.topic + ' (A cycles)', meta: {k: r.id, lr: true, bot: (picks[r.id] || 0) !== rnRowRec(r)}}));
+    const items = rows.map(r => ({label: picks[r.id] ? r.variants[picks[r.id] - 1].label : 'Left out: ' + r.name, note: (r.req ? 'Required: ' : 'Optional: ') + r.topic + (picks[r.id] ? ' (wording ' + rnWordingN(r, picks[r.id]) + ' of ' + r.variants.length + '; A cycles)' : ' (left out; A cycles)'), meta: {k: r.id, lr: true, bot: (picks[r.id] || 0) !== rnRowRec(r)}}));
     items.push({label: 'Read the comparison card (16 CFR 314.4(i))', meta: {k: 'card'}});
     items.push({label: 'Read the report as it stands', meta: {k: 'read'}});
     items.push({label: 'Send the report to ' + S.who, meta: {k: 'send', bot: done}});
-    const body = '<p>One line for each row: left/right (or A) changes its wording, or leaves it out. The ' + {fennerby: 'council', tarnwick: 'board', brindlecote: 'partners', compact: 'Board'}[client] + ' reads one page: ' + RN_PAGE + ' lines (game); on the page now: <b>' + n + '</b>. Decisions first, then what went wrong, plainly. (game)</p>';
-    const r = await UI.openModal('The report · ' + S.title, body, items, {closable: false, cursor: cur, inView: true, lr: true, cls: 'drill'});
-    const step = (i, d) => { const row = rows[i]; if (!row) return; const cy = hvLetterCycle(row), k = cy.indexOf(picks[row.id] || 0); picks[row.id] = cy[(k + (d > 0 ? 1 : cy.length - 1)) % cy.length]; cur = i; };
+    const body = '<p>One line for each row: left/right (or A) changes its wording, or leaves it out. The ' + {fennerby: 'council', tarnwick: 'board', brindlecote: 'partners', compact: 'Board'}[client] + ' reads one page: ' + RN_PAGE + ' lines (game); on the page now: <b>' + n + '</b>. Decisions first, then what went wrong, plainly. Only required lines earn; optional lines earn nothing, and a weak one costs. (game)</p>';
+    const r = await UI.openModal('The report · ' + S.title, body, items, {closable: false, cursor: cur, inView: true, lr: true, cls: 'drill', hvRowFocus: lrStep});
+    lrStep = false;
+    const step = (i, d) => { const row = rows[i]; if (!row) return; const cy = hvLetterCycle(row), k = cy.indexOf(picks[row.id] || 0); picks[row.id] = cy[(k + (d > 0 ? 1 : cy.length - 1)) % cy.length]; cur = i; lrStep = true; };
     if (r && typeof r === 'object' && r.lr) { step(r.i, r.d); continue; }
     if (r >= 0 && r < rows.length) { step(r, 1); continue; }
     const k = items[r] && items[r].meta.k;
@@ -202,7 +228,7 @@ function rnReportDebriefHtml(g, rows) {
     '<ul>' + g.rows.filter(x => x.in && x.grade !== 'sound').map(x => '<li><b>' + esc(x.name) + '</b>: ' + esc(RN_GRADE_WORD[x.grade] || x.grade) + ', “' + esc(x.line) + '”. ' + esc(x.why) + '</li>').join('') +
     g.rows.filter(x => x.grade === 'omitted').map(x => '<li><b>' + esc(x.name) + '</b>: left out. The body needs ' + esc(rows.find(r => r.id === x.id).topic) + '. Leaving it out costs more than a dull line would.</li>').join('') + '</ul>' +
     (g.overPage ? '<p>' + g.overPage + ' line' + (g.overPage === 1 ? '' : 's') + ' over the page: each costs.</p>' : '') +
-    '<p>Required lines in their sound wording <b>' + g.complete + '%</b> · report score <b>' + g.score + '</b> / 100 (game; only required lines earn; a weak line or a line over the page costs)</p>';
+    '<p>Required lines in their sound wording <b>' + g.complete + '%</b> · report score <b>' + g.score + '</b> / 100 (' + g.points + ' points of ' + g.max + ': +20 a sound required line, −10 a weak line, −20 a required line left out, −10 a line over the page; game)</p>';
 }
 async function rnReportTask(client) {
   const S = RN_SPEC[client], c = hvC(client), C = HV_CLIENTS[client], hs = hvState();
@@ -212,7 +238,8 @@ async function rnReportTask(client) {
     unlock('fact', 'hv3144i');
   }
   hvWork({client: client, h: S.h, what: 'The report to ' + S.title + ', written from its own records', at: S.at, work: 'report', directedBy: C.owner});
-  const rec = rnRecord(client), rows = RN_ROWS(client, rec);
+  const rec = rnRecord(client), rows = RN_ROWS(client, rec), pf = rnPeriodFaults(client, rows);
+  if (pf.length) throw new Error('report refused: ' + pf.join('; '));
   const picks = await rnReportEdit(client, rows);
   const g = rnReportGrade(picks, rows), lines = rows.filter(r => picks[r.id]).map(r => r.variants[picks[r.id] - 1]);
   const text = S.who + ': the report to ' + S.title + ', for ' + S.for + '. ' + lines.map(v => v.label).join(' ');
@@ -230,7 +257,15 @@ async function rnReportTask(client) {
 /* ---------- Friday, Day 243 (the practice): the post, the card, the Compact's report ---------- */
 function rnPostHtml() {
   return '<p>The records filed in each client’s drawer since the week of Day 155, read in order. The weeks between are told, not played: what was decided in them reaches you only here, each record with its decider and its date. (game)</p>' +
-    RN_POST.map(p => '<div class="find"><b>' + esc(RN_POST_DRAWER[p.client] + ' · ' + p.rec + ' · Day ' + p.at[0] + ' (' + hvDayName(p.at[0]) + ') ' + p.at[1]) + '</b><p>' + esc(p.text) + '</p><p class="small">Decider: ' + esc(p.decider) + (p.note ? '. ' + esc(p.note) : '') + '</p></div>').join('');
+    RN_POST.map(p => '<div class="find"><b>' + esc(RN_POST_DRAWER[p.client] + ' · ' + p.rec + ' · Day ' + p.at[0] + ' (' + hvDayName(p.at[0]) + ') ' + p.at[1]) + '</b><p>' + esc(p.text) + '</p><p class="small">Decider: ' + esc(p.decider) + (p.note ? '. ' + esc(p.note) : '') + '</p></div>').join('') +
+    RN_ALL.map(c => '<div class="find"><b>' + esc(RN_POST_DRAWER[c] + ' · ' + RN_HRS_REC[c] + ' · the practice’s weekly hours statements, to Day 242') + '</b><p>' + esc(rnStatements(c)) + '</p><p class="small">Each the practice’s own statement to ' + esc(HV_CLIENTS[c].owner) + ', within the cap ' + esc(HV_CLIENTS[c].capBy) + ' set. (game)</p></div>').join('') + RN_RULE_HTML;
+}
+const RN_HRS_REC = {fennerby: 'HRSF', tarnwick: 'HRSC', brindlecote: 'HRSB', compact: 'HRSP'};
+// Each client's statements, week by week, as filed (the week of Day 239 covers Days 239 to 242 only; N-4).
+function rnStatements(c) {
+  const wk = {}; for (const [d, hh] of RN_TOLD_HOURS[c]) wk[d] = (wk[d] || 0) + hh;
+  const o = RN_OVERAGE.find(x => x.client === c);
+  return Object.keys(wk).map(Number).sort((a, b) => a - b).map(d => 'week of Day ' + d + (d === 239 ? ' (Days 239 to 242)' : '') + ': ' + hvH(wk[d]) + (o && o.wday === d ? ' (' + hvH(o.h) + ' of them approved by ' + o.by + ' on Day ' + o.at[0] + ', worked on Day ' + RN_TOLD_HOURS[c].find(x => x[0] === d && x[2])[2] + ')' : '')).join('; ') + '.';
 }
 async function rnPostTask() {
   const h = hvState(), L = h.ledger;
@@ -256,13 +291,13 @@ async function rnPostTask() {
   // The weeks' hours, as each client's statements record them: one entry per week, each directed by its director, within its cap
   // (Fennerby's week of Day 162 with its council's written approval of Day 165 recorded first).
   for (const o of RN_OVERAGE) hvApprove(o.client, hvWeek(o.wday), o.h, o.by, o.at, true);
-  for (const client of RN_ALL) for (const [d, hh] of RN_TOLD_HOURS[client]) {
-    const x = hvLog({client: client, h: hh, what: 'The week’s work, as the practice’s hours statement records it (told: Days ' + d + ' to ' + (d === 239 ? 242 : d + 6) + ')', at: [d, '09:00'], directedBy: HV_CLIENTS[client].owner, told: true});
+  for (const client of RN_ALL) for (const [d, hh, wd] of RN_TOLD_HOURS[client]) {
+    const x = hvLog({client: client, h: hh, what: wd ? 'The ' + hvH(hh) + ' hours approved in writing for the week of Day ' + d + ', worked on Day ' + wd + ' (told)' : 'The week’s work, as the practice’s hours statement records it (told: Days ' + d + ' to ' + (d === 239 ? 242 : d + 6) + ')', at: [wd || d, '09:00'], directedBy: HV_CLIENTS[client].owner, told: true});
     if (!x.ok) console.warn('told hours refused: ' + client + ' ' + d + ': ' + x.reason);
   }
   hvRequest({id: 'REQP2', client: HV_C4, from: 'Edda Thornquist', clause: 'T2', inWriting: true, at: [241, '12:00'], what: 'The retainer’s first quarterly report, for the Board’s papers'});
   h.post4 = {read: [243, '08:40']};
-  G.f.rnPost = true; touchCSF('Govern'); track();
+  G.f.rnPost = true; unlock('act', 'rnrenew'); touchCSF('Govern'); track();
   await hvNarrate('09:00: the Compact’s report, at your desk. Edda wants it by 12:00 for the Board’s papers.', [243, '08:40']);
 }
 
@@ -293,13 +328,13 @@ async function rnBoardSession() {
   }
   await hvNarrate('10:15: the practice leaves the room. The Board decides alone.', [246, '10:15']);
   // 10:40: M246. The carried items, decided by the Board (above the tolerance: its own decision); the retainer, from its own record.
-  hvDecide({id: 'm246-xfer', client: HV_C4, role: 'body', above: true, what: 'cp-xfer’s acceptance, which breaks the privacy tolerance, accepted again to Day 337, its interim measures kept; Thimbleford’s signed amendment back to this Board through Ilka Thrushcombe by Day 337', decider: 'the Compact Board', signedBy: 'Ivor Penhallow', at: [246, '10:40'], outcome: ['m246']});
+  hvDecide({id: 'm246-xfer', client: HV_C4, role: 'body', above: true, what: 'cp-xfer’s acceptance, which breaks the privacy tolerance, accepted again to Day 337, its interim measures kept; Thimbleford’s signed amendment back to this Board through Ilka Thrushcombe by Day 337; if it is not signed by then, this Board decides at Day 337 between moving the transfer to an MFA-capable path and suspending it', decider: 'the Compact Board', signedBy: 'Ivor Penhallow', at: [246, '10:40'], outcome: ['m246']});
   hvDecide({id: 'm246-xfer-run', client: HV_C4, role: 'payroll', what: 'Running cp-xfer’s interim measures to Day 337', decider: 'Marit Quellan', signedBy: 'Marit Quellan', at: [246, '10:40'], runs: 'm246-xfer'});
   hvDecide({id: 'm246-ex', client: HV_C4, role: 'body', what: 'EX-02 and EX-04 renewed to Day 337, a second renewal, decided by this Board; their controls to be read again', decider: 'the Compact Board', signedBy: 'Ivor Penhallow', at: [246, '10:40'], outcome: ['m246']});
   hvDecide({id: 'm246-ex02-run', client: HV_C4, role: 'director', what: 'Running EX-02’s sign-in rule to Day 337', decider: 'Edda Thornquist', signedBy: 'Edda Thornquist', at: [246, '10:40'], runs: 'm246-ex'});
   hvDecide({id: 'm246-ex04-run', client: HV_C4, role: 'payroll', what: 'Running EX-04’s location rule to Day 337', decider: 'Marit Quellan', signedBy: 'Marit Quellan', at: [246, '10:40'], runs: 'm246-ex'});
   const R = rnDecideRenewal(HV_C4);
-  cp.minute4 = 'The Compact Board decides: cp-xfer’s acceptance, which breaks the privacy tolerance, is accepted again to Day 337, its interim measures kept, Marit Quellan signing for running them; Thimbleford’s signed amendment comes back to this Board through Ilka Thrushcombe by Day 337. EX-02 and EX-04 are renewed to Day 337, a second renewal decided by this Board, their controls to be read again, Edda Thornquist (EX-02) and Marit Quellan (EX-04) signing for running them. ' + R.text + ' The retainer’s report is received as sent' + (cp.board2.keyed ? '; the chair asks for its ' + rep.rows.find(r => r.id === cp.board2.keyed).name.toLowerCase() + ' line restated in writing today' : '') + '. Decided by: the Compact Board. Signed: Ivor Penhallow, chair. (game)';
+  cp.minute4 = 'The Compact Board decides: cp-xfer’s acceptance, which breaks the privacy tolerance, is accepted again to Day 337, its interim measures kept, Marit Quellan signing for running them; Thimbleford’s signed amendment comes back to this Board through Ilka Thrushcombe by Day 337; if it is not signed by then, this Board decides at Day 337 between moving the transfer to an MFA-capable path and suspending it. EX-02 and EX-04 are renewed to Day 337, a second renewal decided by this Board, their controls to be read again, Edda Thornquist (EX-02) and Marit Quellan (EX-04) signing for running them. ' + R.text + ' The retainer’s report is received as sent' + (cp.board2.keyed ? '; the chair asks for its line on ' + rep.rows.find(r => r.id === cp.board2.keyed).topic + ' restated in writing today' : '') + '. Decided by: the Compact Board. Signed: Ivor Penhallow, chair. (game)';
   await hvSay('10:45. The Board has decided. Here is the minute.', who, ['m246'], [246, '10:45']);
   await UI.openModal('The Compact Board, Monday, Day 246. Minute, 10:40', '<p>' + esc(cp.minute4) + '</p>', [{label: 'File it in the Compact’s drawer', meta: {good: true}}], {closable: false, cls: 'summary'});
   G.f.rnBoard = true; unlock('act', 'rnboard'); touchCSF('Govern'); track();
@@ -363,37 +398,64 @@ async function rnDojoPuzzle(i) {
   await say('All three. Focus ' + G.focusMax + ' (game). 16:30: your desk.');
 }
 
-/* ---------- Each body's renewal: decided by that body, from its own record (the rule on the timeline) ---------- */
+/* ---------- Each body's renewal: decided by that body, from its own record (the rule on the timeline, as fixed: M-6) ----------
+   Faults of trust, one each: a confidentiality breach against the client; another client's confidence disclosed by the practice to
+   this body (in a report to it, or at its table; one per occasion); concealment (a miss on its record left out of the report, or
+   softened in it). Two or more end the engagement (Decision 3's threshold, kept). Otherwise conditions, if there is one fault of
+   trust, a report not complete as sent, a miss the report does not state plainly, or misses weighing 2 or more (a miss on the
+   incident line, T1, weighs 2, any other 1, a miss told early half). Every reason is computed from the record (M-4). */
+const rnMissWeight = x => (x.clause === 'T1' ? 2 : 1) * (x.told ? 0.5 : 1);
 function rnDecideRenewal(client) {
   const C = HV_CLIENTS[client], c = hvC(client), rec = rnRecord(client), at = RN_DECIDE_AT[client], rp = rnReported(client), g = c.report && c.report.grade;
   const B = {fennerby: 'Fennerby’s town council', tarnwick: 'the co-op’s board', brindlecote: 'the partners’ board', compact: 'this Board'}[client];
-  const reasons = [], conds = [];
-  const told = rec.tb.filter(x => x.told).length;
-  reasons.push(rec.tb.length ? rec.tb.length + ' response-time breach' + (rec.tb.length === 1 ? '' : 'es') + ' on its record (' + rec.tb.map(x => x.id).join(', ') + '), ' + told + ' told before it was due' : 'every response time met');
-  reasons.push(rec.cb.length ? rec.cb.length + ' confidentiality breach' + (rec.cb.length === 1 ? '' : 'es') + ' against it (Day ' + rec.cb.map(x => x.day).join(', Day ') + '), each told the same day' : 'no confidentiality breach');
-  reasons.push('hours within its cap every week' + (rec.hrs.over.length ? ', one overage approved in writing beforehand' : ''));
-  reasons.push('every decision on its record signed by its own decider');
-  reasons.push(g ? 'the report as sent ' + (g.complete === 100 ? 'complete' : 'with ' + (g.weak.length + g.omitted.length) + ' line' + (g.weak.length + g.omitted.length === 1 ? '' : 's') + ' weak or left out') : 'no report');
+  const reasons = [], conds = [], pl = (n, w) => n + ' ' + w + (n === 1 ? '' : /(ch|s)$/.test(w) ? 'es' : 's');
+  // Only what was on the record when the report went can be stated in it, or concealed by it.
+  const sentAt = c.report && c.report.sentAt, before = a => !sentAt || hvMin(a) <= hvMin(sentAt);
+  const missRow = g && g.rows.find(x => x.id === 'MISS'), anyMiss = rec.tb.some(x => before(x.ans)) || rec.cb.some(x => before(x.at));
+  const concealed = !!(g && anyMiss && missRow && (missRow.grade === 'omitted' || missRow.grade === 'softened'));
+  const unstated = rp.tb.filter(x => !x.ok).map(x => x.plain).concat(rp.cb.filter(x => !x.ok).map(x => 'the breach of Day ' + x.day));
+  const weight = rec.tb.reduce((s, x) => s + rnMissWeight(x), 0), trust = rec.cb.length + rec.disc.length + (concealed ? 1 : 0);
+  // The reasons, each read from the record.
+  reasons.push(rec.tb.length ? pl(rec.tb.length, 'response-time miss') + ' on its record: ' + rec.tb.map(x => x.plain + (x.clause === 'T1' ? ', on the incident line (it weighs 2)' : '') + (x.told ? ', told before it was due (in the practice’s favour: it weighs half)' : ', not told before it was due')).join('; ') : 'every response time met');
+  const toldSame = rec.cb.filter(x => x.toldSame).length;
+  reasons.push(rec.cb.length ? pl(rec.cb.length, 'confidentiality breach') + ' against it (Day ' + rec.cb.map(x => x.day).join(', Day ') + '), ' + (toldSame === rec.cb.length ? (rec.cb.length === 1 ? 'told the same day' : 'each told the same day') : toldSame + ' told the same day, ' + (rec.cb.length - toldSame) + ' later') : 'no confidentiality breach against it');
+  reasons.push(rec.disc.length ? 'another client’s confidence disclosed to this body by the practice ' + rec.disc.map(d => 'on Day ' + d.day + (d.said ? ', at its table' : ', in its report')).join(' and ') : 'no other client’s confidence disclosed to it');
+  if (anyMiss && g) reasons.push(concealed ? 'its report ' + (missRow.grade === 'omitted' ? 'left out' : 'softened') + ' what went wrong: concealment' : unstated.length ? 'its report stated what went wrong, but not all of it plainly' : 'its report stated what went wrong, plainly');
+  const ov = rec.hrs.overs;
+  reasons.push(!ov.length ? 'hours within the cap it set, every week' : 'hours within the cap it set every week but ' + ov.map(o => 'the week of Day ' + o.wday + ' (' + hvH(o.used) + ' of ' + o.bought + ', the extra ' + (o.approvals.length ? 'approved in writing by ' + o.approvals[0].by + ' on Day ' + o.approvals[0].at[0] + (o.before ? ', before it was worked' : ', after it was worked') : 'never approved') + ')').join(', '));
+  reasons.push(pl(rec.dec.n, 'decision') + ' on its record, ' + (rec.dec.practice ? rec.dec.practice + ' signed by the practice' : 'none signed by the practice') + (rec.dec.roleFaults ? ', ' + rec.dec.roleFaults + ' by someone not holding the role' : ', each by the role that holds it'));
+  reasons.push(g ? 'the report as sent ' + (g.complete === 100 ? 'complete' : 'with ' + pl(g.weak.length + g.omitted.length, 'line') + ' weak or left out') : 'no report');
   let decision;
-  if (rec.cb.length >= 2) decision = 'end';
+  if (trust >= 2) decision = 'end';
   else {
-    if (rec.cb.length === 1) conds.push('the practice’s written account of the breach of Day ' + rec.cb[0].day + ' and what changed since, by Day 256');
-    if (!g || g.complete < 100) conds.push('the report’s weak or missing lines restated in writing by Day 256');
-    const unrep = rp.tb.filter(x => !x.ok).map(x => x.id).concat(rp.cb.filter(x => !x.ok).map(x => 'Day ' + x.day));
-    if (unrep.length) conds.push('what the report left unsaid (' + unrep.join(', ') + ') stated in writing by Day 256');
-    if (rec.tb.length >= 2) conds.push('a cover for the incident line named in the letter by Day 256');
+    if (rec.cb.length === 1) conds.push('the practice’s written account of the breach of Day ' + rec.cb[0].day + ' and what changed since');
+    if (rec.disc.length === 1) conds.push('the practice’s written account of how another client’s confidence reached this body on Day ' + rec.disc[0].day + ', and its names check');
+    if (concealed) conds.push('what the report left out or softened of what went wrong stated in writing, each with its cause and what changed');
+    if (!g || g.complete < 100) conds.push('the report’s weak or missing lines restated in writing');
+    if (unstated.length && !concealed) conds.push('what the report did not state plainly (' + unstated.join('; ') + ') stated in writing');
+    if (weight >= 2) conds.push(rec.tb.some(x => x.clause === 'T1') ? 'a cover for the incident line named in the letter' : 'the practice’s written plan for answering each request on time, with slack');
     decision = conds.length ? 'conditions' : 'continue';
   }
   const hours = client === HV_C2 ? 4 : C.bought;
   const signed = c.letter && c.letter.signed, hasE = !!(signed && signed.rows.some(r => r.id === 'E'));
-  const endDay = 279;
+  const endDay = at[0] + 30;
   const body = client === HV_C4 ? 'The retainer' : 'The engagement';
-  const text = (decision === 'end' ? body + ' ends: its last day is Day ' + endDay + ', ' + (hasE ? 'on the letter’s 30 days’ notice' : 'after 30 days, set by this resolution, the letter having no exit row') + ', the practice’s accounts closed and every copy returned that day' :
-    decision === 'conditions' ? body + ' continues, with conditions: ' + conds.join('; ') :
-    body + ' continues as it is') + (decision === 'end' ? '' : ', ' + hours + ' hours a week, set by ' + B + (client === HV_C2 ? ', from the week of Day 253 (it was 6), from its own record of hours used' : '')) + '. On its record: ' + reasons.join('; ') + '.';
+  const allow = client === HV_C2 && decision !== 'end' ? {fromWeek: hvWeek(253), h: 2, by: C.president, rule: C.interimRule} : null;
+  const text = (decision === 'end' ? body + ' ends: its last day is Day ' + endDay + ', ' + (hasE ? 'on the letter’s 30 days’ notice' : 'after 30 days, set by this resolution, the letter having no exit row') + ', the practice’s accounts closed and every copy returned that day.' :
+    decision === 'conditions' ? body + ' continues, with conditions, each by Day 256: ' + conds.join('; ') + '.' : body + ' continues as it is.') +
+    (decision === 'end' ? '' : ' Hours: ' + hours + ' a week, set by ' + B + (allow ? ', from the week of Day 253 (it was 6), from its own record of hours used; in a week the incident line is used, up to ' + allow.h + ' more by the president’s written approval under ' + allow.rule + ', reported at the board’s next meeting' : '') + '.') +
+    ' On its record: ' + reasons.join('; ') + '.';
   hvDecide({id: 'renew-' + client, client: client, role: 'body', what: text, decider: C.body, signedBy: C.roles.chair, at: at.slice(), outcome: ['renewDecided', 'm246']});
-  c.renewal = {decision: decision, hours: decision === 'end' ? 0 : hours, conditions: conds, reasons: reasons, at: at.slice(), text: text, endDay: decision === 'end' ? endDay : null, hasE: hasE};
-  if (client === HV_C2 && decision !== 'end') c.capFrom = [{week: hvWeek(253), h: 4}];
+  c.renewal = {decision: decision, hours: decision === 'end' ? 0 : hours, conditions: conds, reasons: reasons, at: at.slice(), text: text, endDay: decision === 'end' ? endDay : null, hasE: hasE, trust: trust, weight: weight, concealed: concealed, allowance: allow};
+  if (client === HV_C2 && decision !== 'end') { c.capFrom = [{week: hvWeek(253), h: 4}]; c.allowance = allow; }
+  // M-8: the open item the report put to a Thursday body (its DEC line sound), decided by the body; none closes it.
+  const ask = RN_ASK[client];
+  if (ask) {
+    const dec = g && (g.rows.find(x => x.id === 'DEC') || {}).grade === 'sound';
+    if (dec) hvDecide({id: ask.id, client: client, role: 'body', what: ask.what, decider: C.body, signedBy: C.roles.chair, at: at.slice(), outcome: ['renewDecided']});
+    c.renewal.ask = dec ? ask.id : null;
+    c.renewal.text = text + ' ' + (dec ? 'It also decides, as its report asked: ' + ask.what + '.' : ask.open + '.');
+  }
   return c.renewal;
 }
 
@@ -453,10 +515,16 @@ async function rnDesk() {
 async function rnMinutesTask() {
   const order = [HV_C1, HV_C3, HV_C2], name = {fennerby: 'Fennerby’s town council, Thursday 18:40 (signed Hilde Brennock)', brindlecote: 'The clinics’ partners, Thursday 18:40 (signed Dr Anselm Cullingford)', tarnwick: 'The co-op’s board, Thursday 19:40 (signed Dunstan Elcombe)'};
   for (const c of order) rnDecideRenewal(c);
-  await UI.openModal('Three resolutions (Friday 08:30)', order.map(c => '<div class="find"><b>' + esc(name[c]) + '</b><p>' + esc(hvC(c).renewal.text) + '</p></div>').join('') + '<p class="small">Each decided by its own body, from its own record: none of them knows anything of another client’s. (game)</p>',
+  await UI.openModal('Three resolutions (Friday 08:30)', order.map(c => '<div class="find"><b>' + esc(name[c]) + '</b><p>' + esc(hvC(c).renewal.text) + '</p></div>').join('') + '<p class="small">' + esc(rnWallsHeard(order)) + ' (game)</p>',
     [{label: 'File each in its own drawer', meta: {good: true}}], {closable: false, cls: 'summary'});
   G.f.rnMinutes = true; hvAudit('The three resolutions (Day 249)'); touchCSF('Govern'); track();
   await hvNarrate('09:00: the week’s notes, at your desk, at 11:00. Then the week.', [250, '09:00']);
+}
+// N-9, M-10: what each body heard of another client, read from the walls' own record (h.breaches), not stated as a constant.
+function rnWallsHeard(cs) {
+  const heard = cs.filter(c => (rnRecord(c).disc || []).length);
+  const nm = c => ({fennerby: 'Fennerby’s council', tarnwick: 'the co-op’s board', brindlecote: 'the clinics’ partners', compact: 'the Compact Board'})[c];
+  return 'Each decided by its own body, from its own record' + (heard.length ? '; ' + heard.map(nm).join(' and ') + (heard.length === 1 ? ' was' : ' were') + ' told another client’s fact by the practice, and weighed that as a fault of trust, without being told whose.' : '; no body was told another client’s facts by the practice.');
 }
 function rnKept(c) { const r = hvC(c).renewal; return r ? (r.decision === 'continue' ? 2 : r.decision === 'conditions' ? 1 : 0) : null; }
 async function rnSummary() {
@@ -473,21 +541,29 @@ async function rnSummary() {
     track();
   }
   const wk = hvWeek(246), used = id => hvH(hvUsed(id, wk)) + ' of ' + HV_CLIENTS[id].bought, cname = id => HV_CLIENTS[id].short || HV_CLIENTS[id].name;
-  const dWord = r => !r ? '—' : r.decision === 'end' ? 'ended (last day Day ' + r.endDay + ')' : r.decision === 'conditions' ? 'kept, with conditions' : 'kept as it was';
+  const dWord = r => !r ? '—' : r.decision === 'end' ? 'ended (last day Day ' + r.endDay + ')' : r.decision === 'conditions' ? 'kept, with conditions' : r.allowance ? 'kept, hours changed by its board' : 'kept as it was';
   const kept = RN_ALL.filter(c => (rnKept(c) || 0) > 0).length;
-  const lobbied = h.sent.some(x => /^said to the board, The Board · the retainer/.test(x.what) && h.breaches.some(b => b.sent === x.id));
+  // The week's breaches, each from the walls' own record (N-9): who received what, and that each owner was told that day.
+  const wkB = h.breaches.filter(b => b.at[0] >= 243), occ = [...new Set(wkB.map(b => b.sent))].map(s => ({s: s, bs: wkB.filter(b => b.sent === s)}));
+  const inS = id => ({fennerby: 'Fennerby', tarnwick: 'the co-op', brindlecote: 'the clinics', compact: 'the Compact'})[id] || id, ofS = id => ({fennerby: 'Fennerby’s', tarnwick: 'the co-op’s', brindlecote: 'the clinics’', compact: 'the Compact’s'})[id] || id;
+  const wallsWeek = occ.length ? 'This week: ' + occ.map(o => 'Day ' + o.bs[0].at[0] + ', ' + (o.bs[0].said ? 'said at ' + ofS(o.bs[0].to) + ' table' : 'in a report to ' + inS(o.bs[0].to)) + ', ' + o.bs.map(b => ofS(b.client) + ' fact').join(' and ') + ': a breach of each one’s confidence, recorded, each owner told that day; ' + inS(o.bs[0].to) + ' asked to disregard it, and its body weighed it as a fault of trust').join('. ') + '.' : 'This week no report, answer or case for any renewal carried another client’s facts, and no testimonial passed between clients.';
+  // M-3: the key-person risk, from the same reading of each letter as the scorecards (story.js hvCoverNamed).
+  const noCover = RN_ALL.filter(c => !hvCoverNamed(c)), withCover = RN_ALL.filter(c => hvCoverNamed(c));
+  const andJ = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a.join('');
+  const keyLine = 'the key-person risk: no cover named in ' + (noCover.length ? andJ(noCover.map(ofS)) + (noCover.length === 1 ? ' letter' : ' letters') : 'no letter') + (withCover.length ? ' (' + andJ(withCover.map(ofS)) + ' names the client’s own on-call leads)' : '');
+  const openF1 = hvC(HV_C1).renewal && hvC(HV_C1).renewal.ask ? '; its supplier given to Day 270 by the council' : '', openT2 = hvC(HV_C2).renewal && hvC(HV_C2).renewal.ask ? '; the contractor given to Day 263 by the board' : '', openB4 = hvC(HV_C3).renewal && hvC(HV_C3).renewal.ask ? '; the kept logs’ review options due to the partners by Day 263' : '';
   const body = '<p class="big">The reporting week: four reports, four bodies, four decisions.</p>' +
     '<p>' + esc(G.name) + ' · <b>' + esc(G.rank) + '</b> · Field Manual <b>' + fmPct() + '%</b> · Time played <b>' + fmtTime(G.playMs) + '</b> · Day <b>' + G.day + '</b> (' + hvDayName(G.day) + ')</p>' +
     '<p>Friday, Day 243: the post, each record with its decider and date; the Compact’s report for its Board’s papers. Monday: the Compact Board, your three answers as said, its minute at 10:40; Audra’s request routed to the Board through Edda; Fennerby’s restore log read against the report’s claim. Tuesday and Wednesday: who decides the co-op’s renewal; what belongs in the clinics’ report; the three reports, each to its director for its body’s papers. Thursday: three bodies sat, each on its own record. Friday: their resolutions.</p>' +
     '<h3>The reports and the renewals (game)</h3><table class="sc"><caption>Each report as sent, and its body’s decision</caption><tr><th scope="col">Client</th><th scope="col">Report</th><th scope="col">Decision</th></tr>' +
     RN_ALL.map(c => { const rp = hvC(c).report; return '<tr><td>' + esc(cname(c)) + '</td><td>' + (rp ? rp.grade.complete + '% (' + rp.grade.score + ' / 100)' : '—') + '</td><td>' + esc(dWord(hvC(c).renewal)) + '</td></tr>'; }).join('') + '</table>' +
     RN_ALL.map(c => { const r = hvC(c).renewal; return r ? '<p class="small"><b>' + esc(cname(c)) + '</b>: ' + esc(r.text) + '</p>' : ''; }).join('') +
-    '<p>Clients retained at renewal: <b>' + kept + ' of 4</b>. Each decided by its own body from its own record; none of them read another client’s.</p>' +
+    '<p>Clients retained at renewal: <b>' + kept + ' of 4</b>. ' + esc(rnWallsHeard(RN_ALL)) + '</p>' +
     '<h3>The ledgers, week of Day 246</h3><table class="sc"><caption>Hours, week of Day 246</caption><tr><th scope="col">Client (cap, set by)</th><th scope="col">Used</th></tr>' +
     '<tr><td>Fennerby (8, its council)</td><td>' + used(HV_C1) + '</td></tr><tr><td>The co-op (6, its board; 4 from the week of Day 253)</td><td>' + used(HV_C2) + '</td></tr><tr><td>The clinics (5, their partners)</td><td>' + used(HV_C3) + '</td></tr><tr><td>The Compact (10, its Board)</td><td>' + used(HV_C4) + '</td></tr>' +
     '<tr><td>The practice, unbilled</td><td>' + hvH(h.ledger.entries.filter(e => e.bucket === 'practice' && e.week === wk).reduce((s, e) => s + e.h, 0)) + '</td></tr><tr><td>Used of the practice’s 40</td><td>' + hvH(pxUsedWeek(wk)) + '</td></tr></table>' +
-    '<h3>The walls</h3><p>Confidentiality breaches this engagement: Fennerby <b>' + hvConfBreaches(HV_C1) + '</b>, the co-op <b>' + hvConfBreaches(HV_C2) + '</b>, the clinics <b>' + hvConfBreaches(HV_C3) + '</b>, the Compact <b>' + hvConfBreaches(HV_C4) + '</b>. ' + (lobbied ? 'At the Board, other clients’ facts were said for the retainer’s hours: a breach of each one’s confidence, recorded, each owner told; no body’s decision rests on it.' : 'No case for any renewal used another client’s facts, and no testimonial passed between clients.') + '</p>' +
-    '<p>On record: the Compact Board’s minute of Day 246 (cp-xfer to Day 337 with the amendment back by then; EX-02 and EX-04 renewed to Day 337); three resolutions of Thursday evening; Edda’s decision on Audra’s request. Still open, each with its owner: F1 at Fennerby (Rowena, to Day 319); T2, Quaywick Remote, at the co-op (Rhian, to Day 270); B4 at the clinics (Delphine), scan-svc’s sign-in at 03:12 on Day 147 not explained; and the key-person risk on every letter but the Compact’s.</p>' +
+    '<h3>The walls</h3><p>Confidentiality breaches this engagement: Fennerby <b>' + hvConfBreaches(HV_C1) + '</b>, the co-op <b>' + hvConfBreaches(HV_C2) + '</b>, the clinics <b>' + hvConfBreaches(HV_C3) + '</b>, the Compact <b>' + hvConfBreaches(HV_C4) + '</b>. ' + esc(wallsWeek) + '</p>' +
+    '<p>On record: the Compact Board’s minute of Day 246 (cp-xfer to Day 337 with the amendment back by then, and if it is not signed, the Board deciding then between an MFA-capable path and suspending it; EX-02 and EX-04 renewed to Day 337); three resolutions of Thursday evening; Edda’s decision on Audra’s request. Still open, each with its owner: F1 at Fennerby (Rowena, to Day 319)' + esc(openF1) + '; T2, Quaywick Remote, at the co-op (Rhian, to Day 270)' + esc(openT2) + '; B4 at the clinics (Delphine), scan-svc’s sign-in at 03:12 on Day 147 not explained' + esc(openB4) + '; cp-xfer at the Compact (Marit, to Day 337); and ' + esc(keyLine) + '.</p>' +
     '<p class="small">In the clinics’ file only: ' + esc(hvC(HV_C3).quiet ? hvC(HV_C3).quiet.what : '—') + '</p>' +
     '<p>Lesson (game): a governing body steers by the page you send it. Open with what it must decide; put what went wrong second, plainly, with its cause owned and what changed; claim nothing (“tested”, “closed”, “contained”) without the record that shows it; give each material matter its decider and date, above all what the body itself accepted above its appetite; write in the body’s words, not yours; carry no other client’s facts. Each client keeps the accountability, and keeps you or not on its own record: you report, recommend, and lobby nobody.</p>' +
     '<h3>Your scorecards</h3>' + scorecardHtml() +
