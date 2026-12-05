@@ -259,7 +259,7 @@ const crFiles = fs.existsSync(root + '/editions/crossroads') ? fs.readdirSync(ro
 const chFiles = fs.existsSync(root + '/editions/charter') ? fs.readdirSync(root + '/editions/charter').filter(f => f.endsWith('.js')).map(f => 'editions/charter/' + f) : [];
 const hvFiles = fs.existsSync(root + '/editions/lighterage') ? fs.readdirSync(root + '/editions/lighterage').filter(f => f.endsWith('.js')).map(f => 'editions/lighterage/' + f) : [];
 const DISTRICTS = ['frontdesk', 'mailroom', 'clerks', 'market', 'records', 'basement', 'server', 'water', 'council'];
-const district = f => { const b = path.basename(f); if (f.startsWith('editions/lighterage/')) return /^town-/.test(b) ? 'hv-town' : /^coop-/.test(b) ? 'hv-coop' : /^clinic-/.test(b) ? 'hv-clinic' : /^compact-/.test(b) ? 'hv-compact' : 'hv-prologue'; if (f.startsWith('editions/charter/')) return /^budget-/.test(b) ? 'ch-budget' : /^suppliers-/.test(b) ? 'ch-suppliers' : /^policy-/.test(b) ? 'ch-policy' : /^report-/.test(b) ? 'ch-report' : /^finale-/.test(b) ? 'ch-finale' : 'ch-prologue'; if (f.startsWith('editions/crossroads/')) return /^library-/.test(b) ? 'cr-library' : /^school-/.test(b) ? 'cr-school' : /^clinic-/.test(b) ? 'cr-clinic' : /^dispatch-/.test(b) ? 'cr-dispatch' : /^airport-/.test(b) ? 'cr-airport' : /^finale-/.test(b) ? 'cr-finale' : 'cr-prologue'; if (/^(data|story|quiet)\.js$/.test(b) || f.startsWith('engine')) return 'frontdesk'; return b.split('-')[0]; };
+const district = f => { const b = path.basename(f); if (f.startsWith('editions/lighterage/')) return /^town-/.test(b) ? 'hv-town' : /^coop-/.test(b) ? 'hv-coop' : /^clinic-/.test(b) ? 'hv-clinic' : /^compact-/.test(b) ? 'hv-compact' : /^renew-/.test(b) ? 'hv-renew' : 'hv-prologue'; if (f.startsWith('editions/charter/')) return /^budget-/.test(b) ? 'ch-budget' : /^suppliers-/.test(b) ? 'ch-suppliers' : /^policy-/.test(b) ? 'ch-policy' : /^report-/.test(b) ? 'ch-report' : /^finale-/.test(b) ? 'ch-finale' : 'ch-prologue'; if (f.startsWith('editions/crossroads/')) return /^library-/.test(b) ? 'cr-library' : /^school-/.test(b) ? 'cr-school' : /^clinic-/.test(b) ? 'cr-clinic' : /^dispatch-/.test(b) ? 'cr-dispatch' : /^airport-/.test(b) ? 'cr-airport' : /^finale-/.test(b) ? 'cr-finale' : 'cr-prologue'; if (/^(data|story|quiet)\.js$/.test(b) || f.startsWith('engine')) return 'frontdesk'; return b.split('-')[0]; };
 function strOf(n) {
   if (!n) return null;
   if (n.type === 'Literal' && typeof n.value === 'string') return n.value;
@@ -339,7 +339,25 @@ const crLists = lists; lists = [];
 scanFiles(chFiles);
 const chLists = lists; lists = [];
 scanFiles(hvFiles);
-const hvLists = lists; lists = thLists;
+let hvLists = lists; lists = thLists;
+// Lighterage slice 4: the report builder's rows are built from each client's own record (renew-data.js, RN_ROWS), so their
+// wordings are not literal in the source. They are read by running the game's own builder for two fixture records per client
+// (RN_FIXTURES: as the recommended and the poor paths leave them), each row a list (identical lists counted once); the source
+// arrays they come from (RN_TEXT, and the computed `miss` and `hours` rows) are not read a second time, as fragments.
+const hvRnSrc = fs.existsSync(root + '/editions/lighterage/renew-data.js') ? fs.readFileSync(root + '/editions/lighterage/renew-data.js', 'utf8') : '';
+const hvReportRows = [];
+if (hvRnSrc) {
+  const vm = require('vm'), c4 = {HV_STORES: {fennerby: {records: {}}, tarnwick: {records: {}}, brindlecote: {records: {}}, compact: {records: {}}}, HV_DRILLS: {fennerby: {}, tarnwick: {}, brindlecote: {}, compact: {}}, esc: s => s};
+  vm.createContext(c4);
+  try { vm.runInContext(hvRnSrc + '\n;this.__rows = RN_ROWS; this.__fx = RN_FIXTURES;', c4); } catch (e) { c4.__rows = null; }
+  const seen = new Set(), srcLine = hvRnSrc.split('\n').findIndex(l => /^function RN_ROWS/.test(l)) + 1;
+  if (c4.__rows) for (const fx of ['rec', 'poor']) for (const cl of ['fennerby', 'tarnwick', 'brindlecote', 'compact']) for (const r of c4.__rows(cl, c4.__fx[fx][cl])) {
+    const items = r.variants.map(v => ({label: v.label, good: !!v.good})), k = JSON.stringify(items.map(x => x.label));
+    if (seen.has(k)) continue; seen.add(k);
+    hvReportRows.push({file: 'editions/lighterage/renew-data.js', line: srcLine, key: 'list', type: 'other', top: 'RN_ROWS', row: cl + ':' + r.id + ':' + fx, items: items});
+  }
+  hvLists = hvLists.filter(L => !(/renew-data\.js$/.test(L.file) && ['RN_TEXT', 'miss', 'hours'].includes(L.top))).concat(hvReportRows);
+}
 // Non-graded menus: a list is left out when every right option is a bare menu label (End shift, Not yet, Keep exploring
 // …, Title screen, Fix it, Done, Yes, No). Since maintenance slice 1 the Town Hall filter matches the whole label, so a
 // graded answer that merely starts "No:" or "Yes:" (the insurer drill's verdicts, council-data.js) is read like any
@@ -730,7 +748,7 @@ if (report && chOpts.length) {
 // shortest in no more than chance + 1, per district and overall. The engagement letter's rows (HV_LETTER_ROWS, the lines the
 // scorecard grades) are checked to be in the scan, one sound wording each, cite no record (and the editor shows none), and
 // the sound wording is the longest or second-longest in no more rows than chance and the shortest-or-third in at least a third.
-const HV_DISTRICTS = ['hv-prologue', 'hv-town', 'hv-coop', 'hv-clinic', 'hv-compact'];
+const HV_DISTRICTS = ['hv-prologue', 'hv-town', 'hv-coop', 'hv-clinic', 'hv-compact', 'hv-renew'];
 const hvScope = s => s === 'hv-all' ? hvOpts : TYPES.includes(s) ? hvOpts.filter(x => x.t === s) : hvOpts.filter(x => x.d === s);
 const hvListsIn = s => s === 'hv-all' ? hvGraded : hvGraded.filter(L => district(L.file) === s);
 const hvFails = [], hvWarns = [];
@@ -760,7 +778,10 @@ const HV_NAMES = [
   ['N:bc-named', /\b(Delphine|Marchbank|Hesper|Quayle|Ambrose|Kettlewell|Anselm|Cullingford)\b/], ['N:Delphine', /\b(Delphine|Marchbank)\b/], ['N:Hesper', /\b(Hesper|Quayle)\b/],
   ['N:Ambrose', /\b(Ambrose|Kettlewell)\b/], ['N:bc-deciders', /\b(Delphine|Marchbank|Hesper|Quayle|partners|partners’)\b/i],
   ['N:Edda', /\b(Edda|Thornquist)\b/], ['N:Audra', /\b(Audra|Finch)\b/], ['N:Ottilie3', /\bOttilie\b/],
-  ['N:px-records', /\b(RESB|PMN|PSP|STF|EHU|EHL|VBB|MIS|APB|LETB|REQH0|M155|LETP|REQP1|CALLA|CRR|EXR|REQC5|NGL|NGR|AUD|SIGH|EML|CHGF|VG-02|locum2|frontdesk|scan-svc)\b/]];
+  ['N:px-records', /\b(RESB|PMN|PSP|STF|EHU|EHL|VBB|MIS|APB|LETB|REQH0|M155|LETP|REQP1|CALLA|CRR|EXR|REQC5|NGL|NGR|AUD|SIGH|EML|CHGF|VG-02|locum2|frontdesk|scan-svc)\b/],
+  // Slice 4: the Compact's people met this week, and the week's records (each also as the lone mark).
+  ['N:rn-compact', /\b(Ivor|Penhallow|Marit|Quellan|Ilka|Thrushcombe|Thimbleford)\b/],
+  ['N:rn-records', /\b(TRC162|DEC162|QTE163|TTR164|RES165|CHG187|RDEC212|MIN228|RLOG3|SCH|REQ3|MIN158|MIN186C|EXC214|CHGC5|MIN228C|MIN242|REQC6|HQD162|SCN165|DECS165|MINB158|MINB165|CHGB2|MINB186|REQH1|REX215|RDX219|XFR236|NOTE239|REQP2|M246|DRF|DLV|HRS[FCBP])\b/]];
 const hvPunct = [], hvNameRows = [];
 for (const [name, re] of PUNCT) for (const s of HV_DISTRICTS.concat(['hv-all'])) { const st = pstat(hvScope(s), re), ln = lone(hvListsIn(s), re), la = loneAbsent(hvListsIn(s), re); hvPunct.push({n: name + '@' + s, st, ln, la, ok: pOk(st) && ln.ok && la.ok}); }
 for (const [name, re] of HV_NAMES) for (const s of HV_DISTRICTS.concat(['hv-all'])) { const st = pstat(hvScope(s), re), ln = lone(hvListsIn(s), re); hvNameRows.push({n: name + '@' + s, st, ln, ok: pOk(st) && ln.ok}); }
@@ -880,6 +901,17 @@ const hvMedianFails = hvTriage.filter(L => L.items.filter(x => x.good).length ==
   return {at: path.basename(L.file) + ':' + L.line + ' (' + L.top + ')', g, med, ok: Math.abs(g / med - 1) <= 0.10};
 }).filter(x => !x.ok);
 const hvStand = standouts(hvGraded), hvTriLen = lenEnds(hvTriage), hvTriAvoid = rankAvoid(hvTriage);
+// Lighterage slice 4: the report and renewal family (hv-report: the report's rows for both fixture records, the Compact Board's
+// standing rounds, Audra's request and the Reporting & Renewal puzzles), whose picks feed the report, Board, routing and
+// kept-at-renewal figures: the triage family's rules, the right answer within 10% of its list's median and the family's
+// two-sided length checks.
+const HV_REPORT_TOPS = ['RN_ROWS', 'RN_BOARD_XFER', 'RN_BOARD_EX', 'RN_BOARD_KEEP', 'RN_AUDRA', 'RN_DOJO'];
+const hvRepFam = hvGraded.filter(L => HV_REPORT_TOPS.includes(L.top));
+const hvRepMedianFails = hvRepFam.filter(L => L.items.filter(x => x.good).length === 1).map(L => {
+  const len = L.items.map(x => x.label.length), srt = len.slice().sort((a, b) => a - b), n = srt.length, med = n % 2 ? srt[(n - 1) / 2] : (srt[n / 2 - 1] + srt[n / 2]) / 2, g = len[L.items.findIndex(x => x.good)];
+  return {at: path.basename(L.file) + ':' + L.line + ' (' + L.top + (L.row ? ' ' + L.row : '') + ')', g, med, ok: Math.abs(g / med - 1) <= 0.10};
+}).filter(x => !x.ok);
+const hvRepLen = lenEnds(hvRepFam), hvRepAvoid = rankAvoid(hvRepFam);
 if (report && hvOpts.length) {
   console.log('\nLighterage (' + hvGraded.length + ' graded lists, ' + hvOpts.length + ' options)\n' + 'word'.padEnd(18) + HV_DISTRICTS.concat(['hv-all']).map(s => s.padEnd(19)).join(''));
   for (const [name, re] of CR_WORDS.concat(HV_GROUPS)) console.log(name.padEnd(18) + HV_DISTRICTS.concat(['hv-all']).map(s => fmt(stat(hvScope(s), re)).padEnd(19)).join(''));
@@ -901,6 +933,7 @@ if (report && hvOpts.length) {
   for (const x of hvLo) console.log(x.s.padEnd(12) + x.pop.map(p => p.w + ' ' + loneFmt(p)).join(', ') + (x.right.length ? '  RIGHT LONE: ' + x.right.join('; ') : ''));
   console.log('\nLighterage per-list length extremes (enforced since the slice-3 fix pass)');
   console.log('outliers (right > 1.5x the longest wrong, or < 2/3 of the shortest): ' + (hvStand.length ? hvStand.join('; ') : 'none'));
+  console.log('hv-report family: ' + hvRepFam.length + ' lists (' + hvReportRows.length + ' report rows); longest ' + hvRepLen.lg + ' (chance ' + hvRepLen.exp.toFixed(1) + '), shortest ' + hvRepLen.sh + ' (chance ' + hvRepLen.expSh.toFixed(1) + '); ' + raFmt('extremes', hvRepAvoid).trim() + '; right within 10% of the median: ' + (hvRepMedianFails.length ? 'NOT ' + hvRepMedianFails.map(x => x.at + ' ' + x.g + ' vs ' + x.med).join('; ') : 'every list'));
   console.log('hv-triage family: ' + hvTriage.length + ' lists; longest ' + hvTriLen.lg + ' (chance ' + hvTriLen.exp.toFixed(1) + '), shortest ' + hvTriLen.sh + ' (chance ' + hvTriLen.expSh.toFixed(1) + '); ' + raFmt('extremes', hvTriAvoid).trim() + '; right within 10% of the median: ' + (hvMedianFails.length ? 'NOT ' + hvMedianFails.map(x => x.at + ' ' + x.g + ' vs ' + x.med).join('; ') : 'every list'));
 }
 if (report) {
@@ -973,7 +1006,9 @@ if (hvFiles.length) checks.push(
   ['Lighterage (slice 2 fix pass, M-10): no word sits only, or all but once, in right answers or in wrong ones beyond chance (n>=' + WL_N + ', lean 70%, ' + WL_K + ' sd) (' + (hvWlFails.join('; ') || 'none') + ')', !hvWlFails.length],
   ['Lighterage (slice 2 fix pass, M-10): no list’s right answer is its only option opening “Yes”, “No” or “Nothing”, and the lone opener is no better than chance either way (' + (hvLoFails.join('; ') || 'none') + ')', !hvLoFails.length],
   ['Lighterage (slice 3 fix pass, M-5): no single list gives its right answer away by length: in every single-answer list of three or more the right answer is at most 1.5 times the longest wrong option and at least two thirds of the shortest (' + (hvStand.join('; ') || 'none') + ')', !hvStand.length],
-  ['Lighterage (slice 3 fix pass, M-5): the triage-week family (' + hvTriage.length + ' lists: the order, the note, Audra, Fennerby’s week, Edda’s reading and its carried lines, the three puzzles) passes the length checks as a family: the right answer the longest in ' + hvTriLen.lg + ' (at most ' + Math.ceil(hvTriLen.exp) + '), the shortest in ' + hvTriLen.sh + ' (at most ' + (Math.ceil(hvTriLen.expSh) + 1) + '), at an extreme in ' + hvTriAvoid.hit + ' (floor ' + hvTriAvoid.floor.toFixed(1) + '), and in each list within 10% of its median length (' + (hvMedianFails.map(x => x.at + ' ' + x.g + ' vs ' + x.med).join('; ') || 'every list') + ')', hvTriage.length >= 12 && hvTriLen.ok && hvTriAvoid.ok && !hvMedianFails.length]);
+  ['Lighterage (slice 3 fix pass, M-5): the triage-week family (' + hvTriage.length + ' lists: the order, the note, Audra, Fennerby’s week, Edda’s reading and its carried lines, the three puzzles) passes the length checks as a family: the right answer the longest in ' + hvTriLen.lg + ' (at most ' + Math.ceil(hvTriLen.exp) + '), the shortest in ' + hvTriLen.sh + ' (at most ' + (Math.ceil(hvTriLen.expSh) + 1) + '), at an extreme in ' + hvTriAvoid.hit + ' (floor ' + hvTriAvoid.floor.toFixed(1) + '), and in each list within 10% of its median length (' + (hvMedianFails.map(x => x.at + ' ' + x.g + ' vs ' + x.med).join('; ') || 'every list') + ')', hvTriage.length >= 12 && hvTriLen.ok && hvTriAvoid.ok && !hvMedianFails.length],
+  ['Lighterage (slice 4): the report builder’s rows are scanned, built by the game’s own RN_ROWS for each client’s two fixture records (' + hvReportRows.length + ' distinct row lists, each with exactly one sound wording), and the source fragments they come from are not read twice', hvReportRows.length >= 40 && hvReportRows.every(L => L.items.filter(x => x.good).length === 1) && !hvGraded.some(L => /renew-data\.js$/.test(L.file) && ['RN_TEXT', 'miss', 'hours'].includes(L.top))],
+  ['Lighterage (slice 4): the report and renewal family (' + hvRepFam.length + ' lists: the report’s rows, the Board’s standing rounds, Audra, the three puzzles) passes the length checks as a family: the right answer the longest in ' + hvRepLen.lg + ' (at most ' + Math.ceil(hvRepLen.exp) + '), the shortest in ' + hvRepLen.sh + ' (at most ' + (Math.ceil(hvRepLen.expSh) + 1) + '), at an extreme in ' + hvRepAvoid.hit + ' (floor ' + hvRepAvoid.floor.toFixed(1) + '), and in each list within 10% of its median length (' + (hvRepMedianFails.map(x => x.at + ' ' + x.g + ' vs ' + x.med).join('; ') || 'every list') + ')', hvRepFam.length >= 45 && hvRepLen.ok && hvRepAvoid.ok && !hvRepMedianFails.length]);
 if (warns.length) console.log('WARN thin margin (outside ' + Math.round((1 - WARN) * 100) + '–' + WARN * 100 + '%, not a failure):\n  ' + warns.join('\n  '));
 for (const [n, ok] of checks) console.log((ok ? 'PASS ' : 'FAIL ') + n);
 if (fails.length) console.log('  ' + fails.join('\n  '));

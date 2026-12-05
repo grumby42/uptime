@@ -248,7 +248,7 @@ function hvLog(act) {
     if (hvUsed(act.client, week) + act.h > hvCap(act.client, week) + 1e-9) return {ok: false, reason: 'over', over: hvUsed(act.client, week) + act.h - hvCap(act.client, week)};
   } else if (hvPracticeWeek(week).free - act.h < -1e-9) return {ok: false, reason: 'over the practice’s own week'};
   L.entries.push(Object.assign({client: act.client, bucket: bucket, h: act.h, what: act.what, at: act.at.slice(), week: week}, act.work ? {work: act.work} : {}, act.waste ? {waste: true} : {},
-    act.directedBy ? {directedBy: act.directedBy} : {}, act.misdirected ? {misdirected: true, toldAt: act.toldAt ? act.toldAt.slice() : null} : {}, act.forClient ? {forClient: act.forClient} : {}));
+    act.directedBy ? {directedBy: act.directedBy} : {}, act.misdirected ? {misdirected: true, toldAt: act.toldAt ? act.toldAt.slice() : null} : {}, act.forClient ? {forClient: act.forClient} : {}, act.told ? {told: true} : {}));
   return {ok: true};
 }
 // Written approval of hours over a client's bought hours: only the body that set them (HV_CLIENTS[c].capBy), in writing,

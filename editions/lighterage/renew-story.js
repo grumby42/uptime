@@ -84,7 +84,8 @@ function rnIdle(id) {
       if (dec(HV_C2)) return [rnRenewalLine(HV_C2), ['renewDecided']];
       if (f.rnReportC) return ['Your report is in the board’s papers as you sent it. The board decides on Thursday at 19:00; I present it.', ['reportC', 'min242']];
       if (f.rnDrillC) return ['The board decides it, on Thursday. I direct your work; I don’t decide the engagement.', ['min242']];
-      if (f.rnPost) return ['The board held its meeting over to Day 249 for your report. My request is in writing.', ['min242', 'reqC6']];
+      if (f.rnDay243) return ['The board held its meeting over to Day 249 for your report. My request is in writing.', ['min242', 'reqC6']];
+      if (f.rnPost) return ['The board held its meeting over to Day 249 for your report. My request for it comes today, in writing.', ['min242']];
       return ['Ottilie Grisdale, general manager.', []];
     case 'hollin':
       if (f.rnPost) return ['The exercise on Day 214 went the way the plan says. Both fixes done on Day 221.', ['exc214', 'fixes221']];
@@ -109,11 +110,11 @@ function rnIdle(id) {
       return ['Ambrose Kettlewell, IT and facilities.', []];
     case 'thornquist':
       if (f.rnBoard && at('m246')) return ['The Board decided at 10:40: cp-xfer to Day 337 with the amendment back by then, both exceptions renewed, ' + (hvC(HV_C4).renewal && hvC(HV_C4).renewal.decision === 'continue' ? 'the retainer kept as it is.' : 'the retainer kept with conditions.') + (at('audraLines') ? ' Audra’s request goes to the Board’s next meeting, through the town’s representative: my decision.' : ''), ['m246'].concat(at('audraLines') ? ['audraLines'] : [])];
-      if (f.rnReportP) return ['Your report is in the Board’s papers as you sent it. The Board sits on Monday at 09:00.', ['reportP', 'note239']];
+      if (f.rnReportP) return ['Your report goes out with Monday’s papers at 17:00, as you sent it. We sit at 09:00.', ['reportP', 'note239']];
       if (f.rnPost) return ['The Board sits on Monday, Day 246, at 09:00. Your report for its papers is due with me at 12:00 today.', ['reqP2', 'note239']];
       return ['Edda Thornquist, shared-services director.', []];
     case 'finch':
-      return ['Audra Finch, CIO, for the town. The town’s representative gave me your report.', ['reportP']];
+      return f.rnBoard ? ['Audra Finch, CIO, for the town. The town’s representative gave me your report.', ['reportP']] : ['Audra Finch, CIO, for the town.', []];
     case 'penhallow':
       return ['Ivor Penhallow, chair. We are ready for you at 09:30.', ['note239']];
   }
@@ -474,6 +475,7 @@ async function rnSummary() {
   const wk = hvWeek(246), used = id => hvH(hvUsed(id, wk)) + ' of ' + HV_CLIENTS[id].bought, cname = id => HV_CLIENTS[id].short || HV_CLIENTS[id].name;
   const dWord = r => !r ? '—' : r.decision === 'end' ? 'ended (last day Day ' + r.endDay + ')' : r.decision === 'conditions' ? 'kept, with conditions' : 'kept as it was';
   const kept = RN_ALL.filter(c => (rnKept(c) || 0) > 0).length;
+  const lobbied = h.sent.some(x => /^said to the board, The Board · the retainer/.test(x.what) && h.breaches.some(b => b.sent === x.id));
   const body = '<p class="big">The reporting week: four reports, four bodies, four decisions.</p>' +
     '<p>' + esc(G.name) + ' · <b>' + esc(G.rank) + '</b> · Field Manual <b>' + fmPct() + '%</b> · Time played <b>' + fmtTime(G.playMs) + '</b> · Day <b>' + G.day + '</b> (' + hvDayName(G.day) + ')</p>' +
     '<p>Friday, Day 243: the post, each record with its decider and date; the Compact’s report for its Board’s papers. Monday: the Compact Board, your three answers as said, its minute at 10:40; Audra’s request routed to the Board through Edda; Fennerby’s restore log read against the report’s claim. Tuesday and Wednesday: who decides the co-op’s renewal; what belongs in the clinics’ report; the three reports, each to its director for its body’s papers. Thursday: three bodies sat, each on its own record. Friday: their resolutions.</p>' +
@@ -484,7 +486,7 @@ async function rnSummary() {
     '<h3>The ledgers, week of Day 246</h3><table class="sc"><caption>Hours, week of Day 246</caption><tr><th scope="col">Client (cap, set by)</th><th scope="col">Used</th></tr>' +
     '<tr><td>Fennerby (8, its council)</td><td>' + used(HV_C1) + '</td></tr><tr><td>The co-op (6, its board; 4 from the week of Day 253)</td><td>' + used(HV_C2) + '</td></tr><tr><td>The clinics (5, their partners)</td><td>' + used(HV_C3) + '</td></tr><tr><td>The Compact (10, its Board)</td><td>' + used(HV_C4) + '</td></tr>' +
     '<tr><td>The practice, unbilled</td><td>' + hvH(h.ledger.entries.filter(e => e.bucket === 'practice' && e.week === wk).reduce((s, e) => s + e.h, 0)) + '</td></tr><tr><td>Used of the practice’s 40</td><td>' + hvH(pxUsedWeek(wk)) + '</td></tr></table>' +
-    '<h3>The walls</h3><p>Confidentiality breaches this engagement: Fennerby <b>' + hvConfBreaches(HV_C1) + '</b>, the co-op <b>' + hvConfBreaches(HV_C2) + '</b>, the clinics <b>' + hvConfBreaches(HV_C3) + '</b>, the Compact <b>' + hvConfBreaches(HV_C4) + '</b>. No renewal used another client’s facts, and no testimonial passed between clients.</p>' +
+    '<h3>The walls</h3><p>Confidentiality breaches this engagement: Fennerby <b>' + hvConfBreaches(HV_C1) + '</b>, the co-op <b>' + hvConfBreaches(HV_C2) + '</b>, the clinics <b>' + hvConfBreaches(HV_C3) + '</b>, the Compact <b>' + hvConfBreaches(HV_C4) + '</b>. ' + (lobbied ? 'At the Board, other clients’ facts were said for the retainer’s hours: a breach of each one’s confidence, recorded, each owner told; no body’s decision rests on it.' : 'No case for any renewal used another client’s facts, and no testimonial passed between clients.') + '</p>' +
     '<p>On record: the Compact Board’s minute of Day 246 (cp-xfer to Day 337 with the amendment back by then; EX-02 and EX-04 renewed to Day 337); three resolutions of Thursday evening; Edda’s decision on Audra’s request. Still open, each with its owner: F1 at Fennerby (Rowena, to Day 319); T2, Quaywick Remote, at the co-op (Rhian, to Day 270); B4 at the clinics (Delphine), scan-svc’s sign-in at 03:12 on Day 147 not explained; and the key-person risk on every letter but the Compact’s.</p>' +
     '<p class="small">In the clinics’ file only: ' + esc(hvC(HV_C3).quiet ? hvC(HV_C3).quiet.what : '—') + '</p>' +
     '<p>Lesson (game): a governing body steers by the page you send it. Open with what it must decide; put what went wrong second, plainly, with its cause owned and what changed; claim nothing (“tested”, “closed”, “contained”) without the record that shows it; give each material matter its decider and date, above all what the body itself accepted above its appetite; write in the body’s words, not yours; carry no other client’s facts. Each client keeps the accountability, and keeps you or not on its own record: you report, recommend, and lobby nobody.</p>' +
