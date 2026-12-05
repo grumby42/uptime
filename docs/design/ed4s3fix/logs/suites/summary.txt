@@ -1,0 +1,33 @@
+start 2026-12-05 06:06:08 UTC
+frontdesk exit 0 2s
+mailroom exit 0 17s
+clerks exit 0 42s
+market exit 0 40s
+records exit 0 40s
+basement exit 0 47s
+server exit 0 44s
+water exit 0 49s
+council exit 0 48s
+quiet exit 0 14s
+crossroads exit 0 415s
+charter exit 0 338s
+lighterage exit 0 291s
+layout exit 0 269s
+modalfit exit 1 636s
+highlight exit 0 276s
+doors exit 0 1s
+sprites exit 0 12s
+settings exit 0 14s
+tells exit 0 1s
+highlight-charter exit 0 153s
+doors-crossroads exit 0 1s
+doors-charter exit 0 1s
+highlight-hv exit 1 113s
+doors-hv exit 0 0s
+lentell exit 0 1s
+tells2 exit 0 1s
+tells report lines 1-585 (Town Hall, Crossroads, Charter): byte-identical to the baseline
+tells report, earlier editions' rank-avoidance block: byte-identical to the baseline
+lentell lines 1-22 (the earlier editions): byte-identical to the baseline
+tells2 lines 1-23 (the earlier editions): byte-identical to the baseline
+SUITES DONE 2026-12-05 06:53:56 UTC
