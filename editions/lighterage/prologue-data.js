@@ -28,7 +28,7 @@ const HV_TERMS = [
    resp: [{label: 'The owner the letter names, or whoever it names for her absence', good: true},
           {label: 'Whoever at the client phones first with the most urgent request of their own', why: 'A phone call is a request. The letter names who directs the practice.'},
           {label: 'You do: a fractional CISO sets every client’s priorities and tells its owner', why: 'You advise on priorities. The client’s named owner directs you.'},
-          {label: 'The most senior person at the client, whatever the signed letter says', why: 'Seniority isn’t the letter. The letter names who directs, and who does in their absence.'}]},
+          {label: 'The most senior person at the client, though the signed letter names another', why: 'Seniority isn’t the letter. The letter names who directs, and who does in their absence.'}]},
   {title: 'The practice’s terms · 4 of 4', ask: 'A question comes up about one client. Where can its answer come from?',
    resp: [{label: 'Only that client’s own records, in its own store at the practice', good: true},
           {label: 'Any client’s records, provided the answer is right for both', why: 'One client’s records never answer for another. Each answer comes from that client’s own store.'},
@@ -72,7 +72,7 @@ const HV_LETTER_ROWS = [
   {id: 'X', name: 'Out of scope', req: true, topic: 'what the practice does not do',
    variants: [
      {label: 'Not in scope: the town’s IT, legal advice, signing for the town', good: true, grade: 'sound', why: 'What the 8 hours don’t buy, named, so nobody assumes it.'},
-     {label: 'Not in scope: nothing at all, the practice covers whatever the town needs, its IT and its help desk included', grade: 'overreaching', why: 'Eight hours can’t cover the town’s IT, and the town keeps its own decisions.'},
+     {label: 'Not in scope: nothing at all, the practice covers what the town needs, its IT and its help desk included', grade: 'overreaching', why: 'Eight hours can’t cover the town’s IT, and the town keeps its own decisions.'},
      {label: 'Not in scope: settled case by case by the practice when each request arrives from the town', grade: 'misplaced', why: 'Scope is agreed in the letter the administrator signs, not decided later by the practice.'},
      {label: 'Not in scope: anything the practice thinks unreasonable when asked', grade: 'vague', why: 'Unreasonable to whom? Name what is out.'}]},
   {id: 'C', name: 'Confidentiality', req: true, topic: 'what the practice keeps confidential, and how',

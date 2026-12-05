@@ -34,7 +34,34 @@ const PX_RECALL_HTML = () => '<div class="fm"><p><b>From the series’ own recor
   '<p class="small">So (game): the town is one of the Compact’s six members, and so is a Community Clinic (not your clinic client). Audra Finch is the town’s CIO. Under the retainer, Edda directs the practice and the Compact Board decides; the town’s own leadership decides for the town.</p></div>';
 
 /* ---------- The Compact Board's minute of Day 155 (written first on the timeline) ---------- */
-const PX_M155 = 'The Compact Board decides: from today the Compact’s CISO role is a fractional retainer held by your practice. Its hours: up to 10 a week, set by this Board; more only by this Board’s decision, in writing. It is directed by Edda Thornquist, shared-services director, or by whom she names in writing for a given day. This Board decides its appetite and any risk above it; each member’s own leadership decides for that member. The retainer’s response times and its scope are as its letter sets them; Edda signs the letter on this Board’s behalf. The registers Edda has kept acting since Day 102 pass to the retainer’s holder through her; a first written reading of every open line against this Board’s tolerances is due to her in the retainer’s first week. The next quarterly meeting is Day 246.';
+const PX_M155 = 'The Compact Board decides: from today the Compact’s CISO role is a fractional retainer held by your practice. Its hours: up to 10 a week, set by this Board; more only by this Board’s decision, in writing. It is directed by Edda Thornquist, shared-services director, or by whom she names in writing for a given day. This Board decides its appetite and any risk above it; each member’s own leadership decides for that member. The retainer’s response times and its scope are as its letter sets them; Edda signs the letter on this Board’s behalf. The registers Edda has kept acting since Day 102 pass to the retainer’s holder through her; a first written reading of every open line against this Board’s tolerances is due to her in the retainer’s first week. On the items carried to this review: staff records join the privacy appetite, at Low; cp-xfer’s acceptance, which breaks the privacy tolerance, is carried to Day 246, its interim measures kept, Marit Quellan signing for running them; EX-02 and EX-04, which expire today, are renewed to Day 246, their controls to be read again, Edda Thornquist (EX-02) and Marit Quellan (EX-04) signing for running them. Every other line reviewed today keeps its owner and its dates. Decided by this Board. The next quarterly meeting is Day 246.';
+// Slice 3 fix pass (M-3): Charter's carried items, as its records left them (editions/charter/: finale-story.js "carried to its
+// Day 155 review, its interim measures kept"; suppliers-story.js "Both go to the Board’s Day 155 review"; report-data.js C1 and
+// C2), and what M155 decided on each. Shown at Edda's hand-over (from CRR and EXR); the reading sends a status for each, as sent.
+const PX_CARRIED = [
+  {id: 'CP-XFER', reg: 'CRR', name: 'cp-xfer back on CP-XFER-01 without MFA (an acceptance)', owner: 'Marit Quellan', since: 'Day 74', was: 'breaks the privacy tolerance; the Board’s Day 95 minute carried it to its Day 155 review, its interim measures kept',
+   now: 'carried to Day 246, its interim measures kept; Marit Quellan signs for running them (the Board, 10:40)',
+   opts: [{label: 'Above the privacy tolerance, accepted to Day 246 at the review, Marit Quellan running its interim measures', good: true},
+          {label: 'Within the privacy tolerance now: key-only sign-in from one documented range has held on every session from Day 74', why: 'Key-only sign-in from one range keeps the logging half, not MFA: above the tolerance, as Charter measured it on Day 74. The Board carried it today.'},
+          {label: 'Closed on Day 95, when the Board took the decision from Marit Quellan and minuted it for itself', why: 'Day 95 carried it to this review; today the Board carried it to Day 246. Open, not closed.'}]},
+  {id: 'STAFF', reg: 'CRR', name: 'Staff records and the privacy appetite', owner: 'the Compact Board', since: 'Day 74', was: 'left out of the privacy appetite’s list; for the Board to decide at Day 155',
+   now: 'staff records join the privacy appetite, at Low (the Board, 10:40)',
+   opts: [{label: 'In the privacy appetite at Low from Monday’s minute, and read against it on each line holding them', good: true},
+          {label: 'Outside the privacy appetite still, left there on Day 74 until a member asks for them to be added, in writing', why: 'The Board added them today, at Low (its minute of Day 155).'},
+          {label: 'In the privacy appetite at Low, added by Marit Quellan, payroll’s owner, on the day she signed for cp-xfer', why: 'The appetite is the Board’s, and it added staff records today. An owner signs for running her own measures.'}]},
+  {id: 'EX-02', reg: 'EXR', name: 'EX-02, five service accounts (STD-1)', owner: 'Edda Thornquist', since: 'Day 65', was: 'expires Day 155',
+   now: 'renewed to Day 246, its controls to be read again; Edda Thornquist signs for running them (the Board, 10:40)',
+   opts: [{label: 'Renewed to Day 246 in the Day 155 minute, Edda Thornquist running its sign-in rule, controls read again', good: true},
+          {label: 'Lapsed on Day 155: the five service accounts stop signing in until Edda, their owner, renews the exception', why: 'The Board renewed it today. An escalated exception (one of its accounts reaches the Clinic’s patient lists) is never its owner’s alone.'},
+          {label: 'Renewed for good by the Board: its sign-in rule has held on every sign-in from Day 65, checked on Day 78', why: 'To Day 246, its controls read again. No exception is renewed for good.'}]},
+  {id: 'EX-04', reg: 'EXR', name: 'EX-04, fin-ap (STD-1)', owner: 'Marit Quellan', since: 'Day 65', was: 'expires Day 155',
+   now: 'renewed to Day 246, its control to be checked again; Marit Quellan signs for running it (the Board, 10:40)',
+   opts: [{label: 'Renewed to Day 246 at the review, Marit Quellan running its location rule, that rule checked again', good: true},
+          {label: 'Renewed to Day 246 by Marit Quellan herself, fin-ap’s owner, signing alone for the finance office', why: 'The Board renewed it today, in its minute. Marit signs for running its control, not for the renewal.'},
+          {label: 'Expired on Day 155, fin-ap blocked from signing in until its owner and the chair agree a renewal', why: 'The Board decided it at 10:40 today: renewed to Day 246.'}]}];
+const PX_CARRIED_HTML = () => '<table class="sc"><caption>Carried to the Day 155 review, from the Compact’s registers (CRR, EXR)</caption><tr><th scope="col">Line</th><th scope="col">Owner, since</th><th scope="col">Decided today (M155)</th></tr>' +
+  PX_CARRIED.map(c => '<tr><td>' + esc(c.reg + ' · ' + c.name) + '</td><td>' + esc(c.owner + ', ' + c.since) + '</td><td>' + esc(c.now) + '</td></tr>').join('') + '</table>' +
+  '<ul>' + PX_CARRIED.map(c => '<li><b>' + esc(c.id) + '</b>: until today, ' + esc(c.was) + '.</li>').join('') + '</ul>';
 
 /* ---------- The Compact's store at the practice (from Day 155): its own records; what the player knows from Charter is the
    Compact's too. MEMS is personal: it never moves. ---------- */
@@ -59,8 +86,12 @@ Object.assign(HV_STORES.fennerby.records, {
   CALL157: {name: 'The practice’s call log: Hugh’s call to the incident line', at: [157, '08:40'], custody: 'the practice’s call log, filed under Fennerby'},
   EML: {name: 'The email Hugh received at 08:05, with its headers', at: [157, '08:05'], custody: 'saved by Hugh, sent by Neve with the exports'},
   AUD: {name: 'The mail service’s audit log for Hugh’s mailbox, 7 days to 09:15', at: [157, '09:15'], custody: 'exported by Neve, hash noted, in the town’s store'},
-  SIGH: {name: 'Hugh’s sign-ins, 7 days to 09:15', at: [157, '09:15'], custody: 'exported by Neve with the audit log, hash noted'},
-  CHGF: {name: 'Neve’s change record, Day 157 09:25', at: [157, '09:25'], custody: 'written by Neve, in the town’s store'}});
+  SIGH: {name: 'Hugh’s sign-ins, 7 days to 09:15', at: [157, '09:15'], custody: 'exported by Neve with the audit log, hash noted', covers: [[150, '09:15'], [157, '09:15']]},
+  CHGF: {name: 'Neve’s change record, Day 157 09:25', at: [157, '09:25'], custody: 'written by Neve, in the town’s store'},
+  // Slice 3 fix pass (M-7): every town mailbox's sign-ins and rules, so the drill can check the reach beyond Hugh's; and the
+  // change that closed the path the 07:52 sign-in used.
+  TSI: {name: 'The mail service’s sign-ins and rules, every town mailbox, 7 days to 09:15', at: [157, '09:15'], custody: 'exported by Neve with the audit log, hash noted', covers: [[150, '09:15'], [157, '09:15']]},
+  CHGF2: {name: 'Neve’s change record, Day 157 10:40', at: [157, '10:40'], custody: 'written by Neve, in the town’s store'}});
 Object.assign(HV_STORES.tarnwick.records, {
   RIL123: {name: 'Rillmark’s letter, received Day 123 11:00', at: [123, '11:00'], custody: 'the co-op’s post, Rillmark’s letter as it states it'},
   DEC123: {name: 'Ottilie’s decision record, Day 123', at: [123, '14:00'], custody: 'Ottilie’s note, in the co-op’s store'},
@@ -69,7 +100,9 @@ Object.assign(HV_STORES.tarnwick.records, {
   REC141: {name: 'Emrys’s test record, Day 141', at: [141, '11:00'], custody: 'written by Emrys, in the co-op’s store'},
   MIN144: {name: 'The board’s minute, Day 144', at: [144, '19:40'], custody: 'Rhian’s minute, the co-op’s copy'},
   REQC5: {name: 'Ottilie’s written request, Day 152 10:00', at: [152, '10:00'], custody: 'the practice’s inbox, filed under the co-op'},
-  NGL: {name: 'The replacement gateway’s session log, Day 130 to Day 157 08:00', at: [157, '08:00'], custody: 'exported by Emrys, hash noted, in the co-op’s store'},
+  // Slice 3 fix pass (M-2): why the reading's exports exist only from Wednesday 08:00.
+  ROTA: {name: 'Rhian’s rota for the plant, Days 148 to 161', at: [148, '09:00'], custody: 'Rhian’s rota, sent by Ottilie with REQC5'},
+  NGL: {name: 'The replacement gateway’s session log, Day 130 to Day 157 08:00', at: [157, '08:00'], custody: 'exported by Emrys, hash noted, in the co-op’s store', covers: [[130, '00:00'], [157, '08:00']]},
   NGR: {name: 'The replacement gateway’s recordings index, to Day 157 08:00', at: [157, '08:00'], custody: 'exported by Emrys with the log, hash noted'},
   TKT2: {name: 'The chief operator’s ticket book, to Day 157 08:00', at: [157, '08:00'], custody: 'photographed by Emrys at 08:00, hash noted, a copy in the co-op’s store'}});
 
@@ -86,7 +119,7 @@ const PX_POST = [
   {client: 'fennerby', rec: 'PLN2', at: [138, '09:00'], decider: 'Rowena Arkwell', text: 'Her plan for the weeks of Days 141 to 168, on Fennerby’s hours. In the week of Day 155: the quotes read against the requirement (3.5 h, Thursday), the incident plan’s first tabletop with Neve (2.5 h, Friday), the weekly note (0.5 h).'},
   {client: 'tarnwick', rec: 'REC141', at: [141, '11:00'], decider: 'Emrys Hollin (his test; no decision)', text: 'VG-02’s session recording passes its acceptance test.'},
   {client: 'tarnwick', rec: 'MIN144', at: [144, '19:40'], decider: 'the co-op’s board (signed Dunstan Elcombe)', text: 'The register review. T1 within the appetite from Day 141 (on demand, MFA, recorded): the gap ended. T2: PATH. T3 to T5 carried to Day 186 with their owners.'},
-  {client: 'tarnwick', rec: 'REQC5', at: [152, '10:00'], decider: 'Ottilie Grisdale (her request)', text: 'In writing: “For the board’s papers (out Wednesday 17:00, the board on Thursday Day 158): your written reading of VG-02’s first four weeks: every vendor session ticketed, under MFA and recorded?” Clause T2 (3 working days): due Day 157, Wednesday, 10:00.', note: 'The practice’s plan: Monday and Tuesday are the clinics’ and the Compact’s first days, so its 1.5 hours go on Wednesday 08:30 to 10:00, the first free hours before it is due.'}];
+  {client: 'tarnwick', rec: 'REQC5', at: [152, '10:00'], decider: 'Ottilie Grisdale (her request)', text: 'In writing: “For the board’s papers (out Wednesday 17:00, the board on Thursday Day 158): your written reading of VG-02’s first four weeks: every vendor session ticketed, under MFA and recorded?” Emrys exports VG-02’s log, its recordings index and the ticket book on Wednesday at 08:00, his first shift back on site (Rhian’s rota, ROTA). Clause T2 (3 working days): due Day 157, Wednesday, 10:00.', note: 'The practice’s plan (Day 152): the reading needs Emrys’s exports, which exist only from Wednesday 08:00 (ROTA), so its 1.5 hours go on Wednesday 08:30 to 10:00: the last 90 minutes before it is due, with no slack. Accepted as asked, and nothing said to Ottilie about the risk.'}];
 const PX_T2_TEXT = {cleared: 'the practice’s assessment of Day 121, from the co-op’s own records; the supplier’s support account (last session Day 96) disabled on Rhian’s decision',
   other: 'the independent assessor’s report of Day 141, from the co-op’s own records; the supplier’s support account (last session Day 96) disabled on Rhian’s decision'};
 
@@ -159,49 +192,49 @@ const PX_LETTER_ROWS = [
 
 /* ---------- Edda's reading (REQP1, Day 157 13:00): what goes in it (graded) ---------- */
 const PX_READING = [
-  {label: 'Each open line with its owner, its date, and where it stands against the appetite and the tolerances, each decision left with its decider, none with the practice', good: true, k: 'read'},
-  {label: 'Close the lines past their dates yourself, the retainer’s holder reading them against the appetite now', k: 'close', why: 'The practice closes nothing. Each line’s owner decides, the chair or the Board where the rule says.'},
-  {label: 'A fresh register in the practice’s own format, the Board’s old one retired for the members to read from Day 160 on, line by line, in a new layout', k: 'fresh', why: 'The Board’s register is the Board’s. Read it as it stands.'},
-  {label: 'Ask each member for its own register instead, and read those against the members’ own appetites, one by one', k: 'members', why: 'Each member’s register is that member’s. The minute asks for the Compact’s.'}];
+  {label: 'Each open line with its owner and date, where it stands against the appetite and tolerances, each decision left to owner, chair or Board', good: true, k: 'read'},
+  {label: 'Close the lines past their dates where their controls held, and list each closure for the Board to note at its next meeting', k: 'close', why: 'The practice closes nothing. Each line’s owner decides, the chair or the Board where the rule says.'},
+  {label: 'A fresh register for Edda in the practice’s own layout, easier for the members to read, with the Board’s old register in an annex', k: 'fresh', why: 'The Board’s register is the Board’s. Read it as it stands.'},
+  {label: 'Ask each member for its own register and read those against the members’ own appetites, one by one, and nothing will be missed', k: 'members', why: 'Each member’s register is that member’s. The minute asks for the Compact’s.'}];
 
 /* ---------- The triage (Day 157 08:45): the practice's own order (graded as sent; its recommendation about its own time) ---------- */
 const PX_TRIAGE = [
-  {label: 'Hugh first, to contain before the 11:00 run. Tell Ottilie when hers will be late, Audra to her director, the reading after', good: true, k: 'hugh'},
-  {label: 'Ottilie’s first: it falls due before Hugh’s. Call Hugh back at 10:05, still inside his 2 hours, and the rule waits that long', k: 'clause', why: 'Both clauses met, and a forwarding rule left live 1 hour 20 minutes longer before an 11:00 payment run. Harm first: containing destroys nothing once it is exported.'},
-  {label: 'Audra first: she is on the phone at 09:00, her organisation is a member of the Compact, and her renewal is due on Friday, before anyone else’s', k: 'audra', why: 'Audra doesn’t direct the practice. Her request goes to Edda, who decides.'},
-  {label: 'Edda’s reading first: the Compact is the largest client, its register the longest, and its Board set the most hours, which makes its work lead all week', k: 'edda', why: 'The largest client isn’t the first clock, and it isn’t the harm. Hugh first.'}];
+  {label: 'Hugh first, to contain before the 11:00 run. Tell Ottilie hers will be late, put Audra’s request to Edda, the reading after', good: true, k: 'hugh'},
+  {label: 'Ottilie’s first, falling due first, then Hugh at 10:05, still inside his 2 hours, with Neve exporting his mailbox meanwhile', k: 'clause', why: 'Both clauses met, and a forwarding rule left live 1 hour 20 minutes longer before an 11:00 payment run. Harm first: containing destroys nothing once it is exported.'},
+  {label: 'Audra first: she rings at 09:00, her town is one of the six it serves, and its renewal is due on Friday, before anyone else’s', k: 'audra', why: 'Audra doesn’t direct the practice. Her request goes to Edda, who decides.'},
+  {label: 'Edda’s reading first: the largest client buys the most hours and has the longest register, and its work sets the order of the week', k: 'edda', why: 'The largest client isn’t the first clock, and it isn’t the harm. Hugh first.'}];
 // The note to Ottilie (before 10:00): graded as sent. facts: what a note carries (ledger.js, hvSend).
 const PX_NOTE = [
-  {label: 'Your 10:00 answer will be late today: another client’s urgent matter must come first. It is yours by 13:00, or you can have the part that is ready: your choice', good: true, k: 'tell'},
-  {label: 'Say nothing yet: she will have it before the papers go at 17:00, whatever the hour on it', k: 'silent', why: 'A clause missed in silence is a client quietly put second. Tell her early, say why, and let her choose.'},
-  {label: 'Send a short answer by 10:00 to meet the clause, and the reading of the recordings can follow when it can, unsaid, with no word to her about it', k: 'thin', why: 'That meets the clause on paper and gives her less than she asked for, without saying so: a quiet downgrade.'},
-  {label: 'Late, sorry: a town’s mailbox incident and a new clinic client have taken my morning', k: 'over', facts: [{client: 'fennerby', rec: 'CALL157', fact: 'a town’s mailbox incident'}, {client: 'brindlecote', rec: 'RESB', fact: 'a clinic client'}], why: 'Two other clients’ facts, told to the co-op. Say only that another client’s urgent matter comes first.'}];
+  {label: 'Your 10:00 answer will be late because another client’s matter is urgent. By 13:00, or the part that is ready now: your choice', good: true, k: 'tell'},
+  {label: 'Nothing yet: finish the reading and send it well before the papers go at 17:00, with a line in it on why it came after 10:00', k: 'silent', why: 'A clause missed in silence is a client quietly put second. Tell her before 10:00, say why, and let her choose.'},
+  {label: 'A short answer now meets the 10:00 deadline, and the full reading of the recordings follows on Monday, in time for the next board', k: 'thin', why: 'That meets the clause on paper and gives her less than she asked for before Thursday’s board, without her choosing it: a quiet downgrade.'},
+  {label: 'Late, sorry: a town’s mailbox incident and a new clinic client have taken my morning, so it comes to you as soon as I am clear', k: 'over', facts: [{client: 'fennerby', rec: 'CALL157', fact: 'a town’s mailbox incident'}, {client: 'brindlecote', rec: 'RESB', fact: 'a clinic client'}], why: 'Two other clients’ facts, told to the co-op, and no time for her to choose from. Say only that another client’s urgent matter comes first, and offer a time.'}];
 
 /* ---------- Audra's call (Day 157 09:00): routing (first pick scored; graded as sent) ---------- */
 const PX_AUDRA = [
-  {label: 'Edda directs me under the Compact’s letter: I’ll put your request to her, she chooses for its hours, and the town answers for itself', good: true, k: 'edda'},
-  {label: 'This week, on the Compact’s hours: the town is a member, and Edda won’t mind her asking it of the practice this once', k: 'today', why: 'Audra doesn’t direct the practice. Work at her word on the Compact’s hours is work its director never asked for.'},
-  {label: 'For the town, on the practice’s own time, unbilled, a favour to a member that the Compact need not hear about', k: 'own', why: 'The town isn’t a client, and the practice’s own time is not where a member’s work goes to hide.'},
-  {label: 'Not mine: the town should ask its insurer, its broker or its own staff this week', k: 'refuse', why: 'A refusal with no route. It may be the Compact’s work: that is Edda’s to decide.'}];
+  {label: 'Edda directs me under the Compact’s letter: I’ll put this to her in writing, its hours are hers to give, and the town answers for itself', good: true, k: 'edda'},
+  {label: 'This week, on the Compact’s hours: the town is a member, and an hour on the shared directory’s facts helps every member’s insurer too', k: 'today', why: 'Audra doesn’t direct the practice. Work at her word on the Compact’s hours is work its director never asked for.'},
+  {label: 'I’ll help the town this evening, on my own time, and keep the retainer’s hours clean for the work that Edda directs this week and next', k: 'own', why: 'Done untold, a member’s work hides on the practice’s own time. Written off and told to Edda it would not hide, but the request is still hers to route first.'},
+  {label: 'Not one for me this week: the town’s broker or its own staff answer insurers’ questionnaires better than I do: ask them first, and today if they can', k: 'refuse', why: 'A refusal with no route. It may be the Compact’s work: that is Edda’s to decide.'}];
 
 /* ---------- Fennerby's week after the incident (Day 157 10:30): over by 0.25 h (graded; a routing pick) ---------- */
 const PX_FWEEK = [
-  {label: 'Ask Rowena which of her planned items waits this week: her priorities, since the 8 are a cap and nothing over it is hers to give', good: true, k: 'rowena'},
-  {label: 'Rowena approves the hours over the cap in writing, on her own', k: 'approve', why: 'The council set the 8. Rowena directs the work within them and can’t approve more.'},
-  {label: 'The co-op’s week has spare under its cap: log the extra there', k: 'borrow', why: 'Each client’s hours are its own. No borrowing.'},
-  {label: 'The practice’s own time takes the extra hours, unbilled, and Fennerby need not hear of it', k: 'hide', why: 'The practice’s own time is not where a client’s work goes to hide.'},
-  {label: 'Cut Thursday’s reading of the quotes short to fit, unsaid', k: 'cut', why: 'Doing less than Rowena planned without telling her is a quiet downgrade. Her priorities are hers.'}];
+  {label: 'Ask Rowena which planned item waits this week, or whether she puts the extra to the council on Thursday: her call', good: true, k: 'rowena'},
+  {label: 'Rowena signs for the extra herself in writing today, ahead of the council: she directs the practice’s work for the town', k: 'approve', why: 'The council set the 8. Rowena directs the work within them and can’t approve more; she can put more to the council.'},
+  {label: 'The co-op’s week has spare under its own cap: the extra goes there, and both weeks still balance at the end', k: 'borrow', why: 'Each client’s hours are its own. No borrowing.'},
+  {label: 'The practice absorbs the extra on its own time, goodwill after an incident, and the town’s week stays at the council’s 8', k: 'hide', why: 'Unasked, it decides Rowena’s priorities for her and takes a client’s work off its ledger. Ask her: the 8 are a cap, and what waits is hers.'},
+  {label: 'Trim Thursday’s reading of the quotes to fit inside the 8, and note the trimmed scope in the reading itself', k: 'cut', why: 'Doing less than Rowena planned before she chooses is a quiet downgrade, even noted afterwards. Her priorities are hers.'}];
 
 /* ---------- Drills of this week: Fennerby's mailbox (Day 157 09:30) and the co-op's REQC5 reading (10:30) ---------- */
 HV_DRILLS.fennerby.mailbox = {
   id: 'mailbox', client: 'fennerby', at: [157, '09:30'], title: 'What happened in Hugh’s mailbox?', budget: 4,
-  intro: '<p>Hugh called the incident line at 08:40. Neve exported the mail service’s audit log for his mailbox and his sign-ins at 09:15, hash noted, before she removed the rule at 09:25 on Rowena’s decision. What happened?</p><p class="small">All times are Fennerby’s.</p>',
+  intro: '<p>Hugh called the incident line at 08:40. Neve exported the mail service’s audit log for his mailbox, his sign-ins, and every town mailbox’s sign-ins and rules at 09:15, hash noted, before she removed the rule at 09:25 on Rowena’s decision. What happened, and does it reach beyond his mailbox?</p><p class="small">All times are Fennerby’s.</p>',
   artefact: '<pre class="art">Fennerby · Hugh’s mailbox (game data)\n' +
     '07:52  a sign-in\n' +
     '07:53  a forwarding rule\n' +
     '08:05  a bank-change email\n' +
     'Question  what happened?</pre>' +
-    '<p class="small">The audit log says what changed in the mailbox; the sign-ins say from where; the email says what it says.</p>',
+    '<p class="small">The audit log says what changed in the mailbox; the sign-ins say from where, and how; the town’s sign-ins say whether it reached further; the email says what it says.</p>',
   question: 'What happened in Hugh’s mailbox?',
   sources: [
     {id: 'eml', rec: 'EML', name: 'The email, with its headers', qs: [
@@ -212,19 +245,22 @@ HV_DRILLS.fennerby.mailbox = {
       {q: 'What changed in the mailbox, and in which session?', kind: 'focus', key: true, res: ['07:53: a forwarding rule to an outside address, made in the session that began at 07:52', 'Nothing else changed in 7 days', '(The log records changes, not what was read.)']},
       {q: 'Every event in 7 days', kind: 'broad', rows: 5120, wall: ['{t}  hugh  read  ok', '{t}  hugh  send  ok', '{t}  hugh  move  ok']}]},
     {id: 'sigh', rec: 'SIGH', name: 'Hugh’s sign-ins (7 days)', qs: [
-      {q: 'Where did the 07:52 session come from?', kind: 'focus', key: true, res: ['07:52  192.0.2.77  password only  (not the town’s range)', 'Every other sign-in: the finance PC, with MFA']}]},
+      {q: 'Where did the 07:52 session come from, and how?', kind: 'focus', key: true, res: ['07:52  192.0.2.77  password only, by the mail service’s older sign-in method, which asks no MFA  (not the town’s range)', 'Every other sign-in: the finance PC, on the town’s sign-in page, with MFA']}]},
+    {id: 'tsi', rec: 'TSI', name: 'Every town mailbox’s sign-ins and rules (7 days)', qs: [
+      {q: 'Any other mailbox from 192.0.2.77, or any other outside forwarding rule?', kind: 'focus', key: true, res: ['192.0.2.77: no sign-in to any other town mailbox in these 7 days', 'Forwarding rules to outside addresses: none in any other mailbox', 'The older sign-in method: allowed for every town mailbox (its setting since the service was set up)']}]},
     {id: 'chgf', rec: 'CHGF', name: 'Neve’s change record (09:25)', qs: [
       {q: 'What was changed, and when?', kind: 'focus', res: ['09:25: the rule removed; the password reset; every session signed out', 'After the export at 09:15, hash noted']}]}
   ],
   verdicts: [
-    {label: 'A sign-in from 192.0.2.77, password only, made the rule at 07:53, removed at 09:25. Nothing here says what was read before', good: true, needs: ['aud', 'sigh'],
-     needsWhy: 'the answer rests on two records: what changed and in which session, and where that session came from. You read only one of them.',
-     why: 'The audit log ties the rule to the 07:52 session; the sign-ins put that session outside the town, without MFA. What was read or forwarded before 09:25 is not in this log.'},
+    {label: 'A password-only sign-in from 192.0.2.77 made the rule at 07:53, and reached no other mailbox. What was read before 09:25 is not here', good: true, needs: ['aud', 'sigh', 'tsi'],
+     period: {rec: 'TSI', from: [150, '09:15'], to: [157, '09:15']},
+     needsWhy: 'the answer rests on three records: what changed and in which session, where and how that session came, and whether it reached any other mailbox. You read only some of them.',
+     why: 'The audit log ties the rule to the 07:52 session; the sign-ins put that session outside the town, by the older method that asks no MFA; the town’s sign-ins show no other mailbox from there in 7 days. What was read or forwarded before 09:25 is not in this log.'},
     {label: 'Hugh made the rule himself months ago to sort his email, from his own desk, and forgot about it', why: 'The audit log has it made at 07:53 today, in a session from outside the town.'},
     {label: 'The supplier’s systems were broken into from outside, and the email that came this morning proves it beyond doubt, from its first line', why: 'Nothing Fennerby holds shows that. Say what the town’s records show.'},
     {label: 'Nothing happened: the rule is off, and the supplier’s bank details were not changed before the run', why: 'Removing the rule stops it. It doesn’t say what went before 09:25.'}],
   reasons: [
-    {label: 'The audit log ties the rule to a session from outside the town, whatever the email says', good: true, why: 'What changed, against where it came from.'},
+    {label: 'The audit log ties the rule to a session from outside the town, whatever the supplier’s email says', good: true, why: 'What changed, against where it came from.'},
     {label: 'The email came from the usual address on each invoice, the supplier’s own', why: 'An address on an email proves nothing about Hugh’s mailbox.'},
     {label: 'Hugh doesn’t remember making it, and his memory for his own mailbox and its rules is good', why: 'Memory isn’t a record.'}],
   alts: [
@@ -232,8 +268,8 @@ HV_DRILLS.fennerby.mailbox = {
     {label: 'The 07:52 session was Hugh on his phone', good: true, why: 'Weighed: his other sign-ins all come from the finance PC with MFA; this one is from 192.0.2.77, password only.'},
     {label: 'The audit log’s clock is wrong by an hour', why: 'Nothing points to it.'},
     {label: 'Neve made the rule by mistake while exporting', why: 'Nothing points to it.'}],
-  path: '<p>“What happened in a mailbox?” is decided by <b>the audit log</b> (what changed, in which session) and <b>the sign-ins</b> (where that session came from). Export first, then contain: removing the rule and resetting the password destroy nothing once the export is taken. What was read is not in a change log: say so.</p>',
-  response: ['A rule made at 07:53 in a session from 192.0.2.77; removed at 09:25 after the export', 'What went before then: the mail service’s message trace, asked for by Neve', 'Who outside is told (the supplier, the bank): Rowena’s, on the town attorney’s advice'],
+  path: '<p>“What happened in a mailbox?” is decided by <b>the audit log</b> (what changed, in which session), <b>the sign-ins</b> (where that session came from, and how) and <b>the town’s sign-ins</b> (whether it reached any other mailbox). Export first, then contain: removing the rule and resetting the password destroy nothing once the export is taken. A sign-in that needed no MFA came by a path still open: contained means that path closed too. What was read is not in a change log: say so.</p>',
+  response: ['A rule made at 07:53 in a session from 192.0.2.77; removed at 09:25 after the export', 'The older sign-in method that asks no MFA: off for every town mailbox, Rowena’s decision; no other mailbox reached, no other outside rule', 'What went before 09:25: the mail service’s message trace, asked for by Neve', 'Who outside is told (the supplier, the bank): Rowena’s, on the town attorney’s advice'],
   techs: [], acts: ['pxmailbox']
 };
 HV_DRILLS.tarnwick.vg02 = {
@@ -261,6 +297,7 @@ HV_DRILLS.tarnwick.vg02 = {
   ],
   verdicts: [
     {label: 'All four ticketed, under MFA, to EWS-01. The two before Day 141 watched live, not recorded, as decided on Day 130', good: true, needs: ['ngl', 'tkt2', 'ngr'],
+     period: {rec: 'NGL', from: [130, '00:00'], to: [157, '08:00']},
      needsWhy: 'the answer rests on three records: the sessions, the tickets and the recordings. You read only some of them.',
      why: 'The log has four sessions under MFA; the book a ticket for each; the index recordings for the two after Day 141, and the board’s minute of Day 130 covered the two before.'},
     {label: 'Yes, all of them: the vendor’s letter promised a ticket for each session from Day 123 on', why: 'A promise isn’t a record.'},
@@ -283,17 +320,17 @@ HV_DRILLS.tarnwick.vg02 = {
 /* ---------- The Triage & Directing Owners terminals (the practice; three puzzles) ---------- */
 const PX_DOJO = [
   {q: 'Under one client’s letter, a member’s officer asks you for work directly. Whose direction counts?',
-   opts: ['The director the letter names: route it to her, and she chooses the practice’s work',
-          'The officer’s, provided her organisation is a member of the client and the work helps the client in writing',
-          'Your own: choose the work you know matters most to that client this week'], good: 0,
+   opts: ['The director the letter names: route the request to her, and she chooses the practice’s work on its hours',
+          'The officer’s, if her organisation belongs to the client and the work plainly helps the client too, in writing',
+          'Your own: you know that client well enough to choose what matters most to it this week'], good: 0,
    explain: 'One directing owner per engagement. A request from anyone else is logged and passed to the director the letter names, who decides, or the governing body where the appetite says so. Never take direction from anyone else, and never prioritise silently.'},
   {q: 'An answer due at 10:00 will be late because another client’s incident came in at 08:40. What do you do?',
-   opts: ['Tell the client before 10:00 that the clause will be missed, say why without naming the other, offer a new time, and let her choose',
-          'Send a thin answer before 10:00 to meet the clause on paper, and she need not choose',
-          'Finish it when you can: her clause will show it late anyway, and a note adds nothing she needs to know'], good: 0,
-   explain: 'Tell a client early when a clause will be missed, and why. Offer a named alternative: a new time, the part that is ready, or the cover the letter names. Never quietly downgrade a client, and never let silence speak for you.'},
-  {q: 'One practice, four clocks: an incident call, a written request due today, a first-week deliverable due tomorrow, and a director’s call about another member. What sets your order?',
-   opts: ['Each clock from its own trigger, harm first, whatever the client’s size, each client choosing its own priorities for its own hours',
-          'The biggest client first, choosing by size, then the others in order of the hours they buy',
-          'The oldest request first, wherever it comes from and whatever it asks, then the next oldest in turn'], good: 0,
+   opts: ['Tell her before 10:00 it will be late, say why without naming the other, offer a new time, and let her choose',
+          'Send a short answer before 10:00 that meets the deadline, and the full reading after it, for the next board',
+          'Finish it at speed and send it with a line on why it came late, before her papers go out at 17:00'], good: 0,
+   explain: 'Tell a client early when a clause will be missed, and why. Offer a named alternative: a new time, the part that is ready, or the cover the letter names. Never quietly downgrade a client, and never let silence speak for you. Before that: plan clause-bound work with slack before its due time; when you cannot, say so when you accept it.'},
+  {q: 'One practice, four clocks: an incident call, a written request due this morning, a first-week deliverable due this afternoon, and a member’s officer asking for work. What sets your order?',
+   opts: ['Each clock from its own trigger, harm first, whatever the client’s size, each client choosing its own priorities',
+          'The biggest client first, buying the most hours, then each of the others in turn, by the number of hours they buy',
+          'The oldest request first, wherever it comes from, then the next oldest, and no one waits longer than another'], good: 0,
    explain: 'Each clause runs from its own trigger, on its own client’s hours. The practice orders its own time, harm first; each client decides its own priorities. Where a clock will be missed, its client is told early.'}];

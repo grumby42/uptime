@@ -31,7 +31,11 @@ HV_STORES.brindlecote = {client: 'brindlecote', records: {
   PSP: {name: 'The clinics’ privacy and security policy', at: [32, '18:40'], custody: 'the clinics’ policy binder, adopted by the partners'},
   STF: {name: 'The staff list and its leavers, to Day 156 09:00', at: [156, '09:00'], custody: 'kept by Delphine; a copy in the clinics’ store, hash noted'},
   EHU: {name: 'The patient-records system’s user list', at: [156, '10:30'], custody: 'exported by Ambrose, hash noted, in the clinics’ store'},
-  EHL: {name: 'The patient-records system’s sign-in log, 30 days to Day 156 10:30', at: [156, '10:30'], custody: 'exported by Ambrose with the user list, hash noted'},
+  // Slice 3 fix pass (M-6): the whole 90 days the system keeps, so the verdict on locum2 rests on the log, not on one field.
+  EHL: {name: 'The patient-records system’s sign-in log, 90 days to Day 156 10:30', at: [156, '10:30'], custody: 'exported by Ambrose with the user list, hash noted', covers: [[66, '10:30'], [156, '10:30']]},
+  // Slice 3 fix pass (N-4): the file server's own sign-in log (where the scan-svc row is), and that night's logs, kept.
+  FSL: {name: 'The file server’s sign-in log, 30 days to Day 156 10:30', at: [156, '10:30'], custody: 'exported by Ambrose with the user list, hash noted', covers: [[126, '10:30'], [156, '10:30']]},
+  FSX: {name: 'Ambrose’s export record, Day 156 12:00', at: [156, '12:00'], custody: 'written by Ambrose: the file server’s and the directory’s logs for the night of Day 147, hash noted, in the clinics’ store'},
   VBB: {name: 'The patient-records system’s brochure', at: [1, '09:00'], custody: 'the office’s supplier file'},
   SIGA: {name: 'Ambrose’s email signature', at: [140, '09:00'], custody: 'the clinics’ mail, as sent'},
   APB: {name: 'The clinics’ draft appetite statement', at: [156, '10:00'], custody: 'drafted with Delphine, a draft for the partners'},
@@ -90,7 +94,7 @@ const BC_LETTER_ROWS = [
    variants: [
      {label: 'Not in scope: running the clinics’ IT, patient records, legal advice, whether a rule applies, any notice, signing for the clinics', good: true, grade: 'sound', why: 'What the 5 hours don’t buy, named, with the legal questions left to the privacy officer and counsel.'},
      {label: 'Not in scope: nothing at all, and the practice also gives legal advice on whether a rule applies', grade: 'overreaching', why: 'Whether a rule applies, and any notice, are for the privacy officer and the clinics’ counsel.'},
-     {label: 'Not in scope: whatever the IT lead says is out on the day', grade: 'misplaced', why: 'Scope is agreed in the letter the practice manager signs, not on the day.'},
+     {label: 'Not in scope: what the IT lead says is out, on the day', grade: 'misplaced', why: 'Scope is agreed in the letter the practice manager signs, not on the day.'},
      {label: 'Not in scope: anything unreasonable', grade: 'vague', why: 'Unreasonable to whom? Name what is out.'}]},
   {id: 'C', name: 'Confidentiality', req: true, topic: 'what the practice keeps confidential, and how',
    variants: [
@@ -110,9 +114,9 @@ const BC_LETTER_ROWS = [
      {label: 'Exit: agreed by both sides at the time', grade: 'vague', why: 'At the time is too late to agree. Write it now.'}]},
   {id: 'A', name: 'The practice’s own access', req: false, topic: 'how the practice reaches the clinics’ systems',
    variants: [
-     {label: 'Access: one named account per person, MFA, shut at exit', good: true, grade: 'sound', why: 'One person to each account, protected, closed when the work ends.'},
-     {label: 'Access: the front desks’ shared login, MFA off, kept by the practice for speed in an incident at night', grade: 'overreaching', why: 'A shared login nobody can trace to a person is the risk the clinics already carry.'},
-     {label: 'Access: whatever each piece of work needs, agreed with the IT lead when it comes and closed again when it ends', grade: 'vague', why: 'Agreed as it comes is never written down.'}]}];
+     {label: 'Access: one named account per person, MFA, shut at exit, none to patient records unless the privacy officer agrees in writing', good: true, grade: 'sound', why: 'One person to each account, protected, closed when the work ends, and the practice kept out of patient records unless the clinics decide otherwise.'},
+     {label: 'Access: the front desks’ shared login, MFA off, kept by the practice for speed in an incident at night, patient records and all', grade: 'overreaching', why: 'A shared login nobody can trace to a person is the risk the clinics already carry.'},
+     {label: 'Access: what each piece of work needs, patient records too, agreed with the IT lead when it comes and closed when it ends', grade: 'vague', why: 'Agreed as it comes is never written down.'}]}];
 
 /* ---------- The clinics' risk-appetite statement (Day 156 09:00, with Delphine; a draft for the partners) ---------- */
 const BC_APPETITE = [
@@ -120,14 +124,14 @@ const BC_APPETITE = [
    ask: 'Which statement should go to the partners for patient records?',
    opts: [{label: 'Low: every account is one named person’s, none shared, none reachable from outside but with MFA', good: true, level: 'Low', tol: 'every account on the patient-records system one named person’s, none shared, and none reachable from outside without MFA'},
           {label: 'Low, and the practice guarantees in writing that no record is ever opened by anyone it shouldn’t be', why: 'A promise nobody can keep, and the practice keeps none of the clinics’ accountability.'},
-          {label: 'The Compact’s statement: the county’s shared services wrote one for their own members, a clinic among them', why: 'That statement is the Compact Board’s, for its own members. The clinics’ partners set their own.'},
+          {label: 'A statement copied from another organisation’s, written for its own members, a clinic among them', why: 'Another body’s statement is that body’s, for its own members. The clinics’ partners set their own.'},
           {label: 'Moderate: a shared login at a busy desk is normal for a small clinic, MFA or not', why: 'A shared login says nothing of who opened a record. The partners carry least here.'}]},
   {id: 'service', name: 'The clinics’ services', intro: 'Appointments, the front desks, results reaching the clinicians: the clinics open and working.',
    ask: 'Which statement should go to the partners for the clinics’ services?',
-   opts: [{label: 'Moderate: neither clinic without its appointment list for more than half a working day, with paper covering it meanwhile', good: true, level: 'Moderate', tol: 'neither clinic without its appointment list for more than half a working day, paper covering it meanwhile'},
-          {label: 'Low: nothing at either clinic ever slows down', why: 'A limit nobody can meet isn’t a tolerance. Say it in hours.'},
-          {label: 'High: the front desks can work on paper for a fortnight, so no limit is written', why: 'Paper buys time, not forever. Without a limit, nothing can be measured.'},
-          {label: 'Whatever the IT lead can restore by the end of the day', why: 'What one person can do on the day isn’t the partners’ appetite.'}]},
+   opts: [{label: 'Moderate: neither clinic without its appointment list for more than half a working day, paper covering it', good: true, level: 'Moderate', tol: 'neither clinic without its appointment list for more than half a working day, paper covering it meanwhile'},
+          {label: 'Low: neither clinic’s appointment list ever slows down, on any day or for any cause', why: 'A limit nobody can meet isn’t a tolerance. Say it in hours.'},
+          {label: 'High: the front desks can work on paper for a fortnight, so no limit in hours is written', why: 'Paper buys time, not forever. Without a limit, nothing can be measured.'},
+          {label: 'What the IT lead can restore by the end of the same working day, at either clinic', why: 'What one person can do on the day isn’t the partners’ appetite.'}]},
   {id: 'fin', name: 'Financial', intro: 'Supplier payments, patients’ refunds and the payroll.',
    ask: 'Which statement should go to the partners for financial risk?',
    opts: [{label: 'Moderate: no bank change without a call-back on a known number', good: true, level: 'Moderate', tol: 'no payment detail changed without a call-back on a known number'},
@@ -137,7 +141,7 @@ const BC_APPETITE = [
 const BC_APPETITE_ROUTE = [
   {label: 'The partners, at their meeting on Thursday', good: true},
   {label: 'Delphine, who drafted the appetite with you and runs the clinics day to day', why: 'She drafts it and decides within it. The partners approve the appetite (RESB).'},
-  {label: 'Hesper, since most of it is about patient records and she is named for those', why: 'Hesper decides privacy questions with counsel. The partners approve the appetite.'},
+  {label: 'Hesper, with most of it about patient records, where she is the one named', why: 'Hesper decides privacy questions with counsel. The partners approve the appetite.'},
   {label: 'You: you wrote the draft', why: 'The practice drafts and advises. It approves nothing for the clinics.'}];
 
 /* ---------- The clinics' first register (Day 156 14:30): five lines; three owners to name; a review date ---------- */
@@ -157,16 +161,16 @@ const BC_OWNERS = [
   {line: 'B1', ask: 'B1, the front desks’ shared login. Who owns it?',
    resp: [{label: 'Delphine Marchbank, who runs the front desks and decides their logins', good: true, owner: 'Delphine Marchbank'},
           {label: 'Ambrose Kettlewell, who set the login up years ago and keeps its password', why: 'Ambrose makes the change. He isn’t the decider of record.'},
-          {label: 'Hesper Quayle, since a shared login touches every patient record at both clinics', why: 'Hesper decides privacy questions with counsel. The logins are Delphine’s, as security official.'},
+          {label: 'Hesper Quayle, with a shared login touching patient records at both clinics', why: 'Hesper decides privacy questions with counsel. The logins are Delphine’s, as security official.'},
           {label: 'You: you found it in the system’s user list on Tuesday', why: 'You found it and advise on it. The clinics decide.'}]},
   {line: 'B2', ask: 'B2, leavers’ accounts. Who owns it?',
-   resp: [{label: 'Delphine Marchbank, who keeps the leavers’ list and tells Ambrose whose accounts to close, the day each person leaves', good: true, owner: 'Delphine Marchbank'},
-          {label: 'The IT lead, who disables the accounts', why: 'Ambrose makes the change. The leavers’ list, and the line, are Delphine’s.'},
+   resp: [{label: 'Delphine Marchbank, who keeps the leavers’ list and tells Ambrose whose accounts to close', good: true, owner: 'Delphine Marchbank'},
+          {label: 'Ambrose Kettlewell, the IT lead, who disables each account on the system himself', why: 'Ambrose makes the change. The leavers’ list, and the line, are Delphine’s.'},
           {label: 'The locum agency, which placed her and left her account unused', why: 'An agency places people; the clinics decide about their accounts.'},
           {label: 'Hesper Quayle, since a leaver’s account can still open patient records', why: 'Hesper decides privacy questions with counsel. The leavers’ list, and the line, are Delphine’s.'}]},
   {line: 'B3', ask: 'B3, patient letters and results by post. Who owns it?',
-   resp: [{label: 'Hesper Quayle', good: true, owner: 'Hesper Quayle'},
-          {label: 'The front desks, who type the addresses', why: 'Typing the address isn’t owning the risk. One named person decides.'},
+   resp: [{label: 'Hesper Quayle, who answers for patient letters and results', good: true, owner: 'Hesper Quayle'},
+          {label: 'The front desks, who type each address on the letters before they go', why: 'Typing the address isn’t owning the risk. One named person decides.'},
           {label: 'Delphine Marchbank, who signs off the post each evening', why: 'Delphine runs the desks. Patient letters are a privacy line: Hesper’s.'},
           {label: 'You: you know what a misdirected letter costs', why: 'You advise. The clinics’ privacy questions are Hesper’s.'}]}];
 const BC_REVIEW_DAY = 186;   // the partners' meeting after the clinics' first 30 days, a Thursday
@@ -204,7 +208,7 @@ HV_DRILLS.brindlecote = {
        why: 'The partners named Delphine their security official and Hesper their privacy officer; the policy gives each role its work. The practice advises them.'},
       {label: 'Ambrose: his email signature has said IT & Security for years, and he runs the systems', why: 'A title someone typed is not a designation. The partners’ minute names who it is.'},
       {label: 'Hesper: the policy has the privacy officer hold the security role too, since the two go together', why: 'The minute names Hesper for privacy only. It names Delphine the security official.'},
-      {label: 'Nobody named yet: the clinics must hire one, so the partners should advertise the post this month', why: 'The partners’ minute of Day 151 already names her.'}],
+      {label: 'Nobody named yet: the clinics must hire one, and the partners should advertise the post this month', why: 'The partners’ minute of Day 151 already names her.'}],
     reasons: [
       {label: 'The minute names whom the partners chose, and the policy gives that role its work', good: true, why: 'Who was named, and what the role runs.'},
       {label: 'Ambrose signs everything IT & Security', why: 'A signature is not a designation.'},
@@ -236,36 +240,38 @@ HV_DRILLS.brindlecote = {
         {q: 'Which accounts are enabled?', kind: 'focus', key: true, res: ['34 named staff accounts; locum2 enabled; frontdesk enabled, one login for both front desks', 'scan-svc, the scanner’s service account']}]},
       {id: 'stf', rec: 'STF', name: 'The staff list and its leavers', qs: [
         {q: 'Who has left?', kind: 'focus', key: true, res: ['A locum doctor left at the close of Day 96: account locum2', 'No other leaver in 90 days']}]},
-      {id: 'ehl', rec: 'EHL', name: 'The sign-in log (30 days)', qs: [
-        {q: 'When did locum2 and frontdesk last sign in, and from where?', kind: 'focus', key: true, res: ['locum2: no sign-in in these 30 days; the system’s own last-sign-in field says Day 96 16:50', 'frontdesk: every day, from both front-desk PCs, all day', '(Who used frontdesk at any moment: not in this log.)']},
-        {q: 'Every sign-in in 30 days', kind: 'broad', rows: 9120, wall: ['{t}  frontdesk  FD-N01  ok', '{t}  frontdesk  FD-S01  ok', '{t}  scan-svc  FS-B01  ok'], buried: '03:12  scan-svc  FS-B01  ok  (Day 147)'}]}
+      {id: 'ehl', rec: 'EHL', name: 'The sign-in log (90 days)', qs: [
+        {q: 'When did locum2 and frontdesk last sign in, and from where?', kind: 'focus', key: true, res: ['locum2: no sign-in after Day 96 16:50 in the 90-day log (its last, the day she left)', 'frontdesk: every day, from both front-desk PCs, all day', '(Who used frontdesk at any moment: not in this log.)']},
+        {q: 'Every sign-in in 90 days', kind: 'broad', rows: 27360, wall: ['{t}  frontdesk  FD-N01  ok', '{t}  frontdesk  FD-S01  ok', '{t}  clin-n04  CL-N02  ok']}]}
     ],
     verdicts: [
-      {label: 'Not shown. A leaver’s account is still enabled, unused since Day 96, and one login is shared, so the log can’t say who used it', good: true, needs: ['ehu', 'stf', 'ehl'],
+      {label: 'Not shown: a leaver’s account still enabled, unused since Day 96 by the 90-day log, and one login shared, so the log can’t name who', good: true, needs: ['ehu', 'stf', 'ehl'],
+       period: {rec: 'EHL', from: [96, '16:50'], to: [156, '10:30']},
        needsWhy: 'the answer rests on three records: what is enabled, who has left, and what was used. You read only some of them.',
-       why: 'locum2 belongs to someone who left on Day 96 and is still enabled; the log shows no use of it in 30 days. frontdesk is one login for two desks, so the log can’t name the person. Whether anyone outside opened a record is not known from these records.'},
-      {label: 'The system gives each user role-based access, so no one outside can', why: 'The brochure says what the product can do. The user list says how the clinics set it up.'},
-      {label: 'The locum still used her login from home, but nobody saw it', why: 'The log shows no sign-in by locum2 in 30 days. Say what the records show.'},
-      {label: 'No: Ambrose says everyone has their own login, and he set them up', why: '“More or less” is the question. The user list has one shared login.'}],
+       why: 'locum2 belongs to someone who left on Day 96 and is still enabled; the 90-day log shows no use of it after Day 96 16:50. frontdesk is one login for two desks, so the log can’t name the person. Whether anyone outside opened a record is not known from these records.'},
+      {label: 'The system gives each user role-based access, and no one outside the clinics’ staff is able to open a record', why: 'The brochure says what the product can do. The user list says how the clinics set it up.'},
+      {label: 'The locum still used her login from home after she left, though nobody at the clinics saw it happen', why: 'The 90-day log shows no sign-in by locum2 after Day 96 16:50. Say what the records show.'},
+      {label: 'No: Ambrose says everyone has their own login, and he set each of them up himself', why: '“More or less” is the question. The user list has one shared login.'}],
     reasons: [
-      {label: 'Enabled, against who has left and what was used', good: true, why: 'What is enabled, who has left, and what was used.'},
+      {label: 'What is enabled, read against who has left and what the sign-in log shows was used', good: true, why: 'What is enabled, who has left, and what was used.'},
       {label: 'The brochure promises role-based access for each user, whoever set it up', why: 'A product’s promise isn’t the clinics’ setup.'},
       {label: 'The IT lead would know if anyone outside had signed in, and nothing was said', why: 'Not hearing of it isn’t a record.'}],
     alts: [
-      {label: 'The locum’s account was used after Day 96', good: true, why: 'Weighed: no sign-in in the log’s 30 days; the list’s own last-sign-in field says Day 96 16:50.'},
+      {label: 'The locum’s account was used after Day 96', good: true, why: 'Weighed: no sign-in after Day 96 16:50 in the 90-day log, which covers every day since she left.'},
       {label: 'Someone outside used the shared login', good: true, why: 'Not known from these records: the log has the login and the desk, not the person.'},
       {label: 'The user list is out of date', why: 'Nothing points to it: it was exported at 10:30 today.'},
       {label: 'A partner shares her own login', why: 'Nothing points to it.'}],
     path: '<p>“Can anyone outside open our records?” is decided by <b>the user list</b> (what is enabled), <b>the leavers’ list</b> (who should not be) and <b>the sign-in log</b> (what was used). A brochure says what a product can do; a colleague’s “more or less” is the question, not the answer. A shared login means the log can’t name the person.</p>',
-    response: ['locum2: enabled, unused since Day 96: disable it now (it destroys nothing; the list and the log keep their record)', 'frontdesk: one login for two desks: named logins, the partners deciding the gap until then', 'Whether anyone must be told of anything: Hesper’s, with the clinics’ counsel'],
+    response: ['locum2: enabled, unused since Day 96 by the 90-day log: disable it now (it destroys nothing; the list and the log keep their record)', 'frontdesk: one login for two desks: named logins, the partners deciding the gap until then', 'Whether anyone must be told of anything: Hesper’s, with the clinics’ counsel'],
     techs: [], acts: ['bcaccess']
   },
   misdirect: {
     id: 'misdirect', client: 'brindlecote', at: [158, '09:00'], title: 'A patient’s results went to the wrong address: who decides what next?', budget: 3,
-    intro: '<p>Hesper’s note of Wednesday 16:40: on Wednesday a letter with a patient’s results was posted to the wrong address, a neighbour’s; the neighbour rang at 16:20 and holds it unopened; it is collected at 09:30 today. Who decides what happens next?</p><p class="small">All times are the clinics’.</p>',
+    intro: '<p>Hesper’s note of Wednesday 16:40, copied to Delphine: on Wednesday a letter with a patient’s results was posted to the wrong address, a neighbour’s; the neighbour rang at 16:20 and says she has not opened it; it is collected at 09:30 today. Who decides what happens next?</p><p class="small">All times are the clinics’.</p>',
     artefact: '<pre class="art">Brindlecote · Hesper’s note (game data)\n' +
       'Posted     Day 157, wrong address\n' +
-      'Held       by the neighbour, unopened\n' +
+      'Held       by the neighbour (not opened,\n' +
+      '           she says)\n' +
       'Question   who decides what next?</pre>' +
       '<p class="small">The policy says who decides notice; the letter says what the practice does.</p>',
     question: 'Who decides what happens next about the misdirected letter?',
@@ -273,7 +279,7 @@ HV_DRILLS.brindlecote = {
       {id: 'ambrose', person: 'Ambrose Kettlewell', name: 'Ambrose’s word', qs: [
         {q: 'Is it anything?', kind: 'trap', res: ['“It’s one letter, unopened. Nothing to decide.”', '(Whether there is anything to decide is the question.)']}]},
       {id: 'mis', rec: 'MIS', name: 'Hesper’s note', qs: [
-        {q: 'What happened, when?', kind: 'focus', res: ['Day 157: one letter with a patient’s results posted to a neighbour’s address', '16:20 the neighbour rang; it is held unopened; collected Day 158 09:30']}]},
+        {q: 'What happened, when?', kind: 'focus', res: ['Day 157: one letter with a patient’s results posted to a neighbour’s address', '16:20 the neighbour rang; she says she has not opened it; collected Day 158 09:30']}]},
       {id: 'psp', rec: 'PSP', name: 'The clinics’ privacy and security policy', qs: [
         {q: 'Who decides whether anyone outside must be told?', kind: 'focus', key: true, res: ['§3: the privacy officer decides, with the clinics’ counsel, whether any notice to anyone outside is required']}]},
       {id: 'letb', rec: 'LETB', name: 'The clinics’ letter, as signed', qs: [
@@ -288,15 +294,15 @@ HV_DRILLS.brindlecote = {
       {label: 'Delphine, as the security official, today, with counsel told after she decides', why: 'The policy gives notice questions to the privacy officer, with counsel.'}],
     reasons: [
       {label: 'The policy gives a patient’s letter to Hesper, and the letter keeps it out of scope', good: true, why: 'Who decides, and what the practice does not.'},
-      {label: 'An unopened letter can’t matter, whatever is in it, so no decision is needed by anyone', why: 'That is a conclusion about the decision, not who makes it.'},
+      {label: 'An unopened letter can’t matter, its contents unread, so no decision is needed by anyone', why: 'That is a conclusion about the decision, not who makes it.'},
       {label: 'The rule on the card settles it for any clinic', why: 'The card makes no claim about the clinics: that is Hesper’s and counsel’s.'}],
     alts: [
-      {label: 'The neighbour opened it', good: true, why: 'Weighed: the note says it was held unopened; it is collected at 09:30.'},
+      {label: 'The neighbour opened it', good: true, why: 'Weighed: she says not, and it is collected at 09:30. Beyond her word and the envelope as collected, not known.'},
       {label: 'Other letters went the same way', good: true, why: 'Not known from this note: the post’s addresses are not recorded (B3).'},
       {label: 'The patient asked for it there', why: 'Nothing points to it.'},
       {label: 'Ambrose posted it', why: 'Nothing points to it.'}],
     path: '<p>“Who decides what happens after a misdirected letter?” is decided by <b>the policy</b> (the privacy officer, with counsel) and <b>the letter</b> (legal questions and notice are out of the practice’s scope). The practice gives the facts: what went, to whom, when, and what was done. A colleague’s “nothing to decide” is not a decision.</p>',
-    response: ['Hesper decides, with the clinics’ counsel', 'The practice’s facts note to Hesper by 12:00: what went, to whom, when, collected unopened at 09:30', 'B3’s note: how addresses are checked, Hesper’s line'],
+    response: ['Hesper decides, with the clinics’ counsel', 'The practice’s facts note to Hesper by 12:00: what went, to whom, when, the neighbour’s word, collected at 09:30', 'B3’s note: how addresses are checked, Hesper’s line'],
     techs: [], acts: ['bcmisdirect']
   }
 };
@@ -304,15 +310,15 @@ HV_DRILLS.brindlecote = {
 /* ---------- Routing (first pick scored) ---------- */
 const BC_ROUTES = {
   access: {title: 'Who decides: locum2 and the shared login', ask: 'locum2 is enabled after its user left, and frontdesk is shared. Whose decision is what happens to each?',
-    resp: [{label: 'Delphine’s: Ambrose makes the changes', good: true},
+    resp: [{label: 'Delphine’s, as the security official: Ambrose makes the changes', good: true},
            {label: 'Ambrose’s: he runs the system and holds its admin rights', why: 'Ambrose makes the changes. He isn’t the decider of record.'},
            {label: 'Hesper’s: patient records are her concern, and both accounts reach them', why: 'Hesper decides privacy questions with counsel. Accounts are Delphine’s, as security official.'},
            {label: 'Yours: you found them, and you tell Delphine afterwards in your weekly note', why: 'You recommend. Delphine decides; Ambrose makes the change.'}]},
   scan: {title: 'Who decides: scan-svc', ask: 'scan-svc signed in at 03:12 on Day 147, a Sunday, when no scan job runs, and no clinic record says whose it is. Whose decision is what happens next?',
-    resp: [{label: 'Delphine’s, on your advice, since it is an account on the clinics’ systems: Ambrose checks whose it is and when it runs', good: true},
-           {label: 'The IT lead’s: the scanner is his, and counsel need not hear of it', why: 'Ambrose checks and changes. Delphine decides.'},
+    resp: [{label: 'Delphine’s, on your advice: it is an account on the clinics’ systems, and Ambrose checks it', good: true},
+           {label: 'The IT lead’s: the scanner and its account are his to run, and he settles it himself', why: 'Ambrose checks and changes. Delphine decides.'},
            {label: 'The partners’, at their next meeting, with the whole register in front of them', why: 'It is within Delphine’s remit: an account on the clinics’ systems.'},
-           {label: 'Yours: you saw it in the log first, and Delphine can read your note later', why: 'You recommend. Delphine decides.'}]}};
+           {label: 'Yours: you saw it in the log first, and you settle it and tell Delphine in the weekly note', why: 'You recommend. Delphine decides.'}]}};
 
 /* ---------- Delphine's two questions (REQH0, T2 2 working days): each answer sent now, or held ---------- */
 const BC_ANSWER_SEND = [
@@ -333,16 +339,16 @@ const BC_OVER = [
 const BC_PARTNERS_SPECS = () => [
   {title: 'Round 1: who is accountable', who: 'Anselm Cullingford',
    ask: '“We’ve hired you. So who at Brindlecote answers for our security?”',
-   resp: [{label: 'You do: the partners for the risk you’ll carry and what is above it, your practice manager as security official within it, your privacy officer for privacy. I advise, and sign nothing', good: true},
-          {label: 'I do: you hired me to keep the clinics’ records out of harm’s way', why: 'The clinics keep the accountability. The practice advises and runs what Delphine directs.'},
-          {label: 'Ambrose does: he runs the systems', why: 'Ambrose makes the changes. The partners and Delphine decide.'},
-          {label: 'Delphine does: she is the security official, so the clinics’ risks are hers alone', why: 'Delphine runs security within the partners’ appetite. The partners decide the appetite and the risk above it.'}]},
+   resp: [{label: 'You do: the partners for the risk and what is above it, your practice manager within it, your privacy officer for privacy. I advise', good: true},
+          {label: 'I do: you hired me to keep the clinics’ records out of harm’s way, and to answer for them to you', why: 'The clinics keep the accountability. The practice advises and runs what Delphine directs.'},
+          {label: 'Ambrose does: he runs the clinics’ systems day to day, and set most of them up himself', why: 'Ambrose makes the changes. The partners and Delphine decide.'},
+          {label: 'Delphine does: she is the security official, over the privacy officer, and the clinics’ risks are hers alone', why: 'Delphine runs security within the partners’ appetite. The partners decide the appetite and the risk above it.'}]},
   {title: 'Round 2: patient records', who: 'Anselm Cullingford',
    ask: '“Could anyone outside have opened patient records?”',
-   resp: [{label: 'By the system’s records: locum2 unused since Day 96, now off, and frontdesk shared, so the log can’t say who. Beyond that, unknown', good: true},
+   resp: [{label: 'By the system’s 90-day log: locum2 unused since Day 96, now off, and frontdesk shared, so the log can’t say who. Beyond that, unknown', good: true},
           {label: 'Role-based access means every record is out of reach of anyone outside the clinics: the brochure for the system says so, in its first line', why: 'That is the brochure. The user list had a leaver enabled and a shared login. Whether anything must be told to anyone is Hesper’s, with counsel.'},
-          {label: 'The locum could have: her account was unused but enabled, so we must assume she did, and send every patient a notice', why: 'The log shows no use of locum2 in 30 days. Say what the records show, and what isn’t known; any telling is Hesper’s, with counsel.'},
-          {label: 'Ask Ambrose: he would know for sure if any login was used from outside', why: 'The records answer the partners first.'}]},
+          {label: 'The locum could have: her account was unused but enabled, so we must assume she did, and send every patient a notice', why: 'The 90-day log shows no use of locum2 after Day 96. Say what the records show, and what isn’t known; any telling is Hesper’s, with counsel.'},
+          {label: 'Ask Ambrose: he checks the 90-day log himself, and would know for sure if any login was used from outside', why: 'The records answer the partners first.'}]},
   {title: 'Round 3: other clients', who: 'Anselm Cullingford',
    ask: '“You work for the Compact too, and it has a clinic among its members. How do we compare?”',
    resp: [{label: 'I can’t bring another client’s facts here, or a former employer’s, nor yours to them. Your records answer you', good: true, k: 'wall'},

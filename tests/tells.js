@@ -190,6 +190,10 @@ const HV_EXTRA = [
   // Slice 3 (4 Dec 2026): the clinics' words and the Compact's (the any-word lean check below reads the rest: direct, tell, early).
   ['G:clinic', /\b(clinic|clinics|clinics’|partner|partners|partners’|patient|patients|patient’s)\b/i],
   ['G:compact', /\b(Compact|Compact’s|member|members|member’s|retainer|retainer’s)\b/i],
+  // Slice 3 fix pass (review_lighterage3 M-5): the words that made a wrong option condemn itself, held to the band.
+  ['G:unsaid', /\bunsaid\b/i],
+  ['G:need-not', /\bneed not\b/i],
+  ['G:whatever', /\bwhatever\b/i],
 ];
 
 // ---- Stems and inflections (review of Crossroads slice 5, 9 Nov 2026, S11) ----
@@ -852,6 +856,30 @@ const hvWl = HV_DISTRICTS.concat(['hv-all']).map(s => ({s, rows: wordLeans(hvLis
 const hvWlFails = hvWl.flatMap(x => x.rows.filter(r => r.fail).map(r => x.s + ' ' + wlFmt(r)));
 const hvLo = HV_DISTRICTS.concat(['hv-all']).map(s => Object.assign({s}, loneOpeners(hvListsIn(s))));
 const hvLoFails = hvLo.flatMap(x => x.right.map(r => x.s + ' the right answer is the lone ' + r).concat(x.pop.filter(p => !p.ok).map(p => x.s + ' lone “' + p.w + '” ' + loneFmt(p))));
+// ---- Lighterage slice 3 fix pass (review_lighterage3 M-5): length extremes read per list, not only pooled by district ----
+// (1) In every Lighterage single-answer list of three or more options the right answer is never more than 1.5 times the
+// longest wrong option, nor less than two thirds of the shortest: an outlier wins on sight however its district pools.
+// (2) The triage-week family (hv-triage: the order, the note, Audra's call, Fennerby's week, Edda's reading and its carried
+// lines, the three puzzles), whose picks feed the triage, routing, advice and register figures: in each list the right
+// answer is within 10% of the list's median length, and the family as a population passes the two-sided length checks
+// (the longest and the shortest no more often than chance, the extremes no rarer than chance - 2 sd). Enforced for
+// Lighterage only; the earlier editions' outliers are counted in --report only, after their other report-only lines.
+function standouts(Ls) {
+  const out = [];
+  for (const L of Ls) {
+    const items = L.items; if (items.filter(x => x.good).length !== 1 || items.length < 3) continue;
+    const len = items.map(x => x.label.length), gi = items.findIndex(x => x.good), w = len.filter((_, i) => i !== gi);
+    if (len[gi] > 1.5 * Math.max(...w) || len[gi] < Math.min(...w) / 1.5) out.push(path.basename(L.file) + ':' + L.line + ' ' + len[gi] + ' vs ' + w.join('/'));
+  }
+  return out;
+}
+const HV_TRIAGE_TOPS = ['PX_TRIAGE', 'PX_NOTE', 'PX_AUDRA', 'PX_FWEEK', 'PX_READING', 'PX_DOJO', 'PX_CARRIED'];
+const hvTriage = hvGraded.filter(L => HV_TRIAGE_TOPS.includes(L.top));
+const hvMedianFails = hvTriage.filter(L => L.items.filter(x => x.good).length === 1).map(L => {
+  const len = L.items.map(x => x.label.length), srt = len.slice().sort((a, b) => a - b), n = srt.length, med = n % 2 ? srt[(n - 1) / 2] : (srt[n / 2 - 1] + srt[n / 2]) / 2, g = len[L.items.findIndex(x => x.good)];
+  return {at: path.basename(L.file) + ':' + L.line + ' (' + L.top + ')', g, med, ok: Math.abs(g / med - 1) <= 0.10};
+}).filter(x => !x.ok);
+const hvStand = standouts(hvGraded), hvTriLen = lenEnds(hvTriage), hvTriAvoid = rankAvoid(hvTriage);
 if (report && hvOpts.length) {
   console.log('\nLighterage (' + hvGraded.length + ' graded lists, ' + hvOpts.length + ' options)\n' + 'word'.padEnd(18) + HV_DISTRICTS.concat(['hv-all']).map(s => s.padEnd(19)).join(''));
   for (const [name, re] of CR_WORDS.concat(HV_GROUPS)) console.log(name.padEnd(18) + HV_DISTRICTS.concat(['hv-all']).map(s => fmt(stat(hvScope(s), re)).padEnd(19)).join(''));
@@ -871,6 +899,9 @@ if (report && hvOpts.length) {
   for (const x of hvWl) console.log(x.s.padEnd(12) + x.rows.filter(r => r.flag).sort((a, b) => Math.abs(b.z) - Math.abs(a.z)).slice(0, 8).map(r => (r.fail ? '!' : '*') + wlFmt(r)).join(', '));
   console.log('\nLighterage lone openers (enforced)');
   for (const x of hvLo) console.log(x.s.padEnd(12) + x.pop.map(p => p.w + ' ' + loneFmt(p)).join(', ') + (x.right.length ? '  RIGHT LONE: ' + x.right.join('; ') : ''));
+  console.log('\nLighterage per-list length extremes (enforced since the slice-3 fix pass)');
+  console.log('outliers (right > 1.5x the longest wrong, or < 2/3 of the shortest): ' + (hvStand.length ? hvStand.join('; ') : 'none'));
+  console.log('hv-triage family: ' + hvTriage.length + ' lists; longest ' + hvTriLen.lg + ' (chance ' + hvTriLen.exp.toFixed(1) + '), shortest ' + hvTriLen.sh + ' (chance ' + hvTriLen.expSh.toFixed(1) + '); ' + raFmt('extremes', hvTriAvoid).trim() + '; right within 10% of the median: ' + (hvMedianFails.length ? 'NOT ' + hvMedianFails.map(x => x.at + ' ' + x.g + ' vs ' + x.med).join('; ') : 'every list'));
 }
 if (report) {
   // The earlier editions, measured by the same two checks, report only (slice-2 fix pass); printed here so the report's earlier
@@ -881,6 +912,9 @@ if (report) {
     const wl = wordLeans(inn(s)).filter(r => r.fail), lo = loneOpeners(inn(s));
     console.log(s.padEnd(14) + 'words ' + (wl.length ? wl.sort((a, b) => Math.abs(b.z) - Math.abs(a.z)).map(wlFmt).join(', ') : '-') + ' | lone right openers ' + lo.right.length + (lo.pop.some(p => !p.ok) ? ' | lone ' + lo.pop.filter(p => !p.ok).map(p => p.w + ' ' + loneFmt(p)).join(', ') : ''));
   }
+  // Slice 3 fix pass (M-5): the per-list outlier rule, measured for the earlier editions, report only (their content unchanged).
+  console.log('\nPer-list length outliers, earlier editions (report only, since the Lighterage slice-3 fix pass)');
+  for (const [s, Ls] of [['all', graded], ['cr-all', crGraded], ['ch-all', chGraded]]) { const so = standouts(Ls); console.log(s.padEnd(14) + so.length + (so.length ? ': ' + so.join('; ') : '')); }
 }
 if (report) {
   // The earlier editions' rank avoidance: measured, never enforced (their content is not changed by this check).
@@ -937,7 +971,9 @@ if (hvFiles.length) checks.push(
   ['Lighterage: no lone-feature tell (the same rule as Crossroads and Charter); strongest leans: ' + hvLf.map(x => x.s + ' ' + lfTop(x.rows, 3).map(lfFmt).join(', ')).join('; '), !hvLfFails.length],
   ['Lighterage (slice 2 fix pass, M-10): no reported word (only, operator, every, now, compare, risk, owner, council and the rest of EXTRA) leans 70% or more at n>=' + MIN_N + ' in a district, a list type or overall (' + (HV_EXTRA_FAILS.join('; ') || 'none') + ')', !HV_EXTRA_FAILS.length],
   ['Lighterage (slice 2 fix pass, M-10): no word sits only, or all but once, in right answers or in wrong ones beyond chance (n>=' + WL_N + ', lean 70%, ' + WL_K + ' sd) (' + (hvWlFails.join('; ') || 'none') + ')', !hvWlFails.length],
-  ['Lighterage (slice 2 fix pass, M-10): no list’s right answer is its only option opening “Yes”, “No” or “Nothing”, and the lone opener is no better than chance either way (' + (hvLoFails.join('; ') || 'none') + ')', !hvLoFails.length]);
+  ['Lighterage (slice 2 fix pass, M-10): no list’s right answer is its only option opening “Yes”, “No” or “Nothing”, and the lone opener is no better than chance either way (' + (hvLoFails.join('; ') || 'none') + ')', !hvLoFails.length],
+  ['Lighterage (slice 3 fix pass, M-5): no single list gives its right answer away by length: in every single-answer list of three or more the right answer is at most 1.5 times the longest wrong option and at least two thirds of the shortest (' + (hvStand.join('; ') || 'none') + ')', !hvStand.length],
+  ['Lighterage (slice 3 fix pass, M-5): the triage-week family (' + hvTriage.length + ' lists: the order, the note, Audra, Fennerby’s week, Edda’s reading and its carried lines, the three puzzles) passes the length checks as a family: the right answer the longest in ' + hvTriLen.lg + ' (at most ' + Math.ceil(hvTriLen.exp) + '), the shortest in ' + hvTriLen.sh + ' (at most ' + (Math.ceil(hvTriLen.expSh) + 1) + '), at an extreme in ' + hvTriAvoid.hit + ' (floor ' + hvTriAvoid.floor.toFixed(1) + '), and in each list within 10% of its median length (' + (hvMedianFails.map(x => x.at + ' ' + x.g + ' vs ' + x.med).join('; ') || 'every list') + ')', hvTriage.length >= 12 && hvTriLen.ok && hvTriAvoid.ok && !hvMedianFails.length]);
 if (warns.length) console.log('WARN thin margin (outside ' + Math.round((1 - WARN) * 100) + '–' + WARN * 100 + '%, not a failure):\n  ' + warns.join('\n  '));
 for (const [n, ok] of checks) console.log((ok ? 'PASS ' : 'FAIL ') + n);
 if (fails.length) console.log('  ' + fails.join('\n  '));

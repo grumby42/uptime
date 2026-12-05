@@ -53,7 +53,8 @@ function hvQueryHook(client, D) {
     if (client === 'practice') { const x = hvLog({client: 'practice', h: cost, what: 'The practice’s own drill: a query that decided nothing (' + (q.kind === 'broad' ? 'a wall of rows' : 'a trap') + '): ' + src.name, at: D.at, waste: true}); return true; }
     const wk = hvWeek(D.at[0]), C = HV_CLIENTS[client], OVER = client === 'tarnwick' ? HVC_OVER : client === 'brindlecote' ? BC_OVER : HV_OVER;
     const bodyOf = client === 'tarnwick' ? 'board’s' : client === 'brindlecote' ? 'partners’' : client === 'compact' ? 'Compact Board’s' : 'council’s';
-    const act = {client: client, h: cost, what: 'Drill query that decided nothing (' + (q.kind === 'broad' ? 'a wall of rows' : 'a trap') + '): ' + src.name, at: D.at, waste: true};
+    // Slice 3 fix pass: from the week of Day 155 every entry on a client's hours names who directed it (the drill's director).
+    const act = Object.assign({client: client, h: cost, what: 'Drill query that decided nothing (' + (q.kind === 'broad' ? 'a wall of rows' : 'a trap') + '): ' + src.name, at: D.at, waste: true}, D.at[0] >= 155 && C ? {directedBy: hvOnDuty(client, D.at[0])} : {});
     if (cost <= hvSpare(client, wk) + 1e-9) { hvLog(act); return true; }
     const items = OVER.map(o => ({label: o.label, meta: {good: !!o.good, k: o.k}}));
     let first = true;

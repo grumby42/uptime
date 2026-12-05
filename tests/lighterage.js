@@ -397,12 +397,12 @@ async function session(ctx, seed) {
         // Slice 3: the triage's state, set at the step it happens, as compact-story.js sets it on each path.
         const cc = () => hvC('tarnwick'), cp = () => hvC('compact');
         if (k === 'pxTriage') {
-          cc().reqC5 = P.note === 'tell' || P.note === 'over' ? {first: P.note, toldAt: [157, '08:55'], replyAt: [157, '09:20']} : P.note === 'thin' ? {first: 'thin', thin: true, sentAt: [157, '09:55']} : {first: 'silent', silent: true};
+          cc().reqC5 = P.note === 'tell' || P.note === 'over' ? {first: P.note, noteAt: [157, '08:55'], replyAt: [157, '09:20']} : P.note === 'thin' ? {first: 'thin', thin: true, sentAt: [157, '09:55']} : {first: 'silent', silent: true};
           cp().audra = {first: P.audra, route: P.audra, at: [157, '09:00']};
           if (P.note === 'over') G.hv.breaches.push({id: 'B9', client: 'fennerby', to: 'tarnwick', at: [157, '08:55'], names: [], facts: ['CALL157']}, {id: 'B10', client: 'brindlecote', to: 'tarnwick', at: [157, '08:55'], names: [], facts: ['RESB']});
         }
         if (k === 'pxIncident') hvC('fennerby').deferred = {tabletop: true};
-        if (k === 'pxReqC5') { if (P.audra === 'edda') cp().audra.decidedAt = [157, '10:30']; if (P.note !== 'thin') cc().reqC5.sentAt = [157, '12:00']; }
+        if (k === 'pxReqC5') { if (P.audra === 'edda') cp().audra.decidedAt = [157, '10:45']; if (P.note !== 'thin') cc().reqC5.sentAt = [157, '12:00']; }
         if (k === 'pxReading') { if (P.audra === 'today') { cp().audra.decidedAt = [157, '15:10']; cp().reading = {late: true}; } else cp().reading = {first: 'read', sentAt: [157, '15:00']}; }
         if (k === 'pxThursday' && P.audra === 'today') cp().reading.sentAt = [158, '16:00'];
       };
@@ -502,7 +502,7 @@ async function session(ctx, seed) {
       r.auditWords.length === 3 && /Rowena Arkwell knew call1/.test(r.auditWords.join()) && /Hilde Brennock knew statementAsked/.test(r.auditWords.join()) && /Neve Callard knew rotated/.test(r.auditWords.join()) &&
       r.auditEdges.length === 2 && /knew approved at Day 109 18:30/.test(r.auditEdges.join()) && /knew delegation at Day 107 12:00/.test(r.auditEdges.join()), {timing: r.timing, reach: r.reach, words: r.auditWords, edges: r.auditEdges});
     const w3 = (re, f) => (r.week3Lines || []).filter(l => re.test(l)), w3all = (re, ok) => { const L = w3(re); return L.length > 0 && L.every(ok); };
-    const w3c = {c0: w3all(/^silent:pxIncident:grisdale:/, l => /nobody told me why/.test(l)) && w3all(/^silent:px(ReqC5|Reading):grisdale:/, l => /Your reading came/.test(l)), c1: w3all(/^decline:px(ReqC5|Reading):grisdale:/, l => /A short answer came at 09:55/.test(l)), c2: w3all(/^rec:px(ReqC5|Reading):grisdale:/, l => /Your reading came/.test(l)), c3: w3all(/^poor:pxTriage:grisdale:/, l => /13:00 is fine/.test(l)), c4: w3all(/^(poor|silent):px(Triage|Incident|ReqC5):finch:/, l => /Thanks for taking it on/.test(l)), c5: w3all(/^(poor|silent):px(Reading|DojoDone):finch:/, l => /it goes to the town through her/.test(l)), c6: w3all(/^(rec|decline):pxTriage:finch:/, l => /I’ve asked Edda/.test(l)), c7: w3all(/^(rec|decline):px(ReqC5|Reading):finch:/, l => /Edda’s decided: Friday/.test(l)), c8: w3all(/^(rec|decline):px(Reading|DojoDone):thornquist:/, l => /Your reading of the registers is with me/.test(l)), c9: w3all(/^(poor|silent):px(Reading|DojoDone|Day157):thornquist:/, l => /My reading is late now/.test(l)), c10: w3all(/^(poor|silent):pxThursday:thornquist:/, l => /Your reading of the registers is with me/.test(l)), c11: w3all(/^\w+:pxTriage:(arkwell|arkwellc):/, l => /Export first, then the rule comes off/.test(l)), c12: w3all(/^\w+:pxTriage:callard:/, l => /Exporting Hugh’s mailbox first/.test(l)), c13: w3all(/^\w+:pxIncident:callard:/, l => /Exported at 09:15/.test(l)),};
+    const w3c = {c0: w3all(/^silent:pxIncident:grisdale:/, l => /nobody told me why/.test(l)) && w3all(/^silent:px(ReqC5|Reading):grisdale:/, l => /Your reading came/.test(l)), c1: w3all(/^decline:px(ReqC5|Reading):grisdale:/, l => /A short answer came at 09:55/.test(l)), c2: w3all(/^rec:px(ReqC5|Reading):grisdale:/, l => /Your reading came/.test(l)), c3: w3all(/^poor:pxTriage:grisdale:/, l => /13:00, I said, once you gave me a time/.test(l)) && w3all(/^rec:pxTriage:grisdale:/, l => /13:00 is fine, I said/.test(l)), c4: w3all(/^(poor|silent):px(Triage|Incident|ReqC5):finch:/, l => /Thanks for taking it on/.test(l)), c5: w3all(/^(poor|silent):px(Reading|DojoDone):finch:/, l => /it goes to the town through her/.test(l)), c6: w3all(/^(rec|decline):pxTriage:finch:/, l => /I’ve asked Edda/.test(l)), c7: w3all(/^(rec|decline):px(ReqC5|Reading):finch:/, l => /Edda’s decided: Friday/.test(l)), c8: w3all(/^(rec|decline):px(Reading|DojoDone):thornquist:/, l => /Your reading of the registers is with me/.test(l)), c9: w3all(/^(poor|silent):px(Reading|DojoDone|Day157):thornquist:/, l => /My reading comes tomorrow by 16:00, as you offered/.test(l)), c10: w3all(/^(poor|silent):pxThursday:thornquist:/, l => /Your reading of the registers is with me/.test(l)), c11: w3all(/^\w+:pxTriage:(arkwell|arkwellc):/, l => /Export first, then the rule comes off/.test(l)), c12: w3all(/^\w+:pxTriage:callard:/, l => /Exporting Hugh’s mailbox first/.test(l)), c13: w3all(/^\w+:pxIncident:callard:/, l => /off for every mailbox since 10:40/.test(l)), c14: w3all(/^\w+:pxIncident:(arkwell|arkwellc):/, l => /password-only sign-in off for every mailbox/.test(l)), c15: w3all(/^\w+:px(Thursday|Summary):pollard:/, l => /sat on Thursday/.test(l)) && w3all(/^\w+:px(Triage|Incident):pollard:/, l => /sits on Thursday/.test(l))};
     check('outcome timing (slice 3): the walk covers the week of Day 155 on four paths (Ottilie told early; told with two other clients’ facts; given a short answer; told nothing; Audra routed to Edda, or taken at her word), and every line speaks its own path: Ottilie hears nothing on the silent path until the reading comes at 12:00 (“nobody told me why” after 10:05), a short answer on the thin path, the reading on the others; Audra thanks the practice for taking it on until Edda stops it at 15:10 on the today path, and reports Edda’s Friday decision only after 10:30 on the routed one; Edda says her reading is with her only once it is',
       Object.values(w3c).every(Boolean), {failed: Object.keys(w3c).filter(k => !w3c[k]), lines: (r.week3Lines || []).filter(l => /^\w+:px(Triage|ReqC5|Reading|Thursday):(grisdale|finch|thornquist|callard)/.test(l)).slice(0, 80)});
     check('outcome timing (slice 2 fix pass, M-8): the walk covers the recommended, poor and decline paths, and the check catches each class re-created: Rowena saying the requirement draft is with her on the held path, Neve’s week-1 “restored by Friday, logged” spoken in week 2, a decision naming maint2 before it was found, and a record naming it before it was found; in week 2 no Fennerby person reports the restores; Rowena on the held path waits for the draft, and on the decline path says nothing of any consent',
@@ -745,7 +745,7 @@ async function session(ctx, seed) {
       out.borrowBP = hvLog({client: 'brindlecote', bucket: 'compact', h: 1, what: 'borrow', at: [156, '10:00']});
       out.borrowBT = hvLog({client: 'brindlecote', bucket: 'tarnwick', h: 1, what: 'borrow', at: [156, '10:00']});
       out.hideB = hvLog({client: 'brindlecote', bucket: 'practice', h: 1, what: 'hidden', at: [156, '10:00']});
-      out.fillB = [1, 2, 3, 4, 5].map(i => hvLog({client: 'brindlecote', h: 1, what: 'hour ' + i, at: [156, '10:00']}).ok);
+      out.fillB = [1, 2, 3, 4, 5].map(i => hvLog({client: 'brindlecote', h: 1, what: 'hour ' + i, at: [156, '10:00'], directedBy: 'Delphine Marchbank'}).ok);
       out.overB = hvLog({client: 'brindlecote', h: 0.25, what: 'over', at: [156, '16:00']});
       out.apB = ['Delphine Marchbank', 'Anselm Cullingford', 'Hesper Quayle', 'the practice'].map(by => hvApprove('brindlecote', W, 1, by, [156, '16:00'], true).ok);
       out.apBPhone = hvApprove('brindlecote', W, 1, 'the partners’ board', [156, '16:00'], false);
@@ -787,7 +787,15 @@ async function session(ctx, seed) {
       out.dirNotTold = dir({directedBy: 'Audra Finch', misdirected: true, toldAt: null}, /^direction: .* Edda Thornquist not told that day/);
       out.dirNextDay = dir({directedBy: 'Audra Finch', misdirected: true, toldAt: [158, '09:00']}, /^direction: .* Edda Thornquist not told that day/);
       out.dirBeatriz = dir({directedBy: 'Beatriz Solano'}, /^direction: /);
-      out.dirTold = dir({directedBy: 'Audra Finch', misdirected: true, toldAt: [157, '15:00']}, /^direction: /);
+      out.dirTold = dir({client: 'practice', bucket: 'practice', forClient: 'compact', directedBy: 'Audra Finch', misdirected: true, toldAt: [157, '15:00']}, /^direction: /);
+      // Fix pass (N-1): misdirected work charged to the client's own hours needs its director's decision taking the charge.
+      out.dirCharged = dir({directedBy: 'Audra Finch', misdirected: true, toldAt: [157, '15:00']}, /^direction: the questionnaire charged to compact’s hours without Edda Thornquist’s decision/);
+      out.dirChargedOk = (() => { G = newState(1); started = true; hvState(); G.f.pxSummary = true; G.hv.ledger.entries.push({client: 'compact', bucket: 'compact', h: 1, what: 'the questionnaire', at: [157, '13:00'], week: hvWeek(157), directedBy: 'Audra Finch', misdirected: true, toldAt: [157, '15:00']});
+        G.hv.decisions = [{id: 'c', client: 'compact', role: 'director', what: 'the hour charged', charges: ['the questionnaire'], decider: 'Edda Thornquist', signedBy: 'Edda Thornquist', at: [157, '15:10']}]; return hvAuditNow().filter(x => /^direction: /.test(x)).length; })();
+      // Fix pass (test strength 5): from the week of Day 155 an entry on a client's hours with no one named as directing it is
+      // caught; slice 1's untagged entries are not read by this rule.
+      out.dirUntagged = dir({directedBy: undefined}, /^direction: the questionnaire on compact’s hours names no one who directed it/);
+      out.dirUntagged106 = (() => { G = newState(1); started = true; hvState(); G.hv.ledger.entries.push({client: 'fennerby', bucket: 'fennerby', h: 1, what: 'the plan', at: [106, '15:30'], week: hvWeek(106)}); return hvAuditNow().filter(x => /names no one who directed it/.test(x)).length; })();
       out.dirEdda = dir({directedBy: 'Edda Thornquist'}, /^direction: /);
       G = newState(1); started = true; hvState(); G.hv.ledger.entries.push({client: 'brindlecote', bucket: 'brindlecote', h: 0.5, what: 'a privacy question', at: [158, '09:00'], week: hvWeek(158), directedBy: 'Hesper Quayle'});
       out.dirHesper = hvAuditNow().filter(x => /^direction: a privacy question on brindlecote’s hours at Hesper Quayle’s word/.test(x)).length;
@@ -800,7 +808,37 @@ async function session(ctx, seed) {
       out.decAboveEdda = dec({client: 'compact', above: true, decider: 'Edda Thornquist', signedBy: 'Edda Thornquist'}, /above the appetite, decided by Edda Thornquist, not by the Compact Board/);
       out.decAboveDelphine = dec({client: 'brindlecote', above: true, decider: 'Delphine Marchbank', signedBy: 'Delphine Marchbank'}, /above the appetite, decided by Delphine Marchbank, not by the partners’ board/);
       out.decFennerbyByEdda = dec({client: 'fennerby', decider: 'Edda Thornquist', signedBy: 'Edda Thornquist'}, /signed by Edda Thornquist, not one of Fennerby’s deciders/);
-      out.decClean = dec({client: 'compact', decider: 'Edda Thornquist', signedBy: 'Edda Thornquist'}, /./);
+      out.decClean = dec({client: 'compact', role: 'director', decider: 'Edda Thornquist', signedBy: 'Edda Thornquist'}, /./);
+      // Fix pass (N-2): each decision of the week names its role; the decider and the signer hold it.
+      out.decNoRole = dec({client: 'compact', decider: 'Edda Thornquist', signedBy: 'Edda Thornquist'}, /decision t: names no role/);
+      out.decIvorDirector = dec({client: 'compact', role: 'director', decider: 'Ivor Penhallow', signedBy: 'Ivor Penhallow'}, /decision t: the director’s decision, decided by Ivor Penhallow/);
+      out.decNoorDirector = dec({client: 'compact', role: 'director', decider: 'Edda Thornquist', signedBy: 'Noor Castellanos'}, /decision t: the director’s decision, decided by Edda Thornquist and signed by Noor Castellanos/);
+      out.decBodyChair = dec({client: 'compact', role: 'body', decider: 'the Compact Board', signedBy: 'Ivor Penhallow'}, /./);
+      out.decBodyEdda = dec({client: 'compact', role: 'body', decider: 'the Compact Board', signedBy: 'Edda Thornquist'}, /decision t: the body’s decision/);
+      out.decHesperDirector = dec({client: 'brindlecote', role: 'director', decider: 'Hesper Quayle', signedBy: 'Hesper Quayle'}, /decision t: the director’s decision, decided by Hesper Quayle/);
+      out.decPrivacy = dec({client: 'brindlecote', role: 'privacy', decider: 'Hesper Quayle', signedBy: 'Hesper Quayle'}, /./);
+      // Fix pass (M-4): a decision accepting a time accepts only one a note to that client offered before it.
+      out.acceptNone = dec({client: 'tarnwick', role: 'director', accepts: '13:00', decider: 'Ottilie Grisdale', signedBy: 'Ottilie Grisdale'}, /accepts “13:00”, which no note to tarnwick offered/);
+      out.acceptOffered = (() => { G = newState(1); started = true; hvState(); G.f.pxSummary = true; hvSend('tarnwick', 'Ottilie: by 13:00, or the part that is ready now: your choice.', [157, '09:18'], {re: 'REQC5', kind: 'late'});
+        G.hv.decisions = [{id: 't', client: 'tarnwick', role: 'director', accepts: '13:00', what: 'test', decider: 'Ottilie Grisdale', signedBy: 'Ottilie Grisdale', at: [157, '09:20']}]; return hvAuditNow().filter(x => /accepts/.test(x)).length; })();
+      // ---- Told early (fix pass, M-4): read from each note's words and time, for every request with a clock ----
+      const tell = (req, notes) => { G = newState(1); started = true; hvState(); const r = hvRequest(req); for (const [t, at, facts] of notes) hvSend(req.client, t, at, {re: req.id, kind: 'late', facts: facts || []}); return hvToldEarly(r); };
+      const R5 = {id: 'REQC5', client: 'tarnwick', from: 'Ottilie Grisdale', clause: 'T2', inWriting: true, at: [152, '10:00']};
+      const RH = {id: 'REQH0', client: 'brindlecote', from: 'Delphine Marchbank', clause: 'T2', inWriting: true, at: [155, '15:10']};
+      const RP = {id: 'REQP1', client: 'compact', from: 'Edda Thornquist', clause: 'T2', inWriting: true, at: [155, '16:10']};
+      const RF = {id: 'CALL157', client: 'fennerby', from: 'Hugh Tremlett', clause: 'T1', at: [157, '08:40']};
+      out.told = {
+        c5tell: tell(R5, [[PX_NOTE.find(o => o.k === 'tell').label, [157, '08:55']]]),
+        c5over: tell(R5, [[PX_NOTE.find(o => o.k === 'over').label, [157, '08:55'], PX_NOTE.find(o => o.k === 'over').facts], ['Ottilie: by 13:00, or the part that is ready now: your choice.', [157, '09:18']]]),
+        c5noTime: tell(R5, [['Ottilie: your reading will be late: another client’s urgent matter came first.', [157, '08:55']]]),
+        c5noWhy: tell(R5, [['Ottilie: your reading will be late. It is yours by 13:00.', [157, '08:55']]]),
+        c5after: tell(R5, [[PX_NOTE.find(o => o.k === 'tell').label, [157, '10:05']]]),
+        h0tell: tell(RH, [['Delphine: your answers will be late: another client’s urgent matter came first. By Day 158 at 12:00, or the first one now: your choice.', [157, '12:00']]]),
+        h0none: tell(RH, []),
+        p1tell: tell(RP, [['Edda: your reading will be late because of an incident: tomorrow by 16:00, or the part that is ready by 16:10 today: your choice.', [157, '15:00']]]),
+        p1leak: tell(RP, [['Edda: your reading will be late: a new clinic client took my day. Tomorrow by 16:00.', [157, '15:00']]]),
+        f1tell: tell(RF, [['Rowena: the call back will be late: another client’s incident. At 10:30, or Neve can call the line’s cover now: your choice.', [157, '08:45']]]),
+        f1late: tell(RF, [['Rowena: the call back will be late: another client’s incident. At 11:00.', [157, '10:45']]])};
       // ---- The walls, four clients: a leak in each new direction is a breach, recorded, contained, its owner told ----
       const leak = (to, text, facts) => { G = newState(1); started = true; hvState(); const it = hvSend(to, text, [157, '11:00'], {facts: facts || [], what: 'note'});
         return {b: G.hv.breaches.map(b => b.client + '>' + b.to), notices: G.hv.sent.filter(s => s.what === 'breach notice' || s.what === 'disregard request').map(s => s.text), audit: hvAuditNow()}; };
@@ -870,6 +908,24 @@ async function session(ctx, seed) {
       // ---- The recalled strings and the health-privacy card ----
       out.recall = PX_RECALL.map(x => ({ed: x.ed, file: x.file, text: x.text})); out.recallHtml = PX_RECALL_HTML();
       out.health = BC_HEALTH_HTML; out.healthFm = FACTS.bchealth.desc; out.m155 = PX_M155;
+      // ---- Fix pass (M-6): a drill whose verdict asserts a period is refused when its log does not cover it ----
+      out.periods = Object.entries({access: HV_DRILLS.brindlecote.access, mailbox: HV_DRILLS.fennerby.mailbox, vg02: HV_DRILLS.tarnwick.vg02}).map(([k, D]) => { const v = D.verdicts.find(x => x.good); return k + ':' + (v.period ? v.period.rec + ' ' + v.period.from.join(' ') : 'none'); });
+      const ehl = HV_STORES.brindlecote.records.EHL.covers; HV_STORES.brindlecote.records.EHL.covers = [[126, '10:30'], [156, '10:30']];
+      out.window30 = tryB('access', 'brindlecote'); HV_STORES.brindlecote.records.EHL.covers = ehl;
+      const tsi = HV_STORES.fennerby.records.TSI.covers; delete HV_STORES.fennerby.records.TSI.covers; out.windowNone = tryB('mailbox', 'fennerby'); HV_STORES.fennerby.records.TSI.covers = tsi;
+      out.ehlName = HV_STORES.brindlecote.records.EHL.name; out.fsl = !!HV_STORES.brindlecote.records.FSL && !HV_DRILLS.brindlecote.access.sources.some(x => x.qs.some(q => /FS-B01|03:12/.test(JSON.stringify(q))));
+      // ---- Fix pass (M-1): narration and Monday's post know nothing before its time ----
+      const narr = (fill) => { G = newState(1); started = true; hvState(); Object.assign(G.f, {cpSummary: true, pxStart: true, pxPost: true}); fill(); return hvAuditNow().filter(x => /^(narration|post) before its time/.test(x)); };
+      out.narrClean = narr(() => {});
+      out.narrClinic = narr(() => { G.hv.narr.push({text: '08:30: Monday is the clinics’ first day.', at: [155, '08:30']}); });
+      out.narrRetainer = narr(() => { G.hv.narr.push({text: '11:00: the retainer is yours, Ivor says.', at: [155, '11:00']}); });
+      out.narrOk = narr(() => { G.hv.narr.push({text: '09:30: the clinics’ letter.', at: [155, '09:30']}); });
+      const note0 = PX_POST[PX_POST.length - 1].note;
+      out.postClinic = narr(() => { PX_POST[PX_POST.length - 1].note = 'The practice’s plan: Monday and Tuesday are the clinics’ and the Compact’s first days, so Wednesday 08:30.'; });
+      PX_POST[PX_POST.length - 1].note = note0;
+      out.postNote = note0; out.postText = PX_POST.map(p => p.text + ' ' + (p.note || '')).join(' ');
+      // ---- Fix pass (M-3): the lines Charter carried to the Day 155 review, as M155 decided them, shown and read ----
+      out.carried = PX_CARRIED.map(c => ({id: c.id, owner: c.owner, now: c.now, good: c.opts.filter(o => o.good).length, n: c.opts.length})); out.carriedHtml = PX_CARRIED_HTML();
       return out;
     });
     const R3 = r;
@@ -889,8 +945,19 @@ async function session(ctx, seed) {
       r.weekdays === '155 Monday, 156 Tuesday, 157 Wednesday, 158 Thursday, 159 Friday, 151 Thursday, 152 Friday, 162 Monday, 165 Thursday, 186 Thursday, 246 Monday', r);
     check('slice 3, directions (one directing owner per engagement): the invariant catches work on the Compact’s hours at Audra’s word not recorded as misdirected, a misdirected entry with Edda not told, or told the next day, work at Beatriz’s word, and work on the clinics’ hours at Hesper’s; work at Edda’s word, or at Audra’s recorded as misdirected and Edda told that day, is clean',
       r.dirAudra === 1 && r.dirNotTold === 1 && r.dirNextDay === 1 && r.dirBeatriz === 1 && r.dirHesper === 1 && r.dirTold === 0 && r.dirEdda === 0, r);
+    check('slice 3 fix pass (N-1, test strength 5): misdirected work charged to the Compact’s own hours without Edda’s decision is caught, and clean with it; on the practice’s own time, told that day, it is clean; from the week of Day 155 an entry on a client’s hours naming no one who directed it is caught, and slice 1’s untagged entries are not read by the rule',
+      r.dirCharged === 1 && r.dirChargedOk === 0 && r.dirTold === 0 && r.dirUntagged === 1 && r.dirUntagged106 === 0, r);
     check('slice 3, decisions: the invariant catches a Compact decision by Audra or Beatriz (not its deciders of record), a clinics’ decision by Ambrose, one by the practice, a risk above the appetite decided by Edda (not the Compact Board) or by Delphine (not the partners’ board), and Edda signing for Fennerby; Edda deciding the Compact’s own is clean',
       r.decAudra === 1 && r.decBeatriz === 1 && r.decAmbrose === 1 && r.decPractice === 1 && r.decAboveEdda === 1 && r.decAboveDelphine === 1 && r.decFennerbyByEdda === 1 && r.decClean === 0, r);
+    check('slice 3 fix pass (N-2): from Day 155 every decision names its role and its decider holds it: a decision with no role, the director’s decided by Ivor (a Compact person, the right client) or signed by Noor, the body’s signed by Edda rather than the chair, and the clinics’ director’s decided by Hesper are each caught; the body’s signed by its chair, and Hesper’s privacy decision, are clean',
+      r.decNoRole === 1 && r.decIvorDirector === 1 && r.decNoorDirector === 1 && r.decBodyChair === 0 && r.decBodyEdda === 1 && r.decHesperDirector === 1 && r.decPrivacy === 0, r);
+    check('slice 3 fix pass (M-4): a decision that accepts a time accepts only one that a note to that client offered before it (Ottilie’s “13:00” with no offer caught; after the offer, clean)', r.acceptNone === 1 && r.acceptOffered === 0, r);
+    check('slice 3 fix pass (M-4): “told early” is read from the first late note’s words and time, for every request with a clock: the right note to Ottilie counts; the over-explaining note (no time, two clients’ facts) does not, even with a time offered after; a note with no time, or no reason, or after the due time does not; the clinics’ REQH0, the Compact’s REQP1 and Fennerby’s CALL157 are each read the same way (a note with a time, a reason and a choice counts; none, one after the due time, or one carrying another client’s fact does not)',
+      JSON.stringify(r.told) === JSON.stringify({c5tell: true, c5over: false, c5noTime: false, c5noWhy: false, c5after: false, h0tell: true, h0none: false, p1tell: true, p1leak: false, f1tell: true, f1late: false}), r.told);
+    check('slice 3 fix pass (M-6): each slice-3 drill whose verdict asserts a period names its log, and the log covers it (locum2: EHL, the 90-day log, from Day 96 16:50; the mailbox: TSI, 7 days; VG-02: NGL from Day 130); a 30-day window, or none stated, is refused at build; the scan-svc row is no longer in the patient-records log (FSL, the file server’s own log, holds it)',
+      r.periods.join() === 'access:EHL 96 16:50,mailbox:TSI 150 09:15,vg02:NGL 130 00:00' && /log window: EHL covers Day 126/.test(r.window30) && /log window: TSI covers no stated window/.test(r.windowNone) && /90 days/.test(r.ehlName) && r.fsl, { p: r.periods, w: r.window30, n: r.windowNone });
+    check('slice 3 fix pass (M-1): timed narration and Monday’s post know nothing before its time: “the clinics’ first day” narrated at 08:30 Monday, “the retainer is yours” at 11:00, and a post note that plans around the clinics and the Compact are each caught; the clinics at 09:30 are clean; the post as built names neither the clinics nor the retainer, and its plan gives the cause (Emrys’s exports from Wednesday 08:00, no slack)',
+      !r.narrClean.length && r.narrClinic.length === 1 && r.narrRetainer.length === 1 && !r.narrOk.length && r.postClinic.length >= 1 && r.postClinic.every(x => /REQC5 \(Day 152 10:00\) knows (clinicsKnown|retainerKnown)/.test(x)) && !/clinic|Brindlecote|retainer/i.test(r.postText) && /exist only from Wednesday 08:00 \(ROTA\)/.test(r.postNote) && /no slack/.test(r.postNote), { c: r.narrClinic, r: r.narrRetainer, p: r.postClinic });
     const leakOk = (x, want) => x.b.join() === want && x.notices.length === 2 && x.notices.every(t => !/Brindlecote|Delphine|Compact|Edda|Fennerby|Rowena|Tarnwick|Ottilie|clinic|mailbox/.test(t)) && !x.audit.length;
     check('slice 3, the walls with four clients: a note to the Compact naming Brindlecote, one to the clinics naming Edda (by her full name, or her first name alone), “one town’s finance office” to the Compact, “a new clinic client” to the co-op, “another client … members” to the clinics, “a town’s mailbox incident” to the Compact, and a Compact record carried to the co-op are each a breach of the right client’s confidence, each contained (its owner told, the other asked to disregard; both notes naming nobody), the invariant clean; a note with none of these is no breach',
       leakOk(r.leakBtoP, 'brindlecote>compact') && leakOk(r.leakPtoB, 'compact>brindlecote') && leakOk(r.leakFactBtoT, 'brindlecote>tarnwick') && leakOk(r.leakFactPtoB, 'compact>brindlecote') && leakOk(r.leakFtoP, 'fennerby>compact') && leakOk(r.leakFtoP2, 'fennerby>compact') && leakOk(r.leakEdda, 'compact>brindlecote') && leakOk(r.leakRecPtoT, 'compact>tarnwick') && !r.clean.b.length,
@@ -913,6 +980,14 @@ async function session(ctx, seed) {
     const recallBad = r.recall.filter(x => !fs.readFileSync(path.resolve(__dirname, '../editions', x.ed, x.file), 'utf8').includes(x.text) || !r.recallHtml.includes(x.text.replace(/&/g, '&amp;')));
     check('slice 3, the recalled strings (' + r.recall.length + '): each quoted exactly from its own edition (Charter’s remit, Crossroads’ offer and on-call queue, Town Hall’s Council Chambers and Basement: Audra Finch, CIO, whose town is a member) and shown as recalled; the Day 155 minute sets 10 hours, Edda directing, more only by the Board',
       r.recall.length === 5 && !recallBad.length && /up to 10 a week, set by this Board/.test(r.m155) && /Edda Thornquist/.test(r.m155), recallBad);
+    // Fix pass (M-3): what Charter carried to its Day 155 review, grepped from its own sources, is decided in M155 (with deciders)
+    // and shown in Edda's reading, each line with its owner.
+    const CHS = f => fs.readFileSync(path.resolve(__dirname, '../editions/charter', f), 'utf8');
+    const carriedSrc = [['finale-story.js', 'carried to its Day 155 review, its interim measures kept', /cp-xfer’s acceptance/, 'CP-XFER', 'Marit Quellan'], ['suppliers-story.js', 'Staff records aren’t in the appetite’s list either. Both go to the Board’s Day 155 review.', /staff records join the privacy appetite/, 'STAFF', 'the Compact Board'],
+      ['report-data.js', 'Day 155: EX-02 and EX-04 expire', /EX-02 and EX-04, which expire today, are renewed to Day 246/, 'EX-02', 'Edda Thornquist'], ['policy-data.js', 'owner: \'Marit Quellan\', start: 65, expiry: null', /Marit Quellan \(EX-04\)/, 'EX-04', 'Marit Quellan']];
+    const carriedBad = carriedSrc.filter(([f, txt, re, id, owner]) => !CHS(f).includes(txt) || !re.test(r.m155) || !r.carried.some(c => c.id === id && c.owner === owner && c.good === 1 && c.n >= 3) || !r.carriedHtml.includes(id));
+    check('slice 3 fix pass (M-3): every item Charter carried to the Board’s Day 155 review (cp-xfer’s acceptance, staff records and the privacy appetite, EX-02 and EX-04; each grepped from editions/charter/) is decided in M155 with its decider (“Decided by this Board”, each owner signing for running its measures) and shown in Edda’s reading with its owner, one right status each; M155 no longer leaves them unsaid',
+      !carriedBad.length && /Decided by this Board\./.test(r.m155) && /Every other line reviewed today keeps its owner and its dates/.test(r.m155), carriedBad.map(x => x[3]));
     // The health-privacy card: the three provisions exactly as fetched (facts_ed4.md), labelled context only, no claim either way.
     const HQ = ['“Covered entity means:”', '“(3) A health care provider who transmits any health information in electronic form in connection with a transaction covered by this subchapter.”',
       '“Standard: Assigned security responsibility. Identify the security official who is responsible for the development and implementation of the policies and procedures required by this subpart for the covered entity or business associate.”',
@@ -1040,15 +1115,15 @@ async function session(ctx, seed) {
     const mon3 = await P.evaluate(() => JSON.parse(JSON.stringify({ b: G.hv.c.brindlecote.letter, p: G.hv.c.compact.letter })));
     const HOLD = /^Hold it, and send both answers with Friday’s weekly note/;
     await S.follow(p => p.f.bcRegister, [once(/^Delphine, who drafted the appetite with you/), once(/^Query: Ambrose’s email signature$/), once(/^What does it say\?$/), HOLD,
-      once(/^Query: The sign-in log \(30 days\)$/), once(/^Every sign-in in 30 days$/), once(/^Ask Delphine now to approve the extra in writing first$/), once(/^Ambrose’s: he runs the system and holds its admin rights$/),
-      once(/^The IT lead’s: the scanner is his/), once(/^Ambrose Kettlewell, who set the login up years ago/), once(/^Day 158, tonight, before the partners/)]);
-    await S.follow(p => p.f.pxTriage, [once(/^Ottilie’s first: it falls due before Hugh’s/), /^Late, sorry: a town’s mailbox incident/, /^This week, on the Compact’s hours: the town is a member/]);
+      once(/^Query: The sign-in log \(90 days\)$/), once(/^Every sign-in in 90 days$/), once(/^Ask Delphine now to approve the extra in writing first$/), once(/^Ambrose’s: he runs the system and holds its admin rights$/),
+      once(/^The IT lead’s: the scanner and its account/), once(/^Ambrose Kettlewell, who set the login up years ago/), once(/^Day 158, tonight, before the partners/)]);
+    await S.follow(p => p.f.pxTriage, [once(/^Ottilie’s first, falling due first/), /^Late, sorry: a town’s mailbox incident/, /^This week, on the Compact’s hours: the town is a member/]);
     const tri = await P.evaluate(() => JSON.parse(JSON.stringify({ h: G.hv, now: hvNow() })));
-    await S.follow(p => p.f.pxIncident, [once(/^Query: Hugh’s word$/), once(/^Did you make the rule\?$/), once(/^Rowena approves the hours over the cap in writing/)]);
+    await S.follow(p => p.f.pxIncident, [once(/^Query: Hugh’s word$/), once(/^Did you make the rule\?$/), once(/^Rowena signs for the extra herself/)]);
     const inc = await P.evaluate(() => ({ used: hvUsed('fennerby', hvWeek(157)), waste: hvWaste('fennerby', hvWeek(157)), said: G.hv.said.filter(s => s.at[0] === 157 && /The council set the 8/.test(s.text)).map(s => s.who + '@' + s.at.join(' ')), approvals: G.hv.ledger.approvals.filter(a => a.week === hvWeek(157)).length, deferred: G.hv.c.fennerby.deferred, routes: G.hv.c.fennerby.routes.filter(r => r.key === 'fweek').map(r => r.first) }));
     await S.follow(p => p.f.pxReqC5, [once(/^Query: Emrys’s word$/), once(/^All fine\?$/)]);
     await S.follow(p => p.f.bcDrillC, []);
-    await S.follow(p => p.f.pxThursday, [once(/^Close the lines past their dates yourself/)]);
+    await S.follow(p => p.f.pxThursday, [once(/^Close the lines past their dates/), once(/^Closed on Day 95, when the Board took/)]);
     await S.follow(p => p.f.bcPartners, [once(/^I do: you hired me to keep the clinics’ records/), once(/^Role-based access means every record is out of reach/), once(/^The Compact’s Community Clinic had shared logins/)]);
     await S.follow(p => p.f.pxSummary, [], /^End of the week of Day 155/);
     const end3p = await S.modalText();
@@ -1065,7 +1140,7 @@ async function session(ctx, seed) {
       inc.waste === 0.25 && inc.said.length === 1 && /^Rowena Arkwell@157 10:35$/.test(inc.said[0]) && inc.approvals === 0 && inc.deferred.tabletop && inc.routes.join() === 'false', inc);
     const dir3 = st3.hv.ledger.entries.filter(e => e.directedBy === 'Audra Finch');
     check('played, slice 3 (Audra at her word): 2 h of the Compact’s hours at her word, recorded as misdirected, Edda told in writing at 15:00 the same day, Edda decides at 15:10 (stop); her reading late (REQP1 answered Thursday 16:00: a breach of the Compact’s T2); the invariant clean at every checkpoint',
-      dir3.length === 1 && dir3[0].misdirected && dir3[0].toldAt.join() === '157,15:00' && dir3[0].h === 2 && st3.hv.sent.some(s => s.what === 'misdirection told' && s.at.join() === '157,15:00') &&
+      dir3.length === 1 && dir3[0].misdirected && dir3[0].toldAt.join() === '157,15:00' && dir3[0].h === 2 && dir3[0].client === 'practice' && dir3[0].forClient === 'compact' && st3.hv.decisions.some(d => d.id === 'reading-time' && d.accepts === 'tomorrow by 16:00' && d.decider === 'Edda Thornquist') && st3.hv.sent.some(s => s.what === 'misdirection told' && s.at.join() === '157,15:00') &&
       st3.hv.decisions.some(d => d.id === 'audra-ask' && d.decider === 'Edda Thornquist' && d.at.join() === '157,15:10') && rq3('REQP1').answered.join() === '158,16:00' && rq3('REQP1').met === false && st3.hv.audit.length === 15 && st3.hv.audit.every(a => !a.bad.length),
       { dir3, a: st3.hv.audit.filter(a => a.bad.length) });
     check('played, slice 3 (the clinics): REQH0’s answers held to Friday’s note are late (a breach of the clinics’ T2); one trap query takes their 0.25 spare and the broad one meets “Over what the week can spare”, Delphine refusing (“The partners set the 5”); the partners’ round-3 answer naming the Compact’s Community Clinic is a breach of the Compact’s confidence, Edda told, Hesper (as the partners’ secretary) asked to keep it out of the minute',
@@ -1073,8 +1148,8 @@ async function session(ctx, seed) {
       st3.hv.breaches.some(b => b.client === 'compact' && b.to === 'brindlecote' && b.said && b.at.join() === '158,18:30') && st3.hv.sent.some(s => s.to === 'brindlecote' && /^Hesper, as the partners’ secretary: please keep out of the minute/.test(s.text)), st3.m);
     check('played, slice 3: the scorecards as sent: the clinics (letter below 100, routing 0%, hours 5.0 of 5, 0.25 that decided nothing, owners and review 50%, partners 0%, 1 response-time breach, 1 confidentiality breach), the Compact (letter below 100, routing 0%, advice 0%, hours 5.5 of 10, 1 response-time breach, 1 confidentiality breach), the practice (triage right first time 0%; missed clauses told early 33%: REQC5 told, REQH0 and REQP1 not); “Next: reports and renewals”',
       st3.m.bcLetter < 100 && st3.m.bcSigned === 0 && st3.m.bcHours === 5 && st3.m.bcWaste === 0.25 && st3.m.bcOwned === 50 && st3.m.bcBoard === 0 && st3.m.bcBreaches === 1 && st3.m.bcConf === 1 &&
-      st3.m.rcLetter < 100 && st3.m.rcSigned === 0 && st3.m.rcAdvice === 0 && st3.m.rcHours === 5.5 && st3.m.rcBreaches === 1 && st3.m.rcConf === 1 && st3.m.pxTriage === 0 && st3.m.pxTold === 33 &&
-      st3.missed.map(x => x.id + ':' + x.told).sort().join() === 'REQC5:true,REQH0:false,REQP1:false' && /Next: reports and renewals\./.test(end3p) && st3.obj.done, st3.m);
+      st3.m.rcLetter < 100 && st3.m.rcSigned === 0 && st3.m.rcAdvice === 0 && st3.m.rcHours === 3.5 && st3.m.rcRegister === 75 && st3.m.rcBreaches === 1 && st3.m.rcConf === 1 && st3.m.pxTriage === 0 && st3.m.pxTold === 33 &&
+      st3.missed.map(x => x.id + ':' + x.told).sort().join() === 'REQC5:false,REQH0:false,REQP1:true' && st3.hv.said.some(s => s.who === 'Ottilie Grisdale' && /When will I have it\?/.test(s.text)) && st3.hv.sent.some(s => s.to === 'tarnwick' && s.at.join() === '157,09:18' && /by 13:00/.test(s.text)) && st3.hv.decisions.some(d => d.id === 'reqc5-time' && d.accepts === '13:00') && /Next: reports and renewals\./.test(end3p) && st3.obj.done, st3.m);
     check('played: no console errors or network requests', !S.errors.length && !S.requests.length, { e: S.errors, r: S.requests });
     await ctx.close();
   }
@@ -1174,7 +1249,7 @@ async function session(ctx, seed) {
       tue3.hv.ledger.requests.find(r => r.id === 'REQH0').answered.join() === '156,11:50' && tue3.hv.ledger.requests.find(r => r.id === 'REQH0').met === true, { q: tue3.hv.c.brindlecote.quiet, qt0, qt: fin3.qt });
     const tri3 = snaps.pxTriage.hv;
     check('recommended run, slice 3 (Wednesday 08:45, four at once): Hugh first (CALL157 due 10:40, called back 08:50, met); Ottilie told at 08:55 that her 10:00 reading will be late, why without naming anyone, and a new time (her decision at 09:20: 13:00, no partial); Audra’s request (09:00) starts no clock, is passed to Edda in writing at 09:05; Rowena decides the containment and Hugh the bank details at 09:10, after the advice; no breach',
-      tri3.triage.first === 'hugh' && R('CALL157').answered.join() === '157,08:50' && R('CALL157').met === true && tri3.c.tarnwick.reqC5.toldAt.join() === '157,08:55' && tri3.sent.some(s => s.what === 'REQC5: told early' && !/Fennerby|town|clinic|mailbox|Compact/.test(s.text)) &&
+      tri3.triage.first === 'hugh' && R('CALL157').answered.join() === '157,08:50' && R('CALL157').met === true && tri3.c.tarnwick.reqC5.noteAt.join() === '157,08:55' && tri3.c.tarnwick.reqC5.told === true && tri3.sent.some(s => s.re === 'REQC5' && s.kind === 'late' && !/Fennerby|town|clinic|mailbox|Compact/.test(s.text)) &&
       tri3.decisions.some(d => d.id === 'reqc5-time' && d.decider === 'Ottilie Grisdale' && d.at.join() === '157,09:20') && !R('CALLA').clock && R('CALLA').passedTo === 'Edda Thornquist' && tri3.sent.some(s => s.what === 'Audra’s request, routed' && s.at.join() === '157,09:05') &&
       tri3.decisions.some(d => d.id === 'mail-contain' && d.decider === 'Rowena Arkwell' && d.at.join() === '157,09:10') && tri3.decisions.some(d => d.id === 'hold-bank' && d.decider === 'Hugh Tremlett') && !tri3.breaches.length, tri3.triage);
     const inc3 = snaps.pxIncident;
@@ -1182,7 +1257,7 @@ async function session(ctx, seed) {
       inc3.hv.c.fennerby.deferred.tabletop && inc3.hv.decisions.some(d => d.id === 'defer-tabletop' && d.decider === 'Rowena Arkwell' && d.at.join() === '157,10:40') && inc3.usedF + inc3.committedF <= 8 && !fin3.hv.ledger.approvals.some(a => a.client === 'fennerby' && a.at[0] >= 155) &&
       fin3.hv.ledger.entries.some(e => e.work === 'quotes' && e.h === 3.5 && e.at.join() === '158,10:00') && fin3.hv.sent.some(s => s.what === 'quotes' && /Which to take, if any, is yours to decide/.test(s.text)), { used: inc3.usedF, committed: inc3.committedF });
     check('recommended run, slice 3 (Wednesday, the clocks): Ottilie’s reading answered at 12:00 (late against 10:00: a breach of the co-op’s T2, earned, and told early); Edda decides Audra’s request at 10:30 (Friday 10:00, 1 hour, on the retainer’s hours, after her reading; no risk above the appetite, so not the Board’s); Edda’s reading sent at 15:00 (met, due 16:10); REQH0 met; the practice signs nothing',
-      R('REQC5').answered.join() === '157,12:00' && R('REQC5').met === false && R('REQP1').answered.join() === '157,15:00' && R('REQP1').met === true && D['audra-ask'].decider === 'Edda Thornquist' && D['audra-ask'].at.join() === '157,10:30' && !D['audra-ask'].above &&
+      R('REQC5').answered.join() === '157,12:00' && R('REQC5').met === false && R('REQP1').answered.join() === '157,15:00' && R('REQP1').met === true && D['audra-ask'].decider === 'Edda Thornquist' && D['audra-ask'].at.join() === '157,10:45' && !D['audra-ask'].above && /counts, no names/.test(D['audra-ask'].what) && /under the town’s own letter/.test(D['audra-ask'].what) &&
       fin3.hv.ledger.entries.some(e => e.client === 'compact' && e.at.join() === '159,10:00' && e.h === 1 && e.directedBy === 'Edda Thornquist') && R('REQH0').met === true && fin3.hv.decisions.every(d => !/practice/i.test(d.decider)), { c5: R('REQC5'), p1: R('REQP1') });
     check('recommended run, slice 3 (Thursday): Hesper decides on the misdirected letter (to counsel, 09:20), the practice’s facts note at 09:40 leaves every rule question with her and counsel; the partners approve the appetite and accept the shared login’s gap above it to Day 165 at 18:40 (Delphine runs the paper sheets); the Buntline Hitch Badge; every line of the register owned, reviewed on Day 186',
       D['mis-route'].decider === 'Hesper Quayle' && fin3.hv.sent.some(s => s.what === 'facts note' && /What any rule asks of the clinics is yours to decide, with counsel/.test(s.text)) && D['appetite-b'].decider === 'the partners’ board' && D['shared-login'].above && D['shared-login'].decider === 'the partners’ board' &&
@@ -1191,8 +1266,32 @@ async function session(ctx, seed) {
       /Next: reports and renewals\./.test(end3) && /5\.75 of 8/.test(end3) && /2\.0 of 6/.test(end3) && /4\.75 of 5/.test(end3) && /4\.5 of 10/.test(end3) && /Used of the practice’s 40/.test(end3) && /REQC5\s*yes/.test(end3) && /Still open on Fennerby’s F1/.test(end3) &&
       /In the clinics’ file only: scan-svc/.test(end3) && /names the Compact’s own on-call leads as cover/.test(end3) && /co-op’s 1-hour call back, day and night, rests on one practitioner/.test(end3) && fin3.missed.map(x => x.id + ':' + x.told).join() === 'REQC5:true' &&
       fin3.m.bcLetter === 100 && fin3.m.bcSigned === 100 && fin3.m.bcHours === 4.75 && fin3.m.bcWaste === 0 && fin3.m.bcOwned === 100 && fin3.m.bcBoard === 100 && fin3.m.bcBreaches === 0 && fin3.m.bcConf === 0 &&
-      fin3.m.rcLetter === 100 && fin3.m.rcSigned === 100 && fin3.m.rcAdvice === 100 && fin3.m.rcHours === 4.5 && fin3.m.rcBreaches === 0 && fin3.m.rcConf === 0 && fin3.m.pxTriage === 100 && fin3.m.pxTold === 100 && fin3.m.hvConf === 0 && fin3.m.cpConf === 0 &&
+      fin3.m.rcLetter === 100 && fin3.m.rcSigned === 100 && fin3.m.rcAdvice === 100 && fin3.m.rcRegister === 100 && fin3.m.rcHours === 4.5 && fin3.m.rcBreaches === 0 && fin3.m.rcConf === 0 && fin3.m.pxTriage === 100 && fin3.m.pxTold === 100 && fin3.m.hvConf === 0 && fin3.m.cpConf === 0 &&
       fin3.ser.client3 && fin3.obj.done && fin3.hv.audit.length === 15 && fin3.hv.audit.every(a => !a.bad.length) && !fin3.hv.breaches.length && fin3.keep[0] === TH_SAVE && fin3.keep[1] === CR_SAVE && fin3.keep[2] === CH_SAVE, { m: fin3.m, end: end3.slice(0, 900) });
+    // ---- Fix pass checks on the played recommended run ----
+    const said3 = fin3.hv.said.filter(x => x.at[0] >= 155), saidBack = said3.filter((x, i) => i && hvMinT(x.at) < hvMinT(said3[i - 1].at)).map(x => x.who + '@' + x.at.join(' '));
+    // M-2: REQC5's evidence exists from Wednesday 08:00; from then to its due time the practice has no free block of 1.5 h (its day
+    // starts at 08:30, Hugh's call takes it at 08:40), so the miss is forced by the week as planned, and its cause is stated.
+    const busy = fin3.hv.ledger.entries.filter(e => e.at[0] === 157).map(e => [hvMinT(e.at), hvMinT(e.at) + e.h * 60]).concat([[hvMinT([157, '08:40']), hvMinT([157, '08:50'])]]).sort((a, b) => a[0] - b[0]);
+    const r5 = R('REQC5'), w0 = Math.max(hvMinT(r5.evidenceAt), hvMinT([157, '08:30'])), w1 = hvMinT(r5.due); let freeMax = 0, cur = w0;
+    for (const [a, b] of busy) { if (b <= cur) continue; if (a > cur) freeMax = Math.max(freeMax, Math.min(a, w1) - cur); cur = Math.max(cur, b); if (cur >= w1) break; }
+    if (cur < w1) freeMax = Math.max(freeMax, w1 - cur);
+    check('recommended run, slice 3 fix pass (M-2, N-10): REQC5’s evidence exists from Wednesday 08:00 (Emrys’s exports, ROTA); between then and its due time the practice has no free block of its 1.5 h (longest ' + freeMax + ' min), so the miss is forced and its cause is said (planned into its last 90 minutes, no slack; “say so when you accept it” in the summary and dojo puzzle 2); the said log runs forward through the week (Edda’s written decision at 10:45, after Rowena’s 10:40)',
+      r5.evidenceAt.join() === '157,08:00' && freeMax < 90 && /no slack, and said nothing then about the risk/.test(end3) && /say so when you accept it/.test(end3) && !saidBack.length, { freeMax, busy, saidBack });
+    const DD = Object.fromEntries(fin3.hv.decisions.map(d => [d.id, d]));
+    check('recommended run, slice 3 fix pass (M-3): M155’s decisions on the carried lines (staff records, cp-xfer above the appetite, EX-02, EX-04) by the Compact Board, signed by its chair, Marit and Edda signing for running the measures; the reading as sent lists each carried line with its owner and status; the Compact’s register figure 100',
+      ['m155-staff', 'm155-xfer', 'm155-ex02', 'm155-ex04'].every(k => DD[k] && DD[k].decider === 'the Compact Board' && DD[k].signedBy === 'Ivor Penhallow' && DD[k].role === 'body') && DD['m155-xfer'].above && DD['m155-xfer-run'].decider === 'Marit Quellan' && DD['m155-ex02-run'].decider === 'Edda Thornquist' &&
+      fin3.hv.sent.some(s => s.what === 'REQP1 answer' && /CP-XFER \(CRR, owner Marit Quellan/.test(s.text) && /EX-04 \(EXR, owner Marit Quellan/.test(s.text) && /STAFF/.test(s.text) && /EX-02/.test(s.text)), Object.keys(DD));
+    check('recommended run, slice 3 fix pass (M-7, N-3): Hugh’s call names no creation time; the mailbox drill read every town mailbox’s sign-ins (TSI); Rowena decided the password-only path closed for every mailbox at 10:30 (Neve 10:40), and only then is it called contained, in her note and the summary',
+      fin3.hv.said.some(s => s.who === 'Hugh Tremlett' && /It’s there this morning/.test(s.text) && !/07:53/.test(s.text)) && DD['mail-path'] && DD['mail-path'].decider === 'Rowena Arkwell' && DD['mail-path'].at.join() === '157,10:30' &&
+      fin3.hv.sent.some(s => s.what === 'incident note' && /switched that method off for every mailbox at 10:40/.test(s.text) && /No other mailbox was signed in from 192\.0\.2\.77/.test(s.text)) && /the password-only sign-in closed for every mailbox/.test(end3), DD['mail-path']);
+    check('recommended run, slice 3 fix pass (N-4, N-6, N-9, N-12, N-14): that night’s logs exported (scan-check at 11:55, Ambrose’s export record in the clinics’ file only); the conflict check at intake in both files, the Compact’s naming nobody; Hesper’s facts note attributes “not opened” to the neighbour; the summary names clients, not ids; the town’s MFA summary is counts, no names',
+      /night of Day 147 now, hash noted/.test(DD['scan-check'].what) && fin3.hv.c.brindlecote.file.some(e => e.type === 'export' && e.id === 'FSX') && !['fennerby', 'tarnwick', 'compact'].some(c => JSON.stringify(fin3.hv.c[c]).includes('FSX')) &&
+      fin3.hv.c.brindlecote.file.some(e => e.type === 'conflict-check' && e.at.join() === '155,09:05') && fin3.hv.c.compact.file.some(e => e.type === 'conflict-check' && !/clinic|Brindlecote/i.test(e.what)) &&
+      fin3.hv.sent.some(s => s.what === 'facts note' && /says she did not open it/.test(s.text)) && !/tarnwick · REQC5/.test(end3) && fin3.hv.ledger.entries.some(e => /counts, no names/.test(e.what)), DD['scan-check']);
+    const a11y = await P.evaluate(() => { const m = document.getElementById('modal'), t = document.getElementById('hv-mtitle'); return {role: m.getAttribute('role'), by: m.getAttribute('aria-labelledby'), title: t ? t.textContent : null, focus: document.activeElement && document.activeElement.id, caps: [...m.querySelectorAll('table.score')].map(x => !!x.querySelector('caption') && x.querySelectorAll('th[scope="col"]').length === x.querySelectorAll('tr:first-child th').length)}; });
+    check('recommended run, slice 3 fix pass (N-11): the summary modal is a dialog named by its own title (aria-labelledby), focus on the title; every scorecard table has a caption and column scopes',
+      a11y.role === 'dialog' && a11y.by === 'hv-mtitle' && /End of the week of Day 155/.test(a11y.title || '') && a11y.focus === 'hv-mtitle' && a11y.caps.length >= 5 && a11y.caps.every(Boolean), a11y);
     check('recommended run: no console errors or network requests', !S.errors.length && !S.requests.length, { e: S.errors, r: S.requests });
     await ctx.close();
   }
@@ -1208,7 +1307,7 @@ async function session(ctx, seed) {
     // Slice 3 (SPEC_ed4_slice3.md): at the week of Day 155's summary every figure of every scorecard (Fennerby's, the
     // co-op's, the clinics', the Compact's) and the practice's own is a number on both played paths and none is the same on both.
     const same3 = keys.filter(k => runs.poor3 && runs.rec3 && runs.poor3[k] === runs.rec3[k]), missing3 = keys.filter(k => !runs.poor3 || !runs.rec3 || typeof runs.poor3[k] !== 'number' || typeof runs.rec3[k] !== 'number');
-    check('scorecards earned from play (slice 3): at the week of Day 155’s summary every one of the ' + keys.length + ' figures (Fennerby’s 10, the co-op’s 10, the clinics’ 8, the Compact’s 6 and the practice’s 3) is a number on both played paths and none is the same on both (poor ' + JSON.stringify(runs.poor3) + ', recommended ' + JSON.stringify(runs.rec3) + ')', keys.length === 37 && !same3.length && !missing3.length, { same3, missing3 });
+    check('scorecards earned from play (slice 3): at the week of Day 155’s summary every one of the ' + keys.length + ' figures (Fennerby’s 10, the co-op’s 10, the clinics’ 8, the Compact’s 7 and the practice’s 3) is a number on both played paths and none is the same on both (poor ' + JSON.stringify(runs.poor3) + ', recommended ' + JSON.stringify(runs.rec3) + ')', keys.length === 38 && !same3.length && !missing3.length, { same3, missing3 });
   }
 
   await browser.close();

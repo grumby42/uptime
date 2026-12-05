@@ -46,7 +46,7 @@ function newState(seed) {
     targets: {hvLetter: 100, hvSigned: 100, hvHours: 8, hvWaste: 0, hvOwned: 100, hvCouncil: 100, hvOut: 0, hvBreaches: 0, hvConf: 0,
       cpLetter: 100, cpSigned: 100, cpHours: 6, cpWaste: 0, cpOwned: 100, cpBoard: 100, cpBreaches: 0, cpConf: 0, cpAdvice: 100, cpWalls: 100, hvReq2: 100,
       bcLetter: 100, bcSigned: 100, bcHours: 5, bcWaste: 0, bcOwned: 100, bcBoard: 100, bcBreaches: 0, bcConf: 0,
-      rcLetter: 100, rcSigned: 100, rcAdvice: 100, rcHours: 10, rcBreaches: 0, rcConf: 0, pxUtil: 100, pxTriage: 100, pxTold: 100},
+      rcLetter: 100, rcSigned: 100, rcAdvice: 100, rcRegister: 100, rcHours: 10, rcBreaches: 0, rcConf: 0, pxUtil: 100, pxTriage: 100, pxTold: 100},
     mfaSet: [], fm: {}, csf: {}, brief: {}, pcs: {}, dojo: [false, false, false],
     fpWeight: 50, queue: 0, steps: 0, auto: false, autoReview: false, playMs: 0,
     hv: null
@@ -127,6 +127,8 @@ function hvMetricsFor(client) {
   if (client === HV_C1) o.hvReq2 = c.req2 && c.req2.firstWhat ? hvFirstPct([c.req2.firstWhen === 'now', c.req2.firstWhat === 'req']) : null;
   // Slice 3: the Compact's figures: the practice's advice (Edda's reading as sent).
   if (client === 'compact') o.rcAdvice = c.advice && c.advice.length ? hvFirstPct(c.advice) : null;
+  // Fix pass (M-3, Decision 2): the carried lines' status in Edda's reading, each first pick as sent.
+  if (client === 'compact') o.rcRegister = c.register && c.register.first && c.register.first.length ? hvFirstPct(c.register.first) : null;
   return o;
 }
 // Slice 3: the practice's own figures (the week of Day 155): its hours used against its 40; its own triage first picks (the
@@ -173,6 +175,7 @@ const EDITION_METRICS = [
   {k: 'rcLetter', c: 'compact', label: 'Retainer letter complete (your draft as sent)', unit: '%', higher: true},
   {k: 'rcSigned', c: 'compact', label: 'Requests routed to the directing owner (your first pick)', unit: '%', higher: true},
   {k: 'rcAdvice', c: 'compact', label: 'Your advice right first time (Edda’s reading)', unit: '%', higher: true},
+  {k: 'rcRegister', c: 'compact', label: 'Register lines read right first time (the carried lines, in Edda’s reading)', unit: '%', higher: true},
   {k: 'rcHours', c: 'compact', label: 'Hours used against bought, this week', unit: ' h', higher: false},
   {k: 'rcBreaches', c: 'compact', label: 'Response-time breaches', unit: '', higher: false},
   {k: 'rcConf', c: 'compact', label: 'Confidentiality breaches', unit: '', higher: false},
@@ -189,7 +192,7 @@ function hvClientScoreHtml(client, v) {
   const tgt = d => d.k === p + 'Hours' ? '≤ ' + C.bought + ' h' : d.k === p + 'Waste' ? '0 h' : d.higher ? '≥ 100%' : '0';
   // "Best" for the hours used is meaningless (the week's lowest reading is Monday's): shown as "—" (N-2).
   const rows = METRICS.filter(d => d.c === client && (!d.when || d.when())).map(d => { const tr = G.track[d.k] || {}; return '<tr><td>' + d.label + '</td><td><b>' + fmt(d, v[d.k]) + '</b></td><td>' + (d.k === p + 'Hours' ? '—' : fmt(d, tr.best)) + '</td><td>' + tgt(d) + '</td></tr>'; }).join('');
-  return '<h3>' + HV_CLIENT_TITLE[client] + '</h3><table class="sc score"><tr><th>Metric</th><th>Now</th><th>Best</th><th>Target</th></tr>' + rows + '</table>' +
+  return '<h3>' + HV_CLIENT_TITLE[client] + '</h3><table class="sc score"><caption>' + HV_CLIENT_TITLE[client] + ': scorecard</caption><tr><th scope="col">Metric</th><th scope="col">Now</th><th scope="col">Best</th><th scope="col">Target</th></tr>' + rows + '</table>' +
     '<p class="small">' + (c.letter && c.letter.grade ? 'Letter score <b>' + c.letter.grade.score + '</b> / 100 (only required lines earn). ' : 'No letter sent yet. ') + 'Drills with every needs met: <b>' + c.needs.met + ' of ' + c.needs.total + '</b>.' +
     // Fix pass (m-12): the co-op's 1-hour call back, day and night, rests on one person. Slice 3: stated for every client the
     // same way; the Compact's letter may name the cover it already has (its own on-call leads; no new firm).
@@ -200,10 +203,10 @@ function hvClientScoreHtml(client, v) {
 function editionScorecard() {
   const v = metricVals(), h = hvState(), wk = hvWeek(Math.max(106, G.day));
   const pw = hvPracticeWeek(wk);
-  const px = G.f.pxStart ? '<h3>The practice’s own week</h3><table class="sc score"><tr><th>Metric</th><th>Now</th><th>Target</th></tr>' + METRICS.filter(d => d.c === 'practice').map(d => '<tr><td>' + d.label + '</td><td><b>' + (v[d.k] === null || v[d.k] === undefined ? '—' : v[d.k] + d.unit) + '</b></td><td>' + (d.k === 'pxUtil' ? '≤ 100%' : '≥ 100%') + '</td></tr>').join('') + '</table>' : '';
+  const px = G.f.pxStart ? '<h3>The practice’s own week</h3><table class="sc score"><caption>The practice’s own week: scorecard</caption><tr><th scope="col">Metric</th><th scope="col">Now</th><th scope="col">Target</th></tr>' + METRICS.filter(d => d.c === 'practice').map(d => '<tr><td>' + d.label + '</td><td><b>' + (v[d.k] === null || v[d.k] === undefined ? '—' : v[d.k] + d.unit) + '</b></td><td>' + (d.k === 'pxUtil' ? '≤ 100%' : '≥ 100%') + '</td></tr>').join('') + '</table>' : '';
   return hvClientScoreHtml(HV_C1, v) + (G.f.cpCall ? hvClientScoreHtml(HV_C2, v) : '') + (G.f.bcCall ? hvClientScoreHtml('brindlecote', v) : '') + (G.f.pxMinute ? hvClientScoreHtml('compact', v) : '') + px +
     '<p>Scored on your advice as sent: the letters you drafted, your first pick for each decision’s decider, the hours your work took, your first answers on each register and to each governing body, when your answers went, and what your notes carried across the walls.</p>' +
-    '<h3>The practice’s week (Days ' + hvWeekDays(wk)[0] + ' to ' + hvWeekDays(wk)[1] + ')</h3><table class="sc"><tr><th>Hours</th><th>This week</th></tr>' +
+    '<h3>The practice’s week (Days ' + hvWeekDays(wk)[0] + ' to ' + hvWeekDays(wk)[1] + ')</h3><table class="sc"><caption>The practice’s hours this week</caption><tr><th scope="col">Hours</th><th scope="col">This week</th></tr>' +
     '<tr><td>The practice’s own time</td><td>' + hvH(pw.cap) + '</td></tr><tr><td>Bought by clients</td><td>' + hvH(pw.bought) + '</td></tr><tr><td>Unbilled admin</td><td>' + hvH(pw.admin) + '</td></tr><tr><td>Free for new clients</td><td>' + hvH(pw.free) + '</td></tr></table>' +
     '<p>' + esc(G.name) + ' · <b>' + esc(G.rank) + '</b> · Day ' + G.day + ' (' + hvDayName(G.day) + ') · Lighterman’s Hitch Badge: ' + (G.f.hvHitch ? 'yes' : 'not yet') + (G.f.cpCall ? ' · Mooring Hitch Badge: ' + (G.f.cpMooring ? 'yes' : 'not yet') : '') + (G.f.bcCall ? ' · Buntline Hitch Badge: ' + (G.f.bcBuntline ? 'yes' : 'not yet') : '') + '</p>' +
     (h.carry ? '<p class="small">Carried: Charter ' + (h.carry.chDone ? 'finished' : h.carry.ch === 'none' ? 'not played here' : 'not finished') + (h.carry.chBadges.length ? ' · Charter badges ' + h.carry.chBadges.join(', ') : '') + ' · suspicion file ' + qtCount() + ' notes.</p>' : '') +
@@ -575,3 +578,26 @@ async function hvLedgerView() {
   if (!G.f.hvLetterSent) { await say('The hours ledger: a whiteboard ruled into weeks, one row per client. No client yet.'); return; }
   await UI.openModal('The hours ledger', hvLedgerHtml(), [{label: 'Back', meta: {back: true}}], {closable: false, cls: 'summary'});
 }
+
+/* ---------- Accessibility (slice 3 fix pass, N-11; Lighterage only) ----------
+   Every modal gets an accessible name (aria-labelledby on #modal, pointing at its title) and focus moves to the title when it
+   opens (not when the page holds a text box, which keeps its own focus); option rows are at least 44 px tall on touch. The
+   shared engine is unchanged: doing this there would change the earlier editions' behaviour (BACKLOG.md). */
+(function hvA11y() {
+  if (typeof UI === 'undefined' || !UI.openModal || UI.hvA11y) return;
+  const open = UI.openModal;
+  UI.openModal = function (title, body, items, o) {
+    const p = open.call(this, title, body, items, o);
+    try {
+      const m = this.modalEl, head = m && m.querySelector('.mhead');
+      if (m && head) {
+        head.id = 'hv-mtitle'; head.setAttribute('tabindex', '-1');
+        if (title) { m.setAttribute('aria-labelledby', 'hv-mtitle'); m.removeAttribute('aria-label'); } else { m.removeAttribute('aria-labelledby'); m.setAttribute('aria-label', 'Lighterage'); }
+        if (!m.querySelector('textarea, input') && head.focus) head.focus({preventScroll: true});
+      }
+    } catch (e) { /* never block a modal */ }
+    return p;
+  };
+  UI.hvA11y = true;
+  try { const st = document.createElement('style'); st.textContent = 'body.touch .mopts .opt{min-height:44px}body.touch #popts .opt{min-height:44px}'; document.head.appendChild(st); } catch (e) { /* no DOM */ }
+})();

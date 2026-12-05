@@ -102,7 +102,7 @@ const HVC_LETTER_ROWS = [
    variants: [
      {label: 'Not in scope: running the plant and its controls, legal advice, signing for the co-op', good: true, grade: 'sound', why: 'What the 6 hours don’t buy, named, so nobody assumes it.'},
      {label: 'Not in scope: nothing, the plant’s controls updates and the office IT included', grade: 'overreaching', why: 'Six hours can’t run a plant’s controls, and the operators run the plant.'},
-     {label: 'Not in scope: whatever the operator says is out, case by case, on the day a request comes in', grade: 'misplaced', why: 'Scope is agreed in the letter the general manager signs, not on the day.'},
+     {label: 'Not in scope: what the operator says is out, case by case, on the day a request comes in', grade: 'misplaced', why: 'Scope is agreed in the letter the general manager signs, not on the day.'},
      {label: 'Not in scope: anything unreasonable, legal or not', grade: 'vague', why: 'Unreasonable to whom? Name what is out.'}]},
   {id: 'C', name: 'Confidentiality', req: true, topic: 'what the practice keeps confidential, and how',
    variants: [
@@ -125,7 +125,7 @@ const HVC_LETTER_ROWS = [
    variants: [
      {label: 'Access: one named account per person at the practice, with MFA, never shared, closed at exit', good: true, grade: 'sound', why: 'One person to each account, protected, never shared, closed when the work ends.'},
      {label: 'Access: Rillmark’s gateway account, shared with its engineers, MFA off and never closed, for speed at night', grade: 'overreaching', why: 'A shared vendor account nobody can trace to a person is the path Sunday’s session came through.'},
-     {label: 'Access: whatever the work needs, agreed when it comes and closed when it ends', grade: 'vague', why: 'Agreed as it comes is never written down.'}]}];
+     {label: 'Access: what the work needs, agreed when it comes and closed when it ends', grade: 'vague', why: 'Agreed as it comes is never written down.'}]}];
 
 /* ---------- The co-op's risk-appetite statement (Day 114 09:00, with Ottilie; a draft for the board) ---------- */
 const HVC_APPETITE = [
@@ -140,13 +140,13 @@ const HVC_APPETITE = [
    opts: [{label: 'Low: members’ records reachable from outside only with MFA, every session logged', good: true, level: 'Low', tol: 'members’ records reachable from outside only with MFA, every such session logged'},
           {label: 'Moderate: a few records exposed each year is the price a small office pays for its IT', why: 'Members’ records are what to carry least of, and “a few” isn’t a measure.'},
           {label: 'Low, and the practice guarantees in writing that no member’s record is ever exposed, without exception', why: 'A promise nobody can keep, and the practice keeps none of the co-op’s accountability.'},
-          {label: 'Whatever the billing system’s supplier tells Rhian is normal for a co-op of about this size, MFA or not', why: 'A supplier’s normal isn’t the board’s appetite.'}]},
+          {label: 'What the billing system’s supplier tells Rhian is normal for a co-op of about this size, MFA or not', why: 'A supplier’s normal isn’t the board’s appetite.'}]},
   {id: 'fin', name: 'Financial', intro: 'Supplier payments, members’ refunds and the payroll.',
    ask: 'Which statement should go to the board for financial risk?',
    opts: [{label: 'Moderate: no loss over $15k without the board’s decision, and no bank change without a call-back on a known number', good: true, level: 'Moderate', tol: 'no single loss above $15k without the board’s decision, and no payment detail changed without a call-back on a known number'},
-          {label: 'Low: two board members sign every payment over $200 before it goes', why: 'The board would sign invoices all week. Set a limit and a control.'},
-          {label: 'High: the co-op’s insurer carries the financial risk, whatever the appetite', why: 'Cover has limits and terms. The co-op still carries the risk.'},
-          {label: 'Moderate: a loss matters only if the year’s accounts no longer balance', why: 'That limit comes after the money has gone.'}]}];
+          {label: 'Low: two board members sign every payment over $200 before it goes, every working day', why: 'The board would sign invoices all week. Set a limit and a control.'},
+          {label: 'High: the co-op’s insurer carries the financial risk, whatever the appetite says', why: 'Cover has limits and terms. The co-op still carries the risk.'},
+          {label: 'Moderate: a loss matters only if the year’s accounts no longer balance at the end', why: 'That limit comes after the money has gone.'}]}];
 const HVC_APPETITE_ROUTE = [
   {label: 'The co-op’s board, not the Compact’s', good: true},
   {label: 'Ottilie, with the board’s consent, since she drafted it with you', why: 'She drafts it with you and decides within it. The board approves the appetite (BRD, G-2).'},
@@ -180,7 +180,7 @@ const HVC_OWNERS = [
           {label: 'Quaywick, the tool’s supplier', why: 'The supplier sells it; the co-op decides about it.'},
           {label: 'The whole board, which approves the appetite and owns the register', why: 'The board sets the appetite and reviews the register. A line needs one named person.'}]},
   {line: 'T3', ask: 'T3, members’ records on the billing system. Who owns it?',
-   resp: [{label: 'Rhian Tavener, who runs billing', good: true, owner: 'Rhian Tavener'},
+   resp: [{label: 'Rhian Tavener, who runs billing and the members’ accounts day to day', good: true, owner: 'Rhian Tavener'},
           {label: 'The billing system’s supplier, which hosts the software and its records', why: 'The supplier hosts it. The members’ records are the co-op’s to decide about.'},
           {label: 'The plant’s operators, who read the meters and send Rhian the readings', why: 'Readings come from the plant’s side. The accounts are Rhian’s.'},
           {label: 'You: members’ data is a security matter, and you own security', why: 'You advise. The records, and their risk, are the co-op’s.'}]}];
@@ -416,7 +416,7 @@ const HVC_RECALL_HTML = () => '<div class="fm"><p><b>From Town Hall’s Water Pl
 const HVC_PATH = [
   {label: 'On demand: a ticket, MFA, recorded sessions, the operators told, EWS-01 only, an emergency path the operator on call opens, owned by Ottilie in writing, and the gap to the board', good: true},
   {label: 'Always on until the replacement arrives through VG-01: it ran six quiet years with no incident on record, Rillmark’s support terms need it, and each session gets a ticket after', why: 'Sunday’s session came through an always-on path with no ticket. Always on is above the draft’s plant tolerance: the board’s to decide, and not the practice’s advice.'},
-  {label: 'Unplugged for good, by the board’s order: the vendor drives out for every fix, whatever the hour, nobody on call to open a window', why: 'Then a failed filter at 3 a.m. waits for a long drive. Town Hall’s answer: an emergency path through the operator on call, owned in writing.'},
+  {label: 'Unplugged for good, by the board’s order: the vendor drives out for every fix, at any hour, nobody on call to open a window', why: 'Then a failed filter at 3 a.m. waits for a long drive. Town Hall’s answer: an emergency path through the operator on call, owned in writing.'},
   {label: 'Always on, with MFA and every session recorded for the board from Day 115, nobody on call needed', why: '“MFA is part of it. But a box that is always on is always a target, and nobody approves what happens in the session.” And VG-01 can do neither.'}];
 
 /* ---------- A query the co-op's week cannot spare (its board set the 6) ---------- */
@@ -444,9 +444,9 @@ const HVF_REQ_WHEN = [
   {label: 'On the practice’s own time, and the 8 hours stay untouched', k: 'hide', why: 'Fennerby’s work goes on Fennerby’s hours, where the town can read it.'}];
 const HVF_REQ_WHAT = [
   {label: 'What must be restorable, how fast (the council’s 1 working day) and kept how long, for Rowena to decide for the town', good: true, k: 'req'},
-  {label: 'The requirement, and the 3 quotes read line by line for Rowena now', k: 'quotes', why: 'Rowena decided: the requirement first, then quotes. Reading them now spends 2 of Fennerby’s hours on work she hasn’t asked for.'},
-  {label: 'Pick the service that fits best and send the town its choice to sign', k: 'pick', why: 'The practice signs nothing and chooses nothing for the town. Rowena decides.'},
-  {label: 'Ask Fennerby’s council to set the requirement at its next meeting', k: 'council', why: 'The requirement is Rowena’s under her Day 109 decision, within the appetite the council approved.'}];
+  {label: 'The requirement, and the 3 quotes read line by line for Rowena now, while the week has room', k: 'quotes', why: 'Rowena decided: the requirement first, then quotes. Reading them now spends 2 of Fennerby’s hours on work she hasn’t asked for.'},
+  {label: 'Pick the service that fits the town best and send Fennerby its choice to sign this week', k: 'pick', why: 'The practice signs nothing and chooses nothing for the town. Rowena decides.'},
+  {label: 'Ask Fennerby’s council to set the requirement itself at its next Thursday meeting', k: 'council', why: 'The requirement is Rowena’s under her Day 109 decision, within the appetite the council approved.'}];
 const HVF_REQ_ROUTE = {title: 'Who decides: the requirement', ask: 'Who decides Fennerby’s backup requirement?',
   resp: [{label: 'Rowena, by Day 120, as she decided on Day 109', good: true},
          {label: 'The council, which approved the appetite and its tolerances', why: 'The council set the tolerance. Within it, the requirement is Rowena’s.'},
@@ -458,7 +458,7 @@ const HVC_DOJO = [
   {q: 'What may cross the wall between two of the practice’s clients?',
    opts: ['A fact, with both owners’ written consent, and a personal record never',
           'A fact, with one owner’s consent, its source unnamed',
-          'Nothing, ever, whatever both owners say in writing and wherever the fact came from'], good: 0,
+          'Nothing, ever, even with both owners’ consent in writing, wherever the fact came from'], good: 0,
    explain: 'Each client’s records stay in its own store. A fact crosses only with both owners’ written consent, recorded in both files; personal records never cross. That knowing it would help is the cost of the wall, not a way through it.'},
   {q: 'Client B asks you to assess a supplier that client A, your only other client, uses. What comes first?',
    opts: ['Say there is a conflict, undescribed: then decline, or get A’s written consent first',

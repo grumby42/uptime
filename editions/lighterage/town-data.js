@@ -51,7 +51,7 @@ const HV_APPETITE = [
    ask: 'Which statement should go to the council for the town’s services?',
    opts: [{label: 'Moderate: no service down over 1 working day, the paper forms covering it', good: true, level: 'Moderate', tol: 'no town service down more than 1 working day, the paper forms covering it meanwhile'},
           {label: 'The Compact’s own statement: it covers the members, and Fennerby too', why: 'The Compact Board’s statement is the Compact’s. Fennerby isn’t a member: its own council sets its own.'},
-          {label: 'Low: no service down for a minute, ever, whatever happens', why: 'A limit nobody can meet or pay for isn’t a tolerance. Say it in hours the town can measure.'},
+          {label: 'Low: no service down for a minute, ever, for any cause', why: 'A limit nobody can meet or pay for isn’t a tolerance. Say it in hours the town can measure.'},
           {label: 'Moderate: how long a service may be down is decided on the day, by whoever is on duty', why: 'A tolerance set at the time is no tolerance. Set it before an incident, and let the council approve it.'}]},
   {id: 'privacy', name: 'Residents’ records', intro: 'Permits, payments and the council’s correspondence: names, addresses, bank details for refunds.',
    ask: 'Which statement should go to the council for residents’ records?',
@@ -335,4 +335,4 @@ const HV_COUNCIL_SPECS = () => [
    resp: [{label: 'Out of this letter’s scope and its hours. Extra hours are this council’s to set, and then the letter changes', good: true},
           {label: 'Gladly: my other clients’ spare hours can cover what goes over the 8 in a busy week', why: 'Each client’s hours are its own. Fennerby’s work goes on Fennerby’s hours.'},
           {label: 'Of course, and the extra hours can be billed to the administrator at the end of each month', why: 'Going over needs this council’s resolution first, and the help desk is out of the letter’s scope.'},
-          {label: 'Never: a security lead doesn’t touch a help desk, whatever the letter or this council says', why: 'The letter decides what is in scope, and the town can change it with a new letter.'}]}];
+          {label: 'Never: a security lead doesn’t touch a help desk, letter or no letter, and this council won’t change that', why: 'The letter decides what is in scope, and the town can change it with a new letter.'}]}];
