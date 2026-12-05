@@ -5,7 +5,7 @@ Fix agent, 2026-12-05 02:00 to 09:20 UTC (`date -u`). Reviewed build ARCD-202612
 - Stage 1, the timeline first (c9f974d, 02:05 UTC): docs/design/edition4-timeline.md, "Slice 3 as fixed", before any game change; every superseded slice-3 line marked "[superseded: as fixed, X]" where it stands (22 lines). The 5bec68e baseline (tells --report, lentell, tells2) in docs/design/ed4s3fix/base/.
 - Stage 2, facts and names (a0e43e2): no new real-world fact. One new name (N-13), searched twice and logged in CREDITS.md.
 - Stage 3, the game, the suite and the scanner (7236f5e, 36073b0, 71213a0).
-- Stage 4, the mutation check (cee9e86, c45bd1a, 5e43ce7). Stage 5, the full sequence (ec13014, 5e3e236, 78f8209, and the phone bots' commit) and the build (this log's commit).
+- Stage 4, the mutation check (cee9e86, c45bd1a, 5e43ce7). Stage 5, the full sequence (ec13014, 5e3e236, 78f8209, 9919fc0) and the build (2f99b0d).
 
 **Recalled exactly (grepped in editions/charter/, checked by tests/lighterage.js against the source):** finale-story.js "carried to its Day 155 review, its interim measures kept" (cp-xfer's acceptance); suppliers-story.js "Staff records aren’t in the appetite’s list either. Both go to the Board’s Day 155 review."; report-data.js "Day 155: EX-02 and EX-04 expire"; policy-data.js, EX-04's owner Marit Quellan (EX-02's, Edda Thornquist). Nothing about these items was invented beyond what M155 decides on the day.
 
@@ -107,7 +107,7 @@ Scripts and logs: docs/design/ed4s3fix/logs/ (suites.sh, desktop.sh, phone.sh; o
 - **Byte-identical to 5bec68e:** the tells report's lines 1-585 (Town Hall, Crossroads, Charter) and the earlier editions' rank-avoidance block; lentell lines 1-22; tells2 lines 1-23. (The earlier editions' new report-only lines, per-list outliers, print before that block.)
 - **Desktop bots (07:47 to 08:07 UTC):** Town Hall 280 s; Crossroads manager 196 s and DFIR 161 s, each to the ending and New Game+; Charter plain 142 s, CHSEND=late 147 s, CHSEND=via 147 s; Lighterage through slice 3, 101 s (five save/reload checks, every slice-3 figure at its target, the register figure included); GAMER=1 10 s. All exit 0, errors [] and requests [].
 - **Phone bots, last and alone (08:07 to 09:15 UTC; no other bot running before them; the bot's own cap 45 minutes each, none lower):** Town Hall 1565 s, Crossroads manager 772 s, DFIR 752 s, Charter 567 s, Lighterage 416 s. All exit 0, errors [], requests [], no horizontal scroll.
-- One container-independent interruption: the mutation check's first run hit the 2-hour limit of a background task and was resumed; no container restart interrupted any stage. No node process is left running.
+- One interruption, not a container restart: the mutation check's first run hit the 2-hour limit of a background task and was resumed; no container restart interrupted any stage. No node process is left running.
 - **The build:** `python3 tools/build.py` at 09:15 UTC: **ARCD-20261205-0915Z**. Copied to /home/claude/lighterage.html, charter.html, crossroads.html and uptime.html (the Town Hall build); `cmp` of each against its edition's index.html: identical (build-final.log). Town Hall, Crossroads and Charter differ from 5bec68e only in the build stamp, and engine/ is unchanged.
 
 ## Decisions for Ted
