@@ -44,8 +44,8 @@
    "ok": true
   }
  ],
- "gradedLists": 481,
- "uniqueGraded": 424,
+ "gradedLists": 483,
+ "uniqueGraded": 425,
  "seedRate": 0.362,
  "seedChance": 0.361,
  "navAllowlist": {
@@ -65,7 +65,7 @@
  "navMenusSeenInRun": [
   "starter-pick: Choose your starter tool: [Sentry (Endpoint · EDR)* | Lanternkeep (Network · firewall) | Ledger (Logging · SIEM)]",
   "end-shift: Your desk. End your shift? [End shift* | Not yet]",
-  "tune-tool: Sentry (Lv 5) is ready to be Tuned. Use the Tuning [Tune it* | Later]",
+  "tune-tool: Sentry (Lv 6) is ready to be Tuned. Use the Tuning [Tune it* | Later]",
   "district-end: End of slice 1 [Keep exploring the district* | Title screen]",
   "end-shift: Your Mail Room desk. End your shift? [End shift* | Not yet]",
   "evolve-tool: Sieve (Lv 5) can use the Filter Rulebook. Evolve i [Evolve Sieve* | Later]",
@@ -145,5 +145,5 @@
    "district-end @ editions/lighterage/town-story.js:374"
   ]
  },
- "seconds": 276
+ "seconds": 271
 }

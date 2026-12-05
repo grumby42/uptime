@@ -20,19 +20,12 @@ Lighterage phone360x640 {"n":293,"keep":159,"scroll":134,"minShare":0.3605664488
 Lighterage desktop1280x800 {"n":293,"keep":293,"scroll":0,"minShare":0.41501913265306123,"hidAtOpen":0,"aRevealed":0,"cueO":0,"cueT":59,"toastLane":293,"toastHeld":0} bad 0 input/cue/toast 0
 {
  "suite": "modalfit",
- "passed": 156,
- "failed": 1,
+ "passed": 157,
+ "failed": 0,
  "results": [
   {
    "name": "the four desktop bots that record the graded modals finish (Town Hall, Crossroads manager, Crossroads DFIR, Charter)",
-   "ok": false,
-   "info": [
-    0,
-    0,
-    0,
-    0,
-    1
-   ]
+   "ok": true
   },
   {
    "name": "Town Hall: the generator finds drill sets and clue stages (8 drill sets, 0 reports, 1 stage functions)",

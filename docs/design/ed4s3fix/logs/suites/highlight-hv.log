@@ -1,7 +1,7 @@
 {
  "suite": "highlight",
  "passed": 10,
- "failed": 1,
+ "failed": 0,
  "results": [
   {
    "name": "static scan: 540 openModal / choose call sites; every list with good/correct flags is shuffled, opens on a chosen item, or is an allowlisted nav menu",
@@ -10,11 +10,6 @@
   {
    "name": "static scan: every NAV_ALLOW id is still used (no stale exemptions)",
    "ok": true
-  },
-  {
-   "name": "bot run finished",
-   "ok": false,
-   "info": "exit 1"
   },
   {
    "name": "recorded the lists of a full run",
@@ -131,5 +126,5 @@
    "district-end @ editions/lighterage/town-story.js:374"
   ]
  },
- "seconds": 113
+ "seconds": 108
 }

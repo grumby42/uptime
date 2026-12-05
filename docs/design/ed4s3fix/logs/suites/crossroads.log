@@ -2,7 +2,7 @@
  "suite": "crossroads",
  "passed": 165,
  "failed": 0,
- "seconds": 415,
+ "seconds": 428,
  "results": {
   "series menu: Town Hall, then Crossroads, then Charter, then “Next edition: coming later”": "ok",
   "title: the Crossroads edition, its own save key, no Town Hall save in this browser": "ok",
