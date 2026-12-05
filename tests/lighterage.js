@@ -837,7 +837,7 @@ async function session(ctx, seed) {
         h0tell: tell(RH, [['Delphine: your answers will be late: another client’s urgent matter came first. By Day 158 at 12:00, or the first one now: your choice.', [157, '12:00']]]),
         h0none: tell(RH, []),
         p1tell: tell(RP, [['Edda: your reading will be late because of an incident: tomorrow by 16:00, or the part that is ready by 16:10 today: your choice.', [157, '15:00']]]),
-        p1leak: tell(RP, [['Edda: your reading will be late: a new clinic client took my day. Tomorrow by 16:00.', [157, '15:00']]]),
+        p1leak: tell(RP, [['Edda: your reading will be late: a new clinic client’s urgent matter came first. Tomorrow by 16:00, or the part that is ready today: your choice.', [157, '15:00']]]),
         f1tell: tell(RF, [['Rowena: the call back will be late: another client’s incident. At 10:30, or Neve can call the line’s cover now: your choice.', [157, '08:45']]]),
         f1late: tell(RF, [['Rowena: the call back will be late: another client’s incident. At 11:00.', [157, '10:45']]])};
       // ---- The walls, four clients: a leak in each new direction is a breach, recorded, contained, its owner told ----
