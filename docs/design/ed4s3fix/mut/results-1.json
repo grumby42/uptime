@@ -1,0 +1,156 @@
+[
+ [
+  "hours: no refusal before signature",
+  1,
+  [
+   "ledger: before the letter’s signature a client’s work is refused (the practice’s own time); the practice’s own time logs; town work refused "
+  ]
+ ],
+ [
+  "hours: approvals ignored in the cap",
+  1,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only by the body that set it, Fennerby’s counc"
+  ]
+ ],
+ [
+  "hours: weeks start on Sunday",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "approval: verbal approval accepted",
+  1,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only by the body that set it, Fennerby’s counc"
+  ]
+ ],
+ [
+  "delegation: ignores its day",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "clauses: T2 counts weekends",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "clauses: anyone starts a T2 clock",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "wall: other client's drill builds",
+  1,
+  [
+   "the evidence store’s walls (M-8): every Fennerby drill builds from its store; a stub second client’s drill builds from its own store and its"
+  ]
+ ],
+ [
+  "wall: later-dated record accepted",
+  1,
+  [
+   "the evidence store’s walls (M-8): every Fennerby drill builds from its store; a stub second client’s drill builds from its own store and its"
+  ]
+ ],
+ [
+  "letter: weak lines cost nothing",
+  1,
+  [
+   "letter grading as sent: the required rows are D, B, H, T1, T2, X and C, the optional R, E and A (m-10), each row one sound wording and weak "
+  ]
+ ],
+ [
+  "letter: weak required row signed as written",
+  1,
+  [
+   "the letter as the town signs it: every required row in its sound wording (B and T2 put right at signing), the sound optional row kept, the w"
+  ]
+ ],
+ [
+  "routing: retries count as first",
+  1,
+  [
+   "per-client state (M-8): a stub second client with the same drill and route names as Fennerby: its drill result, routes, needs and signed % s"
+  ]
+ ],
+ [
+  "invariant: over-hours not checked",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s hours, a week over without the council’s a"
+  ]
+ ],
+ [
+  "invariant: practice may decide",
+  1,
+  [
+   "decisions: the invariant catches a decision decided or signed by the practice, one recorded before its time, one signed by a councillor, the"
+  ]
+ ],
+ [
+  "invariant: appetite approver not checked",
+  1,
+  [
+   "decisions: the invariant catches a decision decided or signed by the practice, one recorded before its time, one signed by a councillor, the"
+  ]
+ ],
+ [
+  "invariant: lines' timing not checked",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "clock: delegation outcome on Day 107 morning",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ],
+ [
+  "plan: out-of-scope items approved",
+  1,
+  [
+   "played: a plan over the 32 hours is refused (the council set them; more is its to decide, not Rowena’s); a plan within them with an out-of-s"
+  ]
+ ],
+ [
+  "council: practice signs the appetite",
+  1,
+  [
+   "played: one decider per decision, a Fennerby person or its council each time, never the practice (Wenna’s two decisions of Wednesday, defer-"
+  ]
+ ],
+ [
+  "M-1 approval: the owner may approve",
+  1,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only by the body that set it, Fennerby’s counc"
+  ]
+ ],
+ [
+  "M-1 invariant: an approval by the owner passes",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s hours, a week over without the council’s a"
+  ]
+ ],
+ [
+  "M-1 letter: the administrator's approval is the sound H",
+  1,
+  [
+   "letter grading as sent: the required rows are D, B, H, T1, T2, X and C, the optional R, E and A (m-10), each row one sound wording and weak "
+  ]
+ ]
+]

@@ -1,0 +1,121 @@
+[
+ [
+  "hours: borrowing allowed (bucket check off)",
+  1,
+  [
+   "ledger: before the letter’s signature a client’s work is refused (the practice’s own time); the practice’s own time logs; town work refused "
+  ]
+ ],
+ [
+  "hours: over-hours not refused",
+  1,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only by the body that set it, Fennerby’s counc"
+  ]
+ ],
+ [
+  "hours: practice week not capped",
+  1,
+  [
+   "ledger: the practice’s own week is limited too (40 h; each client’s bought hours, and any approved over them, committed: Fennerby 8 + 1, the"
+  ]
+ ],
+ [
+  "hours: bought hours not committed in practice week",
+  1,
+  [
+   "ledger: the practice’s own week is limited too (40 h; each client’s bought hours, and any approved over them, committed: Fennerby 8 + 1, the"
+  ]
+ ],
+ [
+  "approval: anyone may approve",
+  1,
+  [
+   "ledger (M-1): 8 hours log and the ninth half-hour is refused; hours over the cap are approved only by the body that set it, Fennerby’s counc"
+  ]
+ ],
+ [
+  "clauses: T1 window 4h",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "clauses: T2 clock without writing",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "clauses: late answers counted met",
+  1,
+  [
+   "response clocks: each from its trigger (T2 two working days, Friday to Tuesday over the weekend; T1 two hours, past midnight); (M-7) an inci"
+  ]
+ ],
+ [
+  "wall: record outside store accepted",
+  1,
+  [
+   "the evidence store’s walls (M-8): every Fennerby drill builds from its store; a stub second client’s drill builds from its own store and its"
+  ]
+ ],
+ [
+  "letter: optional sound rows earn",
+  1,
+  [
+   "letter grading as sent: the required rows are D, B, H, T1, T2, X and C, the optional R, E and A (m-10), each row one sound wording and weak "
+  ]
+ ],
+ [
+  "letter: omission costs like weak",
+  1,
+  [
+   "letter grading as sent: the required rows are D, B, H, T1, T2, X and C, the optional R, E and A (m-10), each row one sound wording and weak "
+  ]
+ ],
+ [
+  "letter: weak optional rows kept",
+  1,
+  [
+   "the letter as the town signs it: every required row in its sound wording (B and T2 put right at signing), the sound optional row kept, the w"
+  ]
+ ],
+ [
+  "invariant: borrowing not checked",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s hours, a week over without the council’s a"
+  ]
+ ],
+ [
+  "invariant: approver not checked",
+  1,
+  [
+   "ledger: the invariant is clean on the rules kept, and catches a client’s work on another client’s hours, a week over without the council’s a"
+  ]
+ ],
+ [
+  "invariant: decision timing not checked",
+  1,
+  [
+   "decisions: the invariant catches a decision decided or signed by the practice, one recorded before its time, one signed by a councillor, the"
+  ]
+ ],
+ [
+  "invariant: register owners not checked",
+  1,
+  [
+   "decisions: the invariant catches a decision decided or signed by the practice, one recorded before its time, one signed by a councillor, the"
+  ]
+ ],
+ [
+  "clock: council outcome at 18:00",
+  1,
+  [
+   "outcome timing (M-6; slice 2: every step of both slices, and no client’s person speaking another client’s names): at every step the narrativ"
+  ]
+ ]
+]
