@@ -328,7 +328,7 @@ const PX_DOJO = [
    opts: ['Tell her before 10:00 it will be late, say why without naming the other, offer a new time, and let her choose',
           'Send a short answer before 10:00 that meets the deadline, and the full reading after it, for the next board',
           'Finish it at speed and send it with a line on why it came late, before her papers go out at 17:00'], good: 0,
-   explain: 'Tell a client early when a clause will be missed, and why. Offer a named alternative: a new time, the part that is ready, or the cover the letter names. Never quietly downgrade a client, and never let silence speak for you. Before that: plan clause-bound work with slack before its due time; when you cannot, say so when you accept it.'},
+   explain: 'Tell a client early when a clause will be missed, and why. Offer a named alternative: a new time, the part that is ready, or the cover the letter names. Never quietly downgrade a client, and never let silence speak for you. Plan clause-bound work with slack before its due time; when you cannot, say so when you accept it.'},
   {q: 'One practice, four clocks: an incident call, a written request due this morning, a first-week deliverable due this afternoon, and a member’s officer asking for work. What sets your order?',
    opts: ['Each clock from its own trigger, harm first, whatever the client’s size, each client choosing its own priorities',
           'The biggest client first, buying the most hours, then each of the others in turn, by the number of hours they buy',

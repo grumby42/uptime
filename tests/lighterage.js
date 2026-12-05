@@ -926,6 +926,21 @@ async function session(ctx, seed) {
       out.postNote = note0; out.postText = PX_POST.map(p => p.text + ' ' + (p.note || '')).join(' ');
       // ---- Fix pass (M-3): the lines Charter carried to the Day 155 review, as M155 decided them, shown and read ----
       out.carried = PX_CARRIED.map(c => ({id: c.id, owner: c.owner, now: c.now, good: c.opts.filter(o => o.good).length, n: c.opts.length})); out.carriedHtml = PX_CARRIED_HTML();
+      // ---- Fix pass: the minors' data, read where they live ----
+      const finch = NPCS.find(n => n.id === 'finch'), fG = f => ({f: f});
+      const shortSrc = String(pxTriageTask).match(/A short answer to REQC5[^}]*at: \[157, '(\d\d:\d\d)'\]/), shortH = String(pxTriageTask).match(/h: ([\d.]+), what: 'A short answer to REQC5/);
+      out.minor = {
+        rota: !!HV_STORES.tarnwick.records.ROTA && /his first shift back on site \(Rhian’s rota, ROTA\)/.test(PX_POST.find(p => p.rec === 'REQC5').text),
+        slack: [PX_DOJO[1].explain, EXTRA_ACTIONS.pxtriage.desc].every(t => /Plan clause-bound work with slack before its due time; when you cannot, say so when you accept it\./.test(t)),
+        mailNeeds: HV_DRILLS.fennerby.mailbox.verdicts.find(v => v.good).needs.join(),
+        appetiteNoCompact: BC_APPETITE.every(c => c.opts.every(o => !/Compact|Edda|county’s shared services/.test(o.label))),
+        fweekCouncil: /council/.test(PX_FWEEK.find(o => o.good).label) && /Rowena/.test(PX_FWEEK.find(o => o.good).label) && !PX_FWEEK.find(o => o.k === 'approve').good,
+        thinBefore: !!shortSrc && shortSrc[1] < '09:30' && !!shortH && +shortH[1] <= 0.25,
+        finchWed: !!finch.cond(fG({pxTriage: true})) && !finch.cond(fG({pxTriage: true, pxDay157: true})) && /visiting Edda/.test(finch.role),
+        triageWording: /Audra’s request to Edda/.test(PX_TRIAGE.find(o => o.good).label) && /member’s officer asking for work/.test(PX_DOJO[2].q) && /due this afternoon/.test(PX_DOJO[2].q),
+        rowA: /none to patient records unless the privacy officer agrees in writing/.test(BC_LETTER_ROWS.find(r => r.id === 'A').variants.find(v => v.good).label),
+        noSelfCondemn: [PX_TRIAGE, PX_NOTE, PX_AUDRA, PX_FWEEK, PX_READING].every(L => L.every(o => !/\b(unsaid|need not|whatever)\b/.test(o.label))) && PX_DOJO.every(p => p.opts.every(o => !/\b(unsaid|need not)\b/.test(o))),
+        ownWhy: /written off and told to Edda/i.test(PX_AUDRA.find(o => o.k === 'own').why)};
       return out;
     });
     const R3 = r;
@@ -999,6 +1014,8 @@ async function session(ctx, seed) {
     check('slice 3, the health-privacy card: 45 CFR 160.103 (“Covered entity means:” and part (3)), 164.308(a)(2) and 164.530(a)(1)(i) quoted exactly as fetched (each in facts_ed4.md with its Cornell LII URL), on the card and in the Field Manual; labelled context only, making no claim either way about the invented clinics (for their privacy officer and their own counsel); no Lighterage source, README or CREDITS line says the clinics are or are not covered, or that a rule applies or binds them',
       HQ.every(x => r.health.includes(x) && r.healthFm.includes(x) && factsDoc.includes(x.slice(1, -1))) && /Context only/.test(r.health) && /makes no claim either way/.test(r.health) && /makes no claim either way/.test(r.healthFm) &&
       /https:\/\/www\.law\.cornell\.edu\/cfr\/text\/45\/160\.103/.test(factsDoc) && /https:\/\/www\.law\.cornell\.edu\/cfr\/text\/45\/164\.308/.test(factsDoc) && /https:\/\/www\.law\.cornell\.edu\/cfr\/text\/45\/164\.530/.test(factsDoc) && !healthClaims.length, healthClaims);
+    check('slice 3 fix pass (minors): REQC5’s text gives Emrys’s first shift back (ROTA, in the co-op’s store) (M-2); dojo puzzle 2 and the Field Manual say “plan with slack … say so when you accept it” (M-2); the mailbox verdict needs every town mailbox’s sign-ins (M-7); no appetite option names the Compact (N-5); Fennerby’s week offers the council route as Rowena’s call, her own approval still wrong (N-7); the short answer is written before the drill, a quarter-hour (N-10); Audra is at the Compact’s offices on Wednesday only, visiting Edda (N-13); the triage and dojo wording (N-13); row A keeps the practice out of patient records (N-14); no triage-week list carries “unsaid”, “need not” or “whatever” (M-5); the write-off told to Edda is told apart from hiding (N-1)',
+      r.minor.rota && r.minor.slack && r.minor.mailNeeds === 'aud,sigh,tsi' && r.minor.appetiteNoCompact && r.minor.fweekCouncil && r.minor.thinBefore && r.minor.finchWed && r.minor.triageWording && r.minor.rowA && r.minor.noSelfCondemn && r.minor.ownWhy, r.minor);
     check('slice 3 primitives: no console errors or network requests', !U3.errors.length && !U3.requests.length, { e: U3.errors, r: U3.requests });
     await ctx3.close();
   }
