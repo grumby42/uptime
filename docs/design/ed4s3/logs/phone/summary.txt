@@ -1,0 +1,8 @@
+start 2026-12-05 00:26:07 UTC
+other bots before phone: 0
+phone-th exit 0 1520s
+phone-crm exit 0 748s
+phone-crd exit 0 723s
+phone-ch exit 0 533s
+phone-hv exit 0 384s
+PHONE DONE 2026-12-05 01:31:15 UTC
