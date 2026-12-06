@@ -1028,6 +1028,220 @@ async function session(ctx, seed) {
     await ctx3.close();
   }
 
+  // ======== Slice 4 (SPEC_ed4_slice4.md): the reporting week's rules, read in the page ======== (slice 4 fix pass: run before the played runs, so a mutation it catches fails in a minute)
+  {
+    const ctx = await browser.newContext(); const S = await session(ctx, null), P = S.page;
+    const u = await P.evaluate(() => {
+      const out = {};
+      const fresh = () => { G = newState(1); started = true; hvState(); Object.assign(G.f, {pxSummary: true, rnStart: true}); };
+      // ---- The calendar: Friday 243, Monday 246, Thursday 249; the steps monotonic; each body's meeting day ----
+      out.days = [243, 246, 247, 248, 249, 250].map(d => d + ':' + hvDayName(d));
+      out.mono = HV_STEPS.every(([, at], i) => !i || hvMin(at) >= hvMin(HV_STEPS[i - 1][1]));
+      out.decideAt = JSON.stringify(RN_DECIDE_AT);
+      // ---- The report's scale (Charter's): +20 a sound required line, -10 weak, -20 a required row out, -10 a line over the page ----
+      const rec = RN_FIXTURES.rec.tarnwick, poor = RN_FIXTURES.poor.fennerby;
+      const rows = RN_ROWS('tarnwick', rec), good = Object.fromEntries(rows.map(r => [r.id, r.req ? r.variants.findIndex(v => v.good) + 1 : 0]));
+      const weakIdx = r => r.variants.findIndex(v => !v.good) + 1;
+      out.gAll = rnReportGrade(good, rows);
+      out.gOpt = rnReportGrade(Object.assign({}, good, {CARD: rows.find(r => r.id === 'CARD').variants.findIndex(v => v.good) + 1}), rows);
+      out.gOptWeak = rnReportGrade(Object.assign({}, good, {NEXT: weakIdx(rows.find(r => r.id === 'NEXT'))}), rows);
+      out.gWeak = rnReportGrade(Object.assign({}, good, {MISS: weakIdx(rows.find(r => r.id === 'MISS'))}), rows);
+      out.gOut = rnReportGrade(Object.assign({}, good, {STATUS: 0}), rows);
+      out.gOver = rnReportGrade(Object.assign({}, good, {CARD: 1, NEXT: 1}), rows);
+      out.nReq = rows.filter(r => r.req).length; out.page = RN_PAGE;
+      // ---- Required lines derived from the client's own record, never constant ----
+      const mPoor = RN_ROWS('fennerby', poor).find(r => r.id === 'MISS'), mRec = RN_ROWS('fennerby', RN_FIXTURES.rec.fennerby).find(r => r.id === 'MISS');
+      const sPoor = mPoor.variants.find(v => v.good).label, sRec = mRec.variants.find(v => v.good).label;
+      out.missPoor = poor.tb.every(x => rnMissStated(x, sPoor) && !sPoor.includes(x.id)) && poor.cb.every(x => rnSlipStated(x, sPoor)) && /\. Cause: .*\. What changed: /.test(sPoor);
+      out.missRec = /nothing on the record/.test(sRec) && !/What changed/.test(sRec);
+      out.missC5 = /Cause: the practice’s own plan, the reading planned into its last 90 minutes with no slack\. What changed: /.test(RN_ROWS('tarnwick', rec).find(r => r.id === 'MISS').variants.find(v => v.good).label);
+      const h1 = RN_ROWS('fennerby', RN_FIXTURES.rec.fennerby).find(r => r.id === 'HOURS').variants.find(v => v.good).label, h2 = RN_ROWS('tarnwick', rec).find(r => r.id === 'HOURS').variants.find(v => v.good).label;
+      out.hours = [h1, h2];
+      out.rowsDiffer = JSON.stringify(RN_ROWS('compact', RN_FIXTURES.rec.compact).map(r => r.variants.map(v => v.label))) !== JSON.stringify(RN_ROWS('compact', RN_FIXTURES.poor.compact).map(r => r.variants.map(v => v.label)));
+      // Every row of every client: one sound wording; a leak option names its fact; no sound line claims what applies to the client.
+      const allRows = RN_ALL.flatMap(c => ['rec', 'poor'].flatMap(fx => RN_ROWS(c, RN_FIXTURES[fx][c]).map(r => Object.assign({c, fx}, r))));
+      out.oneSound = allRows.every(r => r.variants.filter(v => v.good).length === 1);
+      out.leaks = allRows.filter(r => r.variants.some(v => v.facts)).map(r => r.c + ':' + r.id + ':' + r.variants.find(v => v.facts).facts.map(f => f.client).join());
+      const sound = allRows.map(r => r.variants.find(v => v.good).label).concat([RN_BOARD_XFER, RN_BOARD_EX, RN_BOARD_KEEP, RN_AUDRA].map(b => b.resp.find(x => x.good).label), RN_DOJO.map(d => d.opts[d.good]));
+      out.applies = sound.filter(t => /(applies to (the|this|your)|required by|meets (the|that|its) (duty|rule)|under 16 CFR|compliant with)/i.test(t));
+      // ---- The comparison card: labelled a comparison, no applicability claim, the quote exactly as facts_ed4.md has it ----
+      out.card = RN_3144I_CARD({who: 'the co-op'}); out.quote = RN_3144I_QUOTE.slice(); out.fact = FACTS.hv3144i && FACTS.hv3144i.desc;
+      // ---- Told and reported, from content and timing ----
+      fresh(); const L = G.hv.ledger;
+      hvRequest({id: 'RQX', client: 'tarnwick', from: 'Ottilie Grisdale', clause: 'T2', inWriting: true, at: [243, '11:00'], what: 'x'}); hvAnswer('RQX', [250, '16:00'], 'tarnwick');
+      const c2 = hvC('tarnwick'); c2.report = {text: 'What went wrong, first: Ottilie’s request of Day 243 (due Day 248 11:00), sent Day 250 16:00, late, not told ahead. Cause: ours. What changed: slack.'};
+      out.reported = JSON.stringify(rnReported('tarnwick'));
+      c2.report.text = 'What went wrong, first: Ottilie’s request of Day 243 (due Day 248 11:00), sent Day 250 16:00, a little after its time. Cause: a busy week. What changed: nothing.'; out.unreported = JSON.stringify(rnReported('tarnwick'));
+      // M-5: the practice's own request ID with its day is no longer "stated"; nor jargon.
+      c2.report.text = 'What went wrong, first: RQX, due Day 248 11:00, answered Day 250 16:00, late. Cause: ours. What changed: slack.'; out.idOnly = JSON.stringify(rnReported('tarnwick'));
+      out.idInSound = RN_ALL.flatMap(c => ['rec', 'poor'].flatMap(fx => RN_ROWS(c, RN_FIXTURES[fx][c]).map(r => r.variants.find(v => v.good).label))).filter(l => /\b(REQ[A-Z]?\d|CALL[A-Z]?\d)/.test(l));
+      // ---- The renewal rule: each body from its own record ----
+      const decide = (client, fill) => { fresh(); fill(hvC(client)); return rnDecideRenewal(client); };
+      const sendGood = (c) => { const rr = RN_ROWS(c.id || 'tarnwick', rnRecord(c.id || 'tarnwick')); };
+      const okReport = cl => c => { c.report = {grade: {complete: 100, weak: [], omitted: [], rows: [{id: 'DEC', grade: 'sound'}, {id: 'MISS', grade: 'sound'}]}, text: ''}; };
+      const breach = (cl, day) => G.hv.breaches.push({id: 'B' + day, client: cl, to: 'tarnwick', at: [day, '10:00'], sent: 'S0'});
+      out.rContinue = decide('brindlecote', okReport('brindlecote'));
+      out.rOneCb = decide('brindlecote', c => { okReport()(c); breach('brindlecote', 157); });
+      out.rTwoCb = decide('fennerby', c => { okReport()(c); breach('fennerby', 114); breach('fennerby', 157); });
+      out.rWeak = decide('compact', c => { c.report = {grade: {complete: 80, weak: ['M1'], omitted: [], rows: [{id: 'MISS', grade: 'sound'}, {id: 'M1', grade: 'softened'}]}, text: ''}; });
+      out.rNone = decide('compact', c => {});
+      out.rCoop = decide('tarnwick', okReport('tarnwick'));
+      // ---- Slice 4 fix pass (M-6, M-10, M-4): every branch of the rule, each in isolation, and every reason computed ----
+      const miss = (cl, id, clause, at, due, ans, told) => { hvRequest({id: id, client: cl, from: HV_CLIENTS[cl].owner, clause: clause, inWriting: true, at: at}); const r = G.hv.ledger.requests.find(x => x.id === id); r.due = due.slice();
+        if (told) hvSend(cl, 'Late: because of an incident at another client’s; by ' + told + ' instead.', [due[0], '08:00'], {re: id, kind: 'late', noBreachCheck: true});
+        hvAnswer(id, ans, cl); return r; };
+      const stateAll = cl => { const c = hvC(cl), rows = RN_ROWS(cl, rnRecord(cl)), s = rows.find(r => r.id === 'MISS').variants.find(v => v.good).label; c.report = {grade: {complete: 100, weak: [], omitted: [], rows: [{id: 'DEC', grade: 'sound'}, {id: 'MISS', grade: 'sound'}]}, text: s}; };
+      const withMiss = (grade, text) => c => { c.report = {grade: {complete: grade === 'sound' ? 100 : 88, weak: grade === 'sound' ? [] : ['MISS'], omitted: [], rows: [{id: 'DEC', grade: 'sound'}, {id: 'MISS', grade: grade}]}, text: text || ''}; };
+      out.rUnstated = decide('brindlecote', c => { miss('brindlecote', 'RU1', 'T2', [200, '09:00'], [202, '09:00'], [202, '15:00']); c.report = {grade: {complete: 100, weak: [], omitted: [], rows: [{id: 'MISS', grade: 'sound'}]}, text: 'nothing plain here'}; });
+      out.rTwoMiss = decide('brindlecote', c => { miss('brindlecote', 'RT1', 'T2', [200, '09:00'], [202, '09:00'], [202, '15:00']); miss('brindlecote', 'RT2', 'T2', [210, '09:00'], [212, '09:00'], [212, '15:00']); stateAll('brindlecote'); });
+      out.rTwoMissTold = decide('brindlecote', c => { miss('brindlecote', 'RS1', 'T2', [200, '09:00'], [202, '09:00'], [202, '15:00'], '16:00'); miss('brindlecote', 'RS2', 'T2', [210, '09:00'], [212, '09:00'], [212, '15:00'], '16:00'); stateAll('brindlecote'); });
+      out.rT1 = decide('tarnwick', c => { miss('tarnwick', 'RC1', 'T1', [200, '23:10'], [201, '00:10'], [201, '08:00']); stateAll('tarnwick'); });
+      out.rOneCbStated = decide('compact', c => { breach('compact', 158); stateAll('compact'); });
+      out.rConceal = decide('brindlecote', c => { miss('brindlecote', 'RK1', 'T2', [200, '09:00'], [202, '09:00'], [202, '15:00']); withMiss('softened')(c); });
+      out.rConcealOut = decide('brindlecote', c => { miss('brindlecote', 'RK2', 'T2', [200, '09:00'], [202, '09:00'], [202, '15:00']); c.report = {grade: {complete: 88, weak: [], omitted: ['MISS'], rows: [{id: 'MISS', grade: 'omitted'}]}, text: ''}; });
+      out.rConcealCb = decide('brindlecote', c => { breach('brindlecote', 157); withMiss('softened')(c); });
+      const disclose = (to, day, said) => { const s = hvSend(to, 'x', [day, '10:00'], {what: said ? 'said to the board, The Board · x' : 'report', noBreachCheck: true}); G.hv.breaches.push({id: 'BD' + day, client: 'fennerby', to: to, at: [day, '10:00'], sent: s.id, said: !!said}); };
+      out.rAskWeak = decide('fennerby', c => { c.report = {grade: {complete: 88, weak: ['DEC'], omitted: [], rows: [{id: 'DEC', grade: 'unsupported'}, {id: 'MISS', grade: 'sound'}]}, text: ''}; });
+      out.rAskSound = decide('fennerby', c => { okReport()(c); }); out.askDec = G.hv.decisions.filter(d => d.id === 'f1-deadline').map(d => d.decider + '@' + d.at.join(' '));
+      out.rDisc = decide('compact', c => { disclose('compact', 246, true); okReport()(c); });
+      out.rDiscCb = decide('compact', c => { disclose('compact', 246, true); breach('compact', 158); okReport()(c); });
+      out.rDiscNote = decide('compact', c => { const s = hvSend('compact', 'x', [246, '10:00'], {what: 'weekly note', noBreachCheck: true}); G.hv.breaches.push({id: 'BN', client: 'fennerby', to: 'compact', at: [246, '10:00'], sent: s.id}); okReport()(c); });
+      // M-4: the reasons, from the record: a week over the cap approved after it was worked; a decision signed by the practice; a notice a day late.
+      out.rReasons = decide('fennerby', c => { okReport()(c);
+        for (const [h, d] of [[8, 204], [1, 205]]) G.hv.ledger.entries.push({client: 'fennerby', bucket: 'fennerby', h: h, what: 'w' + d, at: [d, '09:00'], week: hvWeek(d), directedBy: 'Rowena Arkwell'});
+        G.hv.ledger.approvals.push({client: 'fennerby', week: hvWeek(204), h: 1, by: 'Fennerby’s town council', at: [206, '18:40'], inWriting: true});
+        hvDecide({id: 'rx', client: 'fennerby', role: 'director', what: 'x', decider: 'the practice', signedBy: 'the practice', at: [210, '09:00']});
+        G.hv.breaches.push({id: 'BL', client: 'fennerby', to: 'tarnwick', at: [211, '10:00'], sent: 'S0'}); hvSend('fennerby', 'Notice from the practice: late.', [212, '09:00'], {what: 'breach notice', noBreachCheck: true}); });
+      out.rCoop = decide('tarnwick', okReport('tarnwick'));   // again, last: the caps below read the co-op's board's decision
+      out.capNow = hvBought('tarnwick', hvWeek(246)); out.capLater = hvBought('tarnwick', hvWeek(253)); out.capFull = hvCap('tarnwick', hvWeek(253));
+      fresh(); out.capPlain = hvBought('tarnwick', hvWeek(253));
+      // ---- Decision 4: the co-op's incident allowance (the president under G-1, up to 2 h, in an incident week, from Day 253) ----
+      fresh(); const al = () => G.hv.ledger.approvals.filter(a => a.allowance).length;
+      out.alNone = hvApprove('tarnwick', hvWeek(253), 1, 'Dunstan Elcombe', [253, '09:00'], true, {incident: true}).ok;
+      hvC('tarnwick').allowance = {fromWeek: hvWeek(253), h: 2, by: 'Dunstan Elcombe', rule: 'G-1'};
+      out.alBefore = hvApprove('tarnwick', hvWeek(246), 1, 'Dunstan Elcombe', [246, '09:00'], true, {incident: true}).ok;
+      out.alNoInc = hvApprove('tarnwick', hvWeek(253), 1, 'Dunstan Elcombe', [253, '09:00'], true).ok;
+      out.alOk = hvApprove('tarnwick', hvWeek(253), 2, 'Dunstan Elcombe', [253, '09:00'], true, {incident: true}).ok;
+      out.alOver = hvApprove('tarnwick', hvWeek(253), 1, 'Dunstan Elcombe', [253, '10:00'], true, {incident: true}).ok;
+      out.alOther = hvApprove('tarnwick', hvWeek(260), 1, 'Ottilie Grisdale', [260, '09:00'], true, {incident: true}).ok;
+      out.alAudit = hvAuditNow().filter(x => /approved by/.test(x)).length; out.alN = al();
+      G.hv.ledger.approvals.push({client: 'tarnwick', week: hvWeek(260), h: 3, by: 'Dunstan Elcombe', at: [260, '09:00'], inWriting: true, allowance: true, incident: true}); out.alAuditBad = hvAuditNow().filter(x => /approved by Dunstan/.test(x)).length;
+      // ---- M-1: no record shows a person at work while the records put that person on leave ----
+      fresh(); out.leaveClean = hvAuditNow().filter(x => /on leave/.test(x)); RN_ACTS.push({rec: 'RLOG3', who: 'Neve Callard', at: [205, '14:00'], what: 'FS-01 restored'}); out.leaveBad = hvAuditNow().filter(x => /on leave/.test(x)); RN_ACTS.pop();
+      out.rlogRes = HV_DRILLS.fennerby.tested.sources.find(x => x.id === 'rlog3').qs[0].res; out.rdec = RN_POST.find(p => p.rec === 'RDEC212').text;
+      out.leaveAlt = HV_DRILLS.fennerby.tested.alts.find(a => /someone other than Neve/.test(a.label));
+      // ---- M-2: report lines that assert a period are covered by their record's window; widened, refused ----
+      out.periodFaults = RN_ALL.flatMap(c => ['rec', 'poor'].flatMap(fx => rnPeriodFaults(c, RN_ROWS(c, RN_FIXTURES[fx][c]))));
+      out.heldNoPeriod = RN_ALL.flatMap(c => RN_ROWS(c, RN_FIXTURES.rec[c]).flatMap(r => r.variants.filter(v => v.good && /\bheld\b|\bnone of them read\b|\bnothing else left\b/.test(v.label) && !v.period).map(v => c + ':' + r.id)));
+      const xr = RN_ROWS('compact', RN_FIXTURES.rec.compact); xr.find(r => r.id === 'M1').variants.find(v => v.good).period = {rec: 'XFR236', from: [155, '10:40'], to: [243, '11:00']}; out.quarterRefused = rnPeriodFaults('compact', xr);
+      out.xfrCovers = HV_STORES.compact.records.XFR236.covers; out.m1c = RN_ROWS('compact', RN_FIXTURES.rec.compact).find(r => r.id === 'M1').variants.find(v => v.good).label; out.xferWhy = RN_BOARD_XFER.resp.find(r => /all quarter/.test(r.label)).why;
+      // ---- B-1: no sound line says no line holding the records is above, where the register has one above the tolerance ----
+      out.noneAbove = RN_ALL.flatMap(c => ['rec', 'poor'].flatMap(fx => RN_ROWS(c, RN_FIXTURES[fx][c]).map(r => r.variants.find(v => v.good).label))).filter(l => (RN_ABOVE.compact || []).some(a => new RegExp(a.holds, 'i').test(l)) && /\bnone above\b|\bnone (of them )?above it\b|\bno line above\b/i.test(l));
+      out.m3 = RN_ROWS('compact', RN_FIXTURES.rec.compact).find(r => r.id === 'M3').variants.find(v => v.good).label;
+      // ---- M-3: the Compact's cover line reads the letter as signed ----
+      out.recsCover = ['rec', 'poor'].map(fx => RN_ROWS('compact', RN_FIXTURES[fx].compact).find(r => r.id === 'RECS').variants.find(v => v.good).label);
+      fresh(); hvC('compact').letter = {signed: {rows: [{id: 'D'}, {id: 'K'}]}}; out.coverK = hvCoverNamed('compact'); hvC('compact').letter = {signed: {rows: [{id: 'D'}]}}; out.coverNoK = hvCoverNamed('compact'); out.coverOther = hvCoverNamed('fennerby');
+      // ---- M-8, M-9, N-5 to N-8, N-13: the wordings that teach ----
+      const snd = (c, id) => RN_ROWS(c, RN_FIXTURES.rec[c]).find(r => r.id === id).variants.find(v => v.good).label, all = (c, id) => RN_ROWS(c, RN_FIXTURES.rec[c]).find(r => r.id === id).variants;
+      out.dec = RN_ALL.map(c => snd(c, 'DEC')); out.recs = RN_ALL.map(c => snd(c, 'RECS')); out.recsSoft = RN_ALL.map(c => (all(c, 'RECS').find(v => v.grade === 'softened') || {}).label || '');
+      out.m1f = all('fennerby', 'M1').map(v => v.grade + ':' + v.label); out.cleanMiss = snd('fennerby', 'MISS'); out.coopNext = snd('tarnwick', 'NEXT'); out.coopM1 = snd('tarnwick', 'M1'); out.fenM2 = snd('fennerby', 'M2'); out.fenRecs = snd('fennerby', 'RECS');
+      out.compactDecWhy = all('compact', 'DEC').find(v => v.good).why;
+      out.minb = HV_DRILLS.brindlecote.material.sources.find(x => x.id === 'minb158').qs[0].res[0];
+      out.postHtml = rnPostHtml(); out.facts = FACTS.hv3144i.src;
+      // ---- N-2: a breach said at the Board asks its chair, who keeps its minute ----
+      fresh(); Object.assign(G.f, {rnPost: true}); const sb = hvSend('compact', 'Keep it at 14 hours: the water co-op I also serve found it paid off', [246, '10:00'], {what: 'said to the board, The Board · the retainer', facts: [{client: 'tarnwick', rec: 'BRD', fact: 'a water co-op'}]});
+      out.chairAsk = (G.hv.sent.find(s => s.to === 'compact' && s.what === 'disregard request') || {}).text || '';
+      // ---- N-15: the builder's note says which wording; option notes at 12 px; focus stays on the row after left or right ----
+      const fr = RN_ROWS('fennerby', RN_FIXTURES.rec.fennerby).find(r => r.id === 'M1'); out.wordN = [1, 2, 3, 4].map(k => rnWordingN(fr, k)).sort().join();
+      out.css = [...document.querySelectorAll('style')].some(s => /\.mopts \.opt \.note\{font-size:12px\}/.test(s.textContent));
+      UI.openModal('A row', '<p>x</p>', [{label: 'one', note: 'n', meta: {lr: true}}, {label: 'two', note: 'n', meta: {lr: true}}], {cursor: 1, lr: true, closable: false, hvRowFocus: true});
+      out.focusRow = !!(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('cur') && /two/.test(document.activeElement.textContent)); UI.closeModal(0);
+      UI.openModal('A row', '<p>x</p>', [{label: 'one'}, {label: 'two'}], {cursor: 1, closable: false});
+      out.focusHead = !!(document.activeElement && document.activeElement.id === 'hv-mtitle'); UI.closeModal(0);
+      out.fmRule = EXTRA_ACTIONS.rnrenew.desc;
+      // ---- Friday's post: Days 160 to 242 only as records, each with its decider and date, read at 08:40 on Day 243 ----
+      out.post = RN_POST.map(p => ({c: p.client, rec: p.rec, at: p.at, d: !!p.decider, store: !!(HV_STORES[p.client] && HV_STORES[p.client].records[p.rec])}));
+      out.scn = RN_POST.find(p => p.rec === 'SCN165').text;
+      out.scnElse = RN_ALL.filter(c => c !== 'brindlecote').some(c => JSON.stringify(HV_STORES[c].records).includes('SCN165') || JSON.stringify(HV_DRILLS[c] || {}).includes('scan-svc'));
+      // ---- The three drills: built, needs on every right verdict, each in its own client's store, the claimed period covered ----
+      const tryB = (k, c) => { try { hvDrillBuild(k, c); return 'built'; } catch (e) { return e.message; } };
+      out.drills = [['tested', 'fennerby'], ['renewal', 'tarnwick'], ['material', 'brindlecote']].map(([k, c]) => { const D = HV_DRILLS[c][k]; return {k, c, built: tryB(k, c), needs: D.verdicts.filter(v => v.good).every(v => v.needs && v.needs.length), needsList: D.verdicts.filter(v => v.good).map(v => (v.needs || []).join('+')).join(), recs: D.sources.filter(x => x.rec).every(x => !!HV_STORES[c].records[x.rec]), period: D.verdicts.find(v => v.good).period || null}; });
+      const rl = HV_STORES.fennerby.records.RLOG3.covers; HV_STORES.fennerby.records.RLOG3.covers = [[150, '00:00'], [246, '13:30']]; out.rlogShort = tryB('tested', 'fennerby'); HV_STORES.fennerby.records.RLOG3.covers = rl;
+      out.wallDrill = tryB('tested', 'tarnwick');
+      // ---- Recalled strings: §4 of the town's policy, the partners' tolerance, the minute of Day 242 ----
+      out.pol = HV_DRILLS.fennerby.tested.sources.find(x => x.id === 'pol').qs[0].res[0];
+      out.tol = BC_APPETITE[0].opts.find(o => o.good).tol; out.minb = HV_DRILLS.brindlecote.material.sources.find(x => x.id === 'minb158').qs[0].res[0];
+      // ---- Outcome timing: an idle line or a narration before its record is caught ----
+      fresh(); Object.assign(G.f, {rnPost: true}); G.hv.narr.push({text: 'The council decided last night to keep you.', at: [246, '09:00']});
+      out.earlyNarr = hvAuditNow().filter(x => /before its time/.test(x));
+      fresh(); Object.assign(G.f, {rnPost: true}); G.hv.said.push({who: 'Rowena Arkwell', at: [247, '10:00'], knows: ['renewDecided'], text: 'The council keeps you.'});
+      out.earlySaid = hvAuditNow().filter(x => /before its time/.test(x));
+      out.outcomes = ['reportP', 'reportF', 'reportC', 'reportB', 'renewDecided', 'm246', 'rlog3'].map(k => k + '@' + (HV_OUTCOMES[k] || []).join(' '));
+      out.dojo = RN_DOJO.map(d => ({n: d.opts.length, good: d.good, open: d.opts.map(o => o.split(' ')[0])}));
+      out.keepLeak = RN_BOARD_KEEP.resp.filter(r => r.facts).map(r => r.facts.map(f => f.client).join('+'));
+      out.boardOne = [RN_BOARD_XFER, RN_BOARD_EX, RN_BOARD_KEEP, RN_AUDRA].every(b => b.resp.filter(r => r.good).length === 1 && b.resp.filter(r => !r.good).every(r => r.why));
+      return out;
+    });
+    const fx = fs.readFileSync(path.resolve(__dirname, '../docs/design/facts_ed4.md'), 'utf8');
+    check('slice 4: the calendar (Friday 243, Monday 246, Thursday 249, Friday 250), the steps monotonic, the Compact Board deciding on Monday at 10:40 and the three Thursday bodies at 18:40 and 19:40',
+      u.days.join() === '243:Friday,246:Monday,247:Tuesday,248:Wednesday,249:Thursday,250:Friday' && u.mono && u.decideAt === '{"compact":[246,"10:40"],"fennerby":[249,"18:40"],"brindlecote":[249,"18:40"],"tarnwick":[249,"19:40"]}', u.days);
+    check('slice 4: the report’s scale, Charter’s (only required lines earn: every required line sound 100; a sound optional line adds nothing; a weak optional line costs 10; a weak required line costs 30 of 160; a required row out costs 40; two lines over the page cost 20)',
+      u.nReq === 8 && u.page === 9 && u.gAll.score === 100 && u.gAll.complete === 100 && u.gOpt.score === 100 && u.gOptWeak.score === Math.round(100 * 150 / 160) && u.gWeak.score === Math.round(100 * 130 / 160) && u.gWeak.complete === Math.round(100 * 7 / 8) && u.gOut.score === Math.round(100 * 120 / 160) && u.gOut.omitted.join() === 'STATUS' && u.gOver.lines === 10 && u.gOver.overPage === 1 && u.gOver.score === Math.round(100 * 150 / 160),
+      { all: u.gAll.score, opt: u.gOpt.score, ow: u.gOptWeak.score, w: u.gWeak.score, o: u.gOut.score, over: u.gOver });
+    check('slice 4: the required lines are derived from the client’s own record (each miss with its request, due time and the day it was answered, each slip by its day, what changed; REQC5’s cause owned; the hours with the cap and any overage with its written approval; a record with none says “nothing on the record”); the rows differ with the record; one sound wording a row; each leak option names its fact',
+      u.missPoor && u.missRec && u.missC5 && /^Hours: 8 a week, your cap; .*2\.0 h over in the week of Day 162, approved in writing by the council on Day 165, the practice’s statements show\./.test(u.hours[0]) && /never over the cap/.test(u.hours[1]) && u.rowsDiffer && u.oneSound &&
+      u.leaks.length === 8 && u.leaks.every(x => !x.split(':')[2].split(',').includes(x.split(':')[0])), { hours: u.hours, leaks: u.leaks });
+    check('slice 4: no sound line, round answer or puzzle answer claims what applies to any client; the 16 CFR 314.4(i) card says “comparison only” and makes no claim, and its quote is exactly facts_ed4.md’s', !u.applies.length && /comparison only/.test(u.card) && /makes no claim about what applies to the co-op/.test(u.card) && u.quote.every(q => fx.includes(q.replace(/’/g, '’'))) && u.quote.every(q => u.card.includes(q.replace(/'/g, '&#39;')) || u.card.includes(q)), { applies: u.applies, q: u.quote.filter(q => !fx.includes(q)) });
+    check('slice 4: “reported” read from the report’s words (a miss is reported when the report names its request and the day it was answered; blurred, it is not)', /"ok":true/.test(u.reported) && /"ok":false/.test(u.unreported), { r: u.reported, n: u.unreported });
+    check('slice 4: the renewal rule, each body from its own record: a clean record and a complete report continue; one confidentiality breach keeps it with a written account by Day 256; two end it (last day Day 279, the letter’s notice or 30 days by resolution); a weak report or none brings conditions; the co-op’s board continues at 4 hours from the week of Day 253 (its own record of hours used), the cap from then 4, before then 6',
+      u.rContinue.decision === 'continue' && u.rOneCb.decision === 'conditions' && /breach of Day 157/.test(u.rOneCb.conditions.join()) && u.rTwoCb.decision === 'end' && u.rTwoCb.endDay === 279 && u.rWeak.decision === 'conditions' && u.rNone.decision === 'conditions' &&
+      u.rCoop.decision === 'continue' && u.rCoop.hours === 4 && u.capNow === 6 && u.capLater === 4 && u.capFull === 4 && u.capPlain === 6, { c: u.rContinue.decision, one: u.rOneCb, two: u.rTwoCb.decision, w: u.rWeak.decision, n: u.rNone.decision, coop: u.rCoop.hours, caps: [u.capNow, u.capLater, u.capFull, u.capPlain] });
+    const has = (s, re) => re.test(s);
+    check('slice 4 fix pass (M-6, M-10): the renewal rule, branch by branch, each in isolation: a complete report with a miss it does not state plainly brings conditions; two stated misses bring conditions, and told early each weighs half (continue); one miss on the incident line weighs 2 (conditions, a cover named); one breach with every miss stated brings conditions; a miss softened or left out is concealment (conditions alone; with a breach, two faults of trust: the end); another client’s confidence disclosed to this body at its table is a fault of trust (conditions alone; with a breach, the end), a note to its director is not',
+      u.rUnstated.decision === 'conditions' && u.rUnstated.conditions.some(x => /did not state plainly/.test(x)) && u.rOneCb.conditions.some(x => /did not state plainly \(the breach of Day 157\)/.test(x)) &&
+      u.rAskWeak.ask === null && /F1 stays open to its review of Day 319, as minuted on Day 228/.test(u.rAskWeak.text) && u.rAskSound.ask === 'f1-deadline' && u.askDec.join() === 'Fennerby’s town council@249 18:40' && /It also decides, as its report asked: F1:/.test(u.rAskSound.text) &&
+      /continues as it is\. Hours: 5 a week, set by the partners’ board\. On its record:/.test(u.rContinue.text) && u.rTwoMiss.decision === 'conditions' && u.rTwoMiss.weight === 2 && u.rTwoMissTold.decision === 'continue' && u.rTwoMissTold.weight === 1 && /in the practice’s favour: it weighs half/.test(u.rTwoMissTold.text) &&
+      u.rT1.decision === 'conditions' && u.rT1.weight === 2 && u.rT1.conditions.some(x => /cover for the incident line/.test(x)) && u.rOneCbStated.decision === 'conditions' && u.rOneCbStated.trust === 1 &&
+      u.rConceal.decision === 'conditions' && u.rConceal.concealed && /softened what went wrong: concealment/.test(u.rConceal.text) && u.rConcealOut.concealed && u.rConcealCb.decision === 'end' && u.rConcealCb.trust === 2 &&
+      u.rDisc.decision === 'conditions' && u.rDisc.trust === 1 && /disclosed to this body by the practice on Day 246, at its table/.test(u.rDisc.text) && u.rDiscCb.decision === 'end' && u.rDiscNote.trust === 0 && u.rDiscNote.decision === 'continue',
+      { un: u.rUnstated.conditions, two: [u.rTwoMiss.decision, u.rTwoMiss.weight], told: [u.rTwoMissTold.decision, u.rTwoMissTold.weight], t1: [u.rT1.decision, u.rT1.weight], cb: u.rOneCbStated.decision, con: [u.rConceal.decision, u.rConcealOut.concealed, u.rConcealCb.decision], disc: [u.rDisc.decision, u.rDiscCb.decision, u.rDiscNote.decision] });
+    check('slice 4 fix pass (M-4): each reason in a resolution is computed from the record: a week over the cap set names its use and that the extra was approved after it was worked; a decision signed by the practice is counted; a breach told the next day is not “told the same day”',
+      /the week of Day 204 \(9\.0 of 8, the extra approved in writing by Fennerby’s town council on Day 206, after it was worked\)/.test(u.rReasons.text) && /1 signed by the practice/.test(u.rReasons.text) && /0 told the same day, 1 later/.test(u.rReasons.text) && /hours within the cap it set, every week/.test(u.rContinue.text) && /0 decisions on its record, none signed by the practice/.test(u.rContinue.text), u.rReasons.text);
+    check('slice 4 fix pass (M-5): a miss is stated by its plain content (what was asked, by whom and when, its due time, when it went, late, a cause and what changed), not by the practice’s request ID: the ID with its day is not stated, a blurred line is not, and no sound wording carries a request ID',
+      /"ok":true/.test(u.reported) && /"ok":false/.test(u.unreported) && /"ok":false/.test(u.idOnly) && !u.idInSound.length, { r: u.reported, n: u.unreported, id: u.idOnly, s: u.idInSound });
+    check('slice 4 fix pass (Decision 4): the co-op’s incident allowance: the president’s written approval holds only once the board has set it, from the week of Day 253, in an incident week, up to 2 hours; anyone else, or more, is refused, and the invariant reads it the same way',
+      u.alNone === false && u.alBefore === false && u.alNoInc === false && u.alOk === true && u.alOver === false && u.alOther === false && u.alAudit === 0 && u.alN === 1 && u.alAuditBad >= 1, { n: u.alNone, b: u.alBefore, i: u.alNoInc, ok: u.alOk, o: u.alOver, x: u.alOther, a: u.alAudit, bad: u.alAuditBad });
+    check('slice 4 fix pass (M-1): no record shows a person at work while the records put that person on leave: the restore log, entry by entry with times and initials, has FS-01’s and FIN-01’s restores of Day 205 that morning, before Neve’s leave began at noon; an entry moved into her leave is caught; RDEC212 says so, and the drill weighs “someone other than Neve”',
+      !u.leaveClean.length && u.leaveBad.length === 1 && u.rlogRes.some(x => /^FS-01: .*Day 205 09:10.*initialled NC/.test(x)) && u.rlogRes.some(x => /^PRM-01: .*no entry on Day 205/.test(x)) && /Neve’s leave began at noon/.test(u.rdec) && /at 09:10 and 10:30/.test(u.rdec) && u.leaveAlt && u.leaveAlt.good, { l: u.leaveBad, res: u.rlogRes, r: u.rdec });
+    check('slice 4 fix pass (M-2): every report line that asserts a period is covered by its record’s window (XFR236: Day 206 15:00 to Day 236 15:00), and every sound “held” line carries one; the cp-xfer line claimed for the quarter is refused; the Board’s round-1 why says the 30 days are not the quarter',
+      !u.periodFaults.length && !u.heldNoPeriod.length && u.quarterRefused.length === 1 && /held in the 30 days to Day 236/.test(u.m1c) && /not read before then/.test(u.m1c) && JSON.stringify(u.xfrCovers) === '[[206,"15:00"],[236,"15:00"]]' && /the 30 days to Day 236, which are not the quarter/.test(u.xferWhy), { f: u.periodFaults, h: u.heldNoPeriod, q: u.quarterRefused });
+    const chSup = fs.readFileSync(path.resolve(__dirname, '../editions/charter/suppliers-data.js'), 'utf8'), chTol = fs.readFileSync(path.resolve(__dirname, '../editions/charter/prologue-data.js'), 'utf8');
+    check('slice 4 fix pass (B-1): cp-xfer holds every member’s staff records (Charter, recalled exactly) and is above the privacy tolerance on every path, so no sound line says no line holding staff records is above it; the Compact’s staff-records line names cp-xfer above the tolerance',
+      chSup.includes('Every member’s staff: names, pay and bank details. One account on our side: cp-xfer.') && chTol.includes('no system holding personal records reachable from outside without MFA, and every such session logged') && !u.noneAbove.length && /all within but cp-xfer, the payroll transfer, above the tolerance/.test(u.m3), { n: u.noneAbove, m3: u.m3 });
+    check('slice 4 fix pass (M-3): the Compact’s recommendations read the retainer letter as signed: “keep the letter’s cover” only where row K was signed, “a cover named” where it was not; hvCoverNamed reads row K (the other letters have none)',
+      /keep the letter’s cover/.test(u.recsCover[0]) && !/keep the letter’s cover/.test(u.recsCover[1]) && /a cover named for the 1-hour line/.test(u.recsCover[1]) && u.coverK === true && u.coverNoK === false && u.coverOther === false, u.recsCover);
+    check('slice 4 fix pass (M-8, Decision 10): no report asks its body to decide what it has already minuted: the council is asked F1’s supplier’s deadline (Day 270), the board the contractor’s (Day 263), the partners whether their kept logs are reviewed (nothing explains 03:12), the Board cp-xfer with a fallback at Day 337; every sound recommendation names a day and an owner; “kept unchanged”, with no action, is graded softened',
+      /F1’s supplier has to Day 270 to answer/.test(u.dec[0]) && !/Day 319/.test(u.dec[0]) && /IT contractor has to Day 263 to answer/.test(u.dec[1]) && !/Day 270/.test(u.dec[1]) && /logs kept from the night of Day 147 are reviewed/.test(u.dec[2]) && !/03:12/.test(u.dec[2]) && /if still unsigned then, an MFA path or suspension/.test(u.dec[3]) &&
+      u.recs.every(x => /Day \d+/.test(x) && /\b(Neve|Rowena|Rhian|Delphine|Marit|Edda)\b/.test(x)) && u.recsSoft.every(x => /kept unchanged until then/.test(x)), { dec: u.dec, recs: u.recs });
+    check('slice 4 fix pass (M-9, N-5, N-6, N-7, N-8, N-12, N-13): the mailbox line says what the session read is not on any record (the old line, bounded by the trace, graded unsupported); the clean record’s line names no “astray”; a cause before what changed; the co-op’s next report four times a year and its vendor path the board’s decision of Day 116; the Compact’s decisions line carries its recommendations; drill 2 shows the appetite and its tolerance; the fact’s source is the stored copy; Fennerby’s test line and recommendations name the one-working-day requirement',
+      /what the session read is not on any record/.test(u.m1f.find(x => /^sound:/.test(x))) && u.m1f.some(x => /^unsupported:.*so nothing else was read or lost/.test(x)) && !/astray/.test(u.cleanMiss) && /no confidentiality breach and no late answer/.test(u.cleanMiss) && /four times a year/.test(u.coopNext) && /the board decided on Day 116/.test(u.coopM1) &&
+      /recommendation beside it/.test(u.compactDecWhy) && /^Patient records: the appetite \(Low\) and its tolerance/.test(u.minb) && /stored copy dated 4 December 2026/.test(u.facts) && /no whole server timed against your one working day/.test(u.fenM2) && /whole-server restore of PRM-01 timed against your one working day, Neve by Day 277/.test(u.fenRecs), { m1: u.m1f, c: u.cleanMiss, n: u.coopNext, minb: u.minb });
+    check('slice 4 fix pass (M-6 taught, N-2, N-4, N-15): the Field Manual’s “Reporting and renewal” states how each body weighs the renewal; Friday’s post shows each client’s hours statements and the rule; a breach said at the Board asks Ivor as its chair, who keeps its minute; the builder’s note gives the wording’s number; option notes at 12 px; after left or right the focus is on the row, otherwise on the title',
+      /faults of trust/.test(u.fmRule) && /two or more end the engagement/.test(u.fmRule) && /weighs 2/.test(u.fmRule) && /HRSF · the practice’s weekly hours statements/.test(u.postHtml) && /week of Day 162: 10\.0 \(2\.0 of them approved by Fennerby’s town council on Day 165, worked on Day 166\)/.test(u.postHtml) && /How each body weighs its renewal/.test(u.postHtml) &&
+      /^Ivor, as the Board’s chair, who keeps its minute: please keep out of the minute/.test(u.chairAsk) && u.wordN === '1,2,3,4' && u.css && u.focusRow && u.focusHead && fs.readFileSync(path.resolve(__dirname, '../editions/lighterage/town-story.js'), 'utf8').includes("(/s$/.test(HV_CLIENTS[cl].name) ? '’' : '’s')"), { ask: u.chairAsk, w: u.wordN, css: u.css, f: [u.focusRow, u.focusHead] });
+    check('slice 4: Friday’s post holds Days 158 (the co-op’s Thursday minute, after the week of Day 155 ended for the practice) to 242 only, each record with its decider and its day, each in its own client’s store; scan-svc’s record of Day 165 names its owner and schedule and does not explain the 03:12 sign-in, and no other client’s store or drill mentions it',
+      u.post.length >= 20 && u.post.every(p => p.at[0] >= 158 && p.at[0] <= 242 && p.d && p.store) && /Nothing in any clinic record explains its sign-in at 03:12/.test(u.scn) && /install sheet/.test(u.scn) && /07:00 to 19:00/.test(u.scn) && !u.scnElse, u.post.filter(p => !(p.at[0] >= 158 && p.at[0] <= 242 && p.d && p.store)));
+    check('slice 4: the three drills build, each in its own client’s store, needs on every right verdict; “tested” claims Day 128 to 13:30 on Day 246 and is refused when the restore log covers less; a drill opened for another client is refused (the wall)',
+      u.drills.every(d => d.built === 'built' && d.needs && d.recs) && u.drills.map(d => d.needsList).join() === 'rlog3+pol,brd+min242,minb158+minb165+chgb2' && u.drills[0].period && u.drills[0].period.rec === 'RLOG3' && /window|cover/i.test(u.rlogShort) && /^no drill tested for tarnwick$/.test(u.wallDrill), { d: u.drills, short: u.rlogShort, wall: u.wallDrill });
+    check('slice 4: recalled exactly: §4 of the town’s policy (town-data.js) in the “tested” drill; the partners’ tolerance for patient records (BC_APPETITE) in the minute of Day 158',
+      fs.readFileSync(path.resolve(__dirname, '../editions/lighterage/town-data.js'), 'utf8').includes(u.pol) && u.minb.includes(u.tol), { pol: u.pol, tol: u.tol });
+    check('slice 4: outcome timing: narration or a line that knows a body’s decision before Thursday evening is caught; the week’s outcomes are timed (reports as sent, the decisions at 18:40, M246, the restore log at 13:30)',
+      u.earlyNarr.length >= 1 && u.earlySaid.length >= 1 && u.outcomes.join() === 'reportP@243 11:00,reportF@247 10:30,reportC@247 14:30,reportB@248 11:30,renewDecided@249 18:40,m246@246 10:40,rlog3@246 13:30', { n: u.earlyNarr, s: u.earlySaid, o: u.outcomes });
+    check('slice 4: the Reporting & Renewal terminals: three puzzles of three options, none opening “Yes”, “No” or “Nothing”', u.dojo.length === 3 && u.dojo.every(d => d.n === 3 && !d.open.some(w => /^(Yes|No|Nothing)\b/.test(w))), u.dojo);
+    check('slice 4: the Board’s rounds and Audra’s: one right answer each, every wrong one explained; the retainer round’s lobbying option carries both other clients’ facts (the co-op’s and the clinics’), so said it is a breach of each', u.boardOne && u.keepLeak.join() === 'tarnwick+brindlecote', u.keepLeak);
+    check('slice 4 (unit page): no console errors or network requests', !S.errors.length && !S.requests.length, { e: S.errors, r: S.requests });
+    await ctx.close();
+  }
   // ======== A played run off the recommended path ========
   const runs = {};
   {
@@ -1436,220 +1650,6 @@ async function session(ctx, seed) {
       /hours within the cap it set every week but the week of Day 162 \(10\.0 of 8, the extra approved in writing by Fennerby’s town council on Day 165, before it was worked\)/.test(fin4.hv.c.fennerby.renewal.text) && cl4.every(c => /\d+ decisions on its record, none signed by the practice, each by the role that holds it/.test(fin4.hv.c[c].renewal.text)) &&
       /told before it was due \(in the practice’s favour: it weighs half\)/.test(fin4.hv.c.tarnwick.renewal.text) && fin4.hv.c.tarnwick.renewal.weight === 0.5 && /hours within the cap it set, every week/.test(fin4.hv.c.tarnwick.renewal.text), cl4.map(c => fin4.hv.c[c].renewal.text.slice(0, 900)));
     check('recommended run: no console errors or network requests', !S.errors.length && !S.requests.length, { e: S.errors, r: S.requests });
-    await ctx.close();
-  }
-  // ======== Slice 4 (SPEC_ed4_slice4.md): the reporting week's rules, read in the page ========
-  {
-    const ctx = await browser.newContext(); const S = await session(ctx, null), P = S.page;
-    const u = await P.evaluate(() => {
-      const out = {};
-      const fresh = () => { G = newState(1); started = true; hvState(); Object.assign(G.f, {pxSummary: true, rnStart: true}); };
-      // ---- The calendar: Friday 243, Monday 246, Thursday 249; the steps monotonic; each body's meeting day ----
-      out.days = [243, 246, 247, 248, 249, 250].map(d => d + ':' + hvDayName(d));
-      out.mono = HV_STEPS.every(([, at], i) => !i || hvMin(at) >= hvMin(HV_STEPS[i - 1][1]));
-      out.decideAt = JSON.stringify(RN_DECIDE_AT);
-      // ---- The report's scale (Charter's): +20 a sound required line, -10 weak, -20 a required row out, -10 a line over the page ----
-      const rec = RN_FIXTURES.rec.tarnwick, poor = RN_FIXTURES.poor.fennerby;
-      const rows = RN_ROWS('tarnwick', rec), good = Object.fromEntries(rows.map(r => [r.id, r.req ? r.variants.findIndex(v => v.good) + 1 : 0]));
-      const weakIdx = r => r.variants.findIndex(v => !v.good) + 1;
-      out.gAll = rnReportGrade(good, rows);
-      out.gOpt = rnReportGrade(Object.assign({}, good, {CARD: rows.find(r => r.id === 'CARD').variants.findIndex(v => v.good) + 1}), rows);
-      out.gOptWeak = rnReportGrade(Object.assign({}, good, {NEXT: weakIdx(rows.find(r => r.id === 'NEXT'))}), rows);
-      out.gWeak = rnReportGrade(Object.assign({}, good, {MISS: weakIdx(rows.find(r => r.id === 'MISS'))}), rows);
-      out.gOut = rnReportGrade(Object.assign({}, good, {STATUS: 0}), rows);
-      out.gOver = rnReportGrade(Object.assign({}, good, {CARD: 1, NEXT: 1}), rows);
-      out.nReq = rows.filter(r => r.req).length; out.page = RN_PAGE;
-      // ---- Required lines derived from the client's own record, never constant ----
-      const mPoor = RN_ROWS('fennerby', poor).find(r => r.id === 'MISS'), mRec = RN_ROWS('fennerby', RN_FIXTURES.rec.fennerby).find(r => r.id === 'MISS');
-      const sPoor = mPoor.variants.find(v => v.good).label, sRec = mRec.variants.find(v => v.good).label;
-      out.missPoor = poor.tb.every(x => rnMissStated(x, sPoor) && !sPoor.includes(x.id)) && poor.cb.every(x => rnSlipStated(x, sPoor)) && /\. Cause: .*\. What changed: /.test(sPoor);
-      out.missRec = /nothing on the record/.test(sRec) && !/What changed/.test(sRec);
-      out.missC5 = /Cause: the practice’s own plan, the reading planned into its last 90 minutes with no slack\. What changed: /.test(RN_ROWS('tarnwick', rec).find(r => r.id === 'MISS').variants.find(v => v.good).label);
-      const h1 = RN_ROWS('fennerby', RN_FIXTURES.rec.fennerby).find(r => r.id === 'HOURS').variants.find(v => v.good).label, h2 = RN_ROWS('tarnwick', rec).find(r => r.id === 'HOURS').variants.find(v => v.good).label;
-      out.hours = [h1, h2];
-      out.rowsDiffer = JSON.stringify(RN_ROWS('compact', RN_FIXTURES.rec.compact).map(r => r.variants.map(v => v.label))) !== JSON.stringify(RN_ROWS('compact', RN_FIXTURES.poor.compact).map(r => r.variants.map(v => v.label)));
-      // Every row of every client: one sound wording; a leak option names its fact; no sound line claims what applies to the client.
-      const allRows = RN_ALL.flatMap(c => ['rec', 'poor'].flatMap(fx => RN_ROWS(c, RN_FIXTURES[fx][c]).map(r => Object.assign({c, fx}, r))));
-      out.oneSound = allRows.every(r => r.variants.filter(v => v.good).length === 1);
-      out.leaks = allRows.filter(r => r.variants.some(v => v.facts)).map(r => r.c + ':' + r.id + ':' + r.variants.find(v => v.facts).facts.map(f => f.client).join());
-      const sound = allRows.map(r => r.variants.find(v => v.good).label).concat([RN_BOARD_XFER, RN_BOARD_EX, RN_BOARD_KEEP, RN_AUDRA].map(b => b.resp.find(x => x.good).label), RN_DOJO.map(d => d.opts[d.good]));
-      out.applies = sound.filter(t => /(applies to (the|this|your)|required by|meets (the|that|its) (duty|rule)|under 16 CFR|compliant with)/i.test(t));
-      // ---- The comparison card: labelled a comparison, no applicability claim, the quote exactly as facts_ed4.md has it ----
-      out.card = RN_3144I_CARD({who: 'the co-op'}); out.quote = RN_3144I_QUOTE.slice(); out.fact = FACTS.hv3144i && FACTS.hv3144i.desc;
-      // ---- Told and reported, from content and timing ----
-      fresh(); const L = G.hv.ledger;
-      hvRequest({id: 'RQX', client: 'tarnwick', from: 'Ottilie Grisdale', clause: 'T2', inWriting: true, at: [243, '11:00'], what: 'x'}); hvAnswer('RQX', [250, '16:00'], 'tarnwick');
-      const c2 = hvC('tarnwick'); c2.report = {text: 'What went wrong, first: Ottilie’s request of Day 243 (due Day 248 11:00), sent Day 250 16:00, late, not told ahead. Cause: ours. What changed: slack.'};
-      out.reported = JSON.stringify(rnReported('tarnwick'));
-      c2.report.text = 'What went wrong, first: Ottilie’s request of Day 243 (due Day 248 11:00), sent Day 250 16:00, a little after its time. Cause: a busy week. What changed: nothing.'; out.unreported = JSON.stringify(rnReported('tarnwick'));
-      // M-5: the practice's own request ID with its day is no longer "stated"; nor jargon.
-      c2.report.text = 'What went wrong, first: RQX, due Day 248 11:00, answered Day 250 16:00, late. Cause: ours. What changed: slack.'; out.idOnly = JSON.stringify(rnReported('tarnwick'));
-      out.idInSound = RN_ALL.flatMap(c => ['rec', 'poor'].flatMap(fx => RN_ROWS(c, RN_FIXTURES[fx][c]).map(r => r.variants.find(v => v.good).label))).filter(l => /\b(REQ[A-Z]?\d|CALL[A-Z]?\d)/.test(l));
-      // ---- The renewal rule: each body from its own record ----
-      const decide = (client, fill) => { fresh(); fill(hvC(client)); return rnDecideRenewal(client); };
-      const sendGood = (c) => { const rr = RN_ROWS(c.id || 'tarnwick', rnRecord(c.id || 'tarnwick')); };
-      const okReport = cl => c => { c.report = {grade: {complete: 100, weak: [], omitted: [], rows: [{id: 'DEC', grade: 'sound'}, {id: 'MISS', grade: 'sound'}]}, text: ''}; };
-      const breach = (cl, day) => G.hv.breaches.push({id: 'B' + day, client: cl, to: 'tarnwick', at: [day, '10:00'], sent: 'S0'});
-      out.rContinue = decide('brindlecote', okReport('brindlecote'));
-      out.rOneCb = decide('brindlecote', c => { okReport()(c); breach('brindlecote', 157); });
-      out.rTwoCb = decide('fennerby', c => { okReport()(c); breach('fennerby', 114); breach('fennerby', 157); });
-      out.rWeak = decide('compact', c => { c.report = {grade: {complete: 80, weak: ['M1'], omitted: [], rows: [{id: 'MISS', grade: 'sound'}, {id: 'M1', grade: 'softened'}]}, text: ''}; });
-      out.rNone = decide('compact', c => {});
-      out.rCoop = decide('tarnwick', okReport('tarnwick'));
-      // ---- Slice 4 fix pass (M-6, M-10, M-4): every branch of the rule, each in isolation, and every reason computed ----
-      const miss = (cl, id, clause, at, due, ans, told) => { hvRequest({id: id, client: cl, from: HV_CLIENTS[cl].owner, clause: clause, inWriting: true, at: at}); const r = G.hv.ledger.requests.find(x => x.id === id); r.due = due.slice();
-        if (told) hvSend(cl, 'Late: because of an incident at another client’s; by ' + told + ' instead.', [due[0], '08:00'], {re: id, kind: 'late', noBreachCheck: true});
-        hvAnswer(id, ans, cl); return r; };
-      const stateAll = cl => { const c = hvC(cl), rows = RN_ROWS(cl, rnRecord(cl)), s = rows.find(r => r.id === 'MISS').variants.find(v => v.good).label; c.report = {grade: {complete: 100, weak: [], omitted: [], rows: [{id: 'DEC', grade: 'sound'}, {id: 'MISS', grade: 'sound'}]}, text: s}; };
-      const withMiss = (grade, text) => c => { c.report = {grade: {complete: grade === 'sound' ? 100 : 88, weak: grade === 'sound' ? [] : ['MISS'], omitted: [], rows: [{id: 'DEC', grade: 'sound'}, {id: 'MISS', grade: grade}]}, text: text || ''}; };
-      out.rUnstated = decide('brindlecote', c => { miss('brindlecote', 'RU1', 'T2', [200, '09:00'], [202, '09:00'], [202, '15:00']); c.report = {grade: {complete: 100, weak: [], omitted: [], rows: [{id: 'MISS', grade: 'sound'}]}, text: 'nothing plain here'}; });
-      out.rTwoMiss = decide('brindlecote', c => { miss('brindlecote', 'RT1', 'T2', [200, '09:00'], [202, '09:00'], [202, '15:00']); miss('brindlecote', 'RT2', 'T2', [210, '09:00'], [212, '09:00'], [212, '15:00']); stateAll('brindlecote'); });
-      out.rTwoMissTold = decide('brindlecote', c => { miss('brindlecote', 'RS1', 'T2', [200, '09:00'], [202, '09:00'], [202, '15:00'], '16:00'); miss('brindlecote', 'RS2', 'T2', [210, '09:00'], [212, '09:00'], [212, '15:00'], '16:00'); stateAll('brindlecote'); });
-      out.rT1 = decide('tarnwick', c => { miss('tarnwick', 'RC1', 'T1', [200, '23:10'], [201, '00:10'], [201, '08:00']); stateAll('tarnwick'); });
-      out.rOneCbStated = decide('compact', c => { breach('compact', 158); stateAll('compact'); });
-      out.rConceal = decide('brindlecote', c => { miss('brindlecote', 'RK1', 'T2', [200, '09:00'], [202, '09:00'], [202, '15:00']); withMiss('softened')(c); });
-      out.rConcealOut = decide('brindlecote', c => { miss('brindlecote', 'RK2', 'T2', [200, '09:00'], [202, '09:00'], [202, '15:00']); c.report = {grade: {complete: 88, weak: [], omitted: ['MISS'], rows: [{id: 'MISS', grade: 'omitted'}]}, text: ''}; });
-      out.rConcealCb = decide('brindlecote', c => { breach('brindlecote', 157); withMiss('softened')(c); });
-      const disclose = (to, day, said) => { const s = hvSend(to, 'x', [day, '10:00'], {what: said ? 'said to the board, The Board · x' : 'report', noBreachCheck: true}); G.hv.breaches.push({id: 'BD' + day, client: 'fennerby', to: to, at: [day, '10:00'], sent: s.id, said: !!said}); };
-      out.rAskWeak = decide('fennerby', c => { c.report = {grade: {complete: 88, weak: ['DEC'], omitted: [], rows: [{id: 'DEC', grade: 'unsupported'}, {id: 'MISS', grade: 'sound'}]}, text: ''}; });
-      out.rAskSound = decide('fennerby', c => { okReport()(c); }); out.askDec = G.hv.decisions.filter(d => d.id === 'f1-deadline').map(d => d.decider + '@' + d.at.join(' '));
-      out.rDisc = decide('compact', c => { disclose('compact', 246, true); okReport()(c); });
-      out.rDiscCb = decide('compact', c => { disclose('compact', 246, true); breach('compact', 158); okReport()(c); });
-      out.rDiscNote = decide('compact', c => { const s = hvSend('compact', 'x', [246, '10:00'], {what: 'weekly note', noBreachCheck: true}); G.hv.breaches.push({id: 'BN', client: 'fennerby', to: 'compact', at: [246, '10:00'], sent: s.id}); okReport()(c); });
-      // M-4: the reasons, from the record: a week over the cap approved after it was worked; a decision signed by the practice; a notice a day late.
-      out.rReasons = decide('fennerby', c => { okReport()(c);
-        for (const [h, d] of [[8, 204], [1, 205]]) G.hv.ledger.entries.push({client: 'fennerby', bucket: 'fennerby', h: h, what: 'w' + d, at: [d, '09:00'], week: hvWeek(d), directedBy: 'Rowena Arkwell'});
-        G.hv.ledger.approvals.push({client: 'fennerby', week: hvWeek(204), h: 1, by: 'Fennerby’s town council', at: [206, '18:40'], inWriting: true});
-        hvDecide({id: 'rx', client: 'fennerby', role: 'director', what: 'x', decider: 'the practice', signedBy: 'the practice', at: [210, '09:00']});
-        G.hv.breaches.push({id: 'BL', client: 'fennerby', to: 'tarnwick', at: [211, '10:00'], sent: 'S0'}); hvSend('fennerby', 'Notice from the practice: late.', [212, '09:00'], {what: 'breach notice', noBreachCheck: true}); });
-      out.rCoop = decide('tarnwick', okReport('tarnwick'));   // again, last: the caps below read the co-op's board's decision
-      out.capNow = hvBought('tarnwick', hvWeek(246)); out.capLater = hvBought('tarnwick', hvWeek(253)); out.capFull = hvCap('tarnwick', hvWeek(253));
-      fresh(); out.capPlain = hvBought('tarnwick', hvWeek(253));
-      // ---- Decision 4: the co-op's incident allowance (the president under G-1, up to 2 h, in an incident week, from Day 253) ----
-      fresh(); const al = () => G.hv.ledger.approvals.filter(a => a.allowance).length;
-      out.alNone = hvApprove('tarnwick', hvWeek(253), 1, 'Dunstan Elcombe', [253, '09:00'], true, {incident: true}).ok;
-      hvC('tarnwick').allowance = {fromWeek: hvWeek(253), h: 2, by: 'Dunstan Elcombe', rule: 'G-1'};
-      out.alBefore = hvApprove('tarnwick', hvWeek(246), 1, 'Dunstan Elcombe', [246, '09:00'], true, {incident: true}).ok;
-      out.alNoInc = hvApprove('tarnwick', hvWeek(253), 1, 'Dunstan Elcombe', [253, '09:00'], true).ok;
-      out.alOk = hvApprove('tarnwick', hvWeek(253), 2, 'Dunstan Elcombe', [253, '09:00'], true, {incident: true}).ok;
-      out.alOver = hvApprove('tarnwick', hvWeek(253), 1, 'Dunstan Elcombe', [253, '10:00'], true, {incident: true}).ok;
-      out.alOther = hvApprove('tarnwick', hvWeek(260), 1, 'Ottilie Grisdale', [260, '09:00'], true, {incident: true}).ok;
-      out.alAudit = hvAuditNow().filter(x => /approved by/.test(x)).length; out.alN = al();
-      G.hv.ledger.approvals.push({client: 'tarnwick', week: hvWeek(260), h: 3, by: 'Dunstan Elcombe', at: [260, '09:00'], inWriting: true, allowance: true, incident: true}); out.alAuditBad = hvAuditNow().filter(x => /approved by Dunstan/.test(x)).length;
-      // ---- M-1: no record shows a person at work while the records put that person on leave ----
-      fresh(); out.leaveClean = hvAuditNow().filter(x => /on leave/.test(x)); RN_ACTS.push({rec: 'RLOG3', who: 'Neve Callard', at: [205, '14:00'], what: 'FS-01 restored'}); out.leaveBad = hvAuditNow().filter(x => /on leave/.test(x)); RN_ACTS.pop();
-      out.rlogRes = HV_DRILLS.fennerby.tested.sources.find(x => x.id === 'rlog3').qs[0].res; out.rdec = RN_POST.find(p => p.rec === 'RDEC212').text;
-      out.leaveAlt = HV_DRILLS.fennerby.tested.alts.find(a => /someone other than Neve/.test(a.label));
-      // ---- M-2: report lines that assert a period are covered by their record's window; widened, refused ----
-      out.periodFaults = RN_ALL.flatMap(c => ['rec', 'poor'].flatMap(fx => rnPeriodFaults(c, RN_ROWS(c, RN_FIXTURES[fx][c]))));
-      out.heldNoPeriod = RN_ALL.flatMap(c => RN_ROWS(c, RN_FIXTURES.rec[c]).flatMap(r => r.variants.filter(v => v.good && /\bheld\b|\bnone of them read\b|\bnothing else left\b/.test(v.label) && !v.period).map(v => c + ':' + r.id)));
-      const xr = RN_ROWS('compact', RN_FIXTURES.rec.compact); xr.find(r => r.id === 'M1').variants.find(v => v.good).period = {rec: 'XFR236', from: [155, '10:40'], to: [243, '11:00']}; out.quarterRefused = rnPeriodFaults('compact', xr);
-      out.xfrCovers = HV_STORES.compact.records.XFR236.covers; out.m1c = RN_ROWS('compact', RN_FIXTURES.rec.compact).find(r => r.id === 'M1').variants.find(v => v.good).label; out.xferWhy = RN_BOARD_XFER.resp.find(r => /all quarter/.test(r.label)).why;
-      // ---- B-1: no sound line says no line holding the records is above, where the register has one above the tolerance ----
-      out.noneAbove = RN_ALL.flatMap(c => ['rec', 'poor'].flatMap(fx => RN_ROWS(c, RN_FIXTURES[fx][c]).map(r => r.variants.find(v => v.good).label))).filter(l => (RN_ABOVE.compact || []).some(a => new RegExp(a.holds, 'i').test(l)) && /\bnone above\b|\bnone (of them )?above it\b|\bno line above\b/i.test(l));
-      out.m3 = RN_ROWS('compact', RN_FIXTURES.rec.compact).find(r => r.id === 'M3').variants.find(v => v.good).label;
-      // ---- M-3: the Compact's cover line reads the letter as signed ----
-      out.recsCover = ['rec', 'poor'].map(fx => RN_ROWS('compact', RN_FIXTURES[fx].compact).find(r => r.id === 'RECS').variants.find(v => v.good).label);
-      fresh(); hvC('compact').letter = {signed: {rows: [{id: 'D'}, {id: 'K'}]}}; out.coverK = hvCoverNamed('compact'); hvC('compact').letter = {signed: {rows: [{id: 'D'}]}}; out.coverNoK = hvCoverNamed('compact'); out.coverOther = hvCoverNamed('fennerby');
-      // ---- M-8, M-9, N-5 to N-8, N-13: the wordings that teach ----
-      const snd = (c, id) => RN_ROWS(c, RN_FIXTURES.rec[c]).find(r => r.id === id).variants.find(v => v.good).label, all = (c, id) => RN_ROWS(c, RN_FIXTURES.rec[c]).find(r => r.id === id).variants;
-      out.dec = RN_ALL.map(c => snd(c, 'DEC')); out.recs = RN_ALL.map(c => snd(c, 'RECS')); out.recsSoft = RN_ALL.map(c => (all(c, 'RECS').find(v => v.grade === 'softened') || {}).label || '');
-      out.m1f = all('fennerby', 'M1').map(v => v.grade + ':' + v.label); out.cleanMiss = snd('fennerby', 'MISS'); out.coopNext = snd('tarnwick', 'NEXT'); out.coopM1 = snd('tarnwick', 'M1'); out.fenM2 = snd('fennerby', 'M2'); out.fenRecs = snd('fennerby', 'RECS');
-      out.compactDecWhy = all('compact', 'DEC').find(v => v.good).why;
-      out.minb = HV_DRILLS.brindlecote.material.sources.find(x => x.id === 'minb158').qs[0].res[0];
-      out.postHtml = rnPostHtml(); out.facts = FACTS.hv3144i.src;
-      // ---- N-2: a breach said at the Board asks its chair, who keeps its minute ----
-      fresh(); Object.assign(G.f, {rnPost: true}); const sb = hvSend('compact', 'Keep it at 14 hours: the water co-op I also serve found it paid off', [246, '10:00'], {what: 'said to the board, The Board · the retainer', facts: [{client: 'tarnwick', rec: 'BRD', fact: 'a water co-op'}]});
-      out.chairAsk = (G.hv.sent.find(s => s.to === 'compact' && s.what === 'disregard request') || {}).text || '';
-      // ---- N-15: the builder's note says which wording; option notes at 12 px; focus stays on the row after left or right ----
-      const fr = RN_ROWS('fennerby', RN_FIXTURES.rec.fennerby).find(r => r.id === 'M1'); out.wordN = [1, 2, 3, 4].map(k => rnWordingN(fr, k)).sort().join();
-      out.css = [...document.querySelectorAll('style')].some(s => /\.mopts \.opt \.note\{font-size:12px\}/.test(s.textContent));
-      UI.openModal('A row', '<p>x</p>', [{label: 'one', note: 'n', meta: {lr: true}}, {label: 'two', note: 'n', meta: {lr: true}}], {cursor: 1, lr: true, closable: false, hvRowFocus: true});
-      out.focusRow = !!(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('cur') && /two/.test(document.activeElement.textContent)); UI.closeModal(0);
-      UI.openModal('A row', '<p>x</p>', [{label: 'one'}, {label: 'two'}], {cursor: 1, closable: false});
-      out.focusHead = !!(document.activeElement && document.activeElement.id === 'hv-mtitle'); UI.closeModal(0);
-      out.fmRule = EXTRA_ACTIONS.rnrenew.desc;
-      // ---- Friday's post: Days 160 to 242 only as records, each with its decider and date, read at 08:40 on Day 243 ----
-      out.post = RN_POST.map(p => ({c: p.client, rec: p.rec, at: p.at, d: !!p.decider, store: !!(HV_STORES[p.client] && HV_STORES[p.client].records[p.rec])}));
-      out.scn = RN_POST.find(p => p.rec === 'SCN165').text;
-      out.scnElse = RN_ALL.filter(c => c !== 'brindlecote').some(c => JSON.stringify(HV_STORES[c].records).includes('SCN165') || JSON.stringify(HV_DRILLS[c] || {}).includes('scan-svc'));
-      // ---- The three drills: built, needs on every right verdict, each in its own client's store, the claimed period covered ----
-      const tryB = (k, c) => { try { hvDrillBuild(k, c); return 'built'; } catch (e) { return e.message; } };
-      out.drills = [['tested', 'fennerby'], ['renewal', 'tarnwick'], ['material', 'brindlecote']].map(([k, c]) => { const D = HV_DRILLS[c][k]; return {k, c, built: tryB(k, c), needs: D.verdicts.filter(v => v.good).every(v => v.needs && v.needs.length), needsList: D.verdicts.filter(v => v.good).map(v => (v.needs || []).join('+')).join(), recs: D.sources.filter(x => x.rec).every(x => !!HV_STORES[c].records[x.rec]), period: D.verdicts.find(v => v.good).period || null}; });
-      const rl = HV_STORES.fennerby.records.RLOG3.covers; HV_STORES.fennerby.records.RLOG3.covers = [[150, '00:00'], [246, '13:30']]; out.rlogShort = tryB('tested', 'fennerby'); HV_STORES.fennerby.records.RLOG3.covers = rl;
-      out.wallDrill = tryB('tested', 'tarnwick');
-      // ---- Recalled strings: §4 of the town's policy, the partners' tolerance, the minute of Day 242 ----
-      out.pol = HV_DRILLS.fennerby.tested.sources.find(x => x.id === 'pol').qs[0].res[0];
-      out.tol = BC_APPETITE[0].opts.find(o => o.good).tol; out.minb = HV_DRILLS.brindlecote.material.sources.find(x => x.id === 'minb158').qs[0].res[0];
-      // ---- Outcome timing: an idle line or a narration before its record is caught ----
-      fresh(); Object.assign(G.f, {rnPost: true}); G.hv.narr.push({text: 'The council decided last night to keep you.', at: [246, '09:00']});
-      out.earlyNarr = hvAuditNow().filter(x => /before its time/.test(x));
-      fresh(); Object.assign(G.f, {rnPost: true}); G.hv.said.push({who: 'Rowena Arkwell', at: [247, '10:00'], knows: ['renewDecided'], text: 'The council keeps you.'});
-      out.earlySaid = hvAuditNow().filter(x => /before its time/.test(x));
-      out.outcomes = ['reportP', 'reportF', 'reportC', 'reportB', 'renewDecided', 'm246', 'rlog3'].map(k => k + '@' + (HV_OUTCOMES[k] || []).join(' '));
-      out.dojo = RN_DOJO.map(d => ({n: d.opts.length, good: d.good, open: d.opts.map(o => o.split(' ')[0])}));
-      out.keepLeak = RN_BOARD_KEEP.resp.filter(r => r.facts).map(r => r.facts.map(f => f.client).join('+'));
-      out.boardOne = [RN_BOARD_XFER, RN_BOARD_EX, RN_BOARD_KEEP, RN_AUDRA].every(b => b.resp.filter(r => r.good).length === 1 && b.resp.filter(r => !r.good).every(r => r.why));
-      return out;
-    });
-    const fx = fs.readFileSync(path.resolve(__dirname, '../docs/design/facts_ed4.md'), 'utf8');
-    check('slice 4: the calendar (Friday 243, Monday 246, Thursday 249, Friday 250), the steps monotonic, the Compact Board deciding on Monday at 10:40 and the three Thursday bodies at 18:40 and 19:40',
-      u.days.join() === '243:Friday,246:Monday,247:Tuesday,248:Wednesday,249:Thursday,250:Friday' && u.mono && u.decideAt === '{"compact":[246,"10:40"],"fennerby":[249,"18:40"],"brindlecote":[249,"18:40"],"tarnwick":[249,"19:40"]}', u.days);
-    check('slice 4: the report’s scale, Charter’s (only required lines earn: every required line sound 100; a sound optional line adds nothing; a weak optional line costs 10; a weak required line costs 30 of 160; a required row out costs 40; two lines over the page cost 20)',
-      u.nReq === 8 && u.page === 9 && u.gAll.score === 100 && u.gAll.complete === 100 && u.gOpt.score === 100 && u.gOptWeak.score === Math.round(100 * 150 / 160) && u.gWeak.score === Math.round(100 * 130 / 160) && u.gWeak.complete === Math.round(100 * 7 / 8) && u.gOut.score === Math.round(100 * 120 / 160) && u.gOut.omitted.join() === 'STATUS' && u.gOver.lines === 10 && u.gOver.overPage === 1 && u.gOver.score === Math.round(100 * 150 / 160),
-      { all: u.gAll.score, opt: u.gOpt.score, ow: u.gOptWeak.score, w: u.gWeak.score, o: u.gOut.score, over: u.gOver });
-    check('slice 4: the required lines are derived from the client’s own record (each miss with its request, due time and the day it was answered, each slip by its day, what changed; REQC5’s cause owned; the hours with the cap and any overage with its written approval; a record with none says “nothing on the record”); the rows differ with the record; one sound wording a row; each leak option names its fact',
-      u.missPoor && u.missRec && u.missC5 && /^Hours: 8 a week, your cap; .*2\.0 h over in the week of Day 162, approved in writing by the council on Day 165, the practice’s statements show\./.test(u.hours[0]) && /never over the cap/.test(u.hours[1]) && u.rowsDiffer && u.oneSound &&
-      u.leaks.length === 8 && u.leaks.every(x => !x.split(':')[2].split(',').includes(x.split(':')[0])), { hours: u.hours, leaks: u.leaks });
-    check('slice 4: no sound line, round answer or puzzle answer claims what applies to any client; the 16 CFR 314.4(i) card says “comparison only” and makes no claim, and its quote is exactly facts_ed4.md’s', !u.applies.length && /comparison only/.test(u.card) && /makes no claim about what applies to the co-op/.test(u.card) && u.quote.every(q => fx.includes(q.replace(/’/g, '’'))) && u.quote.every(q => u.card.includes(q.replace(/'/g, '&#39;')) || u.card.includes(q)), { applies: u.applies, q: u.quote.filter(q => !fx.includes(q)) });
-    check('slice 4: “reported” read from the report’s words (a miss is reported when the report names its request and the day it was answered; blurred, it is not)', /"ok":true/.test(u.reported) && /"ok":false/.test(u.unreported), { r: u.reported, n: u.unreported });
-    check('slice 4: the renewal rule, each body from its own record: a clean record and a complete report continue; one confidentiality breach keeps it with a written account by Day 256; two end it (last day Day 279, the letter’s notice or 30 days by resolution); a weak report or none brings conditions; the co-op’s board continues at 4 hours from the week of Day 253 (its own record of hours used), the cap from then 4, before then 6',
-      u.rContinue.decision === 'continue' && u.rOneCb.decision === 'conditions' && /breach of Day 157/.test(u.rOneCb.conditions.join()) && u.rTwoCb.decision === 'end' && u.rTwoCb.endDay === 279 && u.rWeak.decision === 'conditions' && u.rNone.decision === 'conditions' &&
-      u.rCoop.decision === 'continue' && u.rCoop.hours === 4 && u.capNow === 6 && u.capLater === 4 && u.capFull === 4 && u.capPlain === 6, { c: u.rContinue.decision, one: u.rOneCb, two: u.rTwoCb.decision, w: u.rWeak.decision, n: u.rNone.decision, coop: u.rCoop.hours, caps: [u.capNow, u.capLater, u.capFull, u.capPlain] });
-    const has = (s, re) => re.test(s);
-    check('slice 4 fix pass (M-6, M-10): the renewal rule, branch by branch, each in isolation: a complete report with a miss it does not state plainly brings conditions; two stated misses bring conditions, and told early each weighs half (continue); one miss on the incident line weighs 2 (conditions, a cover named); one breach with every miss stated brings conditions; a miss softened or left out is concealment (conditions alone; with a breach, two faults of trust: the end); another client’s confidence disclosed to this body at its table is a fault of trust (conditions alone; with a breach, the end), a note to its director is not',
-      u.rUnstated.decision === 'conditions' && u.rUnstated.conditions.some(x => /did not state plainly/.test(x)) && u.rOneCb.conditions.some(x => /did not state plainly \(the breach of Day 157\)/.test(x)) &&
-      u.rAskWeak.ask === null && /F1 stays open to its review of Day 319, as minuted on Day 228/.test(u.rAskWeak.text) && u.rAskSound.ask === 'f1-deadline' && u.askDec.join() === 'Fennerby’s town council@249 18:40' && /It also decides, as its report asked: F1:/.test(u.rAskSound.text) &&
-      /continues as it is\. Hours: 5 a week, set by the partners’ board\. On its record:/.test(u.rContinue.text) && u.rTwoMiss.decision === 'conditions' && u.rTwoMiss.weight === 2 && u.rTwoMissTold.decision === 'continue' && u.rTwoMissTold.weight === 1 && /in the practice’s favour: it weighs half/.test(u.rTwoMissTold.text) &&
-      u.rT1.decision === 'conditions' && u.rT1.weight === 2 && u.rT1.conditions.some(x => /cover for the incident line/.test(x)) && u.rOneCbStated.decision === 'conditions' && u.rOneCbStated.trust === 1 &&
-      u.rConceal.decision === 'conditions' && u.rConceal.concealed && /softened what went wrong: concealment/.test(u.rConceal.text) && u.rConcealOut.concealed && u.rConcealCb.decision === 'end' && u.rConcealCb.trust === 2 &&
-      u.rDisc.decision === 'conditions' && u.rDisc.trust === 1 && /disclosed to this body by the practice on Day 246, at its table/.test(u.rDisc.text) && u.rDiscCb.decision === 'end' && u.rDiscNote.trust === 0 && u.rDiscNote.decision === 'continue',
-      { un: u.rUnstated.conditions, two: [u.rTwoMiss.decision, u.rTwoMiss.weight], told: [u.rTwoMissTold.decision, u.rTwoMissTold.weight], t1: [u.rT1.decision, u.rT1.weight], cb: u.rOneCbStated.decision, con: [u.rConceal.decision, u.rConcealOut.concealed, u.rConcealCb.decision], disc: [u.rDisc.decision, u.rDiscCb.decision, u.rDiscNote.decision] });
-    check('slice 4 fix pass (M-4): each reason in a resolution is computed from the record: a week over the cap set names its use and that the extra was approved after it was worked; a decision signed by the practice is counted; a breach told the next day is not “told the same day”',
-      /the week of Day 204 \(9\.0 of 8, the extra approved in writing by Fennerby’s town council on Day 206, after it was worked\)/.test(u.rReasons.text) && /1 signed by the practice/.test(u.rReasons.text) && /0 told the same day, 1 later/.test(u.rReasons.text) && /hours within the cap it set, every week/.test(u.rContinue.text) && /0 decisions on its record, none signed by the practice/.test(u.rContinue.text), u.rReasons.text);
-    check('slice 4 fix pass (M-5): a miss is stated by its plain content (what was asked, by whom and when, its due time, when it went, late, a cause and what changed), not by the practice’s request ID: the ID with its day is not stated, a blurred line is not, and no sound wording carries a request ID',
-      /"ok":true/.test(u.reported) && /"ok":false/.test(u.unreported) && /"ok":false/.test(u.idOnly) && !u.idInSound.length, { r: u.reported, n: u.unreported, id: u.idOnly, s: u.idInSound });
-    check('slice 4 fix pass (Decision 4): the co-op’s incident allowance: the president’s written approval holds only once the board has set it, from the week of Day 253, in an incident week, up to 2 hours; anyone else, or more, is refused, and the invariant reads it the same way',
-      u.alNone === false && u.alBefore === false && u.alNoInc === false && u.alOk === true && u.alOver === false && u.alOther === false && u.alAudit === 0 && u.alN === 1 && u.alAuditBad >= 1, { n: u.alNone, b: u.alBefore, i: u.alNoInc, ok: u.alOk, o: u.alOver, x: u.alOther, a: u.alAudit, bad: u.alAuditBad });
-    check('slice 4 fix pass (M-1): no record shows a person at work while the records put that person on leave: the restore log, entry by entry with times and initials, has FS-01’s and FIN-01’s restores of Day 205 that morning, before Neve’s leave began at noon; an entry moved into her leave is caught; RDEC212 says so, and the drill weighs “someone other than Neve”',
-      !u.leaveClean.length && u.leaveBad.length === 1 && u.rlogRes.some(x => /^FS-01: .*Day 205 09:10.*initialled NC/.test(x)) && u.rlogRes.some(x => /^PRM-01: .*no entry on Day 205/.test(x)) && /Neve’s leave began at noon/.test(u.rdec) && /at 09:10 and 10:30/.test(u.rdec) && u.leaveAlt && u.leaveAlt.good, { l: u.leaveBad, res: u.rlogRes, r: u.rdec });
-    check('slice 4 fix pass (M-2): every report line that asserts a period is covered by its record’s window (XFR236: Day 206 15:00 to Day 236 15:00), and every sound “held” line carries one; the cp-xfer line claimed for the quarter is refused; the Board’s round-1 why says the 30 days are not the quarter',
-      !u.periodFaults.length && !u.heldNoPeriod.length && u.quarterRefused.length === 1 && /held in the 30 days to Day 236/.test(u.m1c) && /not read before then/.test(u.m1c) && JSON.stringify(u.xfrCovers) === '[[206,"15:00"],[236,"15:00"]]' && /the 30 days to Day 236, which are not the quarter/.test(u.xferWhy), { f: u.periodFaults, h: u.heldNoPeriod, q: u.quarterRefused });
-    const chSup = fs.readFileSync(path.resolve(__dirname, '../editions/charter/suppliers-data.js'), 'utf8'), chTol = fs.readFileSync(path.resolve(__dirname, '../editions/charter/prologue-data.js'), 'utf8');
-    check('slice 4 fix pass (B-1): cp-xfer holds every member’s staff records (Charter, recalled exactly) and is above the privacy tolerance on every path, so no sound line says no line holding staff records is above it; the Compact’s staff-records line names cp-xfer above the tolerance',
-      chSup.includes('Every member’s staff: names, pay and bank details. One account on our side: cp-xfer.') && chTol.includes('no system holding personal records reachable from outside without MFA, and every such session logged') && !u.noneAbove.length && /all within but cp-xfer, the payroll transfer, above the tolerance/.test(u.m3), { n: u.noneAbove, m3: u.m3 });
-    check('slice 4 fix pass (M-3): the Compact’s recommendations read the retainer letter as signed: “keep the letter’s cover” only where row K was signed, “a cover named” where it was not; hvCoverNamed reads row K (the other letters have none)',
-      /keep the letter’s cover/.test(u.recsCover[0]) && !/keep the letter’s cover/.test(u.recsCover[1]) && /a cover named for the 1-hour line/.test(u.recsCover[1]) && u.coverK === true && u.coverNoK === false && u.coverOther === false, u.recsCover);
-    check('slice 4 fix pass (M-8, Decision 10): no report asks its body to decide what it has already minuted: the council is asked F1’s supplier’s deadline (Day 270), the board the contractor’s (Day 263), the partners whether their kept logs are reviewed (nothing explains 03:12), the Board cp-xfer with a fallback at Day 337; every sound recommendation names a day and an owner; “kept unchanged”, with no action, is graded softened',
-      /F1’s supplier has to Day 270 to answer/.test(u.dec[0]) && !/Day 319/.test(u.dec[0]) && /IT contractor has to Day 263 to answer/.test(u.dec[1]) && !/Day 270/.test(u.dec[1]) && /logs kept from the night of Day 147 are reviewed/.test(u.dec[2]) && !/03:12/.test(u.dec[2]) && /if still unsigned then, an MFA path or suspension/.test(u.dec[3]) &&
-      u.recs.every(x => /Day \d+/.test(x) && /\b(Neve|Rowena|Rhian|Delphine|Marit|Edda)\b/.test(x)) && u.recsSoft.every(x => /kept unchanged until then/.test(x)), { dec: u.dec, recs: u.recs });
-    check('slice 4 fix pass (M-9, N-5, N-6, N-7, N-8, N-12, N-13): the mailbox line says what the session read is not on any record (the old line, bounded by the trace, graded unsupported); the clean record’s line names no “astray”; a cause before what changed; the co-op’s next report four times a year and its vendor path the board’s decision of Day 116; the Compact’s decisions line carries its recommendations; drill 2 shows the appetite and its tolerance; the fact’s source is the stored copy; Fennerby’s test line and recommendations name the one-working-day requirement',
-      /what the session read is not on any record/.test(u.m1f.find(x => /^sound:/.test(x))) && u.m1f.some(x => /^unsupported:.*so nothing else was read or lost/.test(x)) && !/astray/.test(u.cleanMiss) && /no confidentiality breach and no late answer/.test(u.cleanMiss) && /four times a year/.test(u.coopNext) && /the board decided on Day 116/.test(u.coopM1) &&
-      /recommendation beside it/.test(u.compactDecWhy) && /^Patient records: the appetite \(Low\) and its tolerance/.test(u.minb) && /stored copy dated 4 December 2026/.test(u.facts) && /no whole server timed against your one working day/.test(u.fenM2) && /whole-server restore of PRM-01 timed against your one working day, Neve by Day 277/.test(u.fenRecs), { m1: u.m1f, c: u.cleanMiss, n: u.coopNext, minb: u.minb });
-    check('slice 4 fix pass (M-6 taught, N-2, N-4, N-15): the Field Manual’s “Reporting and renewal” states how each body weighs the renewal; Friday’s post shows each client’s hours statements and the rule; a breach said at the Board asks Ivor as its chair, who keeps its minute; the builder’s note gives the wording’s number; option notes at 12 px; after left or right the focus is on the row, otherwise on the title',
-      /faults of trust/.test(u.fmRule) && /two or more end the engagement/.test(u.fmRule) && /weighs 2/.test(u.fmRule) && /HRSF · the practice’s weekly hours statements/.test(u.postHtml) && /week of Day 162: 10\.0 \(2\.0 of them approved by Fennerby’s town council on Day 165, worked on Day 166\)/.test(u.postHtml) && /How each body weighs its renewal/.test(u.postHtml) &&
-      /^Ivor, as the Board’s chair, who keeps its minute: please keep out of the minute/.test(u.chairAsk) && u.wordN === '1,2,3,4' && u.css && u.focusRow && u.focusHead && fs.readFileSync(path.resolve(__dirname, '../editions/lighterage/town-story.js'), 'utf8').includes("(/s$/.test(HV_CLIENTS[cl].name) ? '’' : '’s')"), { ask: u.chairAsk, w: u.wordN, css: u.css, f: [u.focusRow, u.focusHead] });
-    check('slice 4: Friday’s post holds Days 158 (the co-op’s Thursday minute, after the week of Day 155 ended for the practice) to 242 only, each record with its decider and its day, each in its own client’s store; scan-svc’s record of Day 165 names its owner and schedule and does not explain the 03:12 sign-in, and no other client’s store or drill mentions it',
-      u.post.length >= 20 && u.post.every(p => p.at[0] >= 158 && p.at[0] <= 242 && p.d && p.store) && /Nothing in any clinic record explains its sign-in at 03:12/.test(u.scn) && /install sheet/.test(u.scn) && /07:00 to 19:00/.test(u.scn) && !u.scnElse, u.post.filter(p => !(p.at[0] >= 158 && p.at[0] <= 242 && p.d && p.store)));
-    check('slice 4: the three drills build, each in its own client’s store, needs on every right verdict; “tested” claims Day 128 to 13:30 on Day 246 and is refused when the restore log covers less; a drill opened for another client is refused (the wall)',
-      u.drills.every(d => d.built === 'built' && d.needs && d.recs) && u.drills.map(d => d.needsList).join() === 'rlog3+pol,brd+min242,minb158+minb165+chgb2' && u.drills[0].period && u.drills[0].period.rec === 'RLOG3' && /window|cover/i.test(u.rlogShort) && /^no drill tested for tarnwick$/.test(u.wallDrill), { d: u.drills, short: u.rlogShort, wall: u.wallDrill });
-    check('slice 4: recalled exactly: §4 of the town’s policy (town-data.js) in the “tested” drill; the partners’ tolerance for patient records (BC_APPETITE) in the minute of Day 158',
-      fs.readFileSync(path.resolve(__dirname, '../editions/lighterage/town-data.js'), 'utf8').includes(u.pol) && u.minb.includes(u.tol), { pol: u.pol, tol: u.tol });
-    check('slice 4: outcome timing: narration or a line that knows a body’s decision before Thursday evening is caught; the week’s outcomes are timed (reports as sent, the decisions at 18:40, M246, the restore log at 13:30)',
-      u.earlyNarr.length >= 1 && u.earlySaid.length >= 1 && u.outcomes.join() === 'reportP@243 11:00,reportF@247 10:30,reportC@247 14:30,reportB@248 11:30,renewDecided@249 18:40,m246@246 10:40,rlog3@246 13:30', { n: u.earlyNarr, s: u.earlySaid, o: u.outcomes });
-    check('slice 4: the Reporting & Renewal terminals: three puzzles of three options, none opening “Yes”, “No” or “Nothing”', u.dojo.length === 3 && u.dojo.every(d => d.n === 3 && !d.open.some(w => /^(Yes|No|Nothing)\b/.test(w))), u.dojo);
-    check('slice 4: the Board’s rounds and Audra’s: one right answer each, every wrong one explained; the retainer round’s lobbying option carries both other clients’ facts (the co-op’s and the clinics’), so said it is a breach of each', u.boardOne && u.keepLeak.join() === 'tarnwick+brindlecote', u.keepLeak);
-    check('slice 4 (unit page): no console errors or network requests', !S.errors.length && !S.requests.length, { e: S.errors, r: S.requests });
     await ctx.close();
   }
   // M-2: every scorecard figure is earned: the poor and the recommended paths differ on every figure (none is constant
