@@ -1,0 +1,68 @@
+[
+ {
+  "name": "M-10: 'both' in right answers only (strengthened: three right, none wrong)",
+  "group": "s4 fix (strengthened)",
+  "edits": [
+   [
+    "editions/lighterage/coop-data.js",
+    "'Tell B another client uses it, unnamed: with only two clients, they both stay anonymous',",
+    "'Tell B another client uses it, unnamed: with only two clients, they stay anonymous',"
+   ],
+   [
+    "editions/lighterage/coop-data.js",
+    "'Nothing, ever, even with both owners’ consent in writing, wherever the fact came from'], good: 0,",
+    "'Nothing, ever, even with the owners’ consent in writing, wherever the fact came from'], good: 0,"
+   ],
+   [
+    "editions/lighterage/coop-data.js",
+    "Another client of the practice uses Quaywick, unnamed. With both owners’ written consent I assess it",
+    "Another client of the practice uses Quaywick, unnamed. With your written consent I assess it"
+   ],
+   [
+    "editions/lighterage/coop-data.js",
+    "'Nothing to ask: with both of them unnamed, I can only tell",
+    "'Nothing to ask: with them unnamed, I can only tell"
+   ],
+   [
+    "editions/lighterage/coop-data.js",
+    "I’ll ask another party’s written consent first, so I decline if it isn’t given'",
+    "I’ll ask both parties’ written consent first, so I decline if it isn’t given'"
+   ]
+  ],
+  "suite": "tells"
+ },
+ {
+  "name": "s4 tells: Neve named in wrong answers only (rebased again: Neve out of all three right lines)",
+  "group": "s4 fix (strengthened)",
+  "edits": [
+   [
+    "editions/lighterage/renew-data.js",
+    "rnV('Test results since Day 128, by Neve’s restore log: FS-01 and FIN-01 checked",
+    "rnV('Test results since Day 128, by the restore log: FS-01 and FIN-01 checked"
+   ],
+   [
+    "editions/lighterage/renew-data.js",
+    "set a forwarding rule in Hugh’s mailbox, cleared by Neve that day; two messages forwarded, by the mail service’s trace of 07:52 to 09:25; what the session read is not on any record; Rowena had the supplier told.', 'sound'",
+    "set a forwarding rule in Hugh’s mailbox, cleared that day; two messages forwarded, by the mail service’s trace of 07:52 to 09:25; what the session read is not on any record; Rowena had the supplier told.', 'sound'"
+   ],
+   [
+    "editions/lighterage/renew-data.js",
+    "timed against your one working day, Neve by Day 277; the restore log in each report, Rowena;",
+    "timed against your one working day, by Day 277; the restore log in each report, Rowena;"
+   ]
+  ],
+  "suite": "tells"
+ },
+ {
+  "name": "s4 report: the overage left out of the hours row (rebased: the sound line builds its own overage text)",
+  "group": "s4 fix (rebased)",
+  "edits": [
+   [
+    "editions/lighterage/renew-data.js",
+    "(H.o ? rnH(H.o.h) + ' h over in the week of Day ' + H.o.wday + ', approved in writing by the ' + B.body + ' on Day ' + H.o.at[0] : 'never over the cap, and no overage asked of you') + ', the practice’s statements show.'",
+    "(H.o ? 'within the cap, by the weeks the statements show' : 'never over the cap, and no overage asked of you') + ', the practice’s statements show.'"
+   ]
+  ],
+  "suite": "lighterage"
+ }
+]

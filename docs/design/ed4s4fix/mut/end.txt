@@ -1,0 +1,2 @@
+Sat Dec 12 07:21:17 UTC 2026
+main run: every one of the 456 results written before the session was interrupted (usage limit), after two 2-hour-limit resumes; the three re-rebased twins (muts-extra.json, run_extra.py) run on resumption, 2026-12-12 07:21 UTC
