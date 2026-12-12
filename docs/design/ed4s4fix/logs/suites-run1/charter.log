@@ -1,0 +1,3 @@
+CHARTER FAILED: Error: no option /^Continue$/ in ["New game","Import save code","Settings","Credits"]
+    at Object.pickLabel (/home/claude/uptime/tests/charter.js:129:24)
+    at async /home/claude/uptime/tests/charter.js:304:3
