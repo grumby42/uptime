@@ -1,0 +1,19 @@
+ARCD-20261212-1954Z  2026-12-12 19:54 UTC  1301187 bytes -> editions/town-hall/index.html
+ARCD-20261212-1954Z  2026-12-12 19:54 UTC  1119478 bytes -> editions/crossroads/index.html
+ARCD-20261212-1954Z  2026-12-12 19:54 UTC  729056 bytes -> editions/charter/index.html
+ARCD-20261212-1954Z  2026-12-12 19:54 UTC  942858 bytes -> editions/lighterage/index.html
+ARCD-20261212-1954Z  2026-12-12 19:54 UTC  series menu -> index.html
+/home/claude/lighterage.html = editions/lighterage/index.html: identical
+/home/claude/charter.html = editions/charter/index.html: identical
+/home/claude/crossroads.html = editions/crossroads/index.html: identical
+/home/claude/uptime.html = editions/town-hall/index.html: identical
+town-hall vs bf4989f, lines differing: 2
+2
+crossroads vs bf4989f, lines differing: 2
+2
+charter vs bf4989f, lines differing: 2
+2
+engine/ and the earlier editions' sources changed since bf4989f: 0
+town-hall: identical but for the build stamp
+crossroads: identical but for the build stamp
+charter: identical but for the build stamp
